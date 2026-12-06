@@ -1,0 +1,31 @@
+[QUOTE][B]AI disclosure:[/B] This library's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
+
+[COLOR="#A08CFF"][B]Credits[/B][/COLOR]
+[LIST]
+[*][COLOR="#B4B0D8"]License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR]
+[/LIST][/QUOTE]
+
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5063.html"]Guild Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Tracker[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Ledger[/URL]   |   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [URL="https://www.esoui.com/downloads/info5134.html"]Tank Tools[/URL][/SIZE][/CENTER]
+
+[CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]LibFury[/B][/COLOR][/FONT][/SIZE]
+[SIZE="3"][COLOR="#5CC2FF"][I]The shared library of Fury's addons.[/I][/COLOR][/SIZE][/CENTER]
+
+[B]You don't use it on its own.[/B] Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
+
+It holds what all Fury addons have in common, once:
+[LIST]
+[*]The Fury Night look: colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window.
+[*]Numbers, dates and times, chat lines and confirm pop-ups.
+[*]"More from Fury" and each addon's place in Fury's Command Center.
+[/LIST]
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Stealth mode[/B][/COLOR][/FONT][/SIZE]
+One switch for classes, streams and screen sharing. While it is on, every Fury addon writes the accounts and characters you list as "Hidden" (or leaves them out of lists) and writes gold amounts as three dots. A "Stealth on" badge shows near the top of the screen so you always know; drag it to move it. It starts turned off.
+[LIST]
+[*][B]Switch:[/B] a key in Controls > Keybindings > Fury's Addons, [FONT="Courier New"][B]/furystealth[/B][/FONT], [FONT="Courier New"][B]/fury stealth[/B][/FONT], or Fury's Command Center settings > Stealth mode, where you also list what to hide.
+[*][B]Saved on your PC only:[/B] the switch and your hidden list.
+[*][B]Fury's addons only:[/B] the game's own windows and other addons still show what they show.
+[/LIST]
+
+Until December 2026 every Fury addon carried its own copy of this code. One library means a fix reaches every Fury addon at once.
+
+[B]For addon authors:[/B] how to use it is on [URL="https://github.com/AlbertHoffpauir/LibFury"]GitHub[/URL].
