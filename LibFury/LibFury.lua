@@ -1493,30 +1493,31 @@ function L:New(cfg)
     T.MORE_FOOT = "All free on ESOUI and in Minion: search for \"Fury's\"."
 
     local MORE = {
-        { name = "Fury's Command Center", short = "Command Center",
+        { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
           about = "one small strip and one page for all your Fury addons: what needs you right now, in each of them.",
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
-        { name = "Fury's Guild Toolset", short = "Guild Toolset",
+        { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = "an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.",
           url = "https://www.esoui.com/downloads/info5063.html" },
-        { name = "Fury's Character Tracker", short = "Character Tracker",
+        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
           about = "every character on one board: skill lines, crafting, research, daily writs, wallet and gear.",
           url = "https://www.esoui.com/downloads/info5078.html" },
-        { name = "Fury's Inventory Ledger", short = "Inventory Ledger",
+        { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
           about = "every item you own in one list, across all your characters, the bank and your houses, with export to Excel.",
           url = "https://www.esoui.com/downloads/info5099.html" },
-        { name = "Fury's Account Sync", short = "Account Sync",
+        { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
           about = "make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.",
           url = "https://www.esoui.com/downloads/info5106.html" },
-        { name = "Fury's Quality of Life", short = "Quality of Life",
+        { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
           about = "small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.",
           url = "https://www.esoui.com/downloads/info5115.html" },
-        { name = "Fury's Tank Tools", short = "Tank Tools",
+        { global = "FurysTankTools", name = "Fury's Tank Tools", short = "Tank Tools",
           about = "for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.",
           url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
     }
 
-    -- The other addons: { name, short, about, url } each.
+    -- The other addons: { global, name, short, about, url } each. `global` is the addon's own global
+    -- table; Fury's Command Center uses it to tell which ones are installed. Keep it.
     function T.More()
         local list = {}
         for _, entry in ipairs(MORE) do

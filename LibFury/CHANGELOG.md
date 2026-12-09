@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.09.01
+- **Fixed: Fury's Command Center's Addons tab gave a UI error, and listed installed Fury addons under "More from Fury".** The 2026.12.08 builds dropped a field from the More from Fury list that the Command Center reads to tell which Fury addons you have. It is back.
+
 ## 2026.12.08.04
 - **Tidy, nothing changes in the game:** removed leftover code a code checker (luacheck) pointed out in the settings window: a pop-up closing helper that no longer had anything to close, two names that were never set, and one double negative written the plain way. Nothing an addon uses was changed or removed.
 
