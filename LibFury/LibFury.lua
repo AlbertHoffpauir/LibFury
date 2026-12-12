@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026120804  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121105  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -137,24 +137,106 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
     ------------------------------------------------------------------------------
+    -- 2026.12.11.04: Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
+    -- the player's level for its feature, then for this addon, then for all Fury addons
+    -- (All / Important only / None). A line without a kind (the answer to a command you typed or a
+    -- button you clicked) always shows. With "Important notices as pop-ups" on, an important line
+    -- also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
+    -- kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
+    function T.ChatLevel(feature)
+        return L:ChatLevel(CHAT, feature)
+    end
+
+    function T.ChatShows(feature, kind)
+        if not kind then return true end
+        local level = L:ChatLevel(CHAT, feature)
+        if level == "none" then return false end
+        if level == "imp" then return kind ~= "minor" end
+        return true
+    end
+
+    -- 2026.12.11.05: an important notice as a pop-up. In combat it waits until the fight ends;
+    -- several held in one fight show as the newest, with "and N more" under it.
+    local held = {}
+    local HELD_EVENT = ADDON_NAME .. "FuryHeldNotices"
+
+    local function ShowHeld()
+        EVENT_MANAGER:UnregisterForEvent(HELD_EVENT, EVENT_PLAYER_COMBAT_STATE)
+        local count = #held
+        if count == 0 then return end
+        local last = held[count]
+        held = {}
+        local sub = last.name
+        if count > 1 then sub = sub .. ", and " .. (count - 1) .. " more" end
+        T.Alert(last.text, "warn", 6000, sub)
+    end
+
+    function T.Notice(text, name)
+        if not IsUnitInCombat("player") then
+            T.Alert(text, "warn", 6000, name)
+            return
+        end
+        held[#held + 1] = { text = text, name = name }
+        EVENT_MANAGER:RegisterForEvent(HELD_EVENT, EVENT_PLAYER_COMBAT_STATE, function(_, inCombat)
+            if not inCombat then ShowHeld() end
+        end)
+    end
+
     -- A line under another name (the Guild Crier inside the Guild Toolset).
-    function T.ChatAs(name, text)
+    function T.ChatAs(name, text, feature, kind)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text = L:Scrub(text)
+        if kind == "imp" and L:ChatPopups() then T.Notice(text, name) end
+        if not T.ChatShows(feature, kind) then return end
         CHAT_ROUTER:AddSystemMessage(T.TAG .. "[" .. name .. "]|r " .. text)
     end
 
-    function T.Chat(text)
-        T.ChatAs(CHAT, text)
+    function T.Chat(text, feature, kind)
+        T.ChatAs(CHAT, text, feature, kind)
     end
 
     -- The one-time welcome line. `saved` is the addon's saved table and `field` the flag in it that
-    -- remembers the line was shown. Returns true the one time it prints.
+    -- remembers the line was shown. Returns true the one time it prints. (A minor line.)
     function T.Welcome(saved, field, text)
         if saved[field] then return false end
         saved[field] = true
-        T.Chat(text)
+        T.Chat(text, nil, "minor")
         return true
+    end
+
+    -- Settings for the levels. T.ChatOptions() gives the "Chat messages" box (a header that T.Boxes
+    -- turns into a box); T.ChatLines(feature) gives one feature's "Chat lines" drop-down, for that
+    -- feature's own box. Both save in LibFury_Saved, once per PC.
+    local LEVEL_NAMES = { "All", "Important only", "None" }
+    local LEVEL_IDS = { "all", "imp", "none" }
+
+    function T.ChatOptions()
+        return {
+            { type = "header", name = "Chat messages", tip = "Which chat lines Fury's addons print." },
+            { type = "dropdown", name = "All my addons", choices = LEVEL_NAMES, choicesValues = LEVEL_IDS,
+              getFunc = function() return L:GetChatLevel() end,
+              setFunc = function(v) L:SetChatLevel(nil, nil, v) end,
+              tooltip = "For every Fury addon at once. All: every line. Important only: warnings and things that need you. None: no lines on their own.\n\nAnswers to a command you type or a button you click always show." },
+            { type = "dropdown", name = CHAT, choices = { "Same as all addons", "All", "Important only", "None" },
+              choicesValues = { "same", "all", "imp", "none" },
+              getFunc = function() return L:GetChatLevel(CHAT) or "same" end,
+              setFunc = function(v) L:SetChatLevel(CHAT, nil, v) end,
+              tooltip = "Only " .. MENU_NAME .. ". Same as all addons follows the setting above." },
+            { type = "checkbox", name = "Important notices as pop-ups",
+              getFunc = function() return L:ChatPopups() end,
+              setFunc = function(v) L:SetChatPopups(v) end,
+              tooltip = "For every Fury addon at once. Important notices also show as a small pop-up, even when chat is set to None." },
+            { type = "description", text = "Answers to a command you type or a button you click always show." },
+        }
+    end
+
+    function T.ChatLines(feature, tip)
+        return { type = "dropdown", name = "Chat lines",
+            choices = { "Same as " .. CHAT, "All", "Important only", "None" },
+            choicesValues = { "same", "all", "imp", "none" },
+            getFunc = function() return L:GetChatLevel(CHAT, feature) or "same" end,
+            setFunc = function(v) L:SetChatLevel(CHAT, feature, v) end,
+            tooltip = (tip and (tip .. "\n\n") or "") .. "Same as " .. CHAT .. " follows the Chat messages box." }
     end
 
     -- Slash commands (LIB 40). `long` is the addon's own command ("/furygt"): no other addon
@@ -928,7 +1010,7 @@ function L:New(cfg)
         local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
         fade:SetAlphaValues(1, 0)
         fade:SetDuration(T.ALERT_FADE_MS)
-        alert = { win = win, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
+        alert = { win = win, wash = wash, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
         timeline:SetHandler("OnStop", function()
             -- Stopped by a new alert: that one stays up. Played to the end: gone.
             if alert.keep then alert.keep = false else win:SetHidden(true) end
@@ -937,10 +1019,13 @@ function L:New(cfg)
         return alert
     end
 
-    function T.Alert(text, level, ms, sub)
+    -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
+    -- it (the Tank Tools Qualification test, which is meant to show mid-fight).
+    function T.Alert(text, level, ms, sub, tint)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
         local a = AlertBox()
+        a.wash:SetHidden(IsUnitInCombat("player") and not tint)
         if a.timeline:IsPlaying() then
             a.keep = true
             a.timeline:Stop()
@@ -2409,6 +2494,446 @@ function L:New(cfg)
         return sw
     end
 
+    -- 2026.12.11.03: the Lists part sits above the Command Center's early way out below, so the
+    -- Command Center gets these helpers too (its Inbox uses them).
+    -- Lists (2026.12.11.01): one way to filter, search, sort and select in every Fury list.
+    -- Taken from Fury's Guild Toolset 2026.12.11.08 (Albert: "standardize them across the board").
+    -- Everything here is new: nothing an addon already used was changed.
+    --
+    -- Drop-downs. A filter is a button that reads "Label: value" with an arrow and opens a menu;
+    -- the pick is marked with a ticked box, never by color alone. choices = { { id =, label =,
+    -- text = (optional: the menu line, e.g. with a count) }, ... }, "All" first, then A to Z.
+    --   local drop = T.DropDown(name, parent)
+    --   T.SetDrop(drop, { prefix = "Guild: ", choices = list, value = saved, tip = "...",
+    --                     multi = true, onPick = function(value) saved = value; Refresh() end })
+    -- With multi = true several lines can be ticked: value is then the first choice's id ("All")
+    -- or a set { [id] = true }. T.IsPicked(value, id, allId) answers for both kinds of value, so
+    -- a saved single pick from an older build keeps working.
+    -- T.LayoutBar(bar, left, right) puts filters on the left and actions on the right.
+    -- T.SearchBox(...) is the search box with its X; T.SearchRows and T.SortRows do the work.
+    -- T.Selection() keeps rows picked with Ctrl-click and Shift-click, by key (an @name), and
+    -- T.Paced runs an action on several of them one at a time.
+    ------------------------------------------------------------------------------
+    T.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"
+    T.SORT_DOWN = " |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds:inheritcolor|t"
+    T.SORT_UP = " |t14:14:EsoUI/Art/Miscellaneous/list_sortUp.dds:inheritcolor|t"
+    local PICK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
+    local PICK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
+    T.MULTI_HINT = "Tick as many as you like. The first line clears the others."
+
+    -- A menu line: a ticked box in front of the pick, an empty one in front of the others.
+    function T.Pick(label, chosen)
+        if chosen then return PICK_ON .. "|cA08CFF" .. label .. "|r" end
+        return PICK_OFF .. label
+    end
+
+    -- Is `id` shown under this pick? value = nil or allId (everything), one id, or a set of ids.
+    function T.IsPicked(value, id, allId)
+        if type(value) == "table" then return value[id] == true end
+        return value == nil or value == allId or value == id
+    end
+
+    -- Is anything picked other than "All"?
+    function T.HasPick(value, allId)
+        if type(value) == "table" then return next(value) ~= nil end
+        return value ~= nil and value ~= allId
+    end
+
+    -- The pick after a click on `id` in a menu that takes several ticks. "All" clears the rest,
+    -- and unticking the last one goes back to "All".
+    function T.TogglePick(value, id, allId)
+        if id == allId then return allId end
+        local set = {}
+        if type(value) == "table" then
+            for key in pairs(value) do set[key] = true end
+        elseif value ~= nil and value ~= allId then
+            set[value] = true
+        end
+        if set[id] then set[id] = nil else set[id] = true end
+        if next(set) == nil then return allId end
+        return set
+    end
+
+    -- Drops picks that are no longer offered (a guild you left). Nothing left means "All".
+    function T.CleanPick(choices, value, allId)
+        if type(value) ~= "table" then
+            for _, c in ipairs(choices) do if c.id == value then return value end end
+            return allId
+        end
+        local set = {}
+        for _, c in ipairs(choices) do
+            if c.id ~= allId and value[c.id] then set[c.id] = true end
+        end
+        if next(set) == nil then return allId end
+        return set
+    end
+
+    -- A to Z by label, with the choice whose id is allId kept first.
+    function T.SortChoices(choices, allId)
+        table.sort(choices, function(a, b)
+            if (a.id == allId) ~= (b.id == allId) then return a.id == allId end
+            return zo_strlower(a.label) < zo_strlower(b.label)
+        end)
+        return choices
+    end
+
+    -- What the button says after its label: the pick, "A, B" for two, "3 picked" for more.
+    function T.PickText(choices, value, allId)
+        local names, first = {}, nil
+        for _, c in ipairs(choices) do
+            if c.id == allId then first = c.label end
+            if type(value) == "table" then
+                if value[c.id] and c.id ~= allId then names[#names + 1] = c.label end
+            elseif c.id == value and c.id ~= allId then
+                names[#names + 1] = c.label
+            end
+        end
+        if #names == 0 then return first or (choices[1] and choices[1].label) or "" end
+        if #names <= 2 then return table.concat(names, ", ") end
+        return string.format("%d picked", #names)
+    end
+
+    -- Opens the menu under `anchor`. opts.allId: the "All" choice (default: the first one).
+    -- onPick(value) gets the id, or for opts.multi the new pick.
+    -- 2026.12.11.03: with opts.multi every line is one of the game's own menu check boxes, and
+    -- those do not close the menu: tick as many as you like, click anywhere else to close it.
+    -- (Before, the menu closed after each tick and was meant to come back by itself; it did not.)
+    function T.ShowChoices(anchor, choices, value, onPick, opts)
+        opts = opts or {}
+        local allId = opts.allId
+        if allId == nil and choices[1] then allId = choices[1].id end
+        ClearMenu()
+        if not opts.multi then
+            for _, c in ipairs(choices) do
+                local chosen
+                if c.id == allId then
+                    chosen = not T.HasPick(value, allId)
+                elseif type(value) == "table" then
+                    chosen = value[c.id] == true
+                else
+                    chosen = value == c.id
+                end
+                AddMenuItem(T.Pick(c.text or c.label, chosen), function() onPick(c.id) end)
+            end
+            ShowMenu(anchor)
+            return
+        end
+        local boxes = {}          -- choice id -> its check box in the open menu
+        local setting = true      -- true while this code sets boxes itself (not a click)
+        local function Ticked(id)
+            if id == allId then return not T.HasPick(value, allId) end
+            if type(value) == "table" then return value[id] == true end
+            return value == id
+        end
+        local function Sync()
+            setting = true
+            for id, box in pairs(boxes) do ZO_CheckButton_SetCheckState(box, Ticked(id)) end
+            setting = false
+        end
+        for _, c in ipairs(choices) do
+            local index = AddMenuItem(c.text or c.label, function()
+                if setting then return end
+                if c.id == allId then
+                    value = allId
+                else
+                    value = T.TogglePick(value, c.id, allId)
+                end
+                Sync()
+                onPick(value)
+            end, MENU_ADD_OPTION_CHECKBOX)
+            local entry = ZO_Menu.items[index]
+            if entry and entry.checkbox then boxes[c.id] = entry.checkbox end
+        end
+        Sync()
+        ShowMenu(anchor)
+    end
+
+    -- A button as wide as its text (plus room each side), never narrower than `min`.
+    function T.FitButton(button, min)
+        -- 2026.12.11.02: the text is measured on its own (GetStringWidth), not as it is drawn now.
+        -- A button narrower than its text draws the text cut off, and GetTextWidth then answers
+        -- with the cut width ("Copy for Dis").
+        local label = button:GetLabelControl()
+        local width = 0
+        if label then
+            local icons = 0
+            local text = tostring(label:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+            text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
+            width = math.max(label:GetStringWidth(text) + icons, label:GetTextWidth()) + 28
+        end
+        width = math.ceil(math.max(min or 80, width))
+        button:SetWidth(width)
+        return width
+    end
+
+    -- A drop-down button. Fill it (again, on every redraw) with T.SetDrop.
+    function T.DropDown(name, parent)
+        local button = T.Button(name, parent, "", function(self)
+            local d = self.furyDrop
+            if d and d.choices and #d.choices > 0 then
+                HideTip()
+                T.ShowChoices(self, d.choices, d.value, d.onPick, d)
+            end
+        end)
+        T.Tip(button, function()
+            local d = button.furyDrop
+            if not d then return nil end
+            if d.multi then return (d.tip and (d.tip .. "\n") or "") .. T.MULTI_HINT end
+            return d.tip
+        end)
+        return button
+    end
+
+    -- d = { prefix =, choices =, value =, onPick =, tip =, multi =, allId =, min = }
+    function T.SetDrop(button, d)
+        if d.allId == nil and d.choices[1] then d.allId = d.choices[1].id end
+        d.value = T.CleanPick(d.choices, d.value, d.allId)
+        button.furyDrop = d
+        button:SetText((d.prefix or "") .. T.PickText(d.choices, d.value, d.allId) .. T.ARROW)
+        T.FitButton(button, d.min)
+        return button
+    end
+
+    -- Filters from the left edge of `bar`, actions up to its right edge (the last one, Export /
+    -- copy by the standard, at the far right). Hidden controls are skipped.
+    function T.LayoutBar(bar, left, right, gap)
+        gap = gap or 6
+        local previous
+        for _, control in ipairs(left or {}) do
+            if not control:IsControlHidden() then
+                control:ClearAnchors()
+                if previous then
+                    control:SetAnchor(LEFT, previous, RIGHT, gap, 0)
+                else
+                    control:SetAnchor(LEFT, bar, LEFT, 0, 0)
+                end
+                previous = control
+            end
+        end
+        previous = nil
+        for i = #(right or {}), 1, -1 do
+            local control = right[i]
+            if not control:IsControlHidden() then
+                control:ClearAnchors()
+                if previous then
+                    control:SetAnchor(RIGHT, previous, LEFT, -gap, 0)
+                else
+                    control:SetAnchor(RIGHT, bar, RIGHT, 0, 0)
+                end
+                previous = control
+            end
+        end
+    end
+
+    -- The search box: a dark field with a violet edge, a grey hint and an X that empties it.
+    -- onChange(text) is called once you pause typing (at once when the box is emptied).
+    -- Returns the box; box.edit is the text field, box:GetSearch() the text in lower case.
+    T.SEARCH_DELAY_MS = 250
+    function T.SearchBox(name, parent, width, hintText, onChange, tip)
+        local back = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_EditBackdrop")
+        back:SetDimensions(width or 250, 30)
+        local edit = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Edit", back, "ZO_DefaultEditForBackdrop")
+        T.SkinEdit(back, edit, T.VIOLET)
+        edit:ClearAnchors()
+        edit:SetAnchor(TOPLEFT, back, TOPLEFT, 8, 5)
+        edit:SetAnchor(BOTTOMRIGHT, back, BOTTOMRIGHT, -30, -4)
+        edit:SetMaxInputChars(60)
+        local hint = WINDOW_MANAGER:CreateControl(name .. "Hint", back, CT_LABEL)
+        hint:SetFont(T.FONT_BODY)
+        Paint(hint, T.MUTED)
+        hint:SetText(hintText or "Search")
+        hint:SetAnchor(LEFT, back, LEFT, 10, 0)
+        hint:SetDrawLayer(DL_CONTROLS)
+        hint:SetDrawLevel(10)
+        local clear = WINDOW_MANAGER:CreateControl(name .. "Clear", back, CT_BUTTON)
+        clear:SetDimensions(22, 22)
+        clear:SetAnchor(RIGHT, back, RIGHT, -5, 0)
+        clear:SetNormalTexture("/esoui/art/buttons/decline_up.dds")
+        clear:SetPressedTexture("/esoui/art/buttons/decline_down.dds")
+        clear:SetMouseOverTexture("/esoui/art/buttons/decline_over.dds")
+        clear:SetDrawLayer(DL_CONTROLS)
+        clear:SetDrawLevel(11)
+        clear:SetAlpha(0.5)
+        clear:SetHandler("OnClicked", function()
+            edit:SetText("")
+            edit:LoseFocus()
+            HideTip()
+        end)
+        T.Tip(clear, "Clear the search")
+        local timer = name .. "Wait"
+        back.furyText = ""
+        edit:SetHandler("OnTextChanged", function(self)
+            local text = self:GetText() or ""
+            hint:SetHidden(text ~= "")
+            clear:SetAlpha(text == "" and 0.5 or 1)
+            if text == back.furyText then return end
+            back.furyText = text
+            EVENT_MANAGER:UnregisterForUpdate(timer)
+            if text == "" then
+                onChange(text)
+                return
+            end
+            EVENT_MANAGER:RegisterForUpdate(timer, T.SEARCH_DELAY_MS, function()
+                EVENT_MANAGER:UnregisterForUpdate(timer)
+                onChange(text)
+            end)
+        end)
+        edit:SetHandler("OnEscape", function(self)
+            if self:GetText() ~= "" then self:SetText("") else self:LoseFocus() end
+        end)
+        if tip then T.Tip(back, tip) end
+        back.edit = edit
+        function back:GetSearch() return zo_strlower(zo_strtrim(self.furyText or "")) end
+        return back
+    end
+
+    -- Text without color codes, icons and links (links become their plain names).
+    function T.PlainText(text)
+        text = tostring(text or "")
+        text = text:gsub("|H[^|]*|h(.-)|h", "%1")
+        text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", "")
+        text = text:gsub("[\r\n\t]+", " ")
+        return zo_strtrim(text)
+    end
+
+    -- Keeps the rows that hold what was typed. getText(row) gives a row's words; without it a
+    -- row's text and cells are read.
+    function T.SearchRows(rows, text, getText)
+        local search = zo_strlower(zo_strtrim(text or ""))
+        if search == "" then return rows end
+        local kept = {}
+        for _, row in ipairs(rows) do
+            local words
+            if getText then
+                words = getText(row)
+            elseif row.cells or row.text then
+                local parts = { tostring(row.text or "") }
+                for _, cell in pairs(row.cells or {}) do parts[#parts + 1] = tostring(cell) end
+                words = table.concat(parts, " ")
+            end
+            if words and zo_strlower(T.PlainText(words)):find(search, 1, true) then kept[#kept + 1] = row end
+        end
+        return kept
+    end
+
+    -- How a cell sorts, from what it says: numbers as numbers (1,000g, #12, 6.1%, 2k), dates as
+    -- dates, the rest as text. Returns kind (0 number, 1 text, 2 empty) and the value.
+    function T.SortKey(text)
+        if type(text) == "number" then return 0, text end
+        text = T.PlainText(text)
+        if text == "" then return 2, "" end
+        if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
+        local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+        if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
+        return 1, zo_strlower(text)
+    end
+
+    -- A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last
+    -- either way, and rows that tie keep their order.
+    function T.SortRows(rows, getValue, descending)
+        local keyed = {}
+        for i, row in ipairs(rows) do
+            local kind, key = T.SortKey(getValue(row))
+            keyed[i] = { row = row, kind = kind, key = key, at = i }
+        end
+        table.sort(keyed, function(a, b)
+            if (a.kind == 2) ~= (b.kind == 2) then return b.kind == 2 end
+            if a.kind ~= b.kind then
+                if descending then return a.kind > b.kind end
+                return a.kind < b.kind
+            end
+            if a.key == b.key then return a.at < b.at end
+            if descending then return a.key > b.key end
+            return a.key < b.key
+        end)
+        local sorted = {}
+        for i, entry in ipairs(keyed) do sorted[i] = entry.row end
+        return sorted
+    end
+
+    -- A column heading's text: the arrow shows which column the list is sorted by, and which way.
+    function T.HeadText(title, sorted, descending)
+        if not sorted then return title end
+        return title .. (descending and T.SORT_DOWN or T.SORT_UP)
+    end
+
+    -- Rows picked with the mouse. Ctrl-click adds or removes one row; Shift-click takes every
+    -- row from the last one clicked to this one. Rows are kept by key (an @name), so the
+    -- selection stays while the list is scrolled, sorted or searched.
+    --   local sel = T.Selection()
+    --   if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
+    T.SELECT_ON = PICK_ON
+    T.SELECT_HINT = "Ctrl-click picks several rows, Shift-click a whole range."
+    function T.Selection()
+        local sel = { keys = {}, last = nil }
+        function sel:Has(key) return self.keys[key] == true end
+        function sel:Count()
+            local n = 0
+            for _ in pairs(self.keys) do n = n + 1 end
+            return n
+        end
+        function sel:List()
+            local list = {}
+            for key in pairs(self.keys) do list[#list + 1] = key end
+            table.sort(list, function(a, b) return zo_strlower(tostring(a)) < zo_strlower(tostring(b)) end)
+            return list
+        end
+        function sel:Clear()
+            self.keys, self.last = {}, nil
+        end
+        function sel:Toggle(key)
+            if self.keys[key] then self.keys[key] = nil else self.keys[key] = true end
+            self.last = key
+        end
+        -- Keeps only the keys in `valid` ({ [key] = true }): people who left the list drop out.
+        function sel:Keep(valid)
+            for key in pairs(self.keys) do
+                if not valid[key] then self.keys[key] = nil end
+            end
+        end
+        function sel:Click(key, ordered)
+            if IsShiftKeyDown() and self.last and ordered then
+                local from, to
+                for i, other in ipairs(ordered) do
+                    if other == self.last then from = i end
+                    if other == key then to = i end
+                end
+                if from and to then
+                    if from > to then from, to = to, from end
+                    for i = from, to do self.keys[ordered[i]] = true end
+                    self.last = key
+                    return true
+                end
+            end
+            if IsShiftKeyDown() or IsControlKeyDown() then
+                self:Toggle(key)
+                return true
+            end
+            return false
+        end
+        return sel
+    end
+
+    -- Runs each(item, index, count) on every item, one at a time, delayMs apart (default 1.5 s),
+    -- so the game's limits on roster actions are respected. onDone(count) is called at the end.
+    -- Returns the job: job.stopped = true stops it before the next item.
+    function T.Paced(items, each, delayMs, onDone)
+        local job = { stopped = false, at = 0 }
+        local count = #items
+        local function Step()
+            if job.stopped then return end
+            job.at = job.at + 1
+            if job.at > count then
+                if onDone then onDone(count) end
+                return
+            end
+            each(items[job.at], job.at, count)
+            zo_callLater(Step, delayMs or 1500)
+        end
+        Step()
+        return job
+    end
+
     if cfg.isMenu then
         -- Fury's Command Center is that menu itself, so it lists itself nowhere and draws no
         -- title-bar icons or "isn't installed" panel of its own.
@@ -2564,6 +3089,7 @@ function L:New(cfg)
         ZO_PostHookHandler(win, "OnMoveStop", function() PlacePanel(win, panel) end)
     end
 
+    ------------------------------------------------------------------------------
     return T
 end
 
@@ -2780,6 +3306,56 @@ function L:SetStealth(on)
     else
         Say("Stealth mode is off. Everything shows again.")
     end
+end
+
+-- 2026.12.11.04: Chat messages levels, saved once per PC in LibFury_Saved.chat:
+--   all = "all" | "imp" | "none" (nil = "all"), pop = true | nil,
+--   addon[chatName] = level (nil = same as all), feature[chatName][id] = level (nil = same as addon).
+local function ChatSaved()
+    if not L.sv then return nil end
+    L.sv.chat = L.sv.chat or {}
+    return L.sv.chat
+end
+
+-- What the player picked at one level, nil for "Same as". No addon name = all addons ("all" if unset).
+function L:GetChatLevel(chatName, feature)
+    local c = L.sv and L.sv.chat
+    if not chatName then return (c and c.all) or "all" end
+    if not c then return nil end
+    if feature then return c.feature and c.feature[chatName] and c.feature[chatName][feature] end
+    return c.addon and c.addon[chatName]
+end
+
+function L:SetChatLevel(chatName, feature, level)
+    local c = ChatSaved()
+    if not c then return end
+    if level == "same" then level = nil end
+    if not chatName then
+        if level == "all" then level = nil end
+        c.all = level
+    elseif feature then
+        c.feature = c.feature or {}
+        c.feature[chatName] = c.feature[chatName] or {}
+        c.feature[chatName][feature] = level
+    else
+        c.addon = c.addon or {}
+        c.addon[chatName] = level
+    end
+end
+
+-- The level that counts for a line: the feature's, else the addon's, else all addons'.
+function L:ChatLevel(chatName, feature)
+    return (feature and L:GetChatLevel(chatName, feature)) or L:GetChatLevel(chatName) or L:GetChatLevel()
+end
+
+function L:ChatPopups()
+    return (L.sv and L.sv.chat and L.sv.chat.pop) == true
+end
+
+function L:SetChatPopups(on)
+    local c = ChatSaved()
+    if not c then return end
+    if on then c.pop = true else c.pop = nil end
 end
 
 function L:ToggleStealth()

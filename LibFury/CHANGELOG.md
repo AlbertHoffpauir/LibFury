@@ -1,5 +1,25 @@
 # LibFury changelog
 
+## 2026.12.11.05
+- **Important notices as pop-ups wait out a fight:** in combat the pop-up is held and shows when the fight ends. Several in one fight show as the newest, with "and N more" under it. The chat line still goes out at once.
+- **No screen tint in combat:** any Fury pop-up that shows mid-fight leaves the violet screen tint off, so the fight stays clear. Out of combat it looks as before. (T.Alert has a new 5th argument, tint, to keep it.)
+
+## 2026.12.11.04
+- **Chat messages levels for every Fury addon:** each line an addon prints can now say what it is: important (a warning, something that needs you) or minor (a receipt of something done on its own). The player picks All, Important only or None for all Fury addons, for one addon, or for one feature, each "Same as" the level above it. Lines without a kind (answers to a command or a click) always show. Saved once per PC.
+- **Important notices as pop-ups** (starts off): an important line also shows as the small Fury pop-up, even when chat is set to None.
+- For addon authors: T.Chat(text, feature, kind), T.ChatAs(name, text, feature, kind), T.ChatShows, T.ChatLevel, T.ChatOptions() (the settings box) and T.ChatLines(feature, tip) (one feature's drop-down). Only added: nothing an addon used before changed.
+
+## 2026.12.11.03
+- **Drop-downs that take several ticks stay open.** Each line is now one of the game's own menu check boxes: tick as many as you like, then click anywhere else to close the menu. Before, the menu closed after every tick.
+- **Fixed: Fury's Command Center gave a UI error on its Inbox tab** ("View.lua:382: function expected instead of nil"). The new list helpers were not handed to the Command Center. They are now.
+
+## 2026.12.11.02
+- **Fixed: buttons sized to their text could come out too narrow**, with the text cut off ("Copy for Dis"). The text is now measured on its own, not as it is drawn at that moment.
+
+## 2026.12.11.01
+- **New: one way to build lists:** drop-downs with a ticked pick (one tick or several), filters on the left and actions on the right, a search box, column sorting with arrows, rows picked with Ctrl-click and Shift-click, and actions on several rows run one at a time. Fury's addons use these from their 2026.12.11 builds on. Added only: nothing an addon already used was changed or removed.
+- **Tidy:** the library's own version number matches the addon version again (it had stayed at 2026.12.08.04).
+
 ## 2026.12.09.01
 - **Fixed: Fury's Command Center's Addons tab gave a UI error, and listed installed Fury addons under "More from Fury".** The 2026.12.08 builds dropped a field from the More from Fury list that the Command Center reads to tell which Fury addons you have. It is back.
 
