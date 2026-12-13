@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121105  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121208  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -319,13 +319,31 @@ function L:New(cfg)
 
     local confirm   -- the window, made the first time it is needed
 
+    -- 2026.12.12.08 (Albert: a pop-up that came up by itself at login had no mouse pointer, and the
+    -- pointer key did nothing because the pop-up holds the keyboard for Enter and Esc): while a
+    -- pop-up is open, the pointer is put back whenever something else turned it off.
+    local CONFIRM_CURSOR = ADDON_NAME .. "ConfirmCursor"
+    local function ConfirmCursorOn()
+        if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
+    end
+    local function ConfirmKeepCursor(on)
+        EVENT_MANAGER:UnregisterForUpdate(CONFIRM_CURSOR)
+        if not on then return end
+        ConfirmCursorOn()
+        EVENT_MANAGER:RegisterForUpdate(CONFIRM_CURSOR, 250, ConfirmCursorOn)
+    end
+
     local function ConfirmAnswer(isYes)
         local job = confirm.job
         confirm.job = nil
+        ConfirmKeepCursor(false)
         confirm.win:SetHidden(true)
         T.HideTip()
         if not job then return end
         if isYes then job.onYes() elseif job.onNo then job.onNo() end
+        -- 2026.12.12.02 (Albert: the cursor stayed up after a pop-up): T.Confirm turns the cursor on
+        -- itself, so it puts it away again, unless a window or a menu screen is open.
+        T.BackToGame()
     end
 
     local function ConfirmWindow()
@@ -397,6 +415,11 @@ function L:New(cfg)
         T.Confirm(w.title, w.text, w.yes, w.onYes, w.onNo, w.kind)
     end
 
+    -- True while a Fury pop-up waits for an answer (2026.12.12.08). Only added.
+    function T.ConfirmOpen()
+        return confirm ~= nil and confirm.job ~= nil
+    end
+
     function T.Confirm(title, text, yes, onYes, onNo, kind)
         yes = yes or GetString(SI_DIALOG_CONFIRM)
         if IsUnitInCombat("player") and not IsGameCameraUIModeActive() then
@@ -420,8 +443,8 @@ function L:New(cfg)
         c.yes:SetText(yes)
         T.SkinButton(c.yes, kind == "danger" and "danger" or "main")
         c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
-        if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
         c.win:SetHidden(false)
+        ConfirmKeepCursor(true)
         c.keys:TakeFocus()
     end
 
@@ -2934,6 +2957,52 @@ function L:New(cfg)
         return job
     end
 
+    -- 2026.12.12.05: these helpers sit above the Command Center's early return below, so the
+    -- Command Center gets them too (they were after it: CC's T had no BackToGame or AddMover).
+    ------------------------------------------------------------------------------
+    -- Back to the game (2026.12.12.01). After a pick in a menu on the HUD, or once a chat box an
+    -- addon filled is sent or dropped, the cursor goes away and you play on, as when you close a
+    -- window. It uses the game's own check: nothing happens while a window, a menu screen or the
+    -- chat box is open, so a pick made in a window keeps the cursor. Without this the game often
+    -- left the cursor up, because it only puts it away when the mouse is over no window at all.
+    ------------------------------------------------------------------------------
+    function T.BackToGame()
+        zo_callLater(function()
+            if T.ConfirmOpen and T.ConfirmOpen() then return end   -- 2026.12.12.08: a pop-up keeps it
+            if SCENE_MANAGER:IsShowing("hudui") and not SCENE_MANAGER:GetNextScene() then
+                SCENE_MANAGER:ConsiderExitingUIMode(true)
+            end
+        end, 100)
+    end
+
+    -- StartChatInput, then back to the game once the box closes (Enter sends it, Esc drops it).
+    local CHAT_WATCH = ADDON_NAME .. "BackToGame"
+    function T.ChatThenGame(text, channel, target)
+        StartChatInput(text, channel, target)
+        EVENT_MANAGER:UnregisterForUpdate(CHAT_WATCH)
+        if not CHAT_SYSTEM:IsTextEntryOpen() then return end
+        EVENT_MANAGER:RegisterForUpdate(CHAT_WATCH, 200, function()
+            if CHAT_SYSTEM:IsTextEntryOpen() then return end
+            EVENT_MANAGER:UnregisterForUpdate(CHAT_WATCH)
+            T.BackToGame()
+        end)
+    end
+
+    ------------------------------------------------------------------------------
+    -- Move my windows (2026.12.12.03): one screen for every Fury window on the game screen, shared
+    -- by all Fury addons. See LibFury:AddMover below.
+    --   T.AddMover(set)     once while the addon loads; set(on) unlocks (true) or locks (false)
+    --                       every window this addon has on the game screen
+    --   T.StartMoving(back) the "Move my windows" button; back() runs after Done or Esc
+    --   T.IsMoving()        true while that screen is up
+    ------------------------------------------------------------------------------
+    function T.AddMover(set) L:AddMover(ADDON_NAME, set) end
+    function T.StartMoving(back) L:StartMoving(T, back) end
+    function T.IsMoving() return L:IsMoving() end
+    function T.StopMoving() L:StopMoving() end   -- 2026.12.12.06
+    -- 2026.12.12.04: a button of this addon's own on the move banner; onClick(button)
+    function T.AddMoveButton(text, onClick, tip, width) L:AddMoveButton(ADDON_NAME .. text, text, onClick, tip, width) end
+
     if cfg.isMenu then
         -- Fury's Command Center is that menu itself, so it lists itself nowhere and draws no
         -- title-bar icons or "isn't installed" panel of its own.
@@ -3091,6 +3160,158 @@ function L:New(cfg)
 
     ------------------------------------------------------------------------------
     return T
+end
+
+--------------------------------------------------------------------------------
+-- Move my windows (2026.12.12.03)
+--
+-- One screen to place every Fury window on the game screen against each other, whichever addon
+-- it belongs to. Each addon hands over its windows once while it loads (T.AddMover). Any addon's
+-- "Move my windows" button (T.StartMoving) closes the menus, puts up the game screen with the
+-- cursor (the game's own "hudui"), unlocks the windows of every addon and shows a banner with
+-- Done. Done, Esc or the cursor key lock them all where they are, then back() runs, so the
+-- settings you came from open again. Opening another menu instead (inventory, map...) only locks
+-- them. 2026.12.12.04: an addon can add its own button to the banner (LibFury:AddMoveButton).
+--------------------------------------------------------------------------------
+L.movers = {}     -- { id, set } per addon, in load order
+L.moveButtons = {} -- { id, text, onClick, tip, width } per added banner button, in load order
+
+local MOVE = "LibFuryMoveMode"
+local moving = false
+local moveBack            -- what runs after Done or Esc (reopens the settings you came from)
+local moveBackNow = false -- true when the screen closed by Done, Esc or the cursor key
+local moveBanner, moveFragment
+local moveWatching = false
+
+function L:AddMover(id, set)
+    for i = 1, #L.movers do
+        if L.movers[i].id == id then
+            L.movers[i].set = set
+            return
+        end
+    end
+    L.movers[#L.movers + 1] = { id = id, set = set }
+end
+
+-- onClick(button) runs on a click; it may change the button's text with button:SetText(...).
+-- Add buttons while the addon loads: the banner is built the first time the screen opens.
+function L:AddMoveButton(id, text, onClick, tip, width)
+    for i = 1, #L.moveButtons do
+        if L.moveButtons[i].id == id then return end
+    end
+    L.moveButtons[#L.moveButtons + 1] = { id = id, text = text, onClick = onClick, tip = tip, width = width or 160 }
+end
+
+local function SetMovers(on)
+    for i = 1, #L.movers do L.movers[i].set(on) end
+end
+
+local function MakeMoveBanner(T)
+    if moveBanner then return end
+    moveBanner = WINDOW_MANAGER:CreateTopLevelWindow(MOVE)
+    moveBanner:SetDimensions(560, 44)
+    moveBanner:SetAnchor(TOP, GuiRoot, TOP, 0, 60)
+    moveBanner:SetMouseEnabled(true)
+    moveBanner:SetHidden(true)
+    -- 2026.12.12.06: above every box on the screen (the game windows' boxes covered Done)
+    moveBanner:SetDrawTier(DT_HIGH)
+    moveBanner:SetDrawLevel(100)
+    local hud = T.Hud(MOVE, moveBanner)
+    hud.Set(true, false)
+    local label = WINDOW_MANAGER:CreateControl(MOVE .. "Text", moveBanner, CT_LABEL)
+    label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    T.Paint(label, T.TEXT)
+    label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
+    label:SetText("Moving windows: drag any of them. Esc when done.")
+    local done = T.Button(MOVE .. "Done", moveBanner, "Done",
+        -- leaving cursor mode is what Esc does too; on the game screen with the cursor, "hudui"
+        -- is the base scene, so ShowBaseScene would do nothing
+        function() L:StopMoving() end,
+        "Locks every window where it is and takes you back to where you were.", "main")
+    done:SetDimensions(90, 28)
+    done:SetAnchor(RIGHT, moveBanner, RIGHT, -10, 0)
+    -- 2026.12.12.04: the buttons addons added (LibFury:AddMoveButton), right to left before Done
+    local width = zo_ceil(label:GetTextWidth()) + 14 + 24 + 90 + 10
+    local last = done
+    for i = #L.moveButtons, 1, -1 do
+        local def = L.moveButtons[i]
+        local button
+        button = T.Button(MOVE .. "Extra" .. i, moveBanner, def.text, function() def.onClick(button) end, def.tip)
+        button:SetDimensions(def.width, 28)
+        button:SetAnchor(RIGHT, last, LEFT, -8, 0)
+        last = button
+        width = width + def.width + 8
+    end
+    moveBanner:SetWidth(width)
+    moveFragment = ZO_SimpleSceneFragment:New(moveBanner)
+end
+
+local function StopMoving()
+    if not moving then return end
+    moving = false
+    HUD_UI_SCENE:RemoveFragment(moveFragment)
+    moveBanner:SetHidden(true)
+    SetMovers(false)
+    local back = moveBackNow and moveBack
+    moveBack, moveBackNow = nil, false
+    if back then zo_callLater(back, 100) end
+end
+
+local function WatchMoving()
+    if moveWatching then return end
+    moveWatching = true
+    HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
+        if not moving then return end
+        if newState == SCENE_HIDING then
+            -- Done, Esc and the cursor key all go back to the plain game screen ("hud").
+            -- 2026.12.12.07: ends right here (it waited for SCENE_HIDDEN)
+            moveBackNow = SCENE_MANAGER:IsShowingNext("hud")
+            StopMoving()
+        elseif newState == SCENE_HIDDEN then
+            StopMoving()
+        end
+    end)
+end
+
+function L:StartMoving(T, back)
+    if moving then return end
+    MakeMoveBanner(T)
+    WatchMoving()
+    moving, moveBack, moveBackNow = true, back, false
+    SetMovers(true)
+    HUD_UI_SCENE:AddFragment(moveFragment)
+    SCENE_MANAGER:Show("hudui")
+    -- 2026.12.12.08 (Albert): from some menus the game landed on the game screen WITHOUT the
+    -- cursor, so nothing showed until you pressed the cursor key. Turn the cursor on ourselves,
+    -- once now and once more after the menu has closed.
+    SCENE_MANAGER:SetInUIMode(true)
+    zo_callLater(function()
+        if moving and not SCENE_MANAGER:IsInUIMode() then
+            SCENE_MANAGER:SetInUIMode(true)
+            SCENE_MANAGER:Show("hudui")
+        end
+    end, 300)
+end
+
+function L:IsMoving()
+    return moving
+end
+
+-- 2026.12.12.06: Done (and an addon's own "move" command a second time) ends the screen itself:
+-- everything locks and back() runs at once, then the cursor goes away. Before, Done only asked
+-- the game to leave cursor mode and waited for the screen to close, which could leave you stuck.
+function L:StopMoving()
+    if not moving then return end
+    local back = moveBack
+    moveBackNow = false
+    moveBack = nil
+    StopMoving()
+    if back then
+        zo_callLater(back, 100)
+    else
+        SCENE_MANAGER:SetInUIMode(false)
+        if SCENE_MANAGER:IsShowing("hudui") then SCENE_MANAGER:Show("hud") end
+    end
 end
 
 --------------------------------------------------------------------------------

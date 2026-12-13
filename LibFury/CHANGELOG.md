@@ -1,5 +1,34 @@
 # LibFury changelog
 
+## 2026.12.12.08
+- **Fixed: Move my windows could open without the mouse cursor**, so nothing showed until you pressed the cursor key. It now always opens with the cursor on.
+- **Fixed: a Fury pop-up that opened by itself (like at login) had no mouse pointer**, and the pointer key did nothing. The pointer now stays on while a pop-up waits for your answer. For addon authors: T.ConfirmOpen() (only added).
+
+## 2026.12.12.07
+- **Move my windows ends as soon as you press Esc** (it waited for the screen to finish closing), so every window locks at once.
+
+## 2026.12.12.06
+- **Fixed: Done on Move my windows did nothing**, so you stayed on the move screen. The game windows' boxes covered the banner; the banner now sits above everything, and Done ends the screen itself (locks everything and takes you back) instead of waiting on the game.
+- For addon authors: T.StopMoving() (and LibFury:StopMoving). Only added.
+
+## 2026.12.12.05
+- **Fixed: Fury's Command Center gave a UI error at login** ("Strip.lua:957: function expected instead of nil"). The new move and back-to-the-game helpers were not handed to the Command Center. They are now (this also fixes the Command Center's strip menus not going back to the game).
+
+## 2026.12.12.04
+- **Move my windows:** an addon can put its own button on the move banner (Quality of Life uses it for its Game windows switch). The Game windows button that opened the game's Edit HUD is gone: Quality of Life now shows the game's windows on the same screen.
+- For addon authors: T.AddMoveButton(text, onClick, tip, width) (and LibFury:AddMoveButton). Only added: nothing an addon used before changed.
+
+## 2026.12.12.03
+- **Move my windows, for every Fury addon at once:** one screen that unlocks every Fury window on the game screen, from any addon, so you can place them all against each other. Done or Esc locks them and takes you back to the settings you came from. A Game windows button on its banner opens the game's own Edit HUD for the game's windows.
+- For addon authors: T.AddMover(set), T.StartMoving(back), T.IsMoving() (and LibFury:AddMover, :StartMoving, :IsMoving). Only added: nothing an addon used before changed.
+
+## 2026.12.12.02
+- **Back to the game after a Fury pop-up:** Yes/No pop-ups (like Quality of Life's "Start the combat log?") turned the cursor on and left it up. After you answer, the cursor goes away and you play on, unless a window is open.
+
+## 2026.12.12.01
+- **Back to the game after a pick:** a pick in a menu on the screen, or a line an addon puts in your chat box, no longer leaves the mouse cursor up once you are done. After the pick, or once you press Enter or Esc in the chat box, the cursor goes away and you play on. A pick made in a window keeps the cursor, as before.
+- For addon authors: T.BackToGame() and T.ChatThenGame(text, channel, target). Only added: nothing an addon used before changed.
+
 ## 2026.12.11.05
 - **Important notices as pop-ups wait out a fight:** in combat the pop-up is held and shows when the fight ends. Several in one fight show as the newest, with "and N more" under it. The chat line still goes out at once.
 - **No screen tint in combat:** any Fury pop-up that shows mid-fight leaves the violet screen tint off, so the fight stays clear. Out of combat it looks as before. (T.Alert has a new 5th argument, tint, to keep it.)
