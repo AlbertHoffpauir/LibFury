@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.13.02
+- **Smaller download:** the worn window texture is now a compressed texture (256 KB instead of 1 MB; it looks the same). Nothing else changes.
+
+## 2026.12.13.01
+- **Settings windows open faster, and stay fast as features are added.** The menu rows you see first are made in the click that opens the window; the rest are made a few at a time over the next frames, out of sight below. Before, every row was made at once (about 260 controls for Quality of Life). Nothing looks or works differently.
+
 ## 2026.12.12.08
 - **Fixed: Move my windows could open without the mouse cursor**, so nothing showed until you pressed the cursor key. It now always opens with the cursor on.
 - **Fixed: a Fury pop-up that opened by itself (like at login) had no mouse pointer**, and the pointer key did nothing. The pointer now stays on while a pop-up waits for your answer. For addon authors: T.ConfirmOpen() (only added).

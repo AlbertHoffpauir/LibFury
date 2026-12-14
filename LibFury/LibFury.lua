@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121208  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121302  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2447,7 +2447,28 @@ function L:New(cfg)
             menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD)
             menu:SetWidth(SW_MENU)
             menuChild = menu:GetNamedChild("ScrollChild")
-            for index, entry in ipairs(sw.entries) do sw.rows[index] = MenuRow(entry, index) end
+            -- 2026.12.13.01 (Albert: a settings window must not get slower to open as features are
+            -- added): the menu rows you see first are made at once, the rest (below the fold) a few
+            -- per frame. Before, every row was made in the click that opened the window.
+            local MENU_FIRST, MENU_STEP = 16, 8
+            local made = 0
+            local function MakeRows(upTo)
+                while made < upTo and made < #sw.entries do
+                    made = made + 1
+                    local row = MenuRow(sw.entries[made], made)
+                    sw.rows[made] = row
+                    row.Refresh()
+                end
+            end
+            MakeRows(MENU_FIRST)
+            if made < #sw.entries then
+                local job = name .. "MenuRows"
+                EVENT_MANAGER:RegisterForUpdate(job, 0, function()
+                    MakeRows(made + MENU_STEP)
+                    if made >= #sw.entries then EVENT_MANAGER:UnregisterForUpdate(job) end
+                    Filter()
+                end)
+            end
             sw.empty = Label(menuChild, T.FONT_BODY, T.MUTED, SW_MENU - 20)
             sw.empty:SetText("Nothing found. Esc clears the search.")
             sw.empty:SetAnchor(TOPLEFT, menuChild, TOPLEFT, 12, 6)
