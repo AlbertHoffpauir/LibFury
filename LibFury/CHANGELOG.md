@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.14.03
+- **Move my windows opens with the cursor.** Opened from the settings, the game counted leaving the menu as going back to the game and turned the cursor off, so the screen came up without the banner, the game's boxes or a pointer. The cursor now stays on until you press Done, Esc or the cursor key.
+
+## 2026.12.14.02
+- **Move my windows: one Esc ends it.** While the move screen is up, Esc and the cursor keys are handled by LibFury first: one press locks every window of every Fury addon and the game's boxes, and goes back to where you came from, the same as Done. Esc still closes an open pop-up first.
+
 ## 2026.12.13.07
 - **New short name:** /fstealth turns Stealth mode on or off. It is only set when no other addon already uses it. /furystealth still works.
 

@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121307  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121403  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -3272,9 +3272,32 @@ local function MakeMoveBanner(T)
     moveFragment = ZO_SimpleSceneFragment:New(moveBanner)
 end
 
+-- 2026.12.14.03 (Albert: Move my windows opened on the plain game screen, no cursor, no banner).
+-- Cause, in the game's own scene manager (ingamescenemanager.lua): leaving a menu for the cursor
+-- screen ("hudui", the base scene while the cursor is on) counts as going back to the game, so
+-- ConsiderExitingUIMode turns the cursor off and shows "hud". The click's mouse-up over the empty
+-- screen does the same (OnGlobalMouseUp). Both only happen while hudUISceneHidesAutomatically is
+-- true, the switch the game itself turns off for screens that must keep the cursor (housing
+-- editor). So it is off while the move screen is up and back as it was after. Only the flag is
+-- set: no scene is shown from here, nothing watches or repeats.
+local savedHidesAutomatically
+
+local function KeepCursor(on)
+    if on then
+        if savedHidesAutomatically == nil then
+            savedHidesAutomatically = SCENE_MANAGER.hudUISceneHidesAutomatically
+        end
+        SCENE_MANAGER.hudUISceneHidesAutomatically = false
+    elseif savedHidesAutomatically ~= nil then
+        SCENE_MANAGER.hudUISceneHidesAutomatically = savedHidesAutomatically
+        savedHidesAutomatically = nil
+    end
+end
+
 local function StopMoving()
     if not moving then return end
     moving = false
+    KeepCursor(false)
     HUD_UI_SCENE:RemoveFragment(moveFragment)
     moveBanner:SetHidden(true)
     SetMovers(false)
@@ -3283,9 +3306,29 @@ local function StopMoving()
     if back then zo_callLater(back, 100) end
 end
 
+-- 2026.12.14.01 (Albert: Esc hid the game boxes but left his own windows unlocked, took the
+-- cursor away and needed Esc again, "." and Done to get out). The game handles Esc and the cursor
+-- key on the game screen in more than one way, and some of them never close "hudui" the normal
+-- way, so the screen could end half way. Now Esc and the cursor keys are taken first while the
+-- screen is up: one press locks every window, Fury's and the game's, and goes back to the
+-- settings you came from (as Done does). Esc still closes an open pop-up first.
+-- 2026.12.14.02: only the key presses are taken. The .01 watcher on the plain game screen
+-- ("hud") put the cursor screen back from inside the game's own scene change, which started the
+-- same change again, over and over (call depth error, then Error 318 from the cursor calls).
+-- Never show a scene from inside a scene's StateChange callback.
+local function TakeKey()
+    if not moving then return false end
+    if ZO_Dialogs_IsShowingDialog() then return false end
+    L:StopMoving()
+    return true
+end
+
 local function WatchMoving()
     if moveWatching then return end
     moveWatching = true
+    ZO_PreHook(SCENE_MANAGER, "OnToggleGameMenuBinding", TakeKey)   -- Esc
+    ZO_PreHook(SCENE_MANAGER, "OnToggleHUDUIBinding", TakeKey)      -- "." (cursor key)
+    ZO_PreHook(SCENE_MANAGER, "OnToggleUIModeBinding", TakeKey)     -- the other cursor key
     HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
         if not moving then return end
         if newState == SCENE_HIDING then
@@ -3304,6 +3347,7 @@ function L:StartMoving(T, back)
     MakeMoveBanner(T)
     WatchMoving()
     moving, moveBack, moveBackNow = true, back, false
+    KeepCursor(true)
     SetMovers(true)
     HUD_UI_SCENE:AddFragment(moveFragment)
     SCENE_MANAGER:Show("hudui")
