@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.15.01
+- **Notes in boxes.** Guide and settings windows can put a note in a box of its own: a thin frame and a faint fill in blue, yellow, green or violet, with its own title. Each thought stands apart.
+
 ## 2026.12.14.03
 - **Move my windows opens with the cursor.** Opened from the settings, the game counted leaving the menu as going back to the game and turned the cursor off, so the screen came up without the banner, the game's boxes or a pointer. The cursor now stays on until you press Done, Esc or the cursor key.
 

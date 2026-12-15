@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121403  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121501  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2079,7 +2079,56 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
             end
 
+            -- 2026121501: a note in a box of its own (Albert: "I like the separation of thought").
+            -- option.box = true (blue), "warn", "good" or "accent" (violet). A thin frame in that
+            -- color and a faint fill; the note's title (if any) in that color, its text inside.
+            local BOX_COLORS = { warn = T.WARN, good = T.GOOD, accent = T.VIOLET }
+            local BOX_PAD = 10
+            local function AddBox(option, kind)
+                local color = BOX_COLORS[kind] or T.BLUE
+                local r, g, b = color:UnpackRGBA()
+                local frame = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
+                frame:SetWidth(width)
+                local fill = T.Rect(NewName(), frame, ZO_ColorDef:New(r, g, b, 0.07), DL_BACKGROUND, 1)
+                fill:SetAnchorFill(frame)
+                local edge = ZO_ColorDef:New(r, g, b, 0.45)
+                local sides = {
+                    { TOPLEFT, TOPRIGHT, 0, 1 }, { BOTTOMLEFT, BOTTOMRIGHT, 0, 1 },
+                    { TOPLEFT, BOTTOMLEFT, 1, 0 }, { TOPRIGHT, BOTTOMRIGHT, 1, 0 },
+                }
+                for _, side in ipairs(sides) do
+                    local line = T.Rect(NewName(), frame, edge, DL_BACKGROUND, 2)
+                    line:SetAnchor(side[1], frame, side[1], 0, 0)
+                    line:SetAnchor(side[2], frame, side[2], 0, 0)
+                    if side[3] == 0 then line:SetHeight(1) else line:SetWidth(1) end
+                end
+                local inner = width - 2 * BOX_PAD
+                local head
+                local heading = Value(option.title)
+                if heading and heading ~= "" then
+                    head = Label(frame, T.FONT_HEADER, color, inner)
+                    head:SetText(Plain(heading))
+                    head:SetAnchor(TOPLEFT, frame, TOPLEFT, BOX_PAD, BOX_PAD - 2)
+                end
+                local label = Label(frame, T.FONT_BODY, T.SUB, inner)
+                if head then
+                    label:SetAnchor(TOPLEFT, head, BOTTOMLEFT, 0, 4)
+                else
+                    label:SetAnchor(TOPLEFT, frame, TOPLEFT, BOX_PAD, BOX_PAD - 2)
+                end
+                local function Fit()
+                    label:SetText(Value(option.text) or "")
+                    local h = label:GetTextHeight() + 2 * BOX_PAD - 4
+                    if head then h = h + head:GetTextHeight() + 4 end
+                    frame:SetHeight(h)
+                    return h
+                end
+                Place(frame, Fit(), 10)
+                if type(option.text) == "function" then page.refresh[#page.refresh + 1] = Fit end
+            end
+
             local function AddText(option)
+                if option.box then return AddBox(option, Value(option.box)) end
                 local heading = Value(option.title)
                 if heading and heading ~= "" then
                     local h = Label(page, T.FONT_HEADER, T.BLUE, width)
