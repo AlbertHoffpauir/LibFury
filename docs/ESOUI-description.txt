@@ -2,6 +2,7 @@
 
 [COLOR="#A08CFF"][B]Credits[/B][/COLOR]
 [LIST]
+[*][COLOR="#B4B0D8"]Background work runs on [B]LibAsync[/B] by votan, Sharlikran and Dack.[/COLOR]
 [*][COLOR="#B4B0D8"]License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR]
 [/LIST][/QUOTE]
 
@@ -12,16 +13,19 @@
 
 [B]You don't use it on its own.[/B] Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
 
+[B]Requires:[/B] [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+
 It holds what all Fury addons have in common, once:
 [LIST]
 [*]The Fury Night look: colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window.
 [*]Numbers, dates and times, chat lines and confirm pop-ups.
 [*]"More from Fury" and each addon's place in Fury's Command Center.
+[*]Auto invite (invite by code), shown by Fury's Quality of Life and Fury's Guild Toolset: one setting and one listener for both.
 [/LIST]
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Stealth mode[/B][/COLOR][/FONT][/SIZE]
 One switch for classes, streams and screen sharing. While it is on, every Fury addon writes the accounts and characters you list as "Hidden" (or leaves them out of lists) and writes gold amounts as three dots. A "Stealth on" badge shows near the top of the screen so you always know; drag it to move it. It starts turned off.
 [LIST]
-[*][B]Switch:[/B] a key in Controls > Keybindings > Fury's Addons, [FONT="Courier New"][B]/furystealth[/B][/FONT], [FONT="Courier New"][B]/fury stealth[/B][/FONT], or Fury's Command Center settings > Stealth mode, where you also list what to hide.
+[*][B]Switch:[/B] a key in Controls > Keybindings > Fury's Addons, [FONT="Courier New"][B]/fstealth[/B][/FONT], [FONT="Courier New"][B]/fury stealth[/B][/FONT], or Fury's Command Center settings > Stealth mode, where you also list what to hide.
 [*][B]Saved on your PC only:[/B] the switch and your hidden list.
 [*][B]Fury's addons only:[/B] the game's own windows and other addons still show what they show.
 [/LIST]

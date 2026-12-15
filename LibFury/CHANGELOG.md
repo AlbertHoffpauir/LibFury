@@ -1,5 +1,19 @@
 # LibFury changelog
 
+## 2026.12.13.07
+- **New short name:** /fstealth turns Stealth mode on or off. It is only set when no other addon already uses it. /furystealth still works.
+
+## 2026.12.13.06
+- **New: Auto invite (invite by code)**, moved here from Fury's Guild Toolset so Fury's Quality of Life can show it too. Both addons show the same panel and share one setting and one listener, so nobody gets two invites. Your Guild Toolset settings (code, Fill to, kick offline) carry over.
+- **Listen in:** pick the chats where typing the code gets an invite: All, Public chat (say, yell and every zone channel), and each of your guilds (their officer chat too). Whispers always count. The first time you tick Public chat with a short code, a one-time note explains what that means.
+- **Code ad:** type your own line for Copy code ad. {code} becomes your code, so changing the code never breaks it. Default puts the first line back. A count shows its length (chat lines stop at 350).
+- **Group page button:** Auto invite on the game's Group page: a button at the top right says Auto invite: ON, OFF or FULL. Click it to turn Auto invite on or off; the gear next to it opens Auto invite. It shows only while Auto invite is turned on in Quality of Life or Guild Toolset.
+- For addon authors: LibFury.Invite (only added; nothing that was here changed).
+
+## 2026.12.13.03
+- **Now requires LibAsync:** a small library by votan, Sharlikran and Dack that many addons already use, so you may have it. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+- **Settings windows:** the menu rows below the first screen are now made through LibAsync, one row per step, as many steps each frame as your computer has time for (it was 8 rows per frame on every computer). Nothing looks or works differently.
+
 ## 2026.12.13.02
 - **Smaller download:** the worn window texture is now a compressed texture (256 KB instead of 1 MB; it looks the same). Nothing else changes.
 
