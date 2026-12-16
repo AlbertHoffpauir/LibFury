@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.15.02
+- **Slash commands set at load.** /fstealth and /furystealth are now set when LibFury loads, not when the file is read (ESOUI review). They work the same.
+- **One less check.** The Auto invite button no longer checks that the game's group window exists; it always does.
+- **License file** now names LibFury on its first line.
+
 ## 2026.12.15.01
 - **Notes in boxes.** Guide and settings windows can put a note in a box of its own: a thin frame and a faint fill in blue, yellow, green or violet, with its own title. Each thought stands apart.
 
