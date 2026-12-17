@@ -4,7 +4,7 @@ This library's code was written with the assistance of an AI coding assistant (C
 
 The shared library of Fury's addons. It holds what they all have in common, once: the Fury Night look (colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window), numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
 
-Current version: **1.0.1**.
+Current version: **2026.12.16.01**.
 
 Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in Minion search for **LibFury**.
 
