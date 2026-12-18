@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121706  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121707  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -3796,6 +3796,82 @@ end
 
 ZO_CreateStringId("SI_BINDING_NAME_LIBFURY_STEALTH", "Turn Stealth mode on or off")
 
+------------------------------------------------------------------------------
+-- 2026.12.17.07 (Albert): a "Fury's Addons" page in the game menu's Controls, next to Keybindings
+-- (and Addon Keybinds, when libAddonKeybinds is installed). It shows every keybinding category whose
+-- name starts with "Fury's ", each under its own heading, and those categories leave the other
+-- pages. Built the way libAddonKeybinds builds its page: one more Controls panel that shows the
+-- game's own keybindings list, filtered.
+------------------------------------------------------------------------------
+local KEYS_PAGE = "Fury's Addons"
+local KEYS_CATEGORY = 2   -- the game's keybindings list: 1 layer heading, 2 category heading, 3 key
+local keysMine = false    -- true while the Fury's Addons page is the one showing
+
+local function IsFuryCategory(entry)
+    local name = entry.data and entry.data.categoryName
+    return type(name) == "string" and string.sub(name, 1, 7) == "Fury's "
+end
+
+-- Runs after the list's own filter (the game's, or libAddonKeybinds'): keeps only the Fury
+-- categories on our page, and takes them off every other page.
+local function FilterFuryKeys(list)
+    local data = ZO_ScrollList_GetDataList(list.list)
+    local source = data
+    if keysMine then source = list.masterList end
+    local keep, layer, category, inFury = {}, nil, nil, false
+    for _, entry in ipairs(source) do
+        if entry.typeId == 1 then
+            layer, category, inFury = entry, nil, false
+        elseif entry.typeId == KEYS_CATEGORY then
+            category, inFury = entry, IsFuryCategory(entry)
+            if inFury == keysMine then
+                if layer then keep[#keep + 1] = layer; layer = nil end
+                keep[#keep + 1] = entry
+                category = nil
+            end
+        elseif inFury == keysMine then
+            if layer then keep[#keep + 1] = layer; layer = nil end
+            if category then keep[#keep + 1] = category; category = nil end
+            keep[#keep + 1] = entry
+        end
+    end
+    ZO_ScrollList_Clear(list.list)
+    data = ZO_ScrollList_GetDataList(list.list)
+    for i = 1, #keep do data[i] = keep[i] end
+end
+
+-- Added at the first login screen-load, after libAddonKeybinds (if installed) has set up its own
+-- page and filter, so ours comes after it in the menu and runs after its filter.
+local function AddKeysPage()
+    EVENT_MANAGER:UnregisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED)
+    local manager = KEYBOARD_KEYBINDING_MANAGER or KEYBINDING_MANAGER
+    local list = manager.list
+    ZO_PostHook(list, "FilterScrollList", FilterFuryKeys)
+    local panelId = KEYBOARD_OPTIONS.currentPanelId
+    KEYBOARD_OPTIONS.currentPanelId = panelId + 1
+    KEYBOARD_OPTIONS.panelNames[panelId] = KEYS_PAGE
+    local function Shown()
+        GAME_MENU_SCENE:AddFragment(KEYBINDINGS_FRAGMENT)
+        keysMine = true
+        list:RefreshFilters()
+    end
+    local function Left()
+        GAME_MENU_SCENE:RemoveFragment(KEYBINDINGS_FRAGMENT)
+        if keysMine then
+            keysMine = false
+            list:RefreshFilters()
+        end
+    end
+    ZO_GameMenu_AddControlsPanel({ id = panelId, name = KEYS_PAGE, callback = Shown, unselectedCallback = Left })
+    -- the menu tree is rebuilt each time the game menu opens, without calling Left
+    ZO_PreHook(ZO_GameMenu_InGame.gameMenu.navigationTree, "Reset", function()
+        if keysMine then
+            keysMine = false
+            list:RefreshFilters()
+        end
+    end)
+end
+
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
@@ -3807,6 +3883,7 @@ local function OnLoaded(_, name)
     L.sv = LibFury_Saved
     ParseHidden(L.sv.hidden)
     ShowBadge()
+    EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
 
