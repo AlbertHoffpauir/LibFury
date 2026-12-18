@@ -1,7 +1,8 @@
 # LibFury changelog
 
-## 2026.12.17.08
+## 2026.12.17.09
 - **A "Fury's Addons" page in Controls.** Game menu > Controls now has a Fury's Addons entry under Keybindings. Click it to see the keys of every Fury addon you have, each under its own heading, and set them there. The headings and the keys under each go A to Z. Those keys leave the main Keybindings list. With libAddonKeybinds installed, its Addon Keybinds page shows your other addons' keys, and the Fury keys stay on this page. Keys you already set stay set. (Only added; nothing that was here changed.)
+- **Review fix (ESOUI addon check):** the saved settings line is written the way the checker expects. Nothing changes in what the library does.
 
 ## 2026.12.17.06
 - **Info pop-ups with one button.** A Fury pop-up that only tells you something now shows just its button (like "Got it"), with no Cancel next to it. Esc still closes it. Fury's Armory uses it. For addon authors: kind = "info" on T.Confirm (only added; nothing that was here changed).

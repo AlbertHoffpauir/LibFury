@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121708  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121709  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -3916,7 +3916,8 @@ local function OnLoaded(_, name)
     SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
     -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
     if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
-    LibFury_Saved = LibFury_Saved or {}
+    -- nil only on a first install (no saved file yet); read here, after the add-on loaded
+    if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
     ParseHidden(L.sv.hidden)
     ShowBadge()
