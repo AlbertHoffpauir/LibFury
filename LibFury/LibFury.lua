@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121707  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121708  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -3814,11 +3814,48 @@ end
 
 -- Runs after the list's own filter (the game's, or libAddonKeybinds'): keeps only the Fury
 -- categories on our page, and takes them off every other page.
+local function ByName(a, b) return a.name < b.name end
+
+-- Our page: the Fury headings A-Z, and the keys under each heading A-Z (Albert 2026.12.17.08).
+local function FuryKeysSorted(list)
+    local groups, byCategory, layer, current = {}, {}, nil, nil
+    for _, entry in ipairs(list.masterList) do
+        if entry.typeId == 1 then
+            current = nil
+            if not layer then layer = entry end
+        elseif entry.typeId == KEYS_CATEGORY then
+            current = nil
+            if IsFuryCategory(entry) then
+                local name = entry.data.categoryName
+                current = byCategory[name]
+                if not current then
+                    current = { name = name, entry = entry, keys = {} }
+                    byCategory[name] = current
+                    groups[#groups + 1] = current
+                end
+            end
+        elseif current then
+            local key = entry.data and (entry.data.localizedActionName or entry.data.actionName) or ""
+            current.keys[#current.keys + 1] = { name = zo_strlower(tostring(key)), entry = entry }
+        end
+    end
+    table.sort(groups, ByName)
+    local keep = {}
+    if layer and #groups > 0 then keep[1] = layer end
+    for _, group in ipairs(groups) do
+        keep[#keep + 1] = group.entry
+        table.sort(group.keys, ByName)
+        for _, key in ipairs(group.keys) do keep[#keep + 1] = key.entry end
+    end
+    return keep
+end
+
 local function FilterFuryKeys(list)
     local data = ZO_ScrollList_GetDataList(list.list)
     local source = data
-    if keysMine then source = list.masterList end
+    if keysMine then source = {} end
     local keep, layer, category, inFury = {}, nil, nil, false
+    if keysMine then keep = FuryKeysSorted(list) end
     for _, entry in ipairs(source) do
         if entry.typeId == 1 then
             layer, category, inFury = entry, nil, false
