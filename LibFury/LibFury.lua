@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121904  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121905  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -53,6 +53,53 @@ end
 -- line is the only place the library names an addon in code.
 function L:Host()
     return L.host or rawget(_G, "FurysCommandCenter")
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.19.05 (Albert: "I want them to be able to choose which look they want"): the theme.
+-- "fury" = Fury's theme (Fury Night, as before), "eso" = ESO theme (the game's own look). Saved
+-- once per PC in LibFury_Saved.look: `all` for every Fury addon (Fury's Command Center shows that
+-- switch), `per[name]` for one addon (each addon's own Theme box; none = the same as all). A
+-- theme is read when an addon loads, so a change shows after a reload of the UI.
+------------------------------------------------------------------------------
+local function LookSaved()
+    local sv = L.sv or LibFury_Saved
+    if sv == nil then return nil end
+    if sv.look == nil then sv.look = {} end
+    if sv.look.per == nil then sv.look.per = {} end
+    return sv.look
+end
+
+-- The theme for every Fury addon: "fury" (also when nothing is saved) or "eso".
+function L:GetAllTheme()
+    local look = LookSaved()
+    if look and look.all == "eso" then return "eso" end
+    return "fury"
+end
+
+function L:SetAllTheme(theme)
+    local look = LookSaved()
+    if look then look.all = (theme == "eso") and "eso" or nil end
+end
+
+-- One addon's own theme ("fury" or "eso"), or nil when it follows the theme for all.
+function L:GetOwnTheme(name)
+    local look = LookSaved()
+    if look == nil then return nil end
+    local own = look.per[name]
+    if own == "fury" or own == "eso" then return own end
+    return nil
+end
+
+function L:SetOwnTheme(name, theme)
+    local look = LookSaved()
+    if look == nil then return end
+    if theme == "fury" or theme == "eso" then look.per[name] = theme else look.per[name] = nil end
+end
+
+-- The theme an addon uses: its own, or else the one for all.
+function L:ThemeFor(name)
+    return L:GetOwnTheme(name) or L:GetAllTheme()
 end
 
 function L:New(cfg)
@@ -77,6 +124,11 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- Palette
     ------------------------------------------------------------------------------
+    -- 2026.12.19.05: the theme this addon uses, read once while it loads.
+    T.THEME = L:ThemeFor(MENU_NAME)
+    T.ESO = T.THEME == "eso"
+    local ESO = T.ESO
+
     T.VOID   = ZO_ColorDef:New("07060E")   -- page, input fields
     T.PANEL  = ZO_ColorDef:New("0F0E1F")   -- window background
     T.STRIPE = ZO_ColorDef:New("16142C")   -- every other row
@@ -95,7 +147,38 @@ function L:New(cfg)
     T.BAD    = ZO_ColorDef:New("FF6B86")   -- over a limit, failed
     T.GOLD   = ZO_ColorDef:New("F2C94C")   -- gold amounts only
 
-    T.TAG = "|cA08CFF"                     -- chat prefix color
+
+    if ESO then
+        -- ESO theme: the game's own colors. The game's text colors come straight from the game;
+        -- the rest are dark, warm greys and the game's tan, so nothing is violet or blue.
+        local function Game(color) return ZO_ColorDef:New(color:UnpackRGBA()) end
+        T.VOID   = ZO_ColorDef:New("000000")
+        T.PANEL  = ZO_ColorDef:New("0A0A08")
+        T.STRIPE = ZO_ColorDef:New("17160F")
+        T.HOVER  = ZO_ColorDef:New("2A2820")
+        T.SELECT = ZO_ColorDef:New("3B372A")
+        T.EDGE   = ZO_ColorDef:New("5B5545")
+        T.GLOW   = ZO_ColorDef:New("1A1814")
+        T.VIOLET = Game(ZO_SELECTED_TEXT)        -- the accent: lines, the chosen row, the icon
+        T.BLUE   = Game(ZO_SELECTED_TEXT)        -- headings
+        T.TEXT   = Game(ZO_NORMAL_TEXT)
+        T.SUB    = ZO_ColorDef:New("A9A68A")
+        T.MUTED  = Game(ZO_DISABLED_TEXT)
+        T.GOOD   = Game(ZO_SUCCEEDED_TEXT)
+        T.WARN   = ZO_ColorDef:New("E6C35C")
+        T.ORANGE = ZO_ColorDef:New("E0893A")
+        T.BAD    = Game(ZO_ERROR_COLOR)
+        T.GOLD   = ZO_ColorDef:New("E6C35C")
+    end
+
+    -- Each color as "RRGGBB", for |c color codes in text: "|c" .. T.HEX.VIOLET .. "text|r".
+    T.HEX = {}
+    for _, key in ipairs({ "VOID", "PANEL", "STRIPE", "HOVER", "SELECT", "EDGE", "GLOW", "VIOLET", "BLUE",
+                           "TEXT", "SUB", "MUTED", "GOOD", "WARN", "ORANGE", "BAD", "GOLD" }) do
+        T.HEX[key] = T[key]:ToHex()
+    end
+
+    T.TAG = "|c" .. T.HEX.VIOLET              -- chat prefix color
 
     -- The same colors as plain { r, g, b } lists, for code that keeps its colors that way.
     T.RGB = {}
@@ -227,6 +310,40 @@ function L:New(cfg)
               setFunc = function(v) L:SetChatPopups(v) end,
               tooltip = GetString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2) },
             { type = "description", text = GetString(LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE) },
+        }
+    end
+
+    -- 2026.12.19.05: the "Theme" box, the same in every Fury addon (made like the Chat messages box):
+    -- one drop-down for all Fury addons and one for this addon only. A change asks to reload the UI,
+    -- because a theme is read while an addon loads.
+    local function AskReload()
+        T.Confirm(GetString(LIBFURY_THEME_RELOAD_TITLE), GetString(LIBFURY_THEME_RELOAD_TEXT),
+            GetString(LIBFURY_THEME_RELOAD_NOW), function() ReloadUI("ingame") end)
+    end
+
+    function T.ThemeOptions()
+        local names = { GetString(LIBFURY_THEME_FURY), GetString(LIBFURY_THEME_ESO) }
+        return {
+            { type = "header", name = GetString(LIBFURY_THEME), tip = GetString(LIBFURY_THEME_TIP) },
+            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = names, choicesValues = { "fury", "eso" },
+              getFunc = function() return L:GetAllTheme() end,
+              setFunc = function(v)
+                  if v == L:GetAllTheme() then return end
+                  L:SetAllTheme(v)
+                  AskReload()
+              end,
+              tooltip = GetString(LIBFURY_THEME_ALL_TIP) },
+            { type = "dropdown", name = CHAT,
+              choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), names[1], names[2] },
+              choicesValues = { "same", "fury", "eso" },
+              getFunc = function() return L:GetOwnTheme(MENU_NAME) or "same" end,
+              setFunc = function(v)
+                  if v == (L:GetOwnTheme(MENU_NAME) or "same") then return end
+                  L:SetOwnTheme(MENU_NAME, v)
+                  AskReload()
+              end,
+              tooltip = GetString(LIBFURY_ONLY) .. MENU_NAME .. GetString(LIBFURY_SAME_AS_ALL_ADDONS_FOLLOWS_THE) },
+            { type = "description", text = GetString(LIBFURY_THEME_NOTE) },
         }
     end
 
@@ -478,6 +595,35 @@ function L:New(cfg)
         return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", size)
     end
 
+    -- 2026.12.19.05: the ESO theme writes with the game's own fonts (the game's body and bold
+    -- faces) in place of Prose Antique.
+    if ESO then
+        T.FONT_TITLE   = "$(BOLD_FONT)|26|soft-shadow-thick"
+        T.FONT_SECTION = "$(BOLD_FONT)|22|soft-shadow-thick"
+        T.FONT_FLOAT   = "$(BOLD_FONT)|22|outline"
+        T.FONT_HEADER  = "$(BOLD_FONT)|18|soft-shadow-thick"
+        T.FONT_BODY    = "$(MEDIUM_FONT)|17|soft-shadow-thin"
+        T.FONT_NUMBER  = "$(BOLD_FONT)|22|soft-shadow-thick"
+        T.FONT_BOLD    = "$(BOLD_FONT)|17|soft-shadow-thick"
+        T.FONT_SMALL   = "$(MEDIUM_FONT)|15|soft-shadow-thin"
+        T.FONT_ALERT   = "$(BOLD_FONT)|36|outline"
+        T.FONT_BUTTON_LIGHT = "$(BOLD_FONT)|17"
+        function T.ButtonFont(size, light)
+            size = math.max(math.floor((size or 18) + 0.5), 12)
+            if light then return string.format("$(BOLD_FONT)|%d", size) end
+            return string.format("$(BOLD_FONT)|%d|soft-shadow-thick", size)
+        end
+    end
+
+    -- A font written with Prose Antique, in this addon's theme: as it is in Fury's theme; in the ESO
+    -- theme the game's bold face (thick shadow or outline) or body face (the rest).
+    function T.Font(font)
+        if not ESO or type(font) ~= "string" then return font end
+        local face = (string.find(font, "thick", 1, true) or string.find(font, "outline", 1, true))
+            and "$(BOLD_FONT)" or "$(MEDIUM_FONT)"
+        return (string.gsub(font, "%$%(ANTIQUE_FONT%)", face))
+    end
+
     local TITLE_BAR_SMALL = 36   -- small windows (pickers, export, pop-ups)
 
     local TITLE_BAR = 46   -- height of the glow behind the title; the accent line sits under it
@@ -538,6 +684,13 @@ function L:New(cfg)
 
     function T.SoftBack(win)
         local name = win:GetName() .. "ThemeSoft"
+        -- 2026.12.19.05: the ESO theme uses the game's own window backdrop.
+        if ESO then
+            local back = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Game", win, "ZO_DefaultBackdrop")
+            back:SetDrawLayer(DL_BACKGROUND)
+            back:SetDrawLevel(0)
+            return
+        end
         local a = T.PANEL_ALPHA
         local function Piece(key, level)
             local t = WINDOW_MANAGER:CreateControl(name .. key, win, CT_TEXTURE)
@@ -676,7 +829,29 @@ function L:New(cfg)
         button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
     end
 
+    -- 2026.12.19.05: the ESO theme keeps the game's own stone button and its text colors; a "danger"
+    -- button keeps its red words. A button made without the game's button art gets it here.
+    local GAME_BUTTON = "EsoUI/Art/Buttons/ESO_buttonLarge_"
+    local function GameButton(button, kind)
+        if not button.furyGame then
+            button.furyGame = true
+            button:SetNormalTexture(GAME_BUTTON .. "normal.dds")
+            button:SetPressedTexture("EsoUI/Art/Buttons/ESO_buttonlLarge_mouseDown.dds")
+            button:SetMouseOverTexture(GAME_BUTTON .. "mouseOver.dds")
+            button:SetDisabledTexture(GAME_BUTTON .. "disabled.dds")
+        end
+        button:SetFont(T.FONT_BOLD)
+        local text = kind == "danger" and T.BAD or ZO_NORMAL_TEXT
+        button:SetNormalFontColor(text:UnpackRGBA())
+        button:SetMouseOverFontColor((kind == "danger" and T.BAD or ZO_HIGHLIGHT_TEXT):UnpackRGBA())
+        button:SetPressedFontColor((kind == "danger" and T.BAD or ZO_SELECTED_TEXT):UnpackRGBA())
+        button:SetDisabledFontColor(ZO_DISABLED_TEXT:UnpackRGBA())
+        button:SetDisabledPressedFontColor(ZO_DISABLED_TEXT:UnpackRGBA())
+        return button
+    end
+
     function T.SkinButton(button, kind)
+        if ESO then return GameButton(button, kind) end
         local style = T.BUTTON[kind or "normal"] or T.BUTTON.normal
         local skin = button.furySkin
         if not skin then
@@ -871,6 +1046,21 @@ function L:New(cfg)
     -- text box inside it (optional), `edgeColor` an edge color of its own (optional).
     ------------------------------------------------------------------------------
     function T.SkinEdit(backdrop, edit, edgeColor)
+        -- 2026.12.19.05: the ESO theme keeps the game's own text box. Only the room between its
+        -- soft frame and the text is set (the frame ran into the text, LIB 23).
+        if ESO then
+            if not edit or edit.furySkin then return end
+            edit.furySkin = true
+            edit:SetFont(T.FONT_BODY)
+            local ok1, point1, to1, toPoint1, x1, y1 = edit:GetAnchor(0)
+            local ok2, point2, to2, toPoint2, x2, y2 = edit:GetAnchor(1)
+            if ok1 and ok2 and to1 == backdrop and to2 == backdrop then
+                edit:ClearAnchors()
+                edit:SetAnchor(point1, backdrop, toPoint1, math.max(x1, 8), y1)
+                edit:SetAnchor(point2, backdrop, toPoint2, math.min(x2, -8), y2)
+            end
+            return
+        end
         local skin = backdrop.furyEdit
         if not skin then
             -- LIB 23: the game's own frame is a soft picture that is wider than the box and ran into
@@ -906,6 +1096,20 @@ function L:New(cfg)
         end
         edit:SetHandler("OnFocusGained", function() skin.edge:SetColor(T.VIOLET:UnpackRGBA()) end, "FuryNight")
         edit:SetHandler("OnFocusLost", function() skin.edge:SetColor(skin.rest:UnpackRGBA()) end, "FuryNight")
+    end
+
+    -- 2026.12.19.05: for windows made in XML, whose fonts and colors are written there. In the ESO
+    -- theme each named child gets a theme font and color; Fury's theme leaves them as they are.
+    -- styles = { ChildName = { "FONT_BODY", "SUB" }, ... } (either part may be false).
+    function T.Restyle(parent, styles)
+        if not ESO then return end
+        for name, style in pairs(styles) do
+            local child = parent:GetNamedChild(name)
+            if child then
+                if style[1] then child:SetFont(T[style[1]]) end
+                if style[2] then Paint(child, T[style[2]]) end
+            end
+        end
     end
 
     ------------------------------------------------------------------------------
@@ -1013,7 +1217,7 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     T.HUD_ALPHA = 0.85
     T.HUD_MOVE_TEXT = GetString(LIBFURY_UNLOCKED_DRAG_TO_MOVE)
-    T.FONT_HUD_TAG = "$(ANTIQUE_FONT)|14|soft-shadow-thick"
+    T.FONT_HUD_TAG = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thick")
 
     function T.Hud(name, box)
         local hud = {}
@@ -1243,9 +1447,9 @@ function L:New(cfg)
     -- The version sits right after the title in muted violet, Start here right after the version,
     -- the settings gear left of the close button, and every one of them has a hover tip.
     ------------------------------------------------------------------------------
-    T.VERSION_COLOR = "|c8A86B0"
+    T.VERSION_COLOR = "|c" .. T.HEX.MUTED
 
-    T.FONT_VERSION = "$(ANTIQUE_FONT)|14|soft-shadow-thin"
+    T.FONT_VERSION = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin")
 
     -- "Fury's Something  v1.2.3" in one text, the version muted (for places without a title bar).
     function T.TitleText(text, version)
@@ -1305,7 +1509,7 @@ function L:New(cfg)
         Paint(title, T.VIOLET)
         title:SetAnchor(TOPLEFT, win, TOPLEFT, TIP_PAD + 2, TIP_PAD)
         local body = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
-        body:SetFont("$(ANTIQUE_FONT)|16|soft-shadow-thin")
+        body:SetFont(T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
         body:SetDrawLayer(DL_OVERLAY)
         body:SetDrawLevel(13)
         Paint(body, T.TEXT)
@@ -1438,7 +1642,7 @@ function L:New(cfg)
     -- line under it. A tab is a plain button, so SetText, SetEnabled and OnClicked work as usual;
     -- call T.TabActive to mark the one you are on.
     ------------------------------------------------------------------------------
-    T.FONT_TAB = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
+    T.FONT_TAB = T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick")
 
     function T.Tab(name, parent)
         local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
@@ -1498,7 +1702,7 @@ function L:New(cfg)
 
     function T.Gold(n, short)
         if L:HidesGold() then return L.MASK_TEXT end   -- LIB 33: Stealth mode
-        return "|cF2C94C" .. (short and T.Short(n) or T.Num(n)) .. "|r " .. T.COIN
+        return "|c" .. T.HEX.GOLD .. (short and T.Short(n) or T.Num(n)) .. "|r " .. T.COIN
     end
 
     -- True when the player picked a 24-hour clock in the host addon (Fury's Command Center).
@@ -1752,16 +1956,16 @@ function L:New(cfg)
             end
             previous = label
         end
-        if intro then Add(intro, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.SUB, 0) end
+        if intro then Add(intro, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 0) end
         for _, section in ipairs(sections) do
             Add(section.title, T.FONT_SECTION, T.BLUE, previous and 16 or 0)
             for _, line in ipairs(section.lines) do
-                Add(line, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.TEXT, 6)
+                Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.TEXT, 6)
             end
         end
         Add(T.MORE_TITLE, T.FONT_SECTION, T.BLUE, 16)
         for _, line in ipairs(T.MoreLines()) do
-            Add(line, "$(ANTIQUE_FONT)|18|soft-shadow-thin", T.SUB, 6)
+            Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 6)
         end
     end
 
@@ -2043,21 +2247,15 @@ function L:New(cfg)
                 local value = Label(row, T.FONT_BOLD, T.TEXT, 48)
                 value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
                 value:SetAnchor(RIGHT, row, RIGHT, -4, 0)
-                local slider = WINDOW_MANAGER:CreateControl(NewName(), row, CT_SLIDER)
+                -- 2026.12.19.05: the game's own slider (ZO_Slider) in both themes; Fury's theme tints
+                -- its track violet, the ESO theme leaves it as the game draws it.
+                local slider = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_Slider")
                 slider:SetDimensions(SW_WIDGET - 64, 16)
                 slider:SetAnchor(RIGHT, value, LEFT, -10, 0)
-                slider:SetMouseEnabled(true)
-                slider:SetOrientation(ORIENTATION_HORIZONTAL)
-                slider:SetThumbTexture("EsoUI/Art/Miscellaneous/scrollbox_elevator.dds",
-                    "EsoUI/Art/Miscellaneous/scrollbox_elevator_disabled.dds", nil, 8, 16)
                 slider:SetMinMax(option.min, option.max)
                 slider:SetValueStep(option.step or 1)
-                -- LIB 27: the game's own slider track, tinted violet.
-                local track = WINDOW_MANAGER:CreateControl(NewName(), slider, CT_BACKDROP)
-                track:SetAnchor(TOPLEFT, slider, TOPLEFT, 0, 4)
-                track:SetAnchor(BOTTOMRIGHT, slider, BOTTOMRIGHT, 0, -4)
-                track:SetCenterColor(T.VOID:UnpackRGBA())
-                track:SetEdgeTexture("EsoUI/Art/Tooltips/UI-SliderBackdrop.dds", 32, 4)
+                local track = slider:GetNamedChild("Backdrop")
+                if not ESO then track:SetCenterColor(T.VOID:UnpackRGBA()) end
                 local function Refresh()
                     local off = Off(option)
                     local v = option.getFunc() or option.min
@@ -2066,7 +2264,7 @@ function L:New(cfg)
                     value:SetText(tostring(v))
                     Paint(value, off and T.MUTED or T.TEXT)
                     Paint(row.label, off and T.MUTED or T.TEXT)
-                    track:SetEdgeColor((off and T.EDGE or T.VIOLET):UnpackRGBA())
+                    if not ESO then track:SetEdgeColor((off and T.EDGE or T.VIOLET):UnpackRGBA()) end
                 end
                 slider:SetHandler("OnValueChanged", function(_, v, reason)
                     if reason == EVENT_REASON_SOFTWARE then return end
@@ -2843,7 +3041,7 @@ function L:New(cfg)
 
     -- A menu line: a ticked box in front of the pick, an empty one in front of the others.
     function T.Pick(label, chosen)
-        if chosen then return PICK_ON .. "|cA08CFF" .. label .. "|r" end
+        if chosen then return PICK_ON .. "|c" .. T.HEX.VIOLET .. label .. "|r" end
         return PICK_OFF .. label
     end
 
@@ -3421,12 +3619,12 @@ function L:New(cfg)
 
         Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
         Text(GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2),
-            "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.SUB, 6)
-        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.TEXT, 10)
-        Text(CC_NAME, "$(ANTIQUE_FONT)|18|soft-shadow-thick", T.GOLD, 2)
+            T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.SUB, 6)
+        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.TEXT, 10)
+        Text(CC_NAME, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"), T.GOLD, 2)
         Button(GetString(LIBFURY_OPEN_ITS_ESOUI_PAGE), GetString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF) .. CC_NAME .. GetString(LIBFURY_IN_YOUR_WEB_BROWSER_THE_GAME),
             function() RequestOpenUnsafeURL(CC_URL) end, 10)
-        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), "$(ANTIQUE_FONT)|16|soft-shadow-thin", T.MUTED, 10)
+        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.MUTED, 10)
         local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
         boxBg:SetDimensions(width, 28)
         Place(boxBg, 28, 4)
@@ -3516,7 +3714,7 @@ local function MakeMoveBanner(T)
     local hud = T.Hud(MOVE, moveBanner)
     hud.Set(true, false)
     local label = WINDOW_MANAGER:CreateControl(MOVE .. "Text", moveBanner, CT_LABEL)
-    label:SetFont("$(ANTIQUE_FONT)|18|soft-shadow-thin")
+    label:SetFont(T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
     T.Paint(label, T.TEXT)
     label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
     label:SetText(GetString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM))
@@ -3791,8 +3989,10 @@ local BADGE_PAD, BADGE_H = 26, 32
 local badge
 
 local function BuildBadge()
-    local violet = ZO_ColorDef:New("A08CFF")
-    local panel = ZO_ColorDef:New("0F0E1F")
+    -- 2026.12.19.05: in the theme for all Fury addons (ESO theme: the game's tan on black)
+    local eso = L:GetAllTheme() == "eso"
+    local violet = eso and ZO_ColorDef:New(ZO_SELECTED_TEXT:UnpackRGBA()) or ZO_ColorDef:New("A08CFF")
+    local panel = eso and ZO_ColorDef:New("0A0A08") or ZO_ColorDef:New("0F0E1F")
     local win = WINDOW_MANAGER:CreateTopLevelWindow("LibFuryStealthBadge")
     win:SetDrawTier(DT_HIGH)
     win:SetMouseEnabled(true)
@@ -3826,7 +4026,7 @@ local function BuildBadge()
     icon:SetAnchor(LEFT, win, LEFT, BADGE_PAD, 0)
     icon:SetColor(violet:UnpackRGBA())
     local label = WINDOW_MANAGER:CreateControl("LibFuryStealthBadgeLabel", win, CT_LABEL)
-    label:SetFont("$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or "$(ANTIQUE_FONT)|20|soft-shadow-thick")
     label:SetColor(violet:UnpackRGBA())
     label:SetText(GetString(LIBFURY_STEALTH_ON))
     label:SetAnchor(LEFT, icon, RIGHT, 6, 1)
