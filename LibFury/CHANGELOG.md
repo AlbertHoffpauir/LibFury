@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.19.03
+- **Now in German, French, Spanish, Russian, Japanese and Chinese.** On a game client in one of those languages, every text the library shows (pop-ups, settings, Start here, Auto invite, More from Fury, Stealth mode) is in that language. The translations are new and machine-made: better wording is welcome. English is unchanged. For addon authors: nothing that was here changed (only added).
+
 ## 2026.12.19.02
 - **Ready for other languages (nothing changes in English).** Every text the library shows (pop-ups, settings, Start here, Auto invite, More from Fury, Stealth mode) now lives in one file, lang/en.lua, instead of being spread through the code. A translation can later be added as lang/de.lua, lang/fr.lua and so on, without touching the code. All the English texts are exactly the same as before. For addon authors: nothing that was here changed (only added).
 
