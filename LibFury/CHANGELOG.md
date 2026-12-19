@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.19.01
+- **Auto invite: only "The event's group" uses the event.** With an event pasted in Guild Toolset, Dynamic group, IA, Group and Trial used to borrow its group size and CP limit (people under the event's CP were not invited, even for a Group of 4). Now those picks ignore the event completely: Dynamic group fills to a full group, the others to 2, 4 or 12, and nobody is turned away for CP. The event's group still fills the event's size and checks its CP. With nothing picked yet, Fill to starts on Dynamic group.
+
 ## 2026.12.18.03
 - **New names:** Fury's Armory and Fury's Tank Tools are now called Fury's Armory Toolset and Fury's Tank Toolset in the More from Fury lists and Command Center cards.
 

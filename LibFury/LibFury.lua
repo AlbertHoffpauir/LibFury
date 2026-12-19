@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121803  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121901  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -4062,7 +4062,7 @@ local function S()
     return L.sv.invite
 end
 
--- Runtime only: on, size (a picked size), dynamic, paused, pending, seen, offlineSince.
+-- Runtime only: on, size (a picked size), dynamic, event (The event's group picked), paused, pending, seen, offlineSince.
 local run = {}
 
 ------------------------------------------------------------------------------
@@ -4221,13 +4221,13 @@ function I:StateText()
     return "OFF"
 end
 
--- Fill to: saved; with none saved, the event's group when there is an event, else Dynamic group.
--- "event" with no event counts as Dynamic group.
+-- Fill to: saved; with none saved, Dynamic group. "event" with no event counts as Dynamic group.
+-- 2026.12.19.01 (Albert: "all non event options should not read anything about the event"):
+-- only "The event's group" uses the pasted event (its size and CP); every other pick ignores it,
+-- and with nothing saved it starts on Dynamic group even with an event pasted.
 function I:Fill()
-    local fill = S().fill
-    local ev = self:Event()
-    if not fill then fill = ev and "event" or "dynamic" end
-    if fill == "event" and not ev then fill = "dynamic" end
+    local fill = S().fill or "dynamic"
+    if fill == "event" and not self:Event() then fill = "dynamic" end
     return fill
 end
 
@@ -4327,10 +4327,11 @@ local function GroupCount()
     return count
 end
 
--- How big the group may get: the picked size, the event's group, or a full group.
+-- How big the group may get: the picked size, the event's group (only with The event's group
+-- picked), or a full group.
 function I:Limit()
     if run.size then return run.size end
-    local ev = self:Event()
+    local ev = run.event and self:Event()
     if ev and ev.size then return ev.size end
     return MAX_GROUP
 end
@@ -4345,9 +4346,6 @@ function I:Status()
         return string.format("It invites for %s: up to the event's group size (%d)%s, then turns off.", ev.title or "the event", ev.size or MAX_GROUP,
             (ev.minCP or 0) > 0 and string.format(" and CP %d", ev.minCP) or "")
     end
-    if ev then
-        return string.format("Dynamic group for %s: it invites up to the event's group size (%d), pauses while the group is full and invites again when a spot opens.", ev.title or "the event", ev.size or MAX_GROUP)
-    end
     return "Dynamic group: it invites anyone who types it up to a full group, pauses while the group is full and invites again when a spot opens."
 end
 
@@ -4355,7 +4353,7 @@ end
 function I:TurnOn()
     if not self:ActiveHost() then return end
     local fill = self:Fill()
-    run.size, run.dynamic = nil, nil
+    run.size, run.dynamic, run.event = nil, nil, nil
     if FILL_SIZES[fill] then
         local have = GroupCount()
         if have >= FILL_SIZES[fill] then
@@ -4364,7 +4362,9 @@ function I:TurnOn()
             return
         end
         run.size = FILL_SIZES[fill]
-    elseif fill == "dynamic" then
+    elseif fill == "event" then
+        run.event = true
+    else
         run.dynamic = true
     end
     run.on = true
@@ -4379,7 +4379,7 @@ end
 
 function I:TurnOff(message)
     local was = run.on
-    run.on, run.size, run.dynamic, run.paused, run.pending, run.seen = nil, nil, nil, nil, nil, nil
+    run.on, run.size, run.dynamic, run.event, run.paused, run.pending, run.seen = nil, nil, nil, nil, nil, nil, nil
     self:Register()
     if was or message then self:Say(message or "Auto invite is off.") end
     self:Changed()
@@ -4397,7 +4397,7 @@ function I:CheckSize()
         self:TurnOff(string.format("Your group has %d now, the size you picked. Auto invite is off.", have))
         return
     end
-    if not run.dynamic and have >= limit and self:Event() then
+    if run.event and have >= limit then
         self:TurnOff(string.format("Your group has %d now, the event's full group. Auto invite is off.", have))
         return
     end
@@ -4490,7 +4490,7 @@ function I:OnMessage(channelType, text, from)
         self:Say(string.format("%s typed the invite code, but the group is full%s. Not invited.", link, pending > 0 and " (counting invites not answered yet)" or ""), "minor")
         return
     end
-    local ev = self:Event()
+    local ev = run.event and self:Event()   -- CP only for The event's group
     local minCP = ev and ev.minCP or 0
     local cp = GuildCP(from, guildId)
     if minCP > 0 and cp and cp < minCP then
