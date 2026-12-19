@@ -1617,28 +1617,28 @@ function L:New(cfg)
     T.MORE_FOOT = GetString(LIBFURY_ALL_FREE_ON_ESOUI_AND_IN)
 
     local MORE = {
-        { global = "FurysAccountSync", name = GetString(LIBFURY_FURY_S_ACCOUNT_SYNC), short = GetString(LIBFURY_ACCOUNT_SYNC),
+        { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
           about = GetString(LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS),
           url = "https://www.esoui.com/downloads/info5106.html" },
-        { global = "FurysArmory", name = GetString(LIBFURY_FURY_S_ARMORY_TOOLSET), short = GetString(LIBFURY_ARMORY_TOOLSET),
+        { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
           about = GetString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
           url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
-        { global = "FurysCharacterTracker", name = GetString(LIBFURY_FURY_S_CHARACTER_TRACKER), short = GetString(LIBFURY_CHARACTER_TRACKER),
+        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
           about = GetString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
           url = "https://www.esoui.com/downloads/info5078.html" },
-        { global = "FurysCommandCenter", name = GetString(LIBFURY_FURY_S_COMMAND_CENTER), short = GetString(LIBFURY_COMMAND_CENTER),
+        { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
           about = GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
-        { global = "FurysGuildToolset", name = GetString(LIBFURY_FURY_S_GUILD_TOOLSET), short = GetString(LIBFURY_GUILD_TOOLSET),
+        { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
-        { global = "FurysInventoryLedger", name = GetString(LIBFURY_FURY_S_INVENTORY_LEDGER), short = GetString(LIBFURY_INVENTORY_LEDGER),
+        { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
           about = GetString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
           url = "https://www.esoui.com/downloads/info5099.html" },
-        { global = "FurysQualityOfLife", name = GetString(LIBFURY_FURY_S_QUALITY_OF_LIFE), short = GetString(LIBFURY_QUALITY_OF_LIFE),
+        { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
           about = GetString(LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT),
           url = "https://www.esoui.com/downloads/info5115.html" },
-        { global = "FurysTankTools", name = GetString(LIBFURY_FURY_S_TANK_TOOLSET), short = GetString(LIBFURY_TANK_TOOLSET),
+        { global = "FurysTankTools", name = "Fury's Tank Toolset", short = "Tank Toolset",
           about = GetString(LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR),
           url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
     }
@@ -3291,7 +3291,7 @@ function L:New(cfg)
     -- side where the Fury sidebar used to be, with how to get it. It only shows while the window is
     -- open, never pops up by itself, and "Don't show again" hides it in every Fury addon.
     ------------------------------------------------------------------------------
-    local CC_NAME = GetString(LIBFURY_FURY_S_COMMAND_CENTER)
+    local CC_NAME = "Fury's Command Center"
     local CC_URL = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html"
     local PANEL_W, PANEL_PAD, PANEL_GAP = 250, 12, 6
 
@@ -3880,7 +3880,7 @@ end
 -- pages. Built the way libAddonKeybinds builds its page: one more Controls panel that shows the
 -- game's own keybindings list, filtered.
 ------------------------------------------------------------------------------
-local KEYS_PAGE = GetString(LIBFURY_FURY_S_ADDONS_2)
+local KEYS_PAGE = "Fury's Addons"
 local KEYS_CATEGORY = 2   -- the game's keybindings list: 1 layer heading, 2 category heading, 3 key
 local keysMine = false    -- true while the Fury's Addons page is the one showing
 
