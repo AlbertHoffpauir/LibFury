@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.19.04
+- **Button words always fit.** When a button's words are wider than the button (longer words in other languages), they now get a smaller size of the same font instead of being cut off. Words that fit look exactly as before, so English is unchanged. For addon authors: new T.FitFont(control, font, room) does the same for any label; nothing that was here changed (only added).
+
 ## 2026.12.19.03
 - **Now in German, French, Spanish, Russian, Japanese and Chinese.** On a game client in one of those languages, every text the library shows (pop-ups, settings, Start here, Auto invite, More from Fury, Stealth mode) is in that language. The translations are new and machine-made: better wording is welcome. English is unchanged. For addon authors: nothing that was here changed (only added).
 

@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121903  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026121904  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -624,6 +624,58 @@ function L:New(cfg)
     end
     T.LightButton = LightButton
 
+    ------------------------------------------------------------------------------
+    -- LIB 2026.12.19.04 (Albert's Russian test: "Сохранить но", "Переименова"): text wider than
+    -- the room it has gets a smaller size of the same font, down to 13, instead of being cut
+    -- off. Longer words in other languages are the usual cause. Text that fits is not touched,
+    -- so English looks the same as before.
+    --   T.FitFont(control, font, room): a label or a button; font is its normal font; room in
+    --   UI units. Sets the font that fits and returns it.
+    -- Every Fury button (T.Button, T.SkinButton) fits its text by itself: when its text or width
+    -- changes and each time it shows. Nothing that was here changed (only added).
+    ------------------------------------------------------------------------------
+    local FIT_MIN = 13
+    local function TextWidth(label, text)
+        return label:GetStringWidth(text) / GetUIGlobalScale()
+    end
+    function T.FitFont(control, font, room)
+        local label = control.GetLabelControl and control:GetLabelControl() or control
+        control:SetFont(font)
+        local text = label:GetText()
+        if not room or room <= 0 or text == "" or TextWidth(label, text) <= room then return font end
+        local face, size, rest = string.match(font, "^(.-)|(%d+)(.*)$")
+        size = tonumber(size)
+        if not size then return font end
+        local fitted = font
+        while size > FIT_MIN do
+            size = size - 1
+            fitted = face .. "|" .. size .. rest
+            control:SetFont(fitted)
+            if TextWidth(label, text) <= room then break end
+        end
+        return fitted
+    end
+
+    local function FitButton(button)
+        local skin = button.furySkin
+        if skin and skin.style then
+            T.FitFont(button, skin.style.font or T.FONT_BODY, button:GetWidth() - 10)
+        end
+    end
+
+    -- Wraps the button's own SetText, SetWidth and SetDimensions so it fits again after each
+    -- (the game does the same for its font-adjusting labels: label.SetText = ...).
+    local function WatchFit(button)
+        for _, method in ipairs({ "SetText", "SetWidth", "SetDimensions" }) do
+            local original = button[method]
+            button[method] = function(self, ...)
+                original(self, ...)
+                FitButton(self)
+            end
+        end
+        button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
+    end
+
     function T.SkinButton(button, kind)
         local style = T.BUTTON[kind or "normal"] or T.BUTTON.normal
         local skin = button.furySkin
@@ -644,9 +696,10 @@ function L:New(cfg)
             -- Under a name of their own, so the button's other handlers (its tip) stay as they are.
             button:SetHandler("OnMouseEnter", function(self) LightButton(self, true) end, "FuryNight")
             button:SetHandler("OnMouseExit", function(self) LightButton(self, false) end, "FuryNight")
+            WatchFit(button)
         end
         skin.style = style
-        button:SetFont(style.font or T.FONT_BODY)
+        FitButton(button)
         button:SetDrawLayer(DL_CONTROLS)
         button:SetDrawLevel(5)
         button:SetNormalFontColor(style.text:UnpackRGBA())
