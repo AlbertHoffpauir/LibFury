@@ -121,7 +121,7 @@ SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE, "Deine Gruppe hat jetzt %d, d
 SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT, "Deine Gruppe hat jetzt %d, die volle Gruppe des Events. Auto-Einladung ist aus.", 1)
 SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT, "Deine Gruppe hat jetzt %d, sie ist also voll. Die Auto-Einladung pausiert und macht weiter, wenn jemand geht.", 1)
 SafeAddString(LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE, "Ein Platz ist frei (%d von %d). Die Auto-Einladung lädt wieder ein. Code: %s.", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY, "%s hat den Einladungscode geschrieben, aber nur der Gruppenanführer kann einladen.", 1)
+SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY, "%s hat den Einladungscode geschrieben, aber nur der Gruppenleiter kann einladen.", 1)
 SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_THE, "%s hat den Einladungscode geschrieben, aber die Gruppe ist voll%s. Nicht eingeladen.", 1)
 SafeAddString(LIBFURY_COUNTING_INVITES_NOT_ANSWERED_YET, " (offene Einladungen mitgezählt)", 1)
 SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS, "%s hat den Einladungscode geschrieben, hat aber CP %d (das Event braucht %d). Nicht eingeladen.", 1)
