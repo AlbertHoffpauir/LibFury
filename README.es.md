@@ -4,7 +4,7 @@
 
 *Traducción automática del README en inglés. Si hay diferencias, vale el original en inglés.*
 
-El código de esta biblioteca se escribió con la ayuda de un asistente de programación con IA (Claude de Anthropic), a partir de mis diseños e instrucciones. Pruebo cada versión en el juego en mis propias hermandades y con mis propios personajes antes de publicarla, y la mantengo. Por favor, informa de cualquier problema en los comentarios.
+El código de esta biblioteca se escribió con la ayuda de un asistente de programación con IA (Claude de Anthropic), a partir de mis diseños e instrucciones. Pruebo cada versión en el juego en mis propios gremios y con mis propios personajes antes de publicarla, y la mantengo. Por favor, informa de cualquier problema en los comentarios.
 
 La biblioteca compartida de los addons de Fury. Guarda una sola vez lo que todos tienen en común: el aspecto Fury Night (colores, fuentes, cabecera de ventana, pestañas, página «Empieza aquí», botones, cuadros de texto, descripciones emergentes, cajas de ajustes y la ventana de ajustes), números, fechas y horas, líneas de chat, ventanas de confirmación, «More from Fury» y el lugar de cada addon en Fury's Command Center.
 
