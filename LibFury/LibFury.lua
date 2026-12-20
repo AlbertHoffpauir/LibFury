@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122001  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122002  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -1750,9 +1750,39 @@ function L:New(cfg)
         return shown .. os.date(":%M", ts) .. (hour < 12 and (GetString(LIBFURY_AM)) or GetString(LIBFURY_PM))
     end
 
+    -- os.date with the game's own day and month names in every client language
+    -- (2026.12.20.02). English output is exactly os.date's. %A/%B come from the
+    -- game (SI_GREGORIANCALENDAR...), %a/%b from LIBFURY_DAYS_SHORT/MONTHS_SHORT,
+    -- %p from LIBFURY_AM/PM. Other codes go to os.date as they are.
+    local dateWords
+    local function DateWords()
+        if dateWords then return dateWords end
+        local function Split(text)
+            local list = {}
+            for word in zo_strtrim(text):gmatch("%S+") do list[#list + 1] = word end
+            return list
+        end
+        dateWords = { a = Split(GetString(LIBFURY_DAYS_SHORT)), b = Split(GetString(LIBFURY_MONTHS_SHORT)),
+            p = { zo_strtrim(GetString(LIBFURY_AM)), zo_strtrim(GetString(LIBFURY_PM)) } }
+        return dateWords
+    end
+    function T.OsDate(format, ts)
+        ts = ts or os.time()
+        if GetCVar("language.2") == "en" then return os.date(format, ts) end
+        local t = os.date("*t", ts)
+        return (format:gsub("%%(.)", function(code)
+            if code == "A" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARWEEKDAYS", t.wday)) end
+            if code == "B" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARMONTHS", t.month)) end
+            if code == "a" then return DateWords().a[t.wday] or os.date("%a", ts) end
+            if code == "b" then return DateWords().b[t.month] or os.date("%b", ts) end
+            if code == "p" then return DateWords().p[t.hour < 12 and 1 or 2] end
+            return os.date("%" .. code, ts)
+        end))
+    end
+
     function T.Date(ts)
         ts = ts or os.time()
-        local text = os.date("%b ", ts) .. tonumber(os.date("%d", ts))
+        local text = T.OsDate("%b ", ts) .. tonumber(os.date("%d", ts))
         if os.date("%Y", ts) ~= os.date("%Y") then text = text .. ", " .. os.date("%Y", ts) end
         return text
     end

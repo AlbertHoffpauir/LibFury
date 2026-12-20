@@ -27,6 +27,8 @@ ZO_CreateStringId("LIBFURY_CLOSE_ESC", "Close (Esc)") -- tooltip of every window
 ZO_CreateStringId("LIBFURY_START_HERE", "Start here") -- button in window title bar, 110 px, no shrink | ~12 chars | first time guide
 ZO_CreateStringId("LIBFURY_AM", " AM") -- suffix after a 12 hour clock time | 3 chars | time display
 ZO_CreateStringId("LIBFURY_PM", " PM") -- suffix after a 12 hour clock time | 3 chars | time display
+ZO_CreateStringId("LIBFURY_DAYS_SHORT", "Sun Mon Tue Wed Thu Fri Sat") -- short weekday names Sunday first, space separated, used in dates when the game has no short form | 7 words | dates
+ZO_CreateStringId("LIBFURY_MONTHS_SHORT", "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec") -- short month names January first, space separated (no spaces inside a name) | 12 words | dates
 ZO_CreateStringId("LIBFURY_JUST_NOW", "just now") -- time ago text in lists | ~12 chars | timestamps
 ZO_CreateStringId("LIBFURY_N_MIN_AGO", "%d min ago") -- time ago text in lists, %d is minutes | ~12 chars | timestamps
 ZO_CreateStringId("LIBFURY_N_H_AGO", "%d h ago") -- time ago text in lists, %d is hours | ~12 chars | timestamps

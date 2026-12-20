@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.20.02
+- **Dates in every language.** New T.OsDate: os.date with the game's own day and month names (short names in the language files). Fury addons use it for dates on screen. English output is unchanged.
+- **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.
+
 ## 2026.12.20.01
 - **Windows open a little faster.** A Fury button with a hover tip now shows its tip from the hover handlers it already has, instead of adding two more of its own. Fewer handlers make the first open of windows with many buttons quicker (Armory Toolset's set edit window has 42 buttons). Buttons look and act the same.
 
