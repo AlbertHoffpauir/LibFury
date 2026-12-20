@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.20.03
+- ESO theme: item icons and other pictures in Fury windows are bright again. The game's window backdrop drew its dark middle over them; only its frame is kept now (the dark fill under it stays).
+
 ## 2026.12.20.02
 - **Dates in every language.** New T.OsDate: os.date with the game's own day and month names (short names in the language files). Fury addons use it for dates on screen. English output is unchanged.
 - **Smoother translations.** Sentences in German, French, Spanish, Russian, Japanese and Chinese that were joined from older pieces were reread and reworded so they read as one natural sentence (word order, agreement, counts, punctuation). English is unchanged.
