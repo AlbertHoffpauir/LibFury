@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.19.08
+- ESO theme: the chosen and hovered entries in a settings menu use the game's own list highlights (the chosen entry still showed as a solid white bar in .07).
+
 ## 2026.12.19.07
 - ESO theme: windows get a dark fill under the game's backdrop, so windows behind them no longer show through.
 - ESO theme: the chosen entry in a settings menu no longer shows as a solid white bar until the mouse passes over it.

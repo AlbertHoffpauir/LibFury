@@ -2683,7 +2683,16 @@ function L:New(cfg)
             function row.Refresh()
                 local chosen = sw.selected == entry
                 light:SetHidden(not (chosen or hover))
-                T.FadeRight(light, T.VIOLET, chosen and 0.36 or 0.18)
+                if ESO then
+                    -- 2026.12.19.07 (Albert: the chosen entry showed as a solid white bar until the
+                    -- mouse passed over it): the ESO theme uses the game's own list highlights, a
+                    -- texture with one color, instead of a fade made with corner colors.
+                    light:SetTexture(chosen and "EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds"
+                        or "EsoUI/Art/Miscellaneous/listItem_highlight.dds")
+                    light:SetColor(1, 1, 1, 1)
+                else
+                    T.FadeRight(light, T.VIOLET, chosen and 0.36 or 0.18)
+                end
                 bar:SetHidden(not chosen)
                 Paint(label, (chosen or hover) and T.TEXT or T.SUB)
                 local on
