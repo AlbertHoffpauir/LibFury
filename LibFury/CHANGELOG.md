@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.20.01
+- **Windows open a little faster.** A Fury button with a hover tip now shows its tip from the hover handlers it already has, instead of adding two more of its own. Fewer handlers make the first open of windows with many buttons quicker (Armory Toolset's set edit window has 42 buttons). Buttons look and act the same.
+
 ## 2026.12.19.11
 - **Texts cleaned up for translators.** Sentences that were built from several pieces are now one whole text each (with whole singular and plural versions), and names the game already has (gear slots, settings pages, qualities, weekdays and more) now come from the game itself, so every language shows the game's own word. Fewer texts to load. English reads exactly as before.
 

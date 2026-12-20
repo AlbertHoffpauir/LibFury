@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026121911  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122001  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -859,6 +859,24 @@ function L:New(cfg)
         return button
     end
 
+    -- LIB 2026.12.20.01 (ESO Profiler, Albert's "do B2"): a Fury-skinned T.Button keeps its tip in
+    -- button.furyButtonTip and shows it from the hover-light handlers it already has, instead of two
+    -- more handlers per button (each SetHandler is costly when a window is first built). It acts as
+    -- T.Tip did: if an addon later gives the button its own unnamed OnMouseEnter/OnMouseExit (or calls
+    -- T.Tip on it), that handler wins and this tip stays quiet, as when it replaced T.Tip's handler.
+    local function SkinnedEnter(self)
+        LightButton(self, true)
+        local tip = self.furyButtonTip
+        if tip ~= nil and not self:GetHandler("OnMouseEnter") then
+            if type(tip) == "function" then tip = tip() end
+            T.ShowTip(self, tip)
+        end
+    end
+    local function SkinnedExit(self)
+        LightButton(self, false)
+        if self.furyButtonTip ~= nil and not self:GetHandler("OnMouseExit") then T.HideTip() end
+    end
+
     function T.SkinButton(button, kind)
         if ESO then return GameButton(button, kind) end
         local style = T.BUTTON[kind or "normal"] or T.BUTTON.normal
@@ -878,8 +896,8 @@ function L:New(cfg)
             skin = { edge = edge, fill = fill }
             button.furySkin = skin
             -- Under a name of their own, so the button's other handlers (its tip) stay as they are.
-            button:SetHandler("OnMouseEnter", function(self) LightButton(self, true) end, "FuryNight")
-            button:SetHandler("OnMouseExit", function(self) LightButton(self, false) end, "FuryNight")
+            button:SetHandler("OnMouseEnter", SkinnedEnter, "FuryNight")
+            button:SetHandler("OnMouseExit", SkinnedExit, "FuryNight")
             WatchFit(button)
         end
         skin.style = style
@@ -902,7 +920,10 @@ function L:New(cfg)
         button:SetText(text)
         button:SetHandler("OnClicked", onClick)
         T.SkinButton(button, kind)
-        if tip then T.Tip(button, tip) end
+        if tip then
+            -- LIB 2026.12.20.01: a Fury-skinned button shows its tip from its own hover handlers.
+            if type(button.furySkin) == "table" then button.furyButtonTip = tip else T.Tip(button, tip) end
+        end
         return button
     end
 
