@@ -2,6 +2,7 @@
 
 ## 2026.12.19.07
 - ESO theme: windows get a dark fill under the game's backdrop, so windows behind them no longer show through.
+- ESO theme: the chosen entry in a settings menu no longer shows as a solid white bar until the mouse passes over it.
 
 ## 2026.12.19.05
 - **New: pick your theme.** Every Fury addon now has a Theme box in its settings: "Fury's theme" (navy and violet, as before) or the "ESO theme" (the game's own look: its window backdrop, tan text, the game's fonts and the game's stone buttons and text boxes). One drop-down sets it for all Fury addons at once, a second one for just that addon ("Same as all addons" by default). A new theme shows after a reload of the UI, and you are asked first. Nothing changes until you pick: everyone starts on Fury's theme.

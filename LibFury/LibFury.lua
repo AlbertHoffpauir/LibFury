@@ -2949,6 +2949,7 @@ function L:New(cfg)
                     sw.rows[made]:SetHidden(true)
                     if made < #sw.entries then return true end
                     Filter()
+                    for _, row in ipairs(sw.rows) do row.Refresh() end   -- 2026.12.19.07: see sw:Show
                     return false
                 end)
             end
@@ -2999,6 +3000,14 @@ function L:New(cfg)
             -- Settings may have changed on the game's settings page or by a key since last time.
             if sw.current then for _, refresh in ipairs(sw.current.refresh) do refresh() end end
             for _, row in ipairs(sw.rows) do row.Refresh() end
+            -- 2026.12.19.07 (Albert, ESO theme: the chosen menu entry showed as a solid white bar
+            -- until the mouse passed over it, which redraws it): draw the menu again once the
+            -- window is on screen.
+            zo_callLater(function()
+                if win and not win:IsHidden() then
+                    for _, row in ipairs(sw.rows) do row.Refresh() end
+                end
+            end, 50)
         end
 
         function sw:Hide()
