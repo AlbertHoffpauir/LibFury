@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.19.09
+- ESO theme: the chosen settings menu entry is a plain light grey (the game textures in .08 showed teal).
+
 ## 2026.12.19.08
 - ESO theme: the chosen and hovered entries in a settings menu use the game's own list highlights (the chosen entry still showed as a solid white bar in .07).
 - ESO theme: striped rows are easier to see, and the window fill under the game's backdrop is as solid as Fury's theme.

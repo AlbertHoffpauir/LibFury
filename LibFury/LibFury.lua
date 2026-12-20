@@ -2685,11 +2685,10 @@ function L:New(cfg)
                 light:SetHidden(not (chosen or hover))
                 if ESO then
                     -- 2026.12.19.07 (Albert: the chosen entry showed as a solid white bar until the
-                    -- mouse passed over it): the ESO theme uses the game's own list highlights, a
-                    -- texture with one color, instead of a fade made with corner colors.
-                    light:SetTexture(chosen and "EsoUI/Art/Miscellaneous/listItem_selectedHighlight.dds"
-                        or "EsoUI/Art/Miscellaneous/listItem_highlight.dds")
-                    light:SetColor(1, 1, 1, 1)
+                    -- mouse passed over it): the ESO theme uses one flat color, not a fade made
+                    -- with corner colors.
+                    -- 2026.12.19.09: a plain light grey, no texture (.08's game textures were teal).
+                    light:SetColor(1, 1, 1, chosen and 0.16 or 0.08)
                 else
                     T.FadeRight(light, T.VIOLET, chosen and 0.36 or 0.18)
                 end
