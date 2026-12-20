@@ -12,7 +12,7 @@ Fury 插件的共享库。它把所有插件的共同部分集中在一处：Fur
 
 下载：[ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html)，或在 Minion 中搜索 **LibFury**。
 
-它不单独使用。因为 Fury 的插件需要它，所以请安装：在 Minion 中搜索 LibFury（Minion 3 不会自动安装库）。单独安装时，在你开启隐身模式之前，它不会在屏幕上添加任何东西。
+它不单独使用。因为 Fury 的插件需要它，所以请安装：在 Minion 中搜索 LibFury。单独安装时，在你开启隐身模式之前，它不会在屏幕上添加任何东西。
 
 ## 隐身模式
 

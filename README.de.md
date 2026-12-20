@@ -12,7 +12,7 @@ Aktuelle Version: siehe [README.md](README.md).
 
 Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), oder in Minion nach **LibFury** suchen.
 
-Man benutzt sie nicht allein. Installiere sie, weil ein Fury-Addon sie braucht: In Minion nach LibFury suchen (Minion 3 installiert Bibliotheken nicht von selbst). Allein zeigt sie nichts auf deinem Bildschirm, bis du den Tarnmodus einschaltest.
+Man benutzt sie nicht allein. Installiere sie, weil ein Fury-Addon sie braucht: In Minion nach LibFury suchen. Allein zeigt sie nichts auf deinem Bildschirm, bis du den Tarnmodus einschaltest.
 
 ## Tarnmodus
 

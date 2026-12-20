@@ -10,11 +10,11 @@
 
 [CENTER][SIZE="6"][FONT="Georgia"][COLOR="#A08CFF"][B]LibFury[/B][/COLOR][/FONT][/SIZE]
 [SIZE="3"][COLOR="#5CC2FF"][I]The shared library of Fury's addons.[/I][/COLOR][/SIZE][/CENTER]
-[CENTER][SIZE="2"][COLOR="#B4B0D8"]Languages: English, Deutsch, Français, Español, Русский, 日本語, 简体中文 (follows your game client). [URL="https://github.com/AlbertHoffpauir/LibFury"]README in each language on GitHub[/URL].[/COLOR][/SIZE][/CENTER]
+[CENTER][SIZE="2"][COLOR="#B4B0D8"]Languages: English, German, French, Spanish, Russian, Japanese and Chinese (follows your game client). [URL="https://github.com/AlbertHoffpauir/LibFury"]README in each language on GitHub[/URL].[/COLOR][/SIZE][/CENTER]
 
-[B]You don't use it on its own.[/B] Install it because a Fury addon needs it: in Minion, search for LibFury (Minion 3 does not install libraries for you). On its own it adds nothing to your screen until you turn on Stealth mode.
+[B]You don't use it on its own.[/B] Install it because a Fury addon needs it: in Minion, search for LibFury. On its own it adds nothing to your screen until you turn on Stealth mode.
 
-[B]Requires:[/B] [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync (Minion 3 does not install libraries for you). Without it, LibFury and every Fury addon will not load.
+[B]Requires:[/B] [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer), a library by votan, Sharlikran and Dack. It spreads background work over frames, as much each frame as your computer has time for. In Minion, search for LibAsync. Without it, LibFury and every Fury addon will not load.
 
 It holds what all Fury addons have in common, once:
 [LIST]

@@ -12,7 +12,7 @@ Versión actual: ver [README.md](README.md).
 
 Descarga: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), o en Minion busca **LibFury**.
 
-No se usa sola. Instálala porque un addon de Fury la necesita: en Minion, busca LibFury (Minion 3 no instala bibliotecas por sí solo). Sola no añade nada a tu pantalla hasta que activas el modo sigilo.
+No se usa sola. Instálala porque un addon de Fury la necesita: en Minion, busca LibFury. Sola no añade nada a tu pantalla hasta que activas el modo sigilo.
 
 ## Modo sigilo
 

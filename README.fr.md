@@ -12,7 +12,7 @@ Version actuelle : voir [README.md](README.md).
 
 Téléchargement : [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), ou dans Minion, cherchez **LibFury**.
 
-On ne l'utilise pas seule. Installez-la parce qu'un addon de Fury en a besoin : dans Minion, cherchez LibFury (Minion 3 n'installe pas les bibliothèques tout seul). Seule, elle n'ajoute rien à l'écran tant que vous n'activez pas le mode furtif.
+On ne l'utilise pas seule. Installez-la parce qu'un addon de Fury en a besoin : dans Minion, cherchez LibFury. Seule, elle n'ajoute rien à l'écran tant que vous n'activez pas le mode furtif.
 
 ## Mode furtif
 
