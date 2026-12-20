@@ -686,9 +686,18 @@ function L:New(cfg)
         local name = win:GetName() .. "ThemeSoft"
         -- 2026.12.19.05: the ESO theme uses the game's own window backdrop.
         if ESO then
+            -- 2026.12.19.07: a dark fill under it, because the game's backdrop alone lets windows
+            -- behind show through (Albert: another addon's text read through the Trader window).
+            local fill = WINDOW_MANAGER:CreateControl(name .. "Fill", win, CT_TEXTURE)
+            fill:SetDrawLayer(DL_BACKGROUND)
+            fill:SetDrawLevel(0)
+            fill:SetAnchor(TOPLEFT, win, TOPLEFT, 4, 4)
+            fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -4, -4)
+            local pr, pg, pb = T.PANEL:UnpackRGB()
+            fill:SetColor(pr, pg, pb, 0.92)
             local back = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Game", win, "ZO_DefaultBackdrop")
             back:SetDrawLayer(DL_BACKGROUND)
-            back:SetDrawLevel(0)
+            back:SetDrawLevel(1)
             return
         end
         local a = T.PANEL_ALPHA
