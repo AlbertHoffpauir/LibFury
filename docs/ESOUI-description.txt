@@ -19,6 +19,7 @@
 It holds what all Fury addons have in common, once:
 [LIST]
 [*]The Fury Night look: colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window.
+[*]The Theme box in every Fury addon's settings: Fury's theme (navy and violet) or the ESO theme (the game's own look), for all Fury addons at once or one at a time.
 [*]Numbers, dates and times, chat lines and confirm pop-ups.
 [*]"More from Fury" and each addon's place in Fury's Command Center.
 [*]Auto invite (invite by code), shown by Fury's Quality of Life and Fury's Guild Toolset: one setting and one listener for both.
