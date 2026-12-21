@@ -304,5 +304,10 @@ LIBFURY_W_GET_THE_WINDOWS_TOOLS = "Get the Windows tools",
 LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "Opens the download page on GitHub in your browser. The game asks before it opens.",
 LIBFURY_W_COMMAND_CENTER_TILES = "Command Center tiles",
 LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "Here is the whole idea in three steps:",
+LIBFURY_SLASH_OPEN = "%s  open or close the window",
+LIBFURY_SLASH_START = "%s start  the Start here guide: the first setup, one step at a time",
+LIBFURY_SLASH_SETTINGS = "%s settings  open the settings",
+LIBFURY_SLASH_MOVE = "%s move  unlock every Fury window on the game screen so you can drag it",
+LIBFURY_SLASH_HELP = "%s help  this list",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

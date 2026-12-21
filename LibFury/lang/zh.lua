@@ -298,5 +298,10 @@ LIBFURY_W_GET_THE_WINDOWS_TOOLS = "获取 Windows 工具",
 LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "在浏览器中打开 GitHub 上的下载页面。游戏会在打开前询问。",
 LIBFURY_W_COMMAND_CENTER_TILES = "Command Center 磁贴",
 LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "整个思路分三步：",
+LIBFURY_SLASH_OPEN = "%s  打开或关闭窗口",
+LIBFURY_SLASH_START = "%s start  “从这里开始”指南：首次设置，一次一步",
+LIBFURY_SLASH_SETTINGS = "%s settings  打开设置",
+LIBFURY_SLASH_MOVE = "%s move  解锁游戏画面上的所有 Fury 窗口以便拖动",
+LIBFURY_SLASH_HELP = "%s help  此列表",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
