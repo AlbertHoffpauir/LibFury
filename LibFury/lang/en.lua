@@ -186,3 +186,12 @@ ZO_CreateStringId("LIBFURY_THEME_NOTE", "Fury's theme is navy and violet. The ES
 ZO_CreateStringId("LIBFURY_THEME_RELOAD_TITLE", "Reload the UI now?") -- confirm dialog title (T.Confirm) | one line, ~35 chars | reload UI after theme change
 ZO_CreateStringId("LIBFURY_THEME_RELOAD_TEXT", "The new theme shows after a reload of the UI. Cancel keeps it for your next reload or login.") -- confirm dialog body text, Cancel = the dialog button | long, wraps | reload UI after theme change
 ZO_CreateStringId("LIBFURY_THEME_RELOAD_NOW", "Reload now") -- confirm dialog button (Fury button) | ~14 chars, font shrinks to 13 | reload UI after theme change
+ZO_CreateStringId("LIBFURY_READY_NAME", "Before the pull") -- Command Center tile name | ~25 chars | check before a dungeon or trial fight
+ZO_CreateStringId("LIBFURY_READY_NO_FOOD", "No food or drink") -- status line part | short | no food or drink buff
+ZO_CreateStringId("LIBFURY_READY_FOOD_LOW", "Food or drink ends in <<1>> min") -- status line part; <<1>> minutes left | short | food buff ending
+ZO_CreateStringId("LIBFURY_READY_NO_MUNDUS", "No mundus stone") -- status line part | short | mundus stone
+ZO_CreateStringId("LIBFURY_READY_EMPTY_SKILLS", "Empty skill slots: <<1>>") -- status line part; <<1>> count | short, label form | skill bar slots
+ZO_CreateStringId("LIBFURY_READY_EMPTY_STARS", "Empty champion slots: <<1>>") -- status line part; <<1>> count | short, label form | champion bar slots
+ZO_CreateStringId("LIBFURY_READY_ALL_SET", "Ready: food, mundus, bars and champion slots are set") -- Command Center card line | one line | everything ready
+ZO_CreateStringId("LIBFURY_READY_NOT_NOW", "Checks while you queue, or in a group in a dungeon or trial") -- Command Center card line | one line | when the check runs
+ZO_CreateStringId("LIBFURY_READY_TIP", "Lights out of combat while you wait in the group finder, or while you are in a group inside a dungeon or trial, when food or drink, a mundus stone, a skill slot or a champion slot is missing.") -- Command Center tile hover text | wraps | when the tile lights

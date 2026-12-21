@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122102  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122103  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -5339,4 +5339,104 @@ function I:Panel(T, parent, name, opts)
     self.panels[#self.panels + 1] = p
     p:Update()
     return p
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.03 (Albert, Command Center review B1): "Before the pull", one Command Center tile
+-- for the role toolsets (Healer, Tank), registered by the first one that asks. It lights only out
+-- of combat while you wait in the group finder, or while you are in a group inside a dungeon or
+-- trial, and names what is missing: food or drink, a mundus stone, empty skill slots on a bar you
+-- use, empty champion slots. Anywhere else it stays dark and costs a combat check.
+------------------------------------------------------------------------------
+local R = {}
+L.Ready = R
+local FOOD_MIN, FOOD_MAX = 20 * 60, 3 * 60 * 60   -- food and drink last 30 min to 2 h
+local FOOD_LOW = 10 * 60                            -- less left than this: eat again before the pull
+local STARS_FROM = 160                              -- champion points earned before empty slots count
+
+local function Waiting()
+    if IsUnitInCombat("player") then return false end
+    local status = GetActivityFinderStatus()
+    if status == ACTIVITY_FINDER_STATUS_QUEUED or status == ACTIVITY_FINDER_STATUS_READY_CHECK
+       or status == ACTIVITY_FINDER_STATUS_FORMING_GROUP then
+        return true
+    end
+    return IsUnitGrouped("player") and (IsUnitInDungeon("player") or IsPlayerInRaid())
+end
+
+-- Seconds left on your longest food or drink, or nil.
+local function FoodLeft()
+    local now, best = GetFrameTimeSeconds(), nil
+    for i = 1, GetNumBuffs("player") do
+        local _, started, ends, _, _, _, _, effectType = GetUnitBuffInfo("player", i)
+        local length = ends - started
+        if effectType == BUFF_EFFECT_TYPE_BUFF and length >= FOOD_MIN and length <= FOOD_MAX and ends > now then
+            if not best or ends - now > best then best = ends - now end
+        end
+    end
+    return best
+end
+
+-- Empty slots on the bars you use (a bar with no skill at all, like a one-bar build's back bar, is left out).
+local function EmptySkillSlots()
+    local empty = 0
+    for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
+        local n = 0
+        for slot = 3, 8 do
+            if GetSlotBoundId(slot, bar) == 0 then n = n + 1 end
+        end
+        if n < 6 then empty = empty + n end
+    end
+    return empty
+end
+
+local function EmptyStars()
+    if GetPlayerChampionPointsEarned() < STARS_FROM then return 0 end
+    local first, last = GetAssignableChampionBarStartAndEndSlots()
+    local empty = 0
+    for slot = first, last do
+        if GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) == 0 then empty = empty + 1 end
+    end
+    return empty
+end
+
+-- What is missing right now: a list of short lines (empty while nothing needs you or you aren't waiting).
+function R:Missing()
+    local list = {}
+    if not Waiting() then return list end
+    local left = FoodLeft()
+    if not left then
+        list[#list + 1] = GetString(LIBFURY_READY_NO_FOOD)
+    elseif left < FOOD_LOW then
+        list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_FOOD_LOW), math.ceil(left / 60))
+    end
+    if select("#", GetUnitActiveMundusStoneBuffIndices("player")) == 0 then
+        list[#list + 1] = GetString(LIBFURY_READY_NO_MUNDUS)
+    end
+    local skills = EmptySkillSlots()
+    if skills > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_SKILLS), skills) end
+    local stars = EmptyStars()
+    if stars > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_STARS), stars) end
+    return list
+end
+
+function R:Tile(cc, addonName)
+    if self.tiled then return end
+    self.tiled = true
+    cc:RegisterTile({
+        id = "LibFury.beforePull",
+        addon = addonName,
+        name = GetString(LIBFURY_READY_NAME),
+        glyph = "EsoUI/Art/LFG/LFG_indexIcon_dungeon_up.dds",
+        essential = true,
+        order = 5,
+        count = function() return #R:Missing(), "warn" end,
+        line = function()
+            if not Waiting() then return GetString(LIBFURY_READY_NOT_NOW) end
+            local list = R:Missing()
+            if #list == 0 then return GetString(LIBFURY_READY_ALL_SET) end
+            return table.concat(list, "; ")
+        end,
+        tip = GetString(LIBFURY_READY_TIP),
+    })
 end

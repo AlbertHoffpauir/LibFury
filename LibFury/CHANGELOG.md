@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.03
+- **Before the pull** (for Fury's Command Center): one tile shared by Healer Toolset and Tank Toolset. Out of combat, while you queue or are in a group inside a dungeon or trial, it names what is missing: food or drink (or less than 10 minutes left), a mundus stone, empty skill slots on a bar you use, empty champion slots (from 160 champion points). Dark everywhere else.
+
 ## 2026.12.21.02
 - Full code review. Shared fight reader: a reader that stops listening from inside its own callback no longer makes the next reader miss that event; the ultimate feed only reports ultimate changes; the buff cache never keeps the unit under your crosshair (it changes without notice).
 - Small safety fixes: a drop-down with no choices, the title icons before they are built, and the walkthrough's delayed Back.
