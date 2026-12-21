@@ -45,6 +45,7 @@ LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "une boîte à outils d'officier : al
 LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.",
 LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "de petits conforts pour le jeu de tous les jours : Tout sélectionner quand vous déconstruisez, une alerte de touche à la pêche avec le bon appât, une alerte de file d'attente et un verrou pour tout ce que vous portez.",
 LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "pour les tanks : un avertissement quand votre cible n'est pas provoquée, une liste de provocations avec minuteurs, un compteur et une page avec votre atténuation face aux plafonds.",
+LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP = "pour les soigneurs : ce que vous maintenez, les bonus du groupe, les malus des ennemis et les minuteurs d'ensembles à l'écran, un résumé après chaque combat, une vérification de votre configuration et un test de soigneur.",
 LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Ouvre la page ESOUI de %s dans votre navigateur. Le jeu demande d'abord confirmation.",
 LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "Conseillé pour une première configuration. Reste désactivé jusqu'à ce que vous l'activiez vous-même.",
 LIBFURY_NOTE_WARNING = "Remarque : %s",

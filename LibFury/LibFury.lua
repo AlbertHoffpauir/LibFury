@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122123  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122124  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -288,9 +288,21 @@ function L:WindowHooks()
     end)
 end
 
+-- 2026.12.21.24 (Albert: "only the main windows"): a helper window (Start here, a guide, a
+-- settings window, a side window of an addon) is not a main window: opening it closes nothing and
+-- nothing closes it. T.NotMain(win) from an addon; the library's own helper windows call this.
+function L:NotMain(win)
+    win.furyHelper = true
+    if not win.furyMainOf then return end
+    win.furyMainOf = nil
+    for i = #L.mains, 1, -1 do
+        if L.mains[i] == win then table.remove(L.mains, i) end
+    end
+end
+
 -- T.TitleIcons marks the window as its addon's main window.
 function L:MarkMain(name, win)
-    if win.furyMainOf then return end
+    if win.furyHelper or win.furyMainOf then return end   -- 2026.12.21.24: helper windows never count
     win.furyMainOf = name
     L.mains[#L.mains + 1] = win
     L:WindowHooks()
@@ -1947,6 +1959,19 @@ function L:New(cfg)
         return ZO_CommaDelimitNumber(zo_round(n or 0))
     end
 
+    -- 2026.12.21.24 (Albert: decimals in the game's own format): string.format, then every
+    -- decimal point between two digits becomes the decimal mark of the game's language
+    -- (12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
+    function T.Fmt(format, ...)
+        local text = string.format(format, ...)
+        local mark = GetString(SI_DIGIT_DECIMAL_SEPARATOR)
+        if mark == "" or mark == "." then return text end
+        return (string.gsub(text, "(%d)%.(%d)", function(a, b) return a .. mark .. b end))
+    end
+
+    -- A helper window of your addon (not its main window) for One window at a time.
+    function T.NotMain(win) L:NotMain(win) end
+
     function T.Short(n)
         n = n or 0
         local size = math.abs(n)
@@ -2209,6 +2234,10 @@ function L:New(cfg)
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
+        -- 2026.12.21.24 (Albert: "link it now"): Healer Toolset has its ESOUI page
+        { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
+          about = GetString(LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
+          url = "https://www.esoui.com/downloads/info5265.html" },
         { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
           about = GetString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
           url = "https://www.esoui.com/downloads/info5099.html" },
@@ -2261,7 +2290,7 @@ function L:New(cfg)
         { "Fury's Armory Toolset", "Fury's DPS Toolset", LIBFURY_BT_FA_PULL },
         { "Fury's DPS Toolset", "Fury's Guild Toolset", LIBFURY_BT_GT_PULL },
     }
-    local NO_PAGE = { ["Fury's Healer Toolset"] = "FurysHealerToolset", ["Fury's DPS Toolset"] = "FurysDPSToolset" }
+    local NO_PAGE = { ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
 
     function T.TogetherLines()
@@ -2348,6 +2377,7 @@ function L:New(cfg)
     function T.StartPage(win, intro, sections)
         if not win.furyReady then
             win.furyReady = true
+            L:NotMain(win)   -- 2026.12.21.24: a guide is a helper window (One window at a time)
             T.Window(win)
             T.CloseTip(win:GetNamedChild("Close"))
             T.FillStartPage(win, intro, sections)
@@ -3264,6 +3294,7 @@ function L:New(cfg)
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
             -- The other Fury addons, one click each, in the title bar.
+            L:NotMain(win)   -- 2026.12.21.24: a settings or Start here window is a helper window
             if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
 
             -- Left: the search box and the menu.
@@ -6985,7 +7016,7 @@ function Compare.Fill(cfg)
     end
     Lines.Add(string.format(GetString(LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""), "sub")
     local function Text(entry, value)
-        if entry.pct then return string.format("%.1f%%", value) end
+        if entry.pct then return T.Fmt("%.1f%%", value) end
         return T.Num(zo_round(value))
     end
     for _, entry in ipairs(Compare.Read(cfg.role)) do

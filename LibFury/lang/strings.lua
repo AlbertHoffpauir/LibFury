@@ -48,6 +48,7 @@ LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "an officer's toolkit: bank alerts, m
 LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "every item you own in one list, across all your characters, the bank and your houses, with export to Excel.",
 LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.",
 LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter and a page with your mitigation against the caps.",
+LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP = "for healers: what you keep up, group buffs, enemy debuffs and set timers on screen, a summary after each fight, a setup check and a healer test.",
 LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Opens the ESOUI page of %s in your web browser. The game asks first.",
 LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "Suggested for a first setup. It stays off until you turn it on yourself.",
 LIBFURY_NOTE_WARNING = "Note: %s",

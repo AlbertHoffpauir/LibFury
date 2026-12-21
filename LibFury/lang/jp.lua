@@ -45,6 +45,7 @@ LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "オフィサー向けツール: 銀�
 LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "所持するすべてのアイテムを1つのリストに。全キャラクター、銀行、家をまとめて、Excelへのエクスポート付き。",
 LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "毎日のプレイを少し快適に: 分解時の「すべて選択」、正しい餌での釣りのアタリ通知、キュー通知、装備中アイテムのロック。",
 LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "タンク向け: ターゲットが挑発されていないときの警告、タイマー付きの挑発リスト、メーター、上限と比べた軽減率のページ。",
+LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP = "ヒーラー向け: 維持している効果、グループの強化効果、敵の弱体効果、セットのタイマーを画面に表示。戦闘ごとの要約、セットアップの確認、ヒーラーテスト。",
 LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Webブラウザで %s のESOUIページを開きます。開く前にゲームが確認します。",
 LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "最初の設定におすすめ。自分でオンにするまでオフのままです。",
 LIBFURY_NOTE_WARNING = "注意: %s",

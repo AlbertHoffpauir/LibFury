@@ -45,6 +45,7 @@ LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "管理员工具箱：银行提醒、
 LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "你拥有的每件物品都在一个列表里，涵盖所有角色、银行和住宅，可导出到 Excel。",
 LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "日常游戏的小便利：分解时全选、用对鱼饵时的咬钩提醒、排队提醒，以及给身上所有装备上锁。",
 LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "为坦克准备：目标未被嘲讽时的警告、带计时的嘲讽列表、一个计量表，以及显示你的减伤与上限对比的页面。",
+LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP = "为治疗者准备：屏幕上显示你维持的效果、队伍增益、敌人减益和套装计时，每场战斗后的总结、配置检查和治疗测试。",
 LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "在网页浏览器中打开 %s 的 ESOUI 页面。游戏会先询问。",
 LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "推荐用于首次设置。在你自己开启之前保持关闭。",
 LIBFURY_NOTE_WARNING = "注意：%s",
