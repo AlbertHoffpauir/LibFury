@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.17
+- Role toolsets: LibFury.Roles.CardLines(T) lists the newest Qualification Card of every installed role toolset, for the Test tab of each. Only added.
+
 ## 2026.12.21.16
 - Role toolsets: one fight, every side. Each toolset can hand the others its lines about a saved fight (LibFury.Roles.Sides, LibFury.Roles.Pick), so the Fights tab of one toolset also shows what the other installed toolsets saved about the same fight. Only added.
 - Characters (LibFury.Characters): one shared piece for the "All characters / This character only" choice in an addon's settings, with "Copy to all characters". Only added.

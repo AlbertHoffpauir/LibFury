@@ -335,5 +335,7 @@ LIBFURY_CHAR_FOR = "Ajustes para",
 LIBFURY_CHAR_FOR_TIP = "Todos los personajes: este personaje usa los ajustes que comparten tus personajes (como ha funcionado siempre). Solo este personaje: este personaje tiene sus propios ajustes, que empiezan como copia de los compartidos, así que los cambios aquí no afectan a tus otros personajes. Cada personaje elige por sí mismo. Al cambiar pregunta antes y luego recarga la interfaz.",
 LIBFURY_CHAR_COPY_TIP = "Solo cuando este personaje tiene sus propios ajustes: los copia (posiciones, interruptores y combates guardados) a los ajustes compartidos, así que tus personajes con los ajustes compartidos los reciben en su próximo inicio de sesión o recarga. Los personajes con ajustes propios conservan los suyos. Pregunta antes.",
 LIBFURY_ARMORY_BUILD = "Configuración de Armory Toolset: %s",
+LIBFURY_CARDS_ALL = "Tus tarjetas en cada rol",
+LIBFURY_CARD_NONE = "%s: aún sin tarjeta",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

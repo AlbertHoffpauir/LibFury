@@ -335,5 +335,7 @@ LIBFURY_CHAR_FOR = "Einstellungen für",
 LIBFURY_CHAR_FOR_TIP = "Alle Charaktere: dieser Charakter nutzt die Einstellungen, die sich deine Charaktere teilen (wie es immer funktioniert hat). Nur dieser Charakter: dieser Charakter bekommt eigene Einstellungen, anfangs eine Kopie der geteilten, sodass Änderungen hier deine anderen Charaktere nicht berühren. Jeder Charakter wählt für sich. Das Umschalten fragt vorher und lädt dann die UI neu.",
 LIBFURY_CHAR_COPY_TIP = "Nur wenn dieser Charakter eigene Einstellungen hat: kopiert sie (Positionen, Schalter und gespeicherte Kämpfe) in die geteilten Einstellungen, sodass deine Charaktere mit den geteilten Einstellungen sie beim nächsten Login oder Neuladen bekommen. Charaktere mit eigenen Einstellungen behalten ihre. Fragt vorher.",
 LIBFURY_ARMORY_BUILD = "Armory-Toolset-Build: %s",
+LIBFURY_CARDS_ALL = "Deine Karten in jeder Rolle",
+LIBFURY_CARD_NONE = "%s: noch keine Karte",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

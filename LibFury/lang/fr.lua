@@ -335,5 +335,7 @@ LIBFURY_CHAR_FOR = "Paramètres pour",
 LIBFURY_CHAR_FOR_TIP = "Tous les personnages : ce personnage utilise les paramètres que vos personnages partagent (comme cela a toujours fonctionné). Ce personnage seulement : ce personnage a ses propres paramètres, qui commencent comme une copie des paramètres partagés ; les changements ici ne touchent donc pas vos autres personnages. Chaque personnage choisit pour lui-même. Changer demande d'abord confirmation, puis recharge l'interface.",
 LIBFURY_CHAR_COPY_TIP = "Seulement quand ce personnage a ses propres paramètres : les copie (positions, interrupteurs et combats enregistrés) dans les paramètres partagés ; vos personnages qui utilisent les paramètres partagés les reçoivent à leur prochaine connexion ou au prochain rechargement. Les personnages qui ont leurs propres paramètres gardent les leurs. Demande d'abord confirmation.",
 LIBFURY_ARMORY_BUILD = "Build Armory Toolset : %s",
+LIBFURY_CARDS_ALL = "Vos cartes dans chaque rôle",
+LIBFURY_CARD_NONE = "%s : pas encore de carte",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

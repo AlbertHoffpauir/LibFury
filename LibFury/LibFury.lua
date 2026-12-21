@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122116  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122117  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -6206,6 +6206,32 @@ function Roles.OpenFight(stamp, seconds)
         end
     end
     return false
+end
+
+--   def.card()           this toolset's newest Qualification Card of the account that is logged
+--                        in: { tier = 1..3, time = stamp, code = "...", verify = "/fdps verify" },
+--                        or nil when there is none.
+--   LibFury.Roles.CardLines(T)   with two or more toolsets here: a title and one line of text for
+--                        each installed role (its level, date and the check command), for the
+--                        Test tab of every toolset: { title = "...", lines = { ... } }. Else nil.
+function Roles.CardLines(T)
+    if Roles.Count() < 2 then return nil end
+    local levels = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
+    local lines = {}
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        if def then
+            local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+            local card = def.card and def.card()
+            if card then
+                lines[#lines + 1] = string.format("%s: %s · %s · %s %s %s", role, levels[card.tier] or "",
+                    T.DateTime(card.time), card.verify or "", card.code or "", GetDisplayName())
+            else
+                lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_NONE), role)
+            end
+        end
+    end
+    return { title = GetString(LIBFURY_CARDS_ALL), lines = lines }
 end
 
 function Roles.Build()

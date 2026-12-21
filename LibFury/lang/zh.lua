@@ -335,5 +335,7 @@ LIBFURY_CHAR_FOR = "设置适用于",
 LIBFURY_CHAR_FOR_TIP = "所有角色：此角色使用你的角色共享的设置（一直以来的方式）。仅此角色：此角色拥有自己的设置，一开始是共享设置的副本，因此在这里的更改不会影响你的其他角色。每个角色各自选择。切换前会先询问，然后重新加载界面。",
 LIBFURY_CHAR_COPY_TIP = "仅当此角色拥有自己的设置时可用：把它们（位置、开关和已保存的战斗）复制到共享设置，这样使用共享设置的角色会在下次登录或重载时得到它们。拥有自己设置的角色保留各自的设置。会先询问。",
 LIBFURY_ARMORY_BUILD = "Armory Toolset 配置：%s",
+LIBFURY_CARDS_ALL = "你在各职责的卡",
+LIBFURY_CARD_NONE = "%s：还没有卡",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

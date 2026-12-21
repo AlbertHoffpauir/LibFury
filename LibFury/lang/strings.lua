@@ -341,5 +341,7 @@ LIBFURY_CHAR_FOR = "Settings for",
 LIBFURY_CHAR_FOR_TIP = "All characters: this character uses the settings your characters share (how it has always worked). This character only: this character gets its own settings, starting as a copy of the shared ones, so changes here don't touch your other characters. Each character picks for itself. Switching asks first, then reloads the UI.",
 LIBFURY_CHAR_COPY_TIP = "Only when this character has its own settings: copies them (places, switches and saved fights) to the shared settings, so your characters on the shared settings get them at their next login or reload. Characters with their own settings keep theirs. Asks first.",
 LIBFURY_ARMORY_BUILD = "Armory Toolset build: %s",
+LIBFURY_CARDS_ALL = "Your cards in every role",
+LIBFURY_CARD_NONE = "%s: no card yet",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end
