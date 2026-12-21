@@ -309,5 +309,7 @@ LIBFURY_SLASH_START = "%s start  the Start here guide: the first setup, one step
 LIBFURY_SLASH_SETTINGS = "%s settings  open the settings",
 LIBFURY_SLASH_MOVE = "%s move  unlock every Fury window on the game screen so you can drag it",
 LIBFURY_SLASH_HELP = "%s help  this list",
+LIBFURY_FOLLOW_ROLE = "Follow my group role",
+LIBFURY_FOLLOW_ROLE_TIP = "One switch for every Fury role toolset you have: each toolset shows its boxes only while your group role is its role. As a tank you see the tank boxes, switch to damage and the damage boxes take over. The \"only when my group role is\" switches on the single boxes are not needed while this is on.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

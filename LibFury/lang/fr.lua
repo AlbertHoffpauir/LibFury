@@ -303,5 +303,7 @@ LIBFURY_SLASH_START = "%s start  le guide Commencer ici : la première configura
 LIBFURY_SLASH_SETTINGS = "%s settings  ouvrir les paramètres",
 LIBFURY_SLASH_MOVE = "%s move  déverrouiller toutes les fenêtres Fury de l'écran de jeu pour les déplacer",
 LIBFURY_SLASH_HELP = "%s help  cette liste",
+LIBFURY_FOLLOW_ROLE = "Suivre mon rôle de groupe",
+LIBFURY_FOLLOW_ROLE_TIP = "Une seule option pour tous vos toolsets de rôle Fury : chaque toolset n'affiche ses cadres que lorsque votre rôle de groupe est le sien. En tank vous voyez les cadres de tank ; passez en dégâts et les cadres de dégâts prennent le relais. Les options « uniquement quand mon rôle de groupe est » de chaque cadre ne sont alors plus nécessaires.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

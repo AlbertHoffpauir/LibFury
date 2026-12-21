@@ -303,5 +303,7 @@ LIBFURY_SLASH_START = "%s start  die Hier starten-Anleitung: die erste Einrichtu
 LIBFURY_SLASH_SETTINGS = "%s settings  die Einstellungen öffnen",
 LIBFURY_SLASH_MOVE = "%s move  alle Fury-Fenster auf dem Spielbildschirm entsperren, um sie zu verschieben",
 LIBFURY_SLASH_HELP = "%s help  diese Liste",
+LIBFURY_FOLLOW_ROLE = "Meiner Gruppenrolle folgen",
+LIBFURY_FOLLOW_ROLE_TIP = "Ein Schalter für alle Fury-Rollen-Toolsets, die du hast: Jedes Toolset zeigt seine Boxen nur, solange deine Gruppenrolle seine Rolle ist. Als Tank siehst du die Tank-Boxen, wechselst du zu Schaden, übernehmen die Schadens-Boxen. Die Schalter „nur wenn meine Gruppenrolle … ist“ an den einzelnen Boxen werden dabei nicht gebraucht.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

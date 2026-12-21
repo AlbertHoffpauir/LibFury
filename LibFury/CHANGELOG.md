@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.12
+- Role toolsets (LibFury.Roles): with two or three of Fury's Tank, Healer and DPS Toolset installed, each one's window gets a row of role tabs on top that switches between them, and one "Follow my group role" switch makes every toolset show its boxes only while your group role is its role. With one toolset installed nothing changes. Only added.
+
 ## 2026.12.21.11
 - Start here guides: the (suggested) tag on a switch can now follow a choice the player made earlier in the guide (an option's `suggested` may be a function). Nothing changed or removed; only added.
 

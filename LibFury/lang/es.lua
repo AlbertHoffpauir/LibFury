@@ -303,5 +303,7 @@ LIBFURY_SLASH_START = "%s start  la guía Empieza aquí: la primera configuraci�
 LIBFURY_SLASH_SETTINGS = "%s settings  abrir los ajustes",
 LIBFURY_SLASH_MOVE = "%s move  desbloquear todas las ventanas de Fury en la pantalla de juego para moverlas",
 LIBFURY_SLASH_HELP = "%s help  esta lista",
+LIBFURY_FOLLOW_ROLE = "Seguir mi rol de grupo",
+LIBFURY_FOLLOW_ROLE_TIP = "Un solo interruptor para todos tus toolsets de rol de Fury: cada toolset muestra sus cuadros solo mientras tu rol de grupo es el suyo. Como tanque ves los cuadros de tanque; cambia a daño y los cuadros de daño toman el relevo. Los interruptores «solo cuando mi rol de grupo es» de cada cuadro no hacen falta mientras esté activado.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

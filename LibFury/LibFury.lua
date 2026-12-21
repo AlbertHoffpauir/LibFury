@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122111  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122112  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -5608,4 +5608,99 @@ function R:Tile(cc, addonName)
         end,
         tip = GetString(LIBFURY_READY_TIP),
     })
+end
+
+------------------------------------------------------------------------------
+-- Role toolsets (2026.12.21.12): Fury's Tank, Healer and DPS Toolset tell the library that they
+-- are here, so two or three of them can act as one.
+--   LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
+--                                       def = { show = function() end, hide = function() end,
+--                                               refresh = function() end }
+--   LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
+--                                       when two or more toolsets are here: a click on another role
+--                                       puts this window away and opens that toolset's window.
+--                                       "Follow my group role" sits at its end.
+--   LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
+--                                       toolsets are here: every toolset then shows its boxes only
+--                                       while your group role is its role.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }
+L.Roles = Roles
+local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+
+function Roles.Register(role, def)
+    if ROLE_LFG[role] and type(def) == "table" then Roles.list[role] = def end
+end
+
+function Roles.Count()
+    local count = 0
+    for _ in pairs(Roles.list) do count = count + 1 end
+    return count
+end
+
+function Roles.Follow()
+    return L.sv ~= nil and L.sv.followRole == true and Roles.Count() >= 2
+end
+
+local function RefreshRows()
+    local on = Roles.Follow()
+    for _, row in ipairs(Roles.rows) do ZO_CheckButton_SetCheckState(row.box, on) end
+end
+
+function Roles.SetFollow(on)
+    if not L.sv then return end
+    L.sv.followRole = on == true
+    for _, def in pairs(Roles.list) do
+        if def.refresh then def.refresh() end
+    end
+    RefreshRows()
+end
+
+function Roles.Row(T, win, role)
+    if Roles.Count() < 2 or win.furyRoleRow then return win.furyRoleRow end
+    local name = win:GetName() .. "Roles"
+    local row = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
+    row:SetAnchor(BOTTOMLEFT, win, TOPLEFT, 0, -2)
+    row:SetMouseEnabled(true)
+    local bg = T.Rect(name .. "Bg", row, T.PANEL, DL_BACKGROUND, 1)
+    bg:SetAnchorFill(row)
+    bg:SetAlpha(0.92)
+    local x = 12
+    for _, key in ipairs(Roles.order) do
+        if Roles.list[key] then
+            local tab = T.Tab(name .. key, row)
+            tab:SetText(GetString("SI_LFGROLE", ROLE_LFG[key]))
+            local width = tab:GetLabelControl():GetTextWidth() + 24
+            tab:SetDimensions(width, 30)
+            tab:SetAnchor(LEFT, row, LEFT, x, 0)
+            x = x + width + 6
+            T.TabActive(tab, key == role)
+            if key ~= role then
+                tab:SetHandler("OnClicked", function()
+                    local own, other = Roles.list[role], Roles.list[key]
+                    if own and own.hide then own.hide() end
+                    if other and other.show then other.show() end
+                end)
+            end
+        end
+    end
+    -- "Follow my group role": the game's own check box and its words.
+    local box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Follow", row, "ZO_CheckButton")
+    box:SetDimensions(20, 20)
+    box:SetAnchor(LEFT, row, LEFT, x + 14, 0)
+    local words = WINDOW_MANAGER:CreateControl(name .. "FollowWords", row, CT_LABEL)
+    words:SetFont(T.Font(L.FONT_16))
+    T.Paint(words, T.SUB)
+    words:SetText(GetString(LIBFURY_FOLLOW_ROLE))
+    words:SetAnchor(LEFT, box, RIGHT, 8, 0)
+    words:SetMouseEnabled(true)
+    T.Tip(words, GetString(LIBFURY_FOLLOW_ROLE_TIP))
+    ZO_CheckButton_SetCheckState(box, Roles.Follow())
+    ZO_CheckButton_SetToggleFunction(box, function(_, checked) Roles.SetFollow(checked == true) end)
+    row:SetDimensions(x + 14 + 20 + 8 + words:GetTextWidth() + 14, 36)
+    row.box = box
+    Roles.rows[#Roles.rows + 1] = row
+    win.furyRoleRow = row
+    return row
 end

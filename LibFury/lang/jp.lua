@@ -303,5 +303,7 @@ LIBFURY_SLASH_START = "%s start  「ここから開始」ガイド: 最初の設
 LIBFURY_SLASH_SETTINGS = "%s settings  設定を開く",
 LIBFURY_SLASH_MOVE = "%s move  ゲーム画面のFuryウィンドウをすべてロック解除してドラッグできるようにする",
 LIBFURY_SLASH_HELP = "%s help  この一覧",
+LIBFURY_FOLLOW_ROLE = "グループロールに合わせる",
+LIBFURY_FOLLOW_ROLE_TIP = "お持ちのFuryロール用ツールセットすべてに効く1つのスイッチです。各ツールセットは、グループロールがそのロールのときだけボックスを表示します。タンクならタンクのボックス、ダメージに切り替えればダメージのボックスに入れ替わります。オンの間、各ボックスの「グループロールが…のときのみ」スイッチは不要です。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

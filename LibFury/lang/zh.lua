@@ -303,5 +303,7 @@ LIBFURY_SLASH_START = "%s start  “从这里开始”指南：首次设置，�
 LIBFURY_SLASH_SETTINGS = "%s settings  打开设置",
 LIBFURY_SLASH_MOVE = "%s move  解锁游戏画面上的所有 Fury 窗口以便拖动",
 LIBFURY_SLASH_HELP = "%s help  此列表",
+LIBFURY_FOLLOW_ROLE = "跟随我的队伍职责",
+LIBFURY_FOLLOW_ROLE_TIP = "一个开关管住你安装的所有 Fury 职责工具集：每个工具集只在你的队伍职责与它对应时显示它的框。当坦克时看到坦克的框，切换到输出后换成输出的框。开启后，各个框上的“仅当我的队伍职责是…”开关就不需要了。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
