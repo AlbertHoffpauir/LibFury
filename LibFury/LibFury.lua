@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122105  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122106  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order

@@ -1,4 +1,4 @@
--- LibFury - shared fight reader (2026.12.21.01)
+-- LibFury - shared fight reader (2026.12.21.01; more feeds 2026.12.21.06)
 -- Fury's toolsets ask the game for the same fight facts. This reader asks once and hands the
 -- answer to every addon that wants it, so two toolsets turned on cost about the same as one.
 -- It only listens while some addon is subscribed to a feed: when every feature that needs a feed
@@ -24,6 +24,15 @@
 --   playerEffect  EVENT_EFFECT_CHANGED on you
 --   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
 --   ultimate      EVENT_POWER_UPDATE: your ultimate
+--   stamina       EVENT_POWER_UPDATE: your stamina          (2026.12.21.06, with all below)
+--   magicka       EVENT_POWER_UPDATE: your magicka
+--   stunned       EVENT_PLAYER_STUNNED_STATE_CHANGED (stunned)
+--   reticle       EVENT_RETICLE_TARGET_CHANGED
+--   hitOnPlayer   EVENT_COMBAT_EVENT: what lands on you: damage (normal, critical, blocked, over
+--                 time, shielded) and heals (normal, critical, over time)
+--   playerDamage  EVENT_COMBAT_EVENT: the damage you deal (normal, critical, blocked, over time,
+--                 shielded)
+--   petDamage     EVENT_COMBAT_EVENT: the same, dealt by your pets
 --
 -- Rule for this file: only add. Feeds and fields that an addon uses are never changed or removed.
 
@@ -37,7 +46,36 @@ local READ_MS = 100         -- Buffs(): a unit's list is read again only after t
 
 -- name: { event, filters (a list of filter-id, value pairs), more: extra registrations of the same
 -- event with other filters (each its own name) }
+local DAMAGE_RESULTS = {
+    ACTION_RESULT_DAMAGE, ACTION_RESULT_CRITICAL_DAMAGE, ACTION_RESULT_BLOCKED_DAMAGE,
+    ACTION_RESULT_DOT_TICK, ACTION_RESULT_DOT_TICK_CRITICAL, ACTION_RESULT_DAMAGE_SHIELDED,
+}
+local HEAL_RESULTS = {
+    ACTION_RESULT_HEAL, ACTION_RESULT_CRITICAL_HEAL, ACTION_RESULT_HOT_TICK, ACTION_RESULT_HOT_TICK_CRITICAL,
+}
+
+-- One filter set per result: the game then sends only these results, and nothing else reaches Lua.
+local function PerResult(unitFilter, unitType, ...)
+    local filters = {}
+    for _, results in ipairs({ ... }) do
+        for _, result in ipairs(results) do
+            filters[#filters + 1] = { REGISTER_FILTER_COMBAT_RESULT, result, unitFilter, unitType }
+        end
+    end
+    return filters
+end
+
 local FEEDS = {
+    stamina = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_STAMINA } } },
+    magicka = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_MAGICKA } } },
+    stunned = { event = EVENT_PLAYER_STUNNED_STATE_CHANGED },
+    reticle = { event = EVENT_RETICLE_TARGET_CHANGED },
+    hitOnPlayer = { event = EVENT_COMBAT_EVENT,
+        filters = PerResult(REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, DAMAGE_RESULTS, HEAL_RESULTS) },
+    playerDamage = { event = EVENT_COMBAT_EVENT,
+        filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, DAMAGE_RESULTS) },
+    petDamage = { event = EVENT_COMBAT_EVENT,
+        filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, DAMAGE_RESULTS) },
     combat = { event = EVENT_PLAYER_COMBAT_STATE },
     slotUsed = { event = EVENT_ACTION_SLOT_ABILITY_USED },
     death = { event = EVENT_UNIT_DEATH_STATE_CHANGED },

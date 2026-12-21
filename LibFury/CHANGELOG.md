@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.06
+- Shared fight reader (LibFury.Fight), added feeds: your stamina and magicka, stunned, target changed, what lands on you (damage and heals), the damage you deal, and your pets' damage. Fury's Tank Toolset now reads its fights through it, like Healer Toolset, so two role toolsets ask the game once. Nothing changed or removed; only added.
+
 ## 2026.12.21.05
 - **Windows made ahead of time.** New LibFury.Prebuild: a Fury addon can have a window built in small steps while you stand idle after a loading screen (one step every tenth of a second, paused in combat), so its first open no longer stutters. Opening it earlier finishes the steps at once. Settings windows can use it too (sw:Prebuild).
 - Hover tips: a control that gets a new tip (a list drawn again) keeps its handlers and only changes the words. Nothing else changed; only added.
