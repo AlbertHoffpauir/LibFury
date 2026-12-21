@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122120  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122121  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -6236,7 +6236,48 @@ end
 --   LibFury.Roles.CardLines(T)   with two or more toolsets here: a title and one line of text for
 --                        each installed role (its level, date and the check command), for the
 --                        Test tab of every toolset: { title = "...", lines = { ... } }. Else nil.
-function Roles.CardLines(T)
+-- One check code for all roles (2026.12.21.21): the newest card of each role in one code,
+-- "T:code/H:code/D:code". Every role toolset's verify command takes it; a part whose toolset is
+-- not installed says so. def.check(code, account) -> the text that toolset shows for one code.
+local ROLE_LETTER = { tank = "T", healer = "H", dps = "D" }
+
+function Roles.AllCode()
+    local parts = {}
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        local card = def and def.card and def.card()
+        if card and card.code then parts[#parts + 1] = ROLE_LETTER[key] .. ":" .. card.code end
+    end
+    if #parts < 2 then return nil end
+    return table.concat(parts, "/")
+end
+
+function Roles.IsAllCode(code)
+    return type(code) == "string" and string.match(code, "^[THD]:") ~= nil
+end
+
+function Roles.CheckAll(code, account)
+    local out = {}
+    for part in string.gmatch(code, "[^/]+") do
+        local letter, one = string.match(part, "^([THD]):(.+)$")
+        for _, key in ipairs(Roles.order) do
+            if ROLE_LETTER[key] == letter then
+                local def = Roles.list[key]
+                local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+                if #out > 0 then out[#out + 1] = "" end
+                out[#out + 1] = "== " .. role .. " =="
+                if def and def.check then
+                    out[#out + 1] = def.check(one, account)
+                else
+                    out[#out + 1] = string.format(GetString(LIBFURY_CARD_NEEDS), role)
+                end
+            end
+        end
+    end
+    return table.concat(out, "\n")
+end
+
+function Roles.CardLines(T, verify)
     if Roles.Count() < 2 then return nil end
     local levels = { GetString(LIBFURY_W_BASIC), GetString(LIBFURY_W_ADVANCED), GetString(LIBFURY_W_EXPERT) }
     local lines = {}
@@ -6253,6 +6294,8 @@ function Roles.CardLines(T)
             end
         end
     end
+    local all = verify and Roles.AllCode()
+    if all then lines[#lines + 1] = string.format(GetString(LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName()) end
     return { title = GetString(LIBFURY_CARDS_ALL), lines = lines }
 end
 
@@ -6375,4 +6418,461 @@ function L.Characters(T, shared, opts)
     end
 
     return own or shared, chars
+end
+
+------------------------------------------------------------------------------
+-- Role boxes (2026.12.21.21): the Enemy debuffs box and the Set timers box of Fury's role
+-- toolsets, drawn by this one piece, and shown once however many toolsets have them on.
+--   local Refresh = LibFury.RoleBox.Debuffs(cfg)     local Refresh = LibFury.RoleBox.Sets(cfg)
+--   cfg = { name = control name, role = "tank"/"healer"/"dps", T = the addon's Theme,
+--           on = function() -> the box's switch,  when = function() -> its "when it shows" rules,
+--           moving = function() -> boxes are being moved,
+--           makeBox = function(name) -> { win, box, Place(), Show(shown) },
+--           label = function(name, parent, size, color, align) -> label,
+--           own = function() -> { [debuff name] = true } your bars give (Debuffs, optional),
+--           sets = function() -> { { name =, cd = seconds or nil }, ... } (Sets, optional: read
+--                  here from your worn sets when the addon gives none) }
+--   Refresh() builds the box the first time its switch is on, and listens only while it is on.
+--   LibFury.RoleBox.Claim(kind, role, fn)   an addon with its own box of that kind ("debuffs",
+--           "sets", "heavy"): while fn() is true, that box is the one shown.
+--   LibFury.RoleBox.Mine(kind, role)        true when this role's box is the one to show: a
+--           claimed box first, then the toolset of your group role, then tank, healer, dps.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local RoleBox = { want = {}, claims = {} }
+L.RoleBox = RoleBox
+local BOX_ROLES = { "tank", "healer", "dps" }
+local BOX_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
+
+function RoleBox.Claim(kind, role, fn)
+    RoleBox.claims[kind] = RoleBox.claims[kind] or {}
+    RoleBox.claims[kind][role] = fn
+end
+
+local function Wants(kind, role)
+    local list = RoleBox.want[kind]
+    local fn = list and list[role]
+    return fn ~= nil and fn() == true
+end
+
+function RoleBox.Mine(kind, role)
+    local claims = RoleBox.claims[kind]
+    if claims then
+        for _, key in ipairs(BOX_ROLES) do
+            if claims[key] and claims[key]() == true then return key == role end
+        end
+    end
+    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    for _, key in ipairs(BOX_ROLES) do
+        if BOX_LFG[key] == mine and Wants(kind, key) then return key == role end
+    end
+    for _, key in ipairs(BOX_ROLES) do
+        if Wants(kind, key) then return key == role end
+    end
+    return true
+end
+
+local function Want(kind, cfg)
+    RoleBox.want[kind] = RoleBox.want[kind] or {}
+    RoleBox.want[kind][cfg.role] = function() return cfg.on() == true and cfg.when() == true end
+end
+
+local BOX_ROW_H, BOX_W, BOX_PAD, BOX_TICK = 20, 260, 6, 250
+
+local function BoxRows(cfg, b, count, timeW)
+    local rows = {}
+    for i = 1, count do
+        local row = {}
+        row.name = cfg.label(cfg.name .. "Name" .. i, b.box, 15, cfg.T.TEXT)
+        row.name:SetAnchor(TOPLEFT, b.box, TOPLEFT, BOX_PAD, BOX_PAD + (i - 1) * BOX_ROW_H)
+        row.name:SetDimensions(BOX_W - BOX_PAD * 2 - timeW, BOX_ROW_H)
+        row.name:SetMaxLineCount(1)
+        row.time = cfg.label(cfg.name .. "Time" .. i, b.box, 15, cfg.T.TEXT, TEXT_ALIGN_RIGHT)
+        row.time:SetAnchor(TOPRIGHT, b.box, TOPRIGHT, -BOX_PAD, BOX_PAD + (i - 1) * BOX_ROW_H)
+        row.time:SetDimensions(timeW, BOX_ROW_H)
+        rows[i] = row
+    end
+    b.win:SetWidth(BOX_W)
+    return rows
+end
+
+local function HideRows(rows, from)
+    for i = from, #rows do
+        rows[i].name:SetHidden(true)
+        rows[i].time:SetHidden(true)
+    end
+end
+
+-- The Major and Minor debuffs the game names, by one ability id each (the name comes from the
+-- game client, so it is in the player's language).
+local DEBUFF_IDS = { 53881, 61742, 106754, 79717, 61725, 61723, 145977, 145975, 147643, 79069, 88606, 26220,
+    79907, 79117, 140699 }
+local debuffNames
+function RoleBox.DebuffNames()
+    if not debuffNames then
+        debuffNames = {}
+        for _, id in ipairs(DEBUFF_IDS) do
+            local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
+            if name ~= "" then debuffNames[name] = true end
+        end
+    end
+    return debuffNames
+end
+
+function RoleBox.Debuffs(cfg)
+    local MAX, LOW = 16, 3
+    local b, rows
+    local looping = false
+    Want("debuffs", cfg)
+
+    local function Read(tag, own, now)
+        local list, seen = {}, {}
+        local known = RoleBox.DebuffNames()
+        for _, e in ipairs(L.Fight.Buffs(tag)) do
+            if e.effectType == BUFF_EFFECT_TYPE_DEBUFF and (known[e.name] or e.byMe) then
+                local entry = seen[e.name]
+                local left = e.ending - now
+                if not entry then
+                    entry = { name = e.name, left = left, mine = e.byMe }
+                    seen[e.name] = entry
+                    list[#list + 1] = entry
+                else
+                    if e.byMe then entry.mine = true end
+                    if left > entry.left then entry.left = left end
+                end
+            end
+        end
+        for name in pairs(own) do
+            if not seen[name] then list[#list + 1] = { name = name, gone = true } end
+        end
+        table.sort(list, function(a, c) return a.name < c.name end)
+        return list
+    end
+
+    local function Update()
+        local T = cfg.T
+        local now = GetFrameTimeSeconds()
+        local moving = cfg.moving()
+        local enemies = {}
+        if DoesUnitExist("boss1") and not IsUnitDead("boss1") then enemies[#enemies + 1] = { "boss1", LIBFURY_BOX_BOSS } end
+        if DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") and not IsUnitDead("reticleover")
+            and not (enemies[1] and AreUnitsEqual("reticleover", "boss1")) then
+            enemies[#enemies + 1] = { "reticleover", LIBFURY_BOX_TARGET }
+        end
+        local show = #enemies > 0 and cfg.when() and RoleBox.Mine("debuffs", cfg.role)
+        if not show and not moving then
+            b.Show(false)
+            return
+        end
+        local own = cfg.own and cfg.own() or {}
+        local n = 0
+        local function Line(text, time, color, timeColor)
+            if n >= MAX then return end
+            n = n + 1
+            rows[n].name:SetText(text)
+            T.Paint(rows[n].name, color)
+            rows[n].time:SetText(time or "")
+            T.Paint(rows[n].time, timeColor or color)
+            rows[n].name:SetHidden(false)
+            rows[n].time:SetHidden(false)
+        end
+        for _, enemy in ipairs(enemies) do
+            Line(string.format(GetString(enemy[2]), zo_strformat(SI_UNIT_NAME, GetUnitName(enemy[1]))), nil, T.BLUE)
+            local list = Read(enemy[1], own, now)
+            if #list == 0 then Line(GetString(LIBFURY_BOX_NO_DEBUFFS), nil, T.SUB) end
+            for _, entry in ipairs(list) do
+                if entry.gone then
+                    Line(entry.name, "x", T.BAD)
+                else
+                    local color = entry.mine and T.GOOD or T.TEXT
+                    local time = (entry.left > 0 and entry.left < 100) and string.format("%ds", math.floor(entry.left)) or "+"
+                    Line(entry.name, time, color, (entry.left > 0 and entry.left < LOW) and T.GOLD or color)
+                end
+            end
+        end
+        if n == 0 and moving then Line(GetString(LIBFURY_BOX_DEBUFFS), nil, T.SUB) end
+        HideRows(rows, n + 1)
+        b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
+        b.Show(show == true)
+    end
+
+    return function()
+        local want = cfg.on() == true
+        if want and not b then
+            b = cfg.makeBox(cfg.name)
+            rows = BoxRows(cfg, b, MAX, 44)
+        end
+        if b then b.Place() end
+        if want and not looping then
+            looping = true
+            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
+        elseif not want and looping then
+            looping = false
+            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
+        end
+        if b then
+            if want then Update() else b.Show(false) end
+        end
+    end
+end
+
+-- Your worn sets whose bonus has a cooldown, when the addon has no reading of its own: the
+-- "once every N seconds" of English set text; on other clients any bonus that names seconds
+-- is listed without a cooldown.
+local BOX_SLOTS = {
+    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
+    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
+    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
+}
+local BOX_FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
+local BOX_BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
+
+function RoleBox.WornTimedSets()
+    local english = L.LANG == "en"
+    local found, order, list = {}, {}, {}
+    for _, slot in ipairs(BOX_SLOTS) do
+        local link = GetItemLink(BAG_WORN, slot)
+        if link ~= "" then
+            local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
+            if hasSet then
+                local base = GetItemSetUnperfectedSetId(setId)
+                local key = base > 0 and base or setId
+                local f = found[key]
+                if not f then
+                    local name = setName
+                    if base > 0 then name = GetItemSetName(base) end
+                    f = { link = link, bonuses = numBonuses, name = zo_strformat("<<1>>", name), body = 0, front = 0, back = 0 }
+                    found[key] = f
+                    order[#order + 1] = f
+                end
+                local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
+                local part = BOX_FRONT[slot] and "front" or BOX_BACK[slot] and "back" or "body"
+                f[part] = f[part] + weight
+            end
+        end
+    end
+    local word = GetString(LIBFURY_BOX_MATCH_SECONDS)
+    for _, f in ipairs(order) do
+        local all = f.body + math.max(f.front, f.back)
+        for index = 1, f.bonuses do
+            local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
+            if text and not f.timed and all >= need then
+                local low = zo_strlower((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x", ""), "|r", "")))
+                local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
+                local names = false
+                if not english then
+                    for piece in string.gmatch(word, "[^,]+") do
+                        if string.find(low, "%d%s*" .. piece) then names = true end
+                    end
+                end
+                if cd or names then
+                    f.timed = true
+                    list[#list + 1] = { name = f.name, cd = cd }
+                end
+            end
+        end
+    end
+    return list
+end
+
+function RoleBox.Sets(cfg)
+    local MAX = 8
+    local b, rows
+    local looping = false
+    local worn, dirty = {}, true
+    local byName, rawNames, fired = {}, {}, {}
+    Want("sets", cfg)
+
+    local function Scan()
+        worn, byName, rawNames = {}, {}, {}
+        for _, set in ipairs(cfg.sets and cfg.sets() or RoleBox.WornTimedSets()) do
+            worn[#worn + 1] = set
+            byName[set.name] = set
+        end
+    end
+
+    local function Seen(raw)
+        if not raw or raw == "" then return end
+        local name = rawNames[raw]
+        if name == nil then
+            name = zo_strformat("<<1>>", raw)
+            if not byName[name] then name = false end
+            rawNames[raw] = name
+        end
+        if name then fired[name] = GetFrameTimeSeconds() end
+    end
+
+    local function Update()
+        local T = cfg.T
+        if dirty then
+            dirty = false
+            Scan()
+        end
+        local now = GetFrameTimeSeconds()
+        local moving = cfg.moving()
+        local n = 0
+        for _, set in ipairs(worn) do
+            if n < MAX then
+                n = n + 1
+                local at = fired[set.name]
+                local text, color
+                if set.cd and at then
+                    local left = at + set.cd - now
+                    if left > 0 then
+                        text, color = string.format(GetString(LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
+                    else
+                        text, color = GetString(LIBFURY_BOX_SET_READY), T.GOOD
+                    end
+                elseif at then
+                    text, color = string.format(GetString(LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
+                else
+                    text, color = GetString(LIBFURY_BOX_SET_NOT_SEEN), T.SUB
+                end
+                rows[n].name:SetText(set.name)
+                rows[n].time:SetText(text)
+                T.Paint(rows[n].name, T.TEXT)
+                T.Paint(rows[n].time, color)
+                rows[n].name:SetHidden(false)
+                rows[n].time:SetHidden(false)
+            end
+        end
+        if n == 0 and moving then
+            n = 1
+            rows[1].name:SetText(GetString(LIBFURY_BOX_SETS))
+            rows[1].time:SetText("")
+            T.Paint(rows[1].name, T.SUB)
+            rows[1].name:SetHidden(false)
+            rows[1].time:SetHidden(false)
+        end
+        HideRows(rows, n + 1)
+        b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
+        b.Show(#worn > 0 and cfg.when() and RoleBox.Mine("sets", cfg.role))
+    end
+
+    -- Through the shared fight reader (one game event for every Fury addon that reads it).
+    local FEEDS = {
+        worn = function() dirty = true end,
+        bars = function() dirty = true end,
+        playerHit = function(_, _, abilityName) Seen(abilityName) end,
+        playerEffect = function(changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, _, sourceType)
+            if changeType == EFFECT_RESULT_GAINED and sourceType == COMBAT_UNIT_TYPE_PLAYER then Seen(effectName) end
+        end,
+    }
+
+    return function()
+        local want = cfg.on() == true
+        if want and not b then
+            b = cfg.makeBox(cfg.name)
+            rows = BoxRows(cfg, b, MAX, 70)
+        end
+        if b then b.Place() end
+        if want and not looping then
+            looping = true
+            dirty = true
+            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
+            for feed, fn in pairs(FEEDS) do L.Fight.On(cfg.name, feed, fn) end
+        elseif not want and looping then
+            looping = false
+            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
+            for feed in pairs(FEEDS) do L.Fight.Off(cfg.name, feed) end
+        end
+        if b then
+            if want then Update() else b.Show(false) end
+        end
+    end
+end
+
+------------------------------------------------------------------------------
+-- Compare gear (2026.12.21.21): save your numbers, change gear, see what changed. The same
+-- part on the Setup check tab of every role toolset, with the numbers that role looks at.
+--   LibFury.Compare.Fill({ T = Theme, L = the tab's line list (Add, and Control for the buttons),
+--       role = "healer"/"dps", name = control name, parent = the control the buttons sit in,
+--       get = function() -> the saved numbers or nil,  set = function(saved or nil),
+--       redraw = function() })
+--   LibFury.Compare.Read(role) -> { { key, name, value, pct }, ... }   the numbers now
+-- Names come from the game's own character sheet, so they need no translation.
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local Compare = { rows = {} }
+L.Compare = Compare
+local COMPARE_PCT = { [STAT_CRITICAL_STRIKE] = true, [STAT_SPELL_CRITICAL] = true }
+local COMPARE_STATS = {
+    healer = { STAT_SPELL_POWER, STAT_POWER, STAT_SPELL_CRITICAL, STAT_CRITICAL_STRIKE, STAT_MAGICKA_MAX,
+        STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT, STAT_STAMINA_REGEN_COMBAT },
+    dps = { STAT_POWER, STAT_SPELL_POWER, STAT_CRITICAL_STRIKE, STAT_SPELL_CRITICAL, STAT_PHYSICAL_PENETRATION,
+        STAT_SPELL_PENETRATION, STAT_MAGICKA_MAX, STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT,
+        STAT_STAMINA_REGEN_COMBAT },
+}
+
+function Compare.Read(role)
+    local list = {}
+    for _, stat in ipairs(COMPARE_STATS[role] or {}) do
+        local name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat))
+        if name ~= "" then
+            local value = GetPlayerStat(stat)
+            if COMPARE_PCT[stat] then value = GetCriticalStrikeChance(value) end
+            list[#list + 1] = { key = "s" .. stat, name = name, value = value, pct = COMPARE_PCT[stat] == true }
+        end
+    end
+    return list
+end
+
+local function CompareRow(cfg)
+    local row = Compare.rows[cfg.name]
+    if row then return row end
+    local T = cfg.T
+    row = WINDOW_MANAGER:CreateControl(cfg.name, cfg.parent, CT_CONTROL)
+    row:SetDimensions(330, 30)
+    row.save = T.Button(cfg.name .. "Save", row, GetString(LIBFURY_COMPARE_SAVE), function()
+        local saved = { when = GetDateStringFromTimestamp(GetTimeStamp()) .. " " .. GetTimeString() }
+        for _, entry in ipairs(Compare.Read(cfg.role)) do saved[entry.key] = entry.value end
+        cfg.set(saved)
+        cfg.redraw()
+    end, GetString(LIBFURY_COMPARE_SAVE_TIP))
+    row.save:SetDimensions(190, 28)
+    row.save:SetAnchor(LEFT, row, LEFT, 0, 0)
+    row.clear = T.Button(cfg.name .. "Clear", row, GetString(LIBFURY_W_CLEAR), function()
+        cfg.set(nil)
+        cfg.redraw()
+    end, GetString(LIBFURY_COMPARE_CLEAR_TIP))
+    row.clear:SetDimensions(110, 28)
+    row.clear:SetAnchor(LEFT, row.save, RIGHT, 10, 0)
+    Compare.rows[cfg.name] = row
+    return row
+end
+
+function Compare.Fill(cfg)
+    local T, Lines = cfg.T, cfg.L
+    Lines.Add(GetString(LIBFURY_COMPARE_GEAR), "title")
+    Lines.Add(GetString(LIBFURY_COMPARE_INTRO), "sub", 2)
+    local saved = cfg.get()
+    if Lines.Control then
+        local row = CompareRow(cfg)
+        row.clear:SetEnabled(saved ~= nil)
+        Lines.Control(row, 8)
+    end
+    if not saved then
+        Lines.Add(GetString(LIBFURY_COMPARE_NONE), "sub")
+        return
+    end
+    Lines.Add(string.format(GetString(LIBFURY_COMPARE_SAVED_WHEN), saved.when or ""), "sub")
+    local function Text(entry, value)
+        if entry.pct then return string.format("%.1f%%", value) end
+        return T.Num(zo_round(value))
+    end
+    for _, entry in ipairs(Compare.Read(cfg.role)) do
+        local old = saved[entry.key]
+        if old then
+            local diff = entry.value - old
+            local change, kind
+            if math.abs(diff) < 0.05 then
+                change = GetString(LIBFURY_COMPARE_SAME)
+            elseif diff > 0 then
+                change, kind = "+" .. Text(entry, diff), "good"
+            else
+                change, kind = "-" .. Text(entry, -diff), "bad"
+            end
+            Lines.Add(string.format(GetString(LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change), kind)
+        end
+    end
 end

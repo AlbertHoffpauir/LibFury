@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.21.21
+- Role boxes (LibFury.RoleBox): the Enemy debuffs box and the Set timers box of Fury's role toolsets are drawn by one shared piece, and with more than one toolset installed each kind shows once (the toolset of your group role first). The same rule gives one warning for a heavy hit on you.
+- Compare gear (LibFury.Compare): one shared part for the Setup check tab of the role toolsets.
+- One check code for all roles (LibFury.Roles.AllCode, CheckAll): the newest card of each role in one code that any role toolset's verify command reads.
+- Only added.
+
 ## 2026.12.21.17
 - Role toolsets: LibFury.Roles.CardLines(T) lists the newest Qualification Card of every installed role toolset, for the Test tab of each. Only added.
 
