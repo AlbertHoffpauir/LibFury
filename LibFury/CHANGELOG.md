@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.05
+- **Windows made ahead of time.** New LibFury.Prebuild: a Fury addon can have a window built in small steps while you stand idle after a loading screen (one step every tenth of a second, paused in combat), so its first open no longer stutters. Opening it earlier finishes the steps at once. Settings windows can use it too (sw:Prebuild).
+- Hover tips: a control that gets a new tip (a list drawn again) keeps its handlers and only changes the words. Nothing else changed; only added.
+
 ## 2026.12.21.04
 - Smaller and faster to load: English texts load once (an English game read them twice before), translator notes moved to docs/lang-notes.txt on GitHub, one table per language file.
 - Added (nothing changed or removed): 106 shared texts (LIBFURY_W_...) that every Fury addon uses for common words; LibFury.LANG (the game language, read once); LibFury.FONT_* font constants; LibFury.SvGet/SvSet for settings; LibFury.FIRST_SKILL_SLOT and ULT_SLOT; Theme.ThemeXml (the ESO theme for XML-made controls). Needs a full game restart (new file lang/strings.lua).

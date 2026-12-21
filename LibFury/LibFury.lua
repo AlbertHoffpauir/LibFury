@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122104  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122105  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -68,6 +68,57 @@ function L.SvSet(t, key) return function(value) t[key] = value end end
 -- ultimate 8 (slot 1 is the light attack, 2 the heavy attack).
 L.FIRST_SKILL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
 L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
+
+-- LIB 2026.12.21.05 (ESO Profiler, Albert: "fix it, why wait?"): windows built ahead of time, a
+-- little at a time. L.Prebuild(steps) takes a list of functions that build one window, in order.
+-- Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
+-- while you are out of combat, so the window is ready before you first open it. It returns
+-- `finish`: call it where the window used to be built; it runs every step not run yet, so a
+-- window opened early is still whole. Each step runs once. Its own timer, not a LibAsync task:
+-- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
+do
+    local jobs = {}
+    local armed = false
+    local readyAt = 0
+    local function Tick()
+        if not IsPlayerActivated() or GetFrameTimeMilliseconds() < readyAt or IsUnitInCombat("player") then return end
+        local job = jobs[1]
+        while job and job.n >= #job.steps do
+            table.remove(jobs, 1)
+            job = jobs[1]
+        end
+        if not job then
+            EVENT_MANAGER:UnregisterForUpdate("LibFuryPrebuild")
+            armed = false
+            return
+        end
+        job.n = job.n + 1
+        job.steps[job.n]()
+    end
+    local listening = false
+    local function Arm()
+        if not listening then
+            listening = true
+            EVENT_MANAGER:RegisterForEvent("LibFuryPrebuild", EVENT_PLAYER_ACTIVATED, function()
+                readyAt = GetFrameTimeMilliseconds() + 10000
+            end)
+        end
+        if armed then return end
+        armed = true
+        EVENT_MANAGER:RegisterForUpdate("LibFuryPrebuild", 100, Tick)
+    end
+    function L.Prebuild(steps)
+        local job = { steps = steps, n = 0 }
+        jobs[#jobs + 1] = job
+        Arm()
+        return function()
+            while job.n < #job.steps do
+                job.n = job.n + 1
+                job.steps[job.n]()
+            end
+        end
+    end
+end
 
 -- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
 -- others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
@@ -1684,10 +1735,18 @@ function L:New(cfg)
     T.ShowTip, T.HideTip = ShowTip, HideTip
 
     -- A hover tip on any control. `tip` is a text, or a function that returns one when the mouse comes in.
+    -- LIB 2026.12.21.05 (ESO Profiler): the tip is kept on the control and shown by one shared
+    -- handler (control.libFuryTip). Calling T.Tip again on the same control (a list redrawn) only changes the text, with
+    -- no new handlers, unless something else took the control's mouse-over handlers since.
+    local function TipEnter(self)
+        local text = self.libFuryTip
+        if type(text) == "function" then text = text() end
+        ShowTip(self, text)
+    end
     function T.Tip(control, tip)
-        control:SetHandler("OnMouseEnter", function(self)
-            if type(tip) == "function" then ShowTip(self, tip()) else ShowTip(self, tip) end
-        end)
+        control.libFuryTip = tip
+        if control:GetHandler("OnMouseEnter") == TipEnter and control:GetHandler("OnMouseExit") == HideTip then return end
+        control:SetHandler("OnMouseEnter", TipEnter)
         control:SetHandler("OnMouseExit", HideTip)
     end
 
@@ -3143,6 +3202,13 @@ function L:New(cfg)
 
         function sw:Toggle()
             if win and not win:IsHidden() then sw:Hide() else sw:Show() end
+        end
+
+        -- LIB 2026.12.21.05 (ESO Profiler): an addon whose main window is its settings window can
+        -- have it made ahead of time, hidden, once you stand idle after login (L.Prebuild).
+        function sw:Prebuild()
+            if walk then return end
+            L.Prebuild({ function() if not win then Build() end end })
         end
 
         function sw:IsShown()
