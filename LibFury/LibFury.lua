@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122115  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122116  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -6133,4 +6133,198 @@ function Roles.Row(T, win, role)
     Roles.rows[#Roles.rows + 1] = row
     win.furyRoleRow = row
     return row
+end
+
+-- One fight, every side (2026.12.21.16). A toolset may give Register a `fight` function:
+--   def.fight(from, to)  the lines (texts) of its own saved fight whose END time stamp lies
+--                        between from and to (seconds, GetTimeStamp), or nil when it has none.
+--   LibFury.Roles.Pick(fights, from, to, field)   the record in a list whose rec[field] lies in
+--                        that window, the closest to its middle; nil when none does.
+--   LibFury.Roles.Sides(role, stamp)     for the fight a toolset is showing (the time stamp of
+--                        its end): what the OTHER installed toolsets saved about the same
+--                        fight, as { { role =, title =, lines = { ... } }, ... }.
+function Roles.Pick(fights, from, to, field)
+    if type(fights) ~= "table" then return nil end
+    local middle, best, bestGap = (from + to) / 2, nil, nil
+    for _, rec in ipairs(fights) do
+        local at = rec[field]
+        if type(at) == "number" and at >= from and at <= to then
+            local gap = math.abs(at - middle)
+            if not bestGap or gap < bestGap then best, bestGap = rec, gap end
+        end
+    end
+    return best
+end
+
+local SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
+
+function Roles.Sides(role, stamp)
+    local sides = {}
+    if type(stamp) ~= "number" then return sides end
+    local pad = SAME_FIGHT
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        if key ~= role and def and def.fight then
+            local lines = def.fight(stamp - pad, stamp + pad)
+            if lines and #lines > 0 then
+                sides[#sides + 1] = { role = key, lines = lines,
+                    title = string.format(GetString(LIBFURY_SAME_FIGHT), GetString("SI_LFGROLE", ROLE_LFG[key])) }
+            end
+        end
+    end
+    return sides
+end
+
+--   def.open(from, to)   opens that toolset's Fights tab on its saved fight in the window; true
+--                        when it had one.
+--   LibFury.Roles.OpenFight(stamp, seconds)   opens the report of the fight that ended at that
+--                        time stamp, in the toolset of your role first; true when one toolset
+--                        had it. When the caller only has the fight's start, it gives the
+--                        length in seconds too and the search widens by it. For another
+--                        addon's "open this fight" link.
+--   LibFury.Roles.Build()   the name of the Armory Toolset build that is loaded now, or nil
+--                        (Armory Toolset is optional).
+function Roles.OpenFight(stamp, seconds)
+    if type(stamp) ~= "number" then return false end
+    local pad = (seconds or 0) + 30
+    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    local order = {}
+    for _, key in ipairs(Roles.order) do
+        if ROLE_LFG[key] == mine then order[#order + 1] = key end
+    end
+    for _, key in ipairs(Roles.order) do
+        if ROLE_LFG[key] ~= mine then order[#order + 1] = key end
+    end
+    for _, key in ipairs(order) do
+        local def = Roles.list[key]
+        if def and def.open and def.open(stamp - SAME_FIGHT, stamp + SAME_FIGHT) then return true end
+    end
+    if seconds and seconds > 0 then
+        for _, key in ipairs(order) do
+            local def = Roles.list[key]
+            if def and def.open and def.open(stamp - pad, stamp + pad) then return true end
+        end
+    end
+    return false
+end
+
+function Roles.Build()
+    local armory = FurysArmory
+    if type(armory) == "table" and type(armory.CurrentBuildName) == "function" then
+        local name = armory.CurrentBuildName()
+        if type(name) == "string" and name ~= "" then return name end
+    end
+    return nil
+end
+
+------------------------------------------------------------------------------
+-- Characters (2026.12.21.16): "All characters" or "This character only" for an addon's settings,
+-- one piece for every addon that offers the choice.
+--   local sv, chars = LibFury.Characters(T, shared, { title = "Fury's DPS Toolset",
+--                         keep = { "cards" }, panel = function() return settingsPanel end })
+--   shared = what T.SavedVars gave. sv = this character's own copy when it picked "This character
+--   only", else shared. keep = tables that stay shared whatever is picked. Call it once, when
+--   the settings load, before the defaults are filled in.
+--   chars.IsOwn(), chars.Set(true/false) and chars.CopyToAll() ask first; Set reloads the UI.
+--   chars.Controls() = the two settings rows (drop-down and "Copy to all characters").
+-- Rule for this part: only add.
+------------------------------------------------------------------------------
+local CHAR_SKIP = { charSettings = true, version = true, dataVersion = true, moving = true }
+
+local function CharCopy(value)
+    if type(value) ~= "table" then return value end
+    local copy = {}
+    for key, inner in pairs(value) do copy[key] = CharCopy(inner) end
+    return copy
+end
+
+function L.Characters(T, shared, opts)
+    opts = opts or {}
+    -- The saved-settings object is a doorway to the real table: pairs() over it finds nothing.
+    local meta = getmetatable(shared)
+    local raw = meta and type(meta.__index) == "table" and meta.__index or shared
+    local skip = {}
+    for key in pairs(CHAR_SKIP) do skip[key] = true end
+    local keep = opts.keep or {}
+    for _, key in ipairs(keep) do skip[key] = true end
+    local id = GetCurrentCharacterId()
+    local own = shared.charSettings and shared.charSettings[id]
+    if own then
+        for _, key in ipairs(keep) do
+            if raw[key] == nil then shared[key] = {} end
+            own[key] = raw[key]
+        end
+    end
+    local title = opts.title or ""
+
+    local function Refresh()
+        local panel = opts.panel and opts.panel()
+        if panel then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panel) end
+    end
+    local function Copy(source)
+        local copy = {}
+        for key, value in pairs(source) do
+            if not skip[key] then copy[key] = CharCopy(value) end
+        end
+        return copy
+    end
+
+    local chars = {}
+    function chars.IsOwn() return own ~= nil end
+
+    function chars.Set(perChar)
+        if perChar == nil or perChar == (own ~= nil) then
+            Refresh()
+            return
+        end
+        if perChar then
+            T.Confirm(GetString(LIBFURY_CHAR_THIS), string.format(GetString(LIBFURY_CHAR_OWN_TEXT), title),
+                GetString(LIBFURY_CHAR_SWITCH),
+                function()
+                    shared.charSettings = shared.charSettings or {}
+                    shared.charSettings[id] = Copy(raw)
+                    ReloadUI("ingame")
+                end, Refresh)
+        else
+            T.Confirm(GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_BACK_TEXT), GetString(LIBFURY_CHAR_SWITCH),
+                function()
+                    if shared.charSettings then
+                        shared.charSettings[id] = nil
+                        if next(shared.charSettings) == nil then shared.charSettings = nil end
+                    end
+                    ReloadUI("ingame")
+                end, Refresh)
+        end
+    end
+
+    function chars.CopyToAll()
+        if not own then return end
+        T.Confirm(GetString(LIBFURY_CHAR_COPY), GetString(LIBFURY_CHAR_COPY_TEXT), GetString(SI_UI_ERROR_COPY),
+            function()
+                local gone = {}
+                for key in pairs(raw) do
+                    if not skip[key] and own[key] == nil then gone[#gone + 1] = key end
+                end
+                for _, key in ipairs(gone) do shared[key] = nil end
+                for key, value in pairs(Copy(own)) do shared[key] = value end
+                T.Chat(GetString(LIBFURY_CHAR_COPIED))
+            end)
+    end
+
+    function chars.Controls()
+        return {
+            { type = "dropdown", name = GetString(LIBFURY_CHAR_FOR), tooltip = GetString(LIBFURY_CHAR_FOR_TIP),
+              choices = { GetString(LIBFURY_CHAR_ALL), GetString(LIBFURY_CHAR_THIS) }, choicesValues = { "all", "char" },
+              getFunc = function() return own and "char" or "all" end,
+              setFunc = function(value)
+                  if value == "char" then chars.Set(true)
+                  elseif value == "all" then chars.Set(false)
+                  else chars.Set(nil) end
+              end },
+            { type = "button", name = GetString(LIBFURY_CHAR_COPY), tooltip = GetString(LIBFURY_CHAR_COPY_TIP),
+              func = chars.CopyToAll, disabled = function() return own == nil end },
+        }
+    end
+
+    return own or shared, chars
 end
