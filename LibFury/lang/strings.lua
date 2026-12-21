@@ -374,5 +374,6 @@ LIBFURY_WINDOWS_KEEP = "Keep the others open",
 LIBFURY_WINDOWS_CLOSE = "Close the others",
 LIBFURY_WINDOWS_ALL_TIP = "For every Fury addon at once. Close the others: opening a Fury addon's main window closes the main windows of the other Fury addons, so only one is open at a time.",
 LIBFURY_WINDOWS_NOTE = "The addon whose window opens decides. Pop-ups, copy windows and panels over the game always stay open.",
+LIBFURY_JUMP_MORE = "More Fury addons",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

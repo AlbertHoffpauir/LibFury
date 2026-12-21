@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122124  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122125  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -4752,6 +4752,19 @@ local function LayoutJump(row)
             previous = item.icon
         end
     end
+    if row.more then
+        local any = false
+        for _, entry in ipairs(row.rest) do
+            if not (stealth and L:IsPrivate(entry.name)) then any = true end
+        end
+        row.more:SetHidden(not any)
+        if any then
+            shown = shown + 1
+            row.more:ClearAnchors()
+            row.more:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or JUMP_GAP, 0)
+            previous = row.more
+        end
+    end
     -- the version moves right of the icons, still on the title's baseline; Start here follows
     opts.version:ClearAnchors()
     if shown > 0 then
@@ -4785,6 +4798,12 @@ function L:JumpIcons(T, win, opts)
         local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
         local count = zo_min(#others, zo_floor(room / (JUMP_ICON + JUMP_GAP)))
         if count < 1 then return end
+        -- 2026.12.21.25 (Albert, Q118): when they don't all fit, the last spot is an arrow that lists the rest
+        local rest = {}
+        if count < #others then
+            for i = count, #others do rest[#rest + 1] = others[i] end
+            count = count - 1
+        end
 
         local row = { opts = opts, start = start, icons = {} }
         for i = 1, count do
@@ -4806,6 +4825,25 @@ function L:JumpIcons(T, win, opts)
             icon:SetDrawLayer(DL_CONTROLS)
             icon:SetDrawLevel(1)
             row.icons[i] = { icon = icon, entry = entry }
+        end
+        if #rest > 0 then
+            local more = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIconMore", win, CT_BUTTON)
+            more:SetDimensions(JUMP_ICON, JUMP_ICON)
+            more:SetDrawLayer(DL_CONTROLS)
+            more:SetDrawLevel(1)
+            local arrow = WINDOW_MANAGER:CreateControl(nil, more, CT_TEXTURE)
+            arrow:SetTexture("EsoUI/Art/Miscellaneous/list_sortDown.dds")
+            arrow:SetDimensions(16, 16)
+            arrow:SetAnchor(CENTER, more, CENTER, 0, 1)
+            more:SetHandler("OnClicked", function()
+                ClearMenu()
+                for _, entry in ipairs(rest) do
+                    if not (L:IsStealth() and L:IsPrivate(entry.name)) then AddMenuItem(entry.name, function() entry.open() end) end
+                end
+                ShowMenu(more)
+            end)
+            T.Tip(more, GetString(LIBFURY_JUMP_MORE))
+            row.more, row.rest = more, rest
         end
         if #jumpRows == 0 then
             -- an addon that hides in Stealth mode leaves no gap

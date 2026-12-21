@@ -368,5 +368,6 @@ LIBFURY_WINDOWS_KEEP = "保持其他窗口打开",
 LIBFURY_WINDOWS_CLOSE = "关闭其他窗口",
 LIBFURY_WINDOWS_ALL_TIP = "同时适用于所有 Fury 插件。关闭其他窗口：打开某个 Fury 插件的主窗口时，会关闭其他 Fury 插件的主窗口，一次只开一个。",
 LIBFURY_WINDOWS_NOTE = "由打开窗口的插件决定。弹出窗口、复制窗口和游戏画面上的面板始终保持打开。",
+LIBFURY_JUMP_MORE = "更多 Fury 插件",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

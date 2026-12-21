@@ -368,5 +368,6 @@ LIBFURY_WINDOWS_KEEP = "Garder les autres ouvertes",
 LIBFURY_WINDOWS_CLOSE = "Fermer les autres",
 LIBFURY_WINDOWS_ALL_TIP = "Pour tous les add-ons Fury à la fois. Fermer les autres : ouvrir la fenêtre principale d'un add-on Fury ferme les fenêtres principales des autres add-ons Fury, pour n'en garder qu'une ouverte.",
 LIBFURY_WINDOWS_NOTE = "C'est l'add-on dont la fenêtre s'ouvre qui décide. Les pop-ups, les fenêtres de copie et les panneaux sur le jeu restent toujours ouverts.",
+LIBFURY_JUMP_MORE = "Autres addons Fury",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

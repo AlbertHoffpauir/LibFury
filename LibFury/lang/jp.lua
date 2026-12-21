@@ -368,5 +368,6 @@ LIBFURY_WINDOWS_KEEP = "ほかは開いたまま",
 LIBFURY_WINDOWS_CLOSE = "ほかを閉じる",
 LIBFURY_WINDOWS_ALL_TIP = "すべてのFuryアドオンに一度に適用。ほかを閉じる：Furyアドオンのメインウィンドウを開くと、ほかのFuryアドオンのメインウィンドウが閉じ、常に1つだけ開きます。",
 LIBFURY_WINDOWS_NOTE = "開いたウィンドウのアドオンの設定で決まります。ポップアップ、コピー用ウィンドウ、ゲーム画面上のパネルは常に開いたままです。",
+LIBFURY_JUMP_MORE = "他の Fury アドオン",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
