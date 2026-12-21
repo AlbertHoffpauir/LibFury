@@ -13,7 +13,8 @@
 -- Feeds (a feed's arguments are the game event's, after the event code):
 --   combat        EVENT_PLAYER_COMBAT_STATE (inCombat)
 --   fight         Fury's fight bounds: fn("start", startMs) and fn("end", startMs, endMs); the end
---                 comes 3 s after you leave combat (endMs is when you left)
+--                 comes 3 s after you leave combat (endMs is when you left). A reader that subscribes
+--                 while a fight is running gets its "start" right away (2026.12.21.07)
 --   slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
 --   death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
 --   bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
@@ -169,12 +170,19 @@ function FR.On(owner, feed, fn)
     if type(fn) ~= "function" then return false end
     subs[feed] = subs[feed] or {}
     order[feed] = order[feed] or {}
-    if not subs[feed][owner] then table.insert(order[feed], owner) end
+    local new = not subs[feed][owner]
+    if new then table.insert(order[feed], owner) end
     subs[feed][owner] = fn
     if feed == "fight" then
         FR.On(NAME, "combat", OnCombat)
         -- Subscribed mid-fight: the fight starts now for this reader.
-        if not fightStart and IsUnitInCombat("player") then OnCombat(true) end
+        if not fightStart and IsUnitInCombat("player") then
+            OnCombat(true)
+        elseif new and fightStart then
+            -- 2026.12.21.07: a fight another reader already started: this reader gets its "start"
+            -- now, with the fight's own start time (it missed the first one)
+            fn("start", fightStart)
+        end
     elseif not live[feed] then
         Register(feed)
     end

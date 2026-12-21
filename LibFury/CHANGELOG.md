@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.07
+- Shared fight reader: an addon that starts listening while a fight is already running now gets the fight's start right away, with its real start time. Before, it missed that whole fight. Nothing changed or removed; only added.
+
 ## 2026.12.21.06
 - Shared fight reader (LibFury.Fight), added feeds: your stamina and magicka, stunned, target changed, what lands on you (damage and heals), the damage you deal, and your pets' damage. Fury's Tank Toolset now reads its fights through it, like Healer Toolset, so two role toolsets ask the game once. Nothing changed or removed; only added.
 
