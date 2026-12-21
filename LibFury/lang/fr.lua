@@ -298,5 +298,10 @@ LIBFURY_W_GET_THE_WINDOWS_TOOLS = "Obtenir les outils Windows",
 LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "Ouvre la page de téléchargement sur GitHub dans votre navigateur. Le jeu demande avant de l'ouvrir.",
 LIBFURY_W_COMMAND_CENTER_TILES = "Tuiles du Command Center",
 LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "Voici toute l'idée en trois étapes :",
+LIBFURY_SLASH_OPEN = "%s  ouvrir ou fermer la fenêtre",
+LIBFURY_SLASH_START = "%s start  le guide Commencer ici : la première configuration, étape par étape",
+LIBFURY_SLASH_SETTINGS = "%s settings  ouvrir les paramètres",
+LIBFURY_SLASH_MOVE = "%s move  déverrouiller toutes les fenêtres Fury de l'écran de jeu pour les déplacer",
+LIBFURY_SLASH_HELP = "%s help  cette liste",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

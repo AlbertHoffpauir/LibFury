@@ -1,4 +1,4 @@
--- LibFury - chart kit (2026.12.21.08)
+-- LibFury - chart kit (2026.12.21.08, .09: a text with a width stays on one line)
 -- One way to draw a chart in every Fury addon: bars, lines, marks and labels on a canvas, in the
 -- addon's own theme colors. A canvas keeps the controls it made and uses them again on the next
 -- draw, so redrawing costs no new controls. Nothing here runs until an addon makes a canvas.
@@ -9,7 +9,7 @@
 --   chart:Rect(x, y, w, h, color, alpha, tip)            a filled box; tip = hover text or nil
 --   chart:Frame(x, y, w, h, color, alpha, tip)           an empty box (four thin sides)
 --   chart:Line(x1, y1, x2, y2, color, thickness, alpha)  a straight line at any angle
---   chart:Text(x, y, text, opts)                         opts = { font, color, align, width, tip }
+--   chart:Text(x, y, text, opts)                         opts = { font, color, align, width, lines, tip }
 --                                                        align "left" (default), "center", "right":
 --                                                        which part of the text sits on x
 --   chart:Mark(shape, x, y, size, color, tip)            centered on x, y. Shapes: "square", "open"
@@ -138,6 +138,7 @@ function Canvas:Text(x, y, text, opts)
     label:SetAlpha(1)
     label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     label:SetDimensionConstraints(0, 0, opts.width or 0, 0)
+    label:SetMaxLineCount(opts.width and (opts.lines or 1) or 0)   -- a width cuts the text with ... instead of wrapping
     label:SetText(text)
     local align = opts.align
     if align == "center" then

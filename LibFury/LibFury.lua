@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122108  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122110  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -446,6 +446,35 @@ function L:New(cfg)
         for i = 1, select("#", ...) do
             local short = select(i, ...)
             if SLASH_COMMANDS[short] == nil then SLASH_COMMANDS[short] = fn end
+        end
+    end
+
+    -- 2026.12.21.10 (Albert "go" on the one-product review, B2): the same words after every Fury
+    -- command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
+    -- know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
+    -- "settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
+    -- when it did something.
+    function T.SlashWord(word)
+        word = zo_strlower(zo_strtrim(word or ""))
+        if word == "move" then
+            T.StartMoving()
+            return true
+        end
+        if (word == "settings" or word == "options" or word == "config") and cfg.settings then
+            cfg.settings()
+            return true
+        end
+        return false
+    end
+
+    -- The help lines for those words, worded the same in every addon. `command` is the addon's
+    -- command ("/farmory"); then the words to list: "open", "start", "settings", "move", "help".
+    local SLASH_LINES = { open = LIBFURY_SLASH_OPEN, start = LIBFURY_SLASH_START, settings = LIBFURY_SLASH_SETTINGS,
+                          move = LIBFURY_SLASH_MOVE, help = LIBFURY_SLASH_HELP }
+    function T.SlashHelp(command, ...)
+        for i = 1, select("#", ...) do
+            local id = SLASH_LINES[select(i, ...)]
+            if id then T.Chat(string.format(GetString(id), command)) end
         end
     end
 

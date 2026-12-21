@@ -298,5 +298,10 @@ LIBFURY_W_GET_THE_WINDOWS_TOOLS = "Windowsツールを入手",
 LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "ブラウザでGitHubのダウンロードページを開きます。ゲームが先に確認します。",
 LIBFURY_W_COMMAND_CENTER_TILES = "Command Center のタイル",
 LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "全体の流れは3ステップです:",
+LIBFURY_SLASH_OPEN = "%s  ウィンドウを開閉する",
+LIBFURY_SLASH_START = "%s start  「ここから開始」ガイド: 最初の設定を1ステップずつ",
+LIBFURY_SLASH_SETTINGS = "%s settings  設定を開く",
+LIBFURY_SLASH_MOVE = "%s move  ゲーム画面のFuryウィンドウをすべてロック解除してドラッグできるようにする",
+LIBFURY_SLASH_HELP = "%s help  この一覧",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

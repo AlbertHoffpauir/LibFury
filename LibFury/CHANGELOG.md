@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.21.10
+- The same words after every Fury command: `move` (Move my windows) and `options` now work after any Fury addon's command, and the help lists word them the same way (T.SlashWord, T.SlashHelp). Nothing changed or removed; only added.
+
+## 2026.12.21.09
+- Chart kit: a text given a width is cut with "..." on one line instead of wrapping onto the line below.
+
 ## 2026.12.21.08
 - Chart kit (LibFury.Chart): one way for Fury addons to draw bars, lines, marks and labels in their own theme colors. Marks differ in shape as well as color. Nothing runs until an addon makes a chart, and nothing changes for players.
 
