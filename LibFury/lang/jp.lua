@@ -337,5 +337,6 @@ LIBFURY_CHAR_COPY_TIP = "このキャラクターが専用の設定を持つと�
 LIBFURY_ARMORY_BUILD = "Armory Toolsetのビルド: %s",
 LIBFURY_CARDS_ALL = "すべてのロールのカード",
 LIBFURY_CARD_NONE = "%s: カードはまだありません",
+LIBFURY_BT_FA_CT = "ビルドには、そのクラススキルラインを持つ他のキャラクターが表示され、クラスタブには各キャラクターの武具庫ビルドが表示されます。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

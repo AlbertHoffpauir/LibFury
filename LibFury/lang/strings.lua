@@ -343,5 +343,6 @@ LIBFURY_CHAR_COPY_TIP = "Only when this character has its own settings: copies t
 LIBFURY_ARMORY_BUILD = "Armory Toolset build: %s",
 LIBFURY_CARDS_ALL = "Your cards in every role",
 LIBFURY_CARD_NONE = "%s: no card yet",
+LIBFURY_BT_FA_CT = "A build names your other characters that have its class lines, and the Class tab shows each character's Armory build.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

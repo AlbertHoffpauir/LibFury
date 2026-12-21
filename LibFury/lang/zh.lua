@@ -337,5 +337,6 @@ LIBFURY_CHAR_COPY_TIP = "仅当此角色拥有自己的设置时可用：把它�
 LIBFURY_ARMORY_BUILD = "Armory Toolset 配置：%s",
 LIBFURY_CARDS_ALL = "你在各职责的卡",
 LIBFURY_CARD_NONE = "%s：还没有卡",
+LIBFURY_BT_FA_CT = "配装会列出拥有其职业技能线的其他角色，职业标签页会显示每个角色的军械库配装。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

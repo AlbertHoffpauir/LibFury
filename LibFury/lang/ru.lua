@@ -337,5 +337,6 @@ LIBFURY_CHAR_COPY_TIP = "Только когда у персонажа свои 
 LIBFURY_ARMORY_BUILD = "Сборка Armory Toolset: %s",
 LIBFURY_CARDS_ALL = "Ваши карточки по всем ролям",
 LIBFURY_CARD_NONE = "%s: карточки пока нет",
+LIBFURY_BT_FA_CT = "Билд называет других ваших персонажей с его классовыми ветками, а вкладка «Класс» показывает билд арсенала каждого персонажа.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -337,5 +337,6 @@ LIBFURY_CHAR_COPY_TIP = "Nur wenn dieser Charakter eigene Einstellungen hat: kop
 LIBFURY_ARMORY_BUILD = "Armory-Toolset-Build: %s",
 LIBFURY_CARDS_ALL = "Deine Karten in jeder Rolle",
 LIBFURY_CARD_NONE = "%s: noch keine Karte",
+LIBFURY_BT_FA_CT = "Ein Build nennt deine anderen Charaktere mit seinen Klassenlinien, und der Reiter Klasse zeigt den Arsenal-Build jedes Charakters.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

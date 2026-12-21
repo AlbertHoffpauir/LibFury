@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122117  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122118  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2127,6 +2127,7 @@ function L:New(cfg)
         { "Fury's DPS Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
         { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
         { "Fury's Armory Toolset", "Fury's Inventory Ledger", LIBFURY_BT_FA_IL },
+        { "Fury's Armory Toolset", "Fury's Character Tracker", LIBFURY_BT_FA_CT },
     }
     local NO_PAGE = { ["Fury's Healer Toolset"] = "FurysHealerToolset", ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
