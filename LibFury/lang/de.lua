@@ -320,5 +320,6 @@ LIBFURY_BT_GT_QOL = "Eine automatische Einladung für beide: Derselbe Einladungs
 LIBFURY_BT_TT_HT = "Sie teilen sich einen Kampfleser, sodass jeder Kampf nur einmal für beide gelesen wird.",
 LIBFURY_BT_CC_HAS = "Zeigt die Zähler dieses Addons auf einer Leiste mit deinen anderen Fury-Addons.",
 LIBFURY_BT_CC_ADDS = "Fügt seine Zähler deiner Leiste hinzu.",
+LIBFURY_BT_FA_IL = "Bei einem fehlenden Teil eines Builds steht, welcher Charakter oder welche Truhe es hat.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

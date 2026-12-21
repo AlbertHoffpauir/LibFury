@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.15
+- Better together lists two more links: Armory Toolset with Inventory Ledger, and DPS Toolset with Tank and Healer Toolset.
+- The library's in-world start-up is registered once the add-on has loaded, not at file level.
+
 ## 2026.12.21.14
 - Better together: every Fury addon's settings get a box, above More from Fury, that lists what this addon and each other Fury addon add to each other, with a ticked box when both are installed. Only links that work today are listed (T.TogetherLines; T.MoreOptions adds the box).
 

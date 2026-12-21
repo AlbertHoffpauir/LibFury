@@ -320,5 +320,6 @@ LIBFURY_BT_GT_QOL = "Une seule invitation automatique pour les deux : le même c
 LIBFURY_BT_TT_HT = "Ils partagent un seul lecteur de combat : chaque combat est lu une fois pour les deux.",
 LIBFURY_BT_CC_HAS = "Affiche les compteurs de cet addon sur une seule barre avec vos autres addons Fury.",
 LIBFURY_BT_CC_ADDS = "Ajoute ses compteurs à votre barre.",
+LIBFURY_BT_FA_IL = "La pièce manquante d'un build indique quel personnage ou quel coffre la détient.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -320,5 +320,6 @@ LIBFURY_BT_GT_QOL = "两者共用一个自动邀请：同一个邀请码可用�
 LIBFURY_BT_TT_HT = "两者共用一个战斗读取器，每场战斗只读取一次。",
 LIBFURY_BT_CC_HAS = "把此插件的计数与你的其他 Fury 插件放在同一条状态栏上。",
 LIBFURY_BT_CC_ADDS = "把它的计数加到你的状态栏上。",
+LIBFURY_BT_FA_IL = "配装缺少的装备会显示在哪个角色或储物箱里。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

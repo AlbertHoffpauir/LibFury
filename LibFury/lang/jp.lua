@@ -320,5 +320,6 @@ LIBFURY_BT_GT_QOL = "自動招待を共有：同じ招待コードがギルド�
 LIBFURY_BT_TT_HT = "戦闘の読み取りを共有し、各戦闘を一度だけ読み取ります。",
 LIBFURY_BT_CC_HAS = "このアドオンのカウントを、他のFuryアドオンと同じストリップに表示します。",
 LIBFURY_BT_CC_ADDS = "ストリップにカウントを追加します。",
+LIBFURY_BT_FA_IL = "ビルドに足りない装備を、どのキャラクターや収納箱が持っているか表示します。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

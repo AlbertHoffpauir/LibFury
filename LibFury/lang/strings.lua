@@ -326,5 +326,6 @@ LIBFURY_BT_GT_QOL = "One auto invite for both: the same invite code works for gu
 LIBFURY_BT_TT_HT = "They share one fight reader, so each fight is read once for both.",
 LIBFURY_BT_CC_HAS = "Puts this addon's counts on one strip with your other Fury addons.",
 LIBFURY_BT_CC_ADDS = "Adds its counts to your strip.",
+LIBFURY_BT_FA_IL = "A build's missing piece shows which character or chest holds it.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

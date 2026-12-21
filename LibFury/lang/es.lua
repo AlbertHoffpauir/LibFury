@@ -320,5 +320,6 @@ LIBFURY_BT_GT_QOL = "Una sola invitación automática para ambos: el mismo códi
 LIBFURY_BT_TT_HT = "Comparten un único lector de combate, así que cada combate se lee una vez para ambos.",
 LIBFURY_BT_CC_HAS = "Pone los contadores de este addon en una sola barra con tus otros addons de Fury.",
 LIBFURY_BT_CC_ADDS = "Añade sus contadores a tu barra.",
+LIBFURY_BT_FA_IL = "La pieza que falta de una build muestra qué personaje o cofre la tiene.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
