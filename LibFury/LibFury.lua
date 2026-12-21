@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122003  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122004  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2855,10 +2855,12 @@ function L:New(cfg)
             end, GetString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST), "main")
             nextButton:SetDimensions(120, 30)
             nextButton:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
-            back = T.Button(name .. "Back", win, GetString(SI_GAME_MENU_BACK), function() GoTo(sw.index - 1) end, GetString(LIBFURY_THE_STEP_BEFORE))
+            -- LIB 2026.12.20.04: SI_GAME_MENU_BACK and SI_PROMPT_SKIP_TUTORIAL_BUTTON exist only before
+            -- login (pregame strings), so Back and Skip showed no words. Back = an in-game string, Skip = our own.
+            back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end, GetString(LIBFURY_THE_STEP_BEFORE))
             back:SetDimensions(110, 30)
             back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
-            skip = T.Button(name .. "Skip", win, GetString(SI_PROMPT_SKIP_TUTORIAL_BUTTON), Finish,
+            skip = T.Button(name .. "Skip", win, GetString(LIBFURY_SKIP), Finish,
                 GetString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED))
             skip:SetDimensions(110, 30)
             skip:SetAnchor(RIGHT, back, LEFT, -10, 0)

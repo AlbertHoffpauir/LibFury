@@ -56,6 +56,7 @@ SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "将此列表滚动回顶�
 SafeAddString(LIBFURY_STEP_OF, "第 %d 步，共 %d 步", 1)
 SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "下一步。在最后一步时关闭本指南。", 1)
 SafeAddString(LIBFURY_THE_STEP_BEFORE, "上一步。", 1)
+SafeAddString(LIBFURY_SKIP, "跳过", 1)
 SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "关闭本指南。目前的选择会被保存。标题栏中的“从这里开始”可以再次打开它。", 1)
 SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "用简单的话说明每个功能的作用。", 1)
 SafeAddString(LIBFURY_SEARCH_SETTINGS, "搜索设置", 1)

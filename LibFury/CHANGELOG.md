@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.20.04
+- Start here walkthroughs: the Back and Skip buttons had no words. The game strings they used exist only on the login screens, not in the game.
+
 ## 2026.12.20.03
 - ESO theme: item icons and other pictures in Fury windows are bright again. The game's window backdrop drew its dark middle over them; only its frame is kept now (the dark fill under it stays).
 

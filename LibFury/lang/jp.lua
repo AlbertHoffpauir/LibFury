@@ -56,6 +56,7 @@ SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "このリストを先頭�
 SafeAddString(LIBFURY_STEP_OF, "ステップ %d / %d", 1)
 SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "次のステップ。最後のステップではこのガイドを閉じます。", 1)
 SafeAddString(LIBFURY_THE_STEP_BEFORE, "前のステップ。", 1)
+SafeAddString(LIBFURY_SKIP, "スキップ", 1)
 SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "このガイドを閉じます。ここまでの選択は保存されます。タイトルバーの「ここから開始」で再び開けます。", 1)
 SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "各機能の内容をわかりやすく。", 1)
 SafeAddString(LIBFURY_SEARCH_SETTINGS, "設定を検索", 1)

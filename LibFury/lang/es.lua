@@ -56,6 +56,7 @@ SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "Desplaza esta lista de vue
 SafeAddString(LIBFURY_STEP_OF, "Paso %d de %d", 1)
 SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "El paso siguiente. En el último paso, cierra esta guía.", 1)
 SafeAddString(LIBFURY_THE_STEP_BEFORE, "El paso anterior.", 1)
+SafeAddString(LIBFURY_SKIP, "Saltar", 1)
 SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "Cierra esta guía. Lo que has elegido hasta ahora queda guardado. Empieza aquí, en la barra de título, la vuelve a abrir.", 1)
 SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "Qué hace cada función, en palabras sencillas.", 1)
 SafeAddString(LIBFURY_SEARCH_SETTINGS, "Buscar en los ajustes", 1)

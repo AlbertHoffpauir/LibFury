@@ -60,6 +60,7 @@ ZO_CreateStringId("LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE", "Scrolls this list ba
 ZO_CreateStringId("LIBFURY_STEP_OF", "Step %d of %d") -- step counter label at bottom of guide window | ~20 chars | first time guide
 ZO_CreateStringId("LIBFURY_THE_NEXT_STEP_ON_THE_LAST", "The next step. On the last step, closes this guide.") -- tooltip of Next button | long | first time guide
 ZO_CreateStringId("LIBFURY_THE_STEP_BEFORE", "The step before.") -- tooltip of Back button | long | first time guide
+ZO_CreateStringId("LIBFURY_SKIP", "Skip") -- Fury button 110 px, guide window | ~12 chars | first time guide
 ZO_CreateStringId("LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED", "Closes this guide. What you picked so far is saved. Start here, in the title bar, brings it back.") -- tooltip of Skip button | long | first time guide
 ZO_CreateStringId("LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN", "What each feature does, in plain words.") -- tooltip of Start here button | long | first time guide
 ZO_CreateStringId("LIBFURY_SEARCH_SETTINGS", "Search settings") -- grey hint text in empty search box, side menu width | ~25 chars | settings search

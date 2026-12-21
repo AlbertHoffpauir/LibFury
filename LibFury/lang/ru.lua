@@ -56,6 +56,7 @@ SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "Прокручивает �
 SafeAddString(LIBFURY_STEP_OF, "Шаг %d из %d", 1)
 SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "Следующий шаг. На последнем шаге закрывает это руководство.", 1)
 SafeAddString(LIBFURY_THE_STEP_BEFORE, "Предыдущий шаг.", 1)
+SafeAddString(LIBFURY_SKIP, "Пропустить", 1)
 SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "Закрывает руководство. Выбранное сохраняется. «Начать здесь» в заголовке окна вернёт его.", 1)
 SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "Что делает каждая функция, простыми словами.", 1)
 SafeAddString(LIBFURY_SEARCH_SETTINGS, "Поиск по настройкам", 1)

@@ -56,6 +56,7 @@ SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "Remonte cette liste tout e
 SafeAddString(LIBFURY_STEP_OF, "Étape %d sur %d", 1)
 SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "L'étape suivante. À la dernière étape, ferme ce guide.", 1)
 SafeAddString(LIBFURY_THE_STEP_BEFORE, "L'étape précédente.", 1)
+SafeAddString(LIBFURY_SKIP, "Passer", 1)
 SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "Ferme ce guide. Vos choix jusqu'ici sont enregistrés. Commencer ici, dans la barre de titre, le rouvre.", 1)
 SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "Ce que fait chaque fonction, en mots simples.", 1)
 SafeAddString(LIBFURY_SEARCH_SETTINGS, "Chercher dans les réglages", 1)
