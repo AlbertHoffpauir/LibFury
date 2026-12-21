@@ -361,5 +361,11 @@ LIBFURY_COMPARE_CLEAR_TIP = "保存した数値を消去します。",
 LIBFURY_COMPARE_LINE = "%s: 保存時 %s、現在 %s (%s)",
 LIBFURY_CARD_NEEDS = "この部分は%sのカードです。そのロール用のFuryのツールセットがここには入っていないため、確認できません。",
 LIBFURY_CARD_ONE_CODE = "すべてをまとめた1つのコード（Furyのどのロール用ツールセットでも確認できます）: %s %s %s",
+LIBFURY_WINDOWS = "ウィンドウは1つずつ",
+LIBFURY_WINDOWS_TIP = "Furyのウィンドウを1つ開いたとき、ほかのFuryウィンドウをどうするか。",
+LIBFURY_WINDOWS_KEEP = "ほかは開いたまま",
+LIBFURY_WINDOWS_CLOSE = "ほかを閉じる",
+LIBFURY_WINDOWS_ALL_TIP = "すべてのFuryアドオンに一度に適用。ほかを閉じる：Furyアドオンのメインウィンドウを開くと、ほかのFuryアドオンのメインウィンドウが閉じ、常に1つだけ開きます。",
+LIBFURY_WINDOWS_NOTE = "開いたウィンドウのアドオンの設定で決まります。ポップアップ、コピー用ウィンドウ、ゲーム画面上のパネルは常に開いたままです。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

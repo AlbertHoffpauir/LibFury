@@ -361,5 +361,11 @@ LIBFURY_COMPARE_CLEAR_TIP = "清除已保存的数值。",
 LIBFURY_COMPARE_LINE = "%s：已保存 %s，现在 %s（%s）",
 LIBFURY_CARD_NEEDS = "这一部分是%s卡片。这里没有安装 Fury 对应该职责的工具集，所以无法核对。",
 LIBFURY_CARD_ONE_CODE = "一个代码涵盖全部，Fury 的任一职责工具集都能核对：%s %s %s",
+LIBFURY_WINDOWS = "一次一个窗口",
+LIBFURY_WINDOWS_TIP = "打开一个 Fury 窗口时，其他 Fury 窗口如何处理。",
+LIBFURY_WINDOWS_KEEP = "保持其他窗口打开",
+LIBFURY_WINDOWS_CLOSE = "关闭其他窗口",
+LIBFURY_WINDOWS_ALL_TIP = "同时适用于所有 Fury 插件。关闭其他窗口：打开某个 Fury 插件的主窗口时，会关闭其他 Fury 插件的主窗口，一次只开一个。",
+LIBFURY_WINDOWS_NOTE = "由打开窗口的插件决定。弹出窗口、复制窗口和游戏画面上的面板始终保持打开。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

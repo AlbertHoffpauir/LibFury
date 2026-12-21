@@ -361,5 +361,11 @@ LIBFURY_COMPARE_CLEAR_TIP = "Olvida los números guardados.",
 LIBFURY_COMPARE_LINE = "%s: guardado %s, ahora %s (%s)",
 LIBFURY_CARD_NEEDS = "Esta parte es una tarjeta de %s. El toolset de Fury para ese rol no está instalado aquí, así que no se puede comprobar.",
 LIBFURY_CARD_ONE_CODE = "Un solo código para todas, que comprueba cualquiera de los toolsets de rol de Fury: %s %s %s",
+LIBFURY_WINDOWS = "Una ventana a la vez",
+LIBFURY_WINDOWS_TIP = "Qué pasa con las demás ventanas de Fury cuando abres una.",
+LIBFURY_WINDOWS_KEEP = "Dejar las demás abiertas",
+LIBFURY_WINDOWS_CLOSE = "Cerrar las demás",
+LIBFURY_WINDOWS_ALL_TIP = "Para todos los addons de Fury a la vez. Cerrar las demás: abrir la ventana principal de un addon de Fury cierra las ventanas principales de los demás addons de Fury, así solo hay una abierta.",
+LIBFURY_WINDOWS_NOTE = "Decide el addon cuya ventana se abre. Las ventanas emergentes, las ventanas de copia y los paneles sobre el juego siempre siguen abiertos.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

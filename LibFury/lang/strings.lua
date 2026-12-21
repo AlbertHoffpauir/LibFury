@@ -367,5 +367,11 @@ LIBFURY_COMPARE_CLEAR_TIP = "Forgets the saved numbers.",
 LIBFURY_COMPARE_LINE = "%s: saved %s, now %s (%s)",
 LIBFURY_CARD_NEEDS = "This part is a %s card. Fury's toolset for that role is not installed here, so it can't be checked.",
 LIBFURY_CARD_ONE_CODE = "One code for all of them, checked by any of Fury's role toolsets: %s %s %s",
+LIBFURY_WINDOWS = "One window at a time",
+LIBFURY_WINDOWS_TIP = "What happens to the other Fury windows when you open one.",
+LIBFURY_WINDOWS_KEEP = "Keep the others open",
+LIBFURY_WINDOWS_CLOSE = "Close the others",
+LIBFURY_WINDOWS_ALL_TIP = "For every Fury addon at once. Close the others: opening a Fury addon's main window closes the main windows of the other Fury addons, so only one is open at a time.",
+LIBFURY_WINDOWS_NOTE = "The addon whose window opens decides. Pop-ups, copy windows and panels over the game always stay open.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end
