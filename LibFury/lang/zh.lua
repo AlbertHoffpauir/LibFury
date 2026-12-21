@@ -303,6 +303,12 @@ LIBFURY_SLASH_START = "%s start  “从这里开始”指南：首次设置，�
 LIBFURY_SLASH_SETTINGS = "%s settings  打开设置",
 LIBFURY_SLASH_MOVE = "%s move  解锁游戏画面上的所有 Fury 窗口以便拖动",
 LIBFURY_SLASH_HELP = "%s help  此列表",
+LIBFURY_JUMP_TIP = "左键打开，右键打开设置。",
+LIBFURY_FURY_LIST = "你的 Fury 插件。输入 /fury 加名称的一部分即可打开：",
+LIBFURY_FURY_NO_MATCH = "没有名称包含“%s”的 Fury 插件。",
+LIBFURY_WELCOME_MANY = "欢迎。新的 Fury 插件：%s。输入 /fury 查看列表。每个窗口都有“从这里开始”按钮。",
+LIBFURY_ALERTS_HERE = "Fury 插件的提醒显示在这里",
+LIBFURY_SWITCH_TIP = "一键打开其他 Fury 插件的设置。",
 LIBFURY_FOLLOW_ROLE = "跟随我的队伍职责",
 LIBFURY_FOLLOW_ROLE_TIP = "一个开关管住你安装的所有 Fury 职责工具集：每个工具集只在你的队伍职责与它对应时显示它的框。当坦克时看到坦克的框，切换到输出后换成输出的框。开启后，各个框上的“仅当我的队伍职责是…”开关就不需要了。",
 }

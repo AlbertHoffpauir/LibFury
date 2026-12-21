@@ -303,6 +303,12 @@ LIBFURY_SLASH_START = "%s start  le guide Commencer ici : la première configura
 LIBFURY_SLASH_SETTINGS = "%s settings  ouvrir les paramètres",
 LIBFURY_SLASH_MOVE = "%s move  déverrouiller toutes les fenêtres Fury de l'écran de jeu pour les déplacer",
 LIBFURY_SLASH_HELP = "%s help  cette liste",
+LIBFURY_JUMP_TIP = "Clic gauche pour ouvrir, clic droit pour les réglages.",
+LIBFURY_FURY_LIST = "Vos addons Fury. /fury et une partie du nom en ouvre un :",
+LIBFURY_FURY_NO_MATCH = "Aucun addon Fury n'a « %s » dans son nom.",
+LIBFURY_WELCOME_MANY = "Bienvenue. Nouveaux addons Fury : %s. Tapez /fury pour les lister. Chaque fenêtre a un bouton « Commencer ici ».",
+LIBFURY_ALERTS_HERE = "Les alertes des addons Fury s'affichent ici",
+LIBFURY_SWITCH_TIP = "Les réglages de vos autres addons Fury, en un clic.",
 LIBFURY_FOLLOW_ROLE = "Suivre mon rôle de groupe",
 LIBFURY_FOLLOW_ROLE_TIP = "Une seule option pour tous vos toolsets de rôle Fury : chaque toolset n'affiche ses cadres que lorsque votre rôle de groupe est le sien. En tank vous voyez les cadres de tank ; passez en dégâts et les cadres de dégâts prennent le relais. Les options « uniquement quand mon rôle de groupe est » de chaque cadre ne sont alors plus nécessaires.",
 }

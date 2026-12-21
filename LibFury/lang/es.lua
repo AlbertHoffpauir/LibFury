@@ -303,6 +303,12 @@ LIBFURY_SLASH_START = "%s start  la guía Empieza aquí: la primera configuraci�
 LIBFURY_SLASH_SETTINGS = "%s settings  abrir los ajustes",
 LIBFURY_SLASH_MOVE = "%s move  desbloquear todas las ventanas de Fury en la pantalla de juego para moverlas",
 LIBFURY_SLASH_HELP = "%s help  esta lista",
+LIBFURY_JUMP_TIP = "Clic izquierdo abre, clic derecho para los ajustes.",
+LIBFURY_FURY_LIST = "Tus addons de Fury. /fury y parte de un nombre abre uno:",
+LIBFURY_FURY_NO_MATCH = "Ningún addon de Fury tiene «%s» en su nombre.",
+LIBFURY_WELCOME_MANY = "Te damos la bienvenida. Nuevos addons de Fury: %s. Escribe /fury para verlos. La ventana de cada uno tiene un botón «Empieza aquí».",
+LIBFURY_ALERTS_HERE = "Aquí aparecen las alertas de los addons de Fury",
+LIBFURY_SWITCH_TIP = "Los ajustes de tus otros addons de Fury, a un clic.",
 LIBFURY_FOLLOW_ROLE = "Seguir mi rol de grupo",
 LIBFURY_FOLLOW_ROLE_TIP = "Un solo interruptor para todos tus toolsets de rol de Fury: cada toolset muestra sus cuadros solo mientras tu rol de grupo es el suyo. Como tanque ves los cuadros de tanque; cambia a daño y los cuadros de daño toman el relevo. Los interruptores «solo cuando mi rol de grupo es» de cada cuadro no hacen falta mientras esté activado.",
 }

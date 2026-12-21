@@ -31,12 +31,13 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122112  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122113  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
 L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
 L.host = nil        -- (LIB 40) the addon that lists the others, once it called LibFury:SetHost
+L.all = {}          -- (2026.12.21) every addon that called LibFury:New, the host too: { name, chat, glyph, open, settings, private, theme }
 
 -- 2026.12.21 (Baertram: constants, not the same strings typed over and over): shared values for
 -- every Fury addon. Only added; nothing else changed.
@@ -199,6 +200,8 @@ function L:New(cfg)
     local T = {}
     A.Theme = T
     L.themes[#L.themes + 1] = T
+    L.all[#L.all + 1] = { name = MENU_NAME, chat = CHAT, glyph = GLYPH, open = MenuOpen,
+        settings = cfg.settings and MenuSettings or nil, private = PRIVATE or nil, theme = T }
 
     -- The start of every control name these helpers make, "FurysGuildToolset" and the like.
     local ADDON_NAME = "Furys" .. (string.gsub(CHAT, " ", ""))
@@ -365,7 +368,8 @@ function L:New(cfg)
     function T.Welcome(saved, field, text)
         if saved[field] then return false end
         saved[field] = true
-        T.Chat(text, nil, "minor")
+        -- 2026.12.21: several new addons in one login share one line (LibFury:QueueWelcome)
+        L:QueueWelcome(T, MENU_NAME, text)
         return true
     end
 
@@ -1446,69 +1450,16 @@ function L:New(cfg)
     -- replaces an earlier one. The mouse goes straight through it. Sounds are the addon's own.
     ------------------------------------------------------------------------------
     T.ALERT_FADE_MS = 250
-    local ALERT_COLORS = { info = T.VIOLET, good = T.GOOD, warn = T.WARN, bad = T.BAD }
-    local alert
-
-    local function AlertBox()
-        if alert then return alert end
-        local name = ADDON_NAME .. "FuryAlert"
-        local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-        win:SetAnchorFill(GuiRoot)
-        win:SetMouseEnabled(false)
-        win:SetDrawTier(DT_HIGH)
-        win:SetHidden(true)
-        local wash = T.Rect(name .. "Wash", win, T.VIOLET, DL_BACKGROUND, 1)
-        wash:SetAnchorFill(win)
-        wash:SetAlpha(0.18)
-        local text = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
-        text:SetFont(T.FONT_ALERT)
-        text:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-        text:SetAnchor(CENTER, win, CENTER, 0, -160)
-        Paint(text, T.TEXT)
-        local line = T.Rect(name .. "Line", win, T.VIOLET, DL_CONTROLS, 1)
-        line:SetDimensions(220, 3)
-        line:SetAnchor(TOP, text, BOTTOM, 0, 8)
-        local sub = WINDOW_MANAGER:CreateControl(name .. "Sub", win, CT_LABEL)
-        sub:SetFont(T.FONT_FLOAT)
-        sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-        sub:SetAnchor(TOP, line, BOTTOM, 0, 8)
-        Paint(sub, T.SUB)
-        local timeline = ANIMATION_MANAGER:CreateTimeline()
-        local fade = timeline:InsertAnimation(ANIMATION_ALPHA, win, 0)
-        fade:SetAlphaValues(1, 0)
-        fade:SetDuration(T.ALERT_FADE_MS)
-        alert = { win = win, wash = wash, text = text, line = line, sub = sub, timeline = timeline, ends = 0, keep = false }
-        timeline:SetHandler("OnStop", function()
-            -- Stopped by a new alert: that one stays up. Played to the end: gone.
-            if alert.keep then alert.keep = false else win:SetHidden(true) end
-            win:SetAlpha(1)
-        end)
-        return alert
-    end
 
     -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
     -- it (the Tank Toolset Qualification test, which is meant to show mid-fight).
+    -- 2026.12.21: the alerts of every Fury addon share one stack (LibFury:PushAlert): the newest on
+    -- top, three lines at most, each with its addon's icon and name. An addon's later alert still
+    -- replaces its own earlier one. Before, each addon drew its own alert at the same spot.
     function T.Alert(text, level, ms, sub, tint)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
-        local a = AlertBox()
-        a.wash:SetHidden(IsUnitInCombat("player") and not tint)
-        if a.timeline:IsPlaying() then
-            a.keep = true
-            a.timeline:Stop()
-        end
-        a.text:SetText(text)
-        Paint(a.line, ALERT_COLORS[level] or T.VIOLET)
-        a.sub:SetText(sub or "")
-        a.win:SetAlpha(1)
-        a.win:SetHidden(false)
-        ms = ms or 900
-        a.ends = GetGameTimeMilliseconds() + ms
-        zo_callLater(function()
-            if GetGameTimeMilliseconds() >= a.ends and not a.win:IsHidden() and not a.timeline:IsPlaying() then
-                a.timeline:PlayFromStart()
-            end
-        end, ms + 20)
+        L:PushAlert(T, CHAT, GLYPH, text, level, ms, sub, tint)
     end
 
     ------------------------------------------------------------------------------
@@ -2049,10 +2000,44 @@ function L:New(cfg)
     -- The settings page's own title (LIB 21): the addon's glyph in violet and its name in the same
     -- Prose Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
     ------------------------------------------------------------------------------
+    -- 2026.12.21: a drop-down with the installed Fury addons that have settings, A to Z; picking
+    -- one opens its settings. `before` runs first (closes the window the drop-down is in). Hidden
+    -- while fewer than two addons are listed. Fill it again with button.Fill().
+    function T.AddonSwitch(name, parent, before, min)
+        local button = T.DropDown(name, parent)
+        button:SetHeight(28)
+        function button.Fill()
+            local choices = {}
+            for _, entry in ipairs(L:Installed()) do
+                if entry.settings then choices[#choices + 1] = { id = entry.name, label = entry.chat } end
+            end
+            button:SetHidden(#choices < 2)
+            T.SetDrop(button, { choices = choices, value = MENU_NAME, min = min or 200,
+                tip = GetString(LIBFURY_SWITCH_TIP),
+                onPick = function(id)
+                    if id == MENU_NAME then return end
+                    for _, entry in ipairs(L.all) do
+                        if entry.name == id and entry.settings then
+                            if before then before() end
+                            entry.settings()
+                            return
+                        end
+                    end
+                end })
+        end
+        button.Fill()
+        return button
+    end
+
     function T.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
+            -- 2026.12.21: the other Fury addons' settings, one click away, right of the title
+            local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
+            switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, 2)
+            switch:SetDrawLayer(DL_CONTROLS)
+            ZO_PostHookHandler(panel, "OnEffectivelyShown", function() switch.Fill() end)
             -- The title keeps the place LibAddonMenu gave it (the whole page hangs off it, so moving
             -- it pushed the boxes past the right edge); the glyph sits right after its text.
             panel.label:SetFont(T.FONT_TITLE)
@@ -3102,6 +3087,19 @@ function L:New(cfg)
 
             -- Left: the search box and the menu.
             local top = 46 + 14
+            -- 2026.12.21: above them, the drop-down that switches to another Fury addon's settings
+            if not walk then
+                local others = 0
+                for _, entry in ipairs(L.all) do
+                    if entry.settings then others = others + 1 end
+                end
+                if others >= 2 then
+                    local switch = T.AddonSwitch(name .. "Switch", win, function() sw:Hide() end, SW_MENU)
+                    switch:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
+                    ZO_PostHookHandler(win, "OnEffectivelyShown", function() switch.Fill() end)
+                    top = top + 28 + 8
+                end
+            end
             local searchBack = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Search", win, "ZO_EditBackdrop")
             searchBack:SetDimensions(SW_MENU, 30)
             searchBack:SetAnchor(TOPLEFT, win, TOPLEFT, SW_PAD, top)
@@ -3773,20 +3771,22 @@ function L:New(cfg)
     -- name and its version. `rightOf` is the leftmost control on the right side of the title bar,
     -- `reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
     -- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
-    -- without it the title stays as it is.
+    -- without it the library draws them itself (2026.12.21; before, the title stayed as it was).
     function T.TitleIcons(win, rightOf, start, reserve)
         T.CommandCenterPanel(win)
         local menuLib = L:Host()
-        if not menuLib then return end
         local info = win.furyTitle
-        menuLib:TitleIcons(win, {
+        if not info then return end
+        local opts = {
             skip = MENU_NAME,
             label = info.label,
             version = info.versionLabel,
             rightOf = rightOf,
             reserve = reserve,
             start = start,
-        })
+        }
+        -- 2026.12.21: without a host the library draws the same row itself (LibFury:JumpIcons)
+        if menuLib then menuLib:TitleIcons(win, opts) else L:JumpIcons(T, win, opts) end
     end
 
     ------------------------------------------------------------------------------
@@ -4490,6 +4490,388 @@ local function AddKeysPage()
         end
     end)
 end
+
+--------------------------------------------------------------------------------
+-- One product (2026.12.21)
+--
+-- What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
+-- addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
+-- The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
+-- icons and /fury are its own, as before.
+--------------------------------------------------------------------------------
+
+-- The installed Fury addons, A to Z, without the ones hiding in Stealth mode and without `skip`.
+function L:Installed(skip)
+    local list = {}
+    local stealth = L:IsStealth()
+    for i = 1, #L.all do
+        local entry = L.all[i]
+        if entry.name ~= skip and not (stealth and L:IsPrivate(entry.name)) then list[#list + 1] = entry end
+    end
+    table.sort(list, function(a, b)
+        local na, nb = zo_strlower(a.name), zo_strlower(b.name)
+        if na ~= nb then return na < nb end
+        return a.name < b.name
+    end)
+    return list
+end
+
+------------------------------------------------------------------------------
+-- Jump icons: the other Fury addons as small icons between a window's name and its version,
+-- built the first time the window shows. Left-click opens the addon, right-click its settings.
+--   [glyph] Title  [icons]  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
+-- opts as for a host's TitleIcons: skip, label, version, rightOf, reserve, start.
+------------------------------------------------------------------------------
+local JUMP_ICON, JUMP_GAP = 30, 2
+local jumpRows = {}
+
+local function LayoutJump(row)
+    local opts = row.opts
+    local stealth = L:IsStealth()
+    local previous, shown = opts.label, 0
+    for _, item in ipairs(row.icons) do
+        local hide = stealth and L:IsPrivate(item.entry.name)
+        item.icon:SetHidden(hide)
+        if not hide then
+            shown = shown + 1
+            item.icon:ClearAnchors()
+            item.icon:SetAnchor(LEFT, previous, RIGHT, shown == 1 and 10 or JUMP_GAP, 0)
+            previous = item.icon
+        end
+    end
+    -- the version moves right of the icons, still on the title's baseline; Start here follows
+    opts.version:ClearAnchors()
+    if shown > 0 then
+        opts.version:SetAnchor(BOTTOMLEFT, previous, BOTTOMRIGHT, 8, -3)
+    else
+        opts.version:SetAnchor(BOTTOMLEFT, opts.label, BOTTOMRIGHT, 8, -5)
+    end
+    if row.start then
+        local offset = 8 + opts.version:GetTextWidth() + 14
+        local icons = shown > 0 and (10 + shown * (JUMP_ICON + JUMP_GAP) - JUMP_GAP) or 0
+        row.start:ClearAnchors()
+        row.start:SetAnchor(LEFT, opts.label, RIGHT, icons + offset, 0)
+    end
+end
+
+function L:JumpIcons(T, win, opts)
+    local built = false
+    local function Build()
+        if built then return end
+        built = true
+        -- a host that loaded after this window was made draws them, as it always did
+        local host = L:Host()
+        if host then host:TitleIcons(win, opts) return end
+        local others = {}
+        for i = 1, #L.all do
+            if L.all[i].name ~= opts.skip then others[#others + 1] = L.all[i] end
+        end
+        table.sort(others, function(a, b) return zo_strlower(a.name) < zo_strlower(b.name) end)
+        local start = opts.start or win:GetNamedChild("StartHere")
+        local left = start or opts.label
+        local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
+        local count = zo_min(#others, zo_floor(room / (JUMP_ICON + JUMP_GAP)))
+        if count < 1 then return end
+
+        local row = { opts = opts, start = start, icons = {} }
+        for i = 1, count do
+            local entry = others[i]
+            local glyph = entry.glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
+            local icon = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIcon" .. i, win, CT_BUTTON)
+            icon:SetNormalTexture(glyph)
+            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
+            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
+            icon:SetHandler("OnClicked", function(_, button)
+                if button == MOUSE_BUTTON_INDEX_RIGHT then
+                    if entry.settings then entry.settings() end
+                else
+                    entry.open()
+                end
+            end)
+            T.Tip(icon, entry.name .. "\n" .. GetString(LIBFURY_JUMP_TIP))
+            icon:SetDimensions(JUMP_ICON, JUMP_ICON)
+            icon:SetDrawLayer(DL_CONTROLS)
+            icon:SetDrawLevel(1)
+            row.icons[i] = { icon = icon, entry = entry }
+        end
+        if #jumpRows == 0 then
+            -- an addon that hides in Stealth mode leaves no gap
+            L:OnStealth(function() for _, r in ipairs(jumpRows) do LayoutJump(r) end end)
+        end
+        jumpRows[#jumpRows + 1] = row
+        LayoutJump(row)
+    end
+    ZO_PreHookHandler(win, "OnEffectivelyShown", Build)
+    if not win:IsHidden() then Build() end
+end
+
+------------------------------------------------------------------------------
+-- /fury without a host: lists the installed Fury addons; "/fury ledger" opens the one with
+-- that word in its name. Set once you are in the world, only with two or more Fury addons and
+-- only when no addon (the Command Center) took the command.
+------------------------------------------------------------------------------
+local function FurySay(text)
+    local T = L.themes[1]
+    CHAT_ROUTER:AddSystemMessage((T and T.TAG or "|cA08CFF") .. "[Fury]|r " .. text)
+end
+
+local function FurySlash(text)
+    local word = zo_strlower(zo_strtrim(text or ""))
+    if word == "stealth" then L:ToggleStealth() return end
+    local list = L:Installed()
+    if word == "move" and list[1] then list[1].theme.StartMoving() return end
+    if word ~= "" and word ~= "help" then
+        for _, entry in ipairs(list) do
+            if zo_plainstrfind(zo_strlower(entry.chat), word) then entry.open() return end
+        end
+        FurySay(string.format(GetString(LIBFURY_FURY_NO_MATCH), word))
+    end
+    FurySay(GetString(LIBFURY_FURY_LIST))
+    for _, entry in ipairs(list) do FurySay("  " .. entry.name) end
+end
+
+------------------------------------------------------------------------------
+-- The welcome line (T.Welcome). One new addon: its own line, as before. Several in one login:
+-- one line that names them, in place of one line each.
+------------------------------------------------------------------------------
+local welcomes, welcomeTurn = {}, 0
+
+function L:QueueWelcome(T, name, text)
+    welcomes[#welcomes + 1] = { T = T, name = name, text = text }
+    welcomeTurn = welcomeTurn + 1
+    local turn = welcomeTurn
+    zo_callLater(function()
+        if turn ~= welcomeTurn then return end   -- another one came in: its timer prints them all
+        local list = welcomes
+        welcomes = {}
+        local stealth = L:IsStealth()
+        local shown = {}
+        for _, w in ipairs(list) do
+            if not (stealth and L:IsPrivate(w.name)) then shown[#shown + 1] = w end
+        end
+        if #shown == 0 then return end
+        if #shown == 1 then
+            shown[1].T.Chat(shown[1].text, nil, "minor")
+            return
+        end
+        table.sort(shown, function(a, b) return a.name < b.name end)
+        local names = {}
+        for i, w in ipairs(shown) do names[i] = w.name end
+        shown[1].T.ChatAs("Fury", string.format(GetString(LIBFURY_WELCOME_MANY), table.concat(names, ", ")), nil, "minor")
+    end, 2500)
+end
+
+------------------------------------------------------------------------------
+-- The alert stack (T.Alert): the alerts of every Fury addon in one place, the newest on top at
+-- full size, up to three lines, each with its addon's icon and name. Older lines sit lower,
+-- smaller and fainter; a fourth alert pushes the oldest out; an addon's new alert replaces its
+-- own earlier one. One position for all, moved in Move my windows. The mouse goes through it.
+------------------------------------------------------------------------------
+local ALERT_ID = "LibFuryAlerts"
+local ALERT_W, ALERT_H, ALERT_FADE_MS = 760, 170, 250
+local ALERT_LOOK = {
+    { text = 40, who = 22, icon = 32, h = 50, alpha = 1 },
+    { text = 30, who = 18, icon = 26, h = 40, alpha = 0.92 },
+    { text = 24, who = 16, icon = 22, h = 34, alpha = 0.8 },
+}
+local alertStack, alertRows = {}, {}
+local alertBox, alertWash, alertHud
+local alertTicking, alertMoving = false, false
+
+local function AlertBuild(T)
+    if alertBox then return end
+    alertWash = WINDOW_MANAGER:CreateTopLevelWindow(ALERT_ID .. "Wash")
+    alertWash:SetAnchorFill(GuiRoot)
+    alertWash:SetMouseEnabled(false)
+    alertWash:SetDrawTier(DT_HIGH)
+    alertWash:SetHidden(true)
+    alertWash.tint = WINDOW_MANAGER:CreateControl(ALERT_ID .. "WashTint", alertWash, CT_TEXTURE)
+    alertWash.tint:SetAnchorFill(alertWash)
+    alertWash.tint:SetDrawLayer(DL_BACKGROUND)
+
+    local box = WINDOW_MANAGER:CreateTopLevelWindow(ALERT_ID)
+    box:SetDimensions(ALERT_W, ALERT_H)
+    box:SetDrawTier(DT_HIGH)
+    box:SetDrawLevel(2)
+    box:SetMouseEnabled(false)
+    box:SetMovable(false)
+    box:SetClampedToScreen(true)
+    box:SetHidden(true)
+    local pos = L.sv and L.sv.alertPos
+    if pos then
+        box:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, pos[1], pos[2])
+    else
+        -- the top line's middle where every addon's alert was: screen center, 160 up
+        box:SetAnchor(TOP, GuiRoot, CENTER, 0, -160 - ALERT_LOOK[1].h / 2)
+    end
+    box:SetHandler("OnMoveStop", function(self)
+        if L.sv then L.sv.alertPos = { self:GetLeft(), self:GetTop() } end
+    end)
+    alertBox = box
+    alertHud = T.Hud(ALERT_ID, box)
+    box.hint = WINDOW_MANAGER:CreateControl(ALERT_ID .. "Hint", box, CT_LABEL)
+    box.hint:SetFont(T.Font(L.FONT_18))
+    T.Paint(box.hint, T.SUB)
+    box.hint:SetText(GetString(LIBFURY_ALERTS_HERE))
+    box.hint:SetAnchor(CENTER, box, CENTER, 0, 0)
+    box.hint:SetHidden(true)
+
+    for i, look in ipairs(ALERT_LOOK) do
+        local name = ALERT_ID .. "Row" .. i
+        local row = WINDOW_MANAGER:CreateControl(name, box, CT_CONTROL)
+        row:SetHidden(true)
+        -- a dark band behind the line, fading out at both ends
+        local function Half(key, leftAlpha, rightAlpha)
+            local t = WINDOW_MANAGER:CreateControl(name .. key, row, CT_TEXTURE)
+            t:SetDrawLayer(DL_BACKGROUND)
+            t:SetColor(1, 1, 1, 1)
+            t:SetVertexColors(VERTEX_POINTS_TOPLEFT, 0, 0, 0, leftAlpha)
+            t:SetVertexColors(VERTEX_POINTS_BOTTOMLEFT, 0, 0, 0, leftAlpha)
+            t:SetVertexColors(VERTEX_POINTS_TOPRIGHT, 0, 0, 0, rightAlpha)
+            t:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, 0, 0, 0, rightAlpha)
+            return t
+        end
+        local left = Half("Left", 0, 0.55)
+        left:SetAnchor(TOPLEFT, row, TOPLEFT, -90, 2)
+        left:SetAnchor(BOTTOMRIGHT, row, BOTTOM, 0, -2)
+        local right = Half("Right", 0.55, 0)
+        right:SetAnchor(TOPLEFT, row, TOP, 0, 2)
+        right:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, 90, -2)
+        local icon = WINDOW_MANAGER:CreateControl(name .. "Icon", row, CT_TEXTURE)
+        icon:SetDimensions(look.icon, look.icon)
+        icon:SetAnchor(LEFT, row, LEFT, 0, 0)
+        local who = WINDOW_MANAGER:CreateControl(name .. "Who", row, CT_LABEL)
+        who:SetAnchor(LEFT, icon, RIGHT, 8, 0)
+        local text = WINDOW_MANAGER:CreateControl(name .. "Text", row, CT_LABEL)
+        text:SetAnchor(LEFT, who, RIGHT, 12, 0)
+        local sub
+        if i == 1 then
+            -- the newest line keeps its smaller second line, centered under it
+            sub = WINDOW_MANAGER:CreateControl(name .. "Sub", row, CT_LABEL)
+            sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+            sub:SetAnchor(TOP, row, BOTTOM, 0, 2)
+        end
+        alertRows[i] = { row = row, icon = icon, who = who, text = text, sub = sub }
+    end
+end
+
+local function AlertRender()
+    local y = 0
+    for i = 1, #ALERT_LOOK do
+        local r, entry, look = alertRows[i], alertStack[i], ALERT_LOOK[i]
+        r.row:SetHidden(entry == nil)
+        if entry then
+            local T = entry.T
+            r.icon:SetTexture(entry.glyph)
+            T.Paint(r.icon, T.VIOLET)
+            r.who:SetFont(T.Font("$(ANTIQUE_FONT)|" .. look.who .. "|outline"))
+            T.Paint(r.who, T.SUB)
+            r.who:SetText(entry.who)
+            r.text:SetFont(i == 1 and T.FONT_ALERT or T.Font("$(ANTIQUE_FONT)|" .. look.text .. "|outline"))
+            T.Paint(r.text, entry.level == "bad" and T.BAD or entry.level == "warn" and T.WARN
+                or entry.level == "good" and T.GOOD or T.TEXT)
+            r.text:SetText(entry.text)
+            r.row:SetDimensions(look.icon + 8 + r.who:GetTextWidth() + 12 + r.text:GetTextWidth(), look.h)
+            r.row:ClearAnchors()
+            r.row:SetAnchor(TOP, alertBox, TOP, 0, y)
+            y = y + look.h
+            if r.sub then
+                local has = type(entry.sub) == "string" and entry.sub ~= ""
+                r.sub:SetHidden(not has)
+                if has then
+                    r.sub:SetFont(T.FONT_FLOAT)
+                    T.Paint(r.sub, T.SUB)
+                    r.sub:SetText(entry.sub)
+                    y = y + r.sub:GetTextHeight() + 6
+                end
+            end
+        end
+    end
+    local top = alertStack[1]
+    if top and top.wash then
+        top.T.Paint(alertWash.tint, top.T.VIOLET)
+        alertWash.tint:SetAlpha(0.18)
+    end
+end
+
+local function AlertTick()
+    local now = GetGameTimeMilliseconds()
+    local gone = false
+    for i = #alertStack, 1, -1 do
+        if now >= alertStack[i].ends + ALERT_FADE_MS then
+            table.remove(alertStack, i)
+            gone = true
+        end
+    end
+    if gone then AlertRender() end
+    for i = 1, #alertStack do
+        local entry = alertStack[i]
+        local fade = now < entry.ends and 1 or zo_max(0, 1 - (now - entry.ends) / ALERT_FADE_MS)
+        alertRows[i].row:SetAlpha(ALERT_LOOK[i].alpha * fade)
+        if i == 1 then
+            alertWash:SetHidden(not entry.wash)
+            alertWash:SetAlpha(fade)
+        end
+    end
+    if #alertStack == 0 then
+        EVENT_MANAGER:UnregisterForUpdate(ALERT_ID)
+        alertTicking = false
+        alertWash:SetHidden(true)
+        if not alertMoving then alertBox:SetHidden(true) end
+    end
+end
+
+-- Move my windows: the stack's place shows as a framed box you can drag.
+local function AlertMove(on)
+    if not alertBox then
+        if not on or not L.themes[1] then return end
+        AlertBuild(L.themes[1])
+    end
+    alertMoving = on == true
+    alertHud.Set(alertMoving, alertMoving)
+    alertBox.hint:SetHidden(not alertMoving or #alertStack > 0)
+    alertBox:SetMouseEnabled(alertMoving)
+    alertBox:SetMovable(alertMoving)
+    alertBox:SetHidden(not alertMoving and #alertStack == 0)
+end
+
+-- who = the addon's short name, glyph = its icon; the rest as T.Alert got it.
+function L:PushAlert(T, who, glyph, text, level, ms, sub, tint)
+    AlertBuild(T)
+    -- its place joins Move my windows once any addon has alerted on this PC
+    L:AddMover(ALERT_ID, AlertMove)
+    if L.sv then L.sv.alertSeen = true end
+    for i = #alertStack, 1, -1 do
+        if alertStack[i].T == T then table.remove(alertStack, i) end
+    end
+    table.insert(alertStack, 1, {
+        T = T, who = who or "", glyph = glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds",
+        text = text or "", level = level, sub = sub,
+        ends = GetGameTimeMilliseconds() + (ms or 900),
+        -- in combat the screen tint is left off, so the fight stays clear, unless `tint` asks for it
+        wash = tint == true or not IsUnitInCombat("player"),
+    })
+    while #alertStack > #ALERT_LOOK do table.remove(alertStack) end
+    AlertRender()
+    alertBox.hint:SetHidden(true)
+    alertBox:SetHidden(false)
+    if not alertTicking then
+        alertTicking = true
+        EVENT_MANAGER:RegisterForUpdate(ALERT_ID, 50, AlertTick)
+    end
+    AlertTick()
+end
+
+-- Once you are in the world: /fury (only when free and there are two or more Fury addons), and
+-- the alert stack's place in Move my windows when an addon has alerted before.
+local function OneProductReady()
+    EVENT_MANAGER:UnregisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED)
+    if SLASH_COMMANDS["/fury"] == nil and not L:Host() and #L.all >= 2 then
+        SLASH_COMMANDS["/fury"] = FurySlash
+    end
+    if L.sv and L.sv.alertSeen then L:AddMover(ALERT_ID, AlertMove) end
+end
+EVENT_MANAGER:RegisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED, OneProductReady)
 
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
@@ -5611,7 +5993,7 @@ function R:Tile(cc, addonName)
 end
 
 ------------------------------------------------------------------------------
--- Role toolsets (2026.12.21.12): Fury's Tank, Healer and DPS Toolset tell the library that they
+-- Role toolsets (2026.12.21.13): Fury's Tank, Healer and DPS Toolset tell the library that they
 -- are here, so two or three of them can act as one.
 --   LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
 --                                       def = { show = function() end, hide = function() end,
