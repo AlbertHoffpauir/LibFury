@@ -1,0 +1,200 @@
+-- LibFury - shared fight reader (2026.12.21.01)
+-- Fury's toolsets ask the game for the same fight facts. This reader asks once and hands the
+-- answer to every addon that wants it, so two toolsets turned on cost about the same as one.
+-- It only listens while some addon is subscribed to a feed: when every feature that needs a feed
+-- is off, the game event is unregistered and nothing runs.
+--
+--   LibFury.Fight.On(owner, feed, fn)    subscribe; fn gets the game event's own arguments
+--   LibFury.Fight.Off(owner, feed)       unsubscribe (the last one out unregisters the event)
+--   LibFury.Fight.Buffs(tag)             the unit's buffs and debuffs, read at most once per
+--                                        100 ms for all addons together (see READ_MS)
+--   LibFury.Fight.InFight()              true from your first combat until 3 s out of combat
+--
+-- Feeds (a feed's arguments are the game event's, after the event code):
+--   combat        EVENT_PLAYER_COMBAT_STATE (inCombat)
+--   fight         Fury's fight bounds: fn("start", startMs) and fn("end", startMs, endMs); the end
+--                 comes 3 s after you leave combat (endMs is when you left)
+--   slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
+--   death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
+--   bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
+--   worn          EVENT_INVENTORY_SINGLE_SLOT_UPDATE, worn gear only
+--   playerHeal    EVENT_COMBAT_EVENT: your heals (heal, critical heal, heal over time ticks)
+--   playerHit     EVENT_COMBAT_EVENT: every result you are the source of
+--   castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
+--   playerEffect  EVENT_EFFECT_CHANGED on you
+--   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
+--   ultimate      EVENT_POWER_UPDATE: your ultimate
+--
+-- Rule for this file: only add. Feeds and fields that an addon uses are never changed or removed.
+
+local LF = LibFury
+local FR = {}
+LF.Fight = FR
+
+local NAME = "LibFury_Fight"
+local OUT_GRACE = 3000      -- out of combat this long ends a fight
+local READ_MS = 100         -- Buffs(): a unit's list is read again only after this long
+
+-- name: { event, filters (a list of filter-id, value pairs), more: extra registrations of the same
+-- event with other filters (each its own name) }
+local FEEDS = {
+    combat = { event = EVENT_PLAYER_COMBAT_STATE },
+    slotUsed = { event = EVENT_ACTION_SLOT_ABILITY_USED },
+    death = { event = EVENT_UNIT_DEATH_STATE_CHANGED },
+    bars = { event = EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED },
+    worn = { event = EVENT_INVENTORY_SINGLE_SLOT_UPDATE, filters = { { REGISTER_FILTER_BAG_ID, BAG_WORN } } },
+    playerHeal = { event = EVENT_COMBAT_EVENT, filters = {
+        { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_HEAL, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+        { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_CRITICAL_HEAL, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+        { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_HOT_TICK, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+        { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_HOT_TICK_CRITICAL, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+    } },
+    playerHit = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
+    castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
+    playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
+    groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
+    ultimate = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_ULTIMATE } } },
+}
+
+local subs = {}       -- feed -> { owner -> fn }
+local order = {}      -- feed -> list of owners in subscribe order (calls go in this order)
+local live = {}       -- feed -> true while its game event is registered
+
+local function Dispatch(feed, ...)
+    local list = order[feed]
+    local fns = subs[feed]
+    for i = 1, #list do
+        local fn = fns[list[i]]
+        if fn then fn(...) end
+    end
+end
+
+local function Register(feed)
+    local def = FEEDS[feed]
+    local handler = function(_, ...) Dispatch(feed, ...) end
+    local filters = def.filters or { {} }
+    for i, f in ipairs(filters) do
+        local name = NAME .. feed .. i
+        EVENT_MANAGER:RegisterForEvent(name, def.event, handler)
+        if #f > 0 then EVENT_MANAGER:AddFilterForEvent(name, def.event, unpack(f)) end
+    end
+    live[feed] = true
+end
+
+local function Unregister(feed)
+    local def = FEEDS[feed]
+    for i in ipairs(def.filters or { {} }) do EVENT_MANAGER:UnregisterForEvent(NAME .. feed .. i, def.event) end
+    live[feed] = nil
+end
+
+------------------------------------------------------------------------------
+-- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat.
+------------------------------------------------------------------------------
+local fightStart, outToken = nil, 0
+
+function FR.InFight() return fightStart ~= nil end
+function FR.StartMs() return fightStart end
+
+local function OnCombat(inCombat)
+    outToken = outToken + 1
+    if inCombat then
+        if not fightStart then
+            fightStart = GetFrameTimeMilliseconds()
+            Dispatch("fight", "start", fightStart)
+        end
+        return
+    end
+    local token, leftAt = outToken, GetFrameTimeMilliseconds()
+    zo_callLater(function()
+        if token ~= outToken or IsUnitInCombat("player") or not fightStart then return end
+        local start = fightStart
+        fightStart = nil
+        Dispatch("fight", "end", start, leftAt)
+    end, OUT_GRACE)
+end
+
+------------------------------------------------------------------------------
+-- Subscribe and unsubscribe
+------------------------------------------------------------------------------
+function FR.On(owner, feed, fn)
+    if feed ~= "fight" and not FEEDS[feed] then return false end
+    subs[feed] = subs[feed] or {}
+    order[feed] = order[feed] or {}
+    if not subs[feed][owner] then table.insert(order[feed], owner) end
+    subs[feed][owner] = fn
+    if feed == "fight" then
+        FR.On(NAME, "combat", OnCombat)
+        -- Subscribed mid-fight: the fight starts now for this reader.
+        if not fightStart and IsUnitInCombat("player") then OnCombat(true) end
+    elseif not live[feed] then
+        Register(feed)
+    end
+    return true
+end
+
+function FR.Off(owner, feed)
+    local fns = subs[feed]
+    if not fns or not fns[owner] then return end
+    fns[owner] = nil
+    local list = order[feed]
+    for i = #list, 1, -1 do
+        if list[i] == owner then table.remove(list, i) end
+    end
+    if #list > 0 then return end
+    if feed == "fight" then
+        FR.Off(NAME, "combat")
+        fightStart = nil
+        outToken = outToken + 1
+    elseif live[feed] then
+        Unregister(feed)
+    end
+end
+
+------------------------------------------------------------------------------
+-- Buffs(tag): one read of a unit's effects shared by every addon in the same 100 ms.
+-- Each entry: name (as the game shows it), raw (the game's own string), started, ending (seconds,
+-- GetGameTimeSeconds clock), slot, stacks, icon, buffType, effectType, abilityType, statusType,
+-- id (ability id), canClickOff, byMe (you cast it). The tables are reused on the next read:
+-- read what you need now, don't keep them.
+------------------------------------------------------------------------------
+local cache = {}      -- tag -> { at = ms, list = {...} }
+local names = {}      -- raw name -> formatted name
+
+function FR.Buffs(tag)
+    local now = GetFrameTimeMilliseconds()
+    local c = cache[tag]
+    if not c then
+        c = { at = -READ_MS, list = {} }
+        cache[tag] = c
+    end
+    if now - c.at < READ_MS then return c.list end
+    c.at = now
+    local list = c.list
+    local count = GetNumBuffs(tag)
+    for index = 1, count do
+        local raw, started, ending, slot, stacks, icon, buffType, effectType, abilityType, statusType, id, canClickOff, byMe =
+            GetUnitBuffInfo(tag, index)
+        local name = names[raw]
+        if not name then
+            name = zo_strformat(SI_ABILITY_NAME, raw)
+            names[raw] = name
+        end
+        local e = list[index]
+        if not e then
+            e = {}
+            list[index] = e
+        end
+        e.name, e.raw, e.started, e.ending, e.slot, e.stacks, e.icon = name, raw, started, ending, slot, stacks, icon
+        e.buffType, e.effectType, e.abilityType, e.statusType = buffType, effectType, abilityType, statusType
+        e.id, e.canClickOff, e.byMe = id, canClickOff, byMe
+    end
+    for index = #list, count + 1, -1 do list[index] = nil end
+    return list
+end
+
+-- How many feeds are live now (for tests and /script checks).
+function FR.LiveCount()
+    local n = 0
+    for _ in pairs(live) do n = n + 1 end
+    return n
+end
