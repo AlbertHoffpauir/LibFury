@@ -53,7 +53,7 @@ local FEEDS = {
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
-    ultimate = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, POWERTYPE_ULTIMATE } } },
+    ultimate = { event = EVENT_POWER_UPDATE, filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE } } },
 }
 
 local subs = {}       -- feed -> { owner -> fn }
@@ -63,8 +63,18 @@ local live = {}       -- feed -> true while its game event is registered
 local function Dispatch(feed, ...)
     local list = order[feed]
     local fns = subs[feed]
-    for i = 1, #list do
-        local fn = fns[list[i]]
+    local n = #list
+    if n == 1 then
+        local fn = fns[list[1]]
+        if fn then fn(...) end
+        return
+    end
+    -- Walk a copy: a reader may unsubscribe inside its own callback, which shifts the live list
+    -- and would make the next reader miss this event.
+    local snap = {}
+    for i = 1, n do snap[i] = list[i] end
+    for i = 1, n do
+        local fn = fns[snap[i]]
         if fn then fn(...) end
     end
 end
@@ -118,6 +128,7 @@ end
 ------------------------------------------------------------------------------
 function FR.On(owner, feed, fn)
     if feed ~= "fight" and not FEEDS[feed] then return false end
+    if type(fn) ~= "function" then return false end
     subs[feed] = subs[feed] or {}
     order[feed] = order[feed] or {}
     if not subs[feed][owner] then table.insert(order[feed], owner) end
@@ -167,7 +178,8 @@ function FR.Buffs(tag)
         c = { at = -READ_MS, list = {} }
         cache[tag] = c
     end
-    if now - c.at < READ_MS then return c.list end
+    -- "reticleover" is whoever you look at now: never hand out the last target's list.
+    if tag ~= "reticleover" and now - c.at < READ_MS then return c.list end
     c.at = now
     local list = c.list
     local count = GetNumBuffs(tag)

@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.02
+- Full code review. Shared fight reader: a reader that stops listening from inside its own callback no longer makes the next reader miss that event; the ultimate feed only reports ultimate changes; the buff cache never keeps the unit under your crosshair (it changes without notice).
+- Small safety fixes: a drop-down with no choices, the title icons before they are built, and the walkthrough's delayed Back.
+
 ## 2026.12.21.01
 - **Shared fight reader.** Fury's toolsets used to ask the game for the same fight facts each on their own. LibFury now asks once and hands the answer to every Fury addon that wants it: fight start and end, your casts, deaths, bar and gear changes, your heals and hits, cast starts, effects on you and your group, and your ultimate. A unit's buffs and debuffs are read once for all Fury addons together. It listens only while a turned-on feature needs it. Healer Toolset uses it from this version on; Tank Toolset moves over later. Needs a full game restart (new file).
 

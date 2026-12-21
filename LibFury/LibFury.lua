@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122101  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122102  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2095,7 +2095,7 @@ function L:New(cfg)
         out[#out + 1] = Plain(Value(option.text))
         out[#out + 1] = Plain(Value(option.title))
         if option.choices then
-            for _, choice in ipairs(option.choices) do out[#out + 1] = Plain(choice) end
+            for _, choice in ipairs(Value(option.choices) or {}) do out[#out + 1] = Plain(choice) end
         end
         for _, inner in ipairs(option.controls or {}) do Words(inner, out) end
         return out
@@ -2936,7 +2936,7 @@ function L:New(cfg)
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
             -- The other Fury addons, one click each, in the title bar.
-            T.TitleIcons(win, gear or close, start)
+            if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
 
             -- Left: the search box and the menu.
             local top = 46 + 14
@@ -3855,7 +3855,7 @@ local function StopMoving()
     SetMovers(false)
     local back = moveBackNow and moveBack
     moveBack, moveBackNow = nil, false
-    if back then zo_callLater(back, 100) end
+    if back then zo_callLater(function() back() end, 100) end
 end
 
 -- 2026.12.14.01 (Albert: Esc hid the game boxes but left his own windows unlocked, took the
@@ -3929,7 +3929,7 @@ function L:StopMoving()
     moveBack = nil
     StopMoving()
     if back then
-        zo_callLater(back, 100)
+        zo_callLater(function() back() end, 100)
     else
         SCENE_MANAGER:SetInUIMode(false)
         if SCENE_MANAGER:IsShowing("hudui") then SCENE_MANAGER:Show("hud") end
