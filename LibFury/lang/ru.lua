@@ -303,5 +303,11 @@ LIBFURY_SLASH_START = "%s start  руководство «Начать здес�
 LIBFURY_SLASH_SETTINGS = "%s settings  открыть настройки",
 LIBFURY_SLASH_MOVE = "%s move  разблокировать все окна Fury на игровом экране, чтобы их перетащить",
 LIBFURY_SLASH_HELP = "%s help  этот список",
+LIBFURY_JUMP_TIP = "Левый щелчок открывает, правый — настройки.",
+LIBFURY_FURY_LIST = "Ваши аддоны Fury. /fury и часть названия открывает один из них:",
+LIBFURY_FURY_NO_MATCH = "Нет аддона Fury с «%s» в названии.",
+LIBFURY_WELCOME_MANY = "Добро пожаловать. Новые аддоны Fury: %s. Введите /fury, чтобы увидеть список. В окне каждого есть кнопка «Начать здесь».",
+LIBFURY_ALERTS_HERE = "Здесь появляются оповещения аддонов Fury",
+LIBFURY_SWITCH_TIP = "Настройки других ваших аддонов Fury в один щелчок.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

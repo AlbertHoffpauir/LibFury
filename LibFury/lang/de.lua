@@ -303,5 +303,11 @@ LIBFURY_SLASH_START = "%s start  die Hier starten-Anleitung: die erste Einrichtu
 LIBFURY_SLASH_SETTINGS = "%s settings  die Einstellungen öffnen",
 LIBFURY_SLASH_MOVE = "%s move  alle Fury-Fenster auf dem Spielbildschirm entsperren, um sie zu verschieben",
 LIBFURY_SLASH_HELP = "%s help  diese Liste",
+LIBFURY_JUMP_TIP = "Linksklick öffnet, Rechtsklick für Einstellungen.",
+LIBFURY_FURY_LIST = "Deine Fury-Addons. /fury und ein Teil des Namens öffnet eines:",
+LIBFURY_FURY_NO_MATCH = "Kein Fury-Addon hat „%s“ im Namen.",
+LIBFURY_WELCOME_MANY = "Willkommen. Neue Fury-Addons: %s. /fury listet sie auf. Jedes Fenster hat einen Knopf „Hier starten“.",
+LIBFURY_ALERTS_HERE = "Hier erscheinen die Warnungen der Fury-Addons",
+LIBFURY_SWITCH_TIP = "Die Einstellungen deiner anderen Fury-Addons, einen Klick entfernt.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

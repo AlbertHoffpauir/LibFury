@@ -303,5 +303,11 @@ LIBFURY_SLASH_START = "%s start  「ここから開始」ガイド: 最初の設
 LIBFURY_SLASH_SETTINGS = "%s settings  設定を開く",
 LIBFURY_SLASH_MOVE = "%s move  ゲーム画面のFuryウィンドウをすべてロック解除してドラッグできるようにする",
 LIBFURY_SLASH_HELP = "%s help  この一覧",
+LIBFURY_JUMP_TIP = "左クリックで開く、右クリックで設定。",
+LIBFURY_FURY_LIST = "インストール済みのFuryアドオン。/fury と名前の一部で開きます：",
+LIBFURY_FURY_NO_MATCH = "名前に「%s」を含むFuryアドオンはありません。",
+LIBFURY_WELCOME_MANY = "ようこそ。新しいFuryアドオン：%s。/fury で一覧を表示します。各ウィンドウに「ここから開始」ボタンがあります。",
+LIBFURY_ALERTS_HERE = "Furyアドオンのアラートはここに表示されます",
+LIBFURY_SWITCH_TIP = "他のFuryアドオンの設定をワンクリックで開きます。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

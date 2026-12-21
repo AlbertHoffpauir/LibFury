@@ -1,5 +1,16 @@
 # LibFury changelog
 
+## 2026.12.21.12
+- Jump icons without Fury's Command Center: with two or more Fury addons, every Fury window shows the others as small icons in its title bar (left-click opens, right-click for settings). With the Command Center installed nothing changes.
+- `/fury` without Fury's Command Center: lists your Fury addons, and `/fury` with part of a name opens that one (`/fury stealth` and `/fury move` work too).
+- One alert stack: the on-screen alerts of every Fury addon share one place, newest on top, three lines at most, each with its addon's icon and name. Before, each addon drew its own alert at the same spot, so two could overlap. Move my windows moves the stack.
+- One welcome line: several Fury addons installed at once greet you with one chat line that names them, in place of one line each.
+- Addon switcher: every Fury settings page has a drop-down with your other Fury addons' settings.
+- For addon authors: LibFury:Installed, LibFury:JumpIcons, LibFury:PushAlert, LibFury:QueueWelcome, T.AddonSwitch, LibFury.all. Nothing removed; T.Alert, T.Welcome and T.TitleIcons take the same arguments.
+
+## 2026.12.21.11
+- Start here guides: the (suggested) tag on a switch can now follow a choice the player made earlier in the guide (an option's `suggested` may be a function). Nothing changed or removed; only added.
+
 ## 2026.12.21.10
 - The same words after every Fury command: `move` (Move my windows) and `options` now work after any Fury addon's command, and the help lists word them the same way (T.SlashWord, T.SlashHelp). Nothing changed or removed; only added.
 

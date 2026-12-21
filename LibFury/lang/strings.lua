@@ -309,5 +309,11 @@ LIBFURY_SLASH_START = "%s start  the Start here guide: the first setup, one step
 LIBFURY_SLASH_SETTINGS = "%s settings  open the settings",
 LIBFURY_SLASH_MOVE = "%s move  unlock every Fury window on the game screen so you can drag it",
 LIBFURY_SLASH_HELP = "%s help  this list",
+LIBFURY_JUMP_TIP = "Left-click opens, right-click for settings.",
+LIBFURY_FURY_LIST = "Your Fury addons. /fury and part of a name opens one:",
+LIBFURY_FURY_NO_MATCH = "No Fury addon has \"%s\" in its name.",
+LIBFURY_WELCOME_MANY = "Welcome. New Fury addons: %s. Type /fury to list them. Each one's window has a Start here button.",
+LIBFURY_ALERTS_HERE = "Alerts from Fury's addons show here",
+LIBFURY_SWITCH_TIP = "The settings of your other Fury addons, one click away.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end
