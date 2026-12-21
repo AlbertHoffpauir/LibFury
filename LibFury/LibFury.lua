@@ -31,8 +31,37 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122128  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122129  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
+
+-- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
+-- in one table here instead of one global string id per text. The addon's lang/strings.lua calls
+-- LibFury:AddTexts("MyAddon", { KEY = "English text" }) and its lang/<xx>.lua calls it again with
+-- the same keys, which replaces them. The code reads them with
+--   local S = LibFury:Texts("MyAddon")   ...   S.KEY
+-- LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the LIBFURY_W_GEAR text),
+-- so an addon needs none of LibFury's globals. LibFury's old LIBFURY_* ids all stay (only added).
+-- A key with no text shows its own name, as the game shows an unknown string id.
+-- Keybind names (SI_BINDING_NAME_*) stay string ids: the game finds them by name.
+L.texts = {}
+function L:Texts(addon)
+    local t = L.texts[addon]
+    if not t then
+        t = setmetatable({}, { __index = function(_, key)
+            if addon == "LibFury" then
+                local id = _G["LIBFURY_" .. key]
+                if id then return GetString(id) end
+            end
+            return key
+        end })
+        L.texts[addon] = t
+    end
+    return t
+end
+function L:AddTexts(addon, list)
+    local t = L:Texts(addon)
+    for key, text in pairs(list) do t[key] = text end
+end
 
 -- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
 -- language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own grouping mark

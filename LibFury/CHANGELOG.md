@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.29
+- New LibFury:AddTexts and LibFury:Texts: an addon can keep its texts in one table inside LibFury instead of one global string id per text. LibFury:Texts("LibFury") reads LibFury's own texts the same way. All old ids stay.
+- Only added.
+
 ## 2026.12.21.28
 - Fury's Character Tracker is now called Fury's Character Toolset in More from Fury and Better together. Its theme and one-window choices move to the new name by themselves.
 
