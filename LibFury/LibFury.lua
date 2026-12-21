@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122118  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122119  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2128,6 +2128,10 @@ function L:New(cfg)
         { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
         { "Fury's Armory Toolset", "Fury's Inventory Ledger", LIBFURY_BT_FA_IL },
         { "Fury's Armory Toolset", "Fury's Character Tracker", LIBFURY_BT_FA_CT },
+        { "Fury's Armory Toolset", "Fury's Healer Toolset", LIBFURY_BT_FA_PULL },
+        { "Fury's Armory Toolset", "Fury's Tank Toolset", LIBFURY_BT_FA_PULL },
+        { "Fury's Guild Toolset", "Fury's Healer Toolset", LIBFURY_BT_GT_PULL },
+        { "Fury's Guild Toolset", "Fury's Tank Toolset", LIBFURY_BT_GT_PULL },
     }
     local NO_PAGE = { ["Fury's Healer Toolset"] = "FurysHealerToolset", ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
@@ -6017,7 +6021,22 @@ function R:Missing()
     if skills > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_SKILLS), skills) end
     local stars = EmptyStars()
     if stars > 0 then list[#list + 1] = zo_strformat(GetString(LIBFURY_READY_EMPTY_STARS), stars) end
+    -- 2026.12.21.19: lines from other Fury addons (R:Add), in the order of their ids
+    local ids = {}
+    for id in pairs(R.more) do ids[#ids + 1] = id end
+    table.sort(ids)
+    for _, id in ipairs(ids) do
+        local ok, line = pcall(R.more[id])
+        if ok and type(line) == "string" and line ~= "" then list[#list + 1] = line end
+    end
     return list
+end
+
+-- 2026.12.21.19 (one-product review, C5): another Fury addon adds a check of its own. fn() is asked only
+-- while you wait for a pull (see Waiting) and returns one short line, or nil when all is well.
+R.more = {}
+function R:Add(id, fn)
+    if type(id) == "string" and type(fn) == "function" then R.more[id] = fn end
 end
 
 function R:Tile(cc, addonName)

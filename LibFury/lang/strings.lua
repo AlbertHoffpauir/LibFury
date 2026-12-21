@@ -344,5 +344,7 @@ LIBFURY_ARMORY_BUILD = "Armory Toolset build: %s",
 LIBFURY_CARDS_ALL = "Your cards in every role",
 LIBFURY_CARD_NONE = "%s: no card yet",
 LIBFURY_BT_FA_CT = "A build names your other characters that have its class lines, and the Class tab shows each character's Armory build.",
+LIBFURY_BT_FA_PULL = "Before the pull says when your group role differs from the role of the build you loaded.",
+LIBFURY_BT_GT_PULL = "Before the pull says when your group role differs from the role you signed up as for the event.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

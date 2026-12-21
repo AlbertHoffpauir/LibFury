@@ -338,5 +338,7 @@ LIBFURY_ARMORY_BUILD = "Configuración de Armory Toolset: %s",
 LIBFURY_CARDS_ALL = "Tus tarjetas en cada rol",
 LIBFURY_CARD_NONE = "%s: aún sin tarjeta",
 LIBFURY_BT_FA_CT = "Una build nombra a tus otros personajes que tienen sus líneas de clase, y la pestaña Clase muestra la build de arsenal de cada personaje.",
+LIBFURY_BT_FA_PULL = "«Antes del pull» avisa cuando tu rol de grupo no coincide con el rol de la build cargada.",
+LIBFURY_BT_GT_PULL = "«Antes del pull» avisa cuando tu rol de grupo no coincide con el rol con el que te apuntaste al evento.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
