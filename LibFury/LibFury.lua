@@ -31,8 +31,36 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122125  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122126  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
+
+-- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
+-- language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own grouping mark
+-- (12,345 in English, 12.345 in German). L.English(text) turns a text with such numbers back to
+-- the English marks, for code that sorts by or reads a number out of a cell: never read a shown
+-- number without it. Texts another player's addon may read back (guild notes) stay English.
+local NUM_GROUP, NUM_DECIMAL = GetString(SI_DIGIT_GROUP_SEPARATOR), GetString(SI_DIGIT_DECIMAL_SEPARATOR)
+if NUM_GROUP == "" then NUM_GROUP = "," end
+if NUM_DECIMAL == "" then NUM_DECIMAL = "." end
+local NUM_ENGLISH = NUM_GROUP == "," and NUM_DECIMAL == "."
+local function NumPattern(mark) return (string.gsub(mark, "%p", "%%%0")) end
+function L.Num(n)
+    local text = ZO_CommaDelimitNumber(n or 0)
+    if NUM_ENGLISH then return text end
+    return (string.gsub(text, ",", function() return NUM_GROUP end))
+end
+-- A number text with a decimal point ("12.5", "1.25M") with the game's decimal mark.
+function L.Decimal(text)
+    if NUM_DECIMAL == "." then return text end
+    return (string.gsub(text, "%.", function() return NUM_DECIMAL end))
+end
+function L.English(text)
+    if NUM_ENGLISH or type(text) ~= "string" then return text end
+    text = string.gsub(text, NumPattern(NUM_GROUP), "\1")
+    if NUM_DECIMAL ~= "." then text = string.gsub(text, NumPattern(NUM_DECIMAL), ".") end
+    return (string.gsub(text, "\1", ","))
+end
+
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
 L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
@@ -1956,17 +1984,25 @@ function L:New(cfg)
     T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"
 
     function T.Num(n)
-        return ZO_CommaDelimitNumber(zo_round(n or 0))
+        return L.Num(zo_round(n or 0))   -- 2026.12.21.26: the game's grouping mark
     end
 
     -- 2026.12.21.24 (Albert: decimals in the game's own format): string.format, then every
     -- decimal point between two digits becomes the decimal mark of the game's language
     -- (12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
+    -- 2026.12.21.26: only the %.1f / %.2f numbers themselves get the mark, so a text that
+    -- already holds a grouped number (12.345 in German) is left as it is.
     function T.Fmt(format, ...)
-        local text = string.format(format, ...)
-        local mark = GetString(SI_DIGIT_DECIMAL_SEPARATOR)
-        if mark == "" or mark == "." then return text end
-        return (string.gsub(text, "(%d)%.(%d)", function(a, b) return a .. mark .. b end))
+        if NUM_DECIMAL == "." then return string.format(format, ...) end
+        local args, count, index = { ... }, select("#", ...), 0
+        local plain = string.gsub(format, "%%[^%a%%]*[%a%%]", function(spec)
+            if spec == "%%" then return spec end
+            index = index + 1
+            if string.sub(spec, -1) ~= "f" then return spec end
+            args[index] = L.Decimal(string.format(spec, args[index]))
+            return "%s"
+        end)
+        return string.format(plain, unpack(args, 1, count))
     end
 
     -- A helper window of your addon (not its main window) for One window at a time.
@@ -1977,8 +2013,8 @@ function L:New(cfg)
         local size = math.abs(n)
         if size < 10000 then return T.Num(n) end
         local k = zo_round(n / 100) / 10
-        if math.abs(k) < 1000 then return tostring(k) .. "k" end
-        return tostring(zo_round(n / 10000) / 100) .. "M"
+        if math.abs(k) < 1000 then return L.Decimal(tostring(k)) .. "k" end
+        return L.Decimal(tostring(zo_round(n / 10000) / 100)) .. "M"
     end
 
     function T.Gold(n, short)
@@ -3803,7 +3839,7 @@ function L:New(cfg)
         text = T.PlainText(text)
         if text == "" then return 2, "" end
         if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
-        local number, suffix = text:gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
+        local number, suffix = L.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
         if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
         return 1, zo_strlower(text)
     end

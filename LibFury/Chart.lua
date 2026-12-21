@@ -58,9 +58,7 @@ function Chart.Short(n)
     if a >= 1000000 then
         local s = string.format("%.2f", n / 1000000):gsub("0+$", ""):gsub("%.$", "")
         -- 2026.12.21.24: the decimal mark of the game's language
-        local mark = GetString(SI_DIGIT_DECIMAL_SEPARATOR)
-        if mark ~= "" and mark ~= "." then s = s:gsub("%.", function() return mark end) end
-        return s .. "M"
+        return LibFury.Decimal(s) .. "M"
     end
     if a >= 1000 then return tostring(zo_round(n / 1000)) .. "k" end
     return tostring(zo_round(n))

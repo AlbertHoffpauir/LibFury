@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.26
+- Numbers in the game's language: T.Num and the new LibFury.Num group thousands with the game's mark, LibFury.Decimal and T.Fmt set the decimal mark, LibFury.English turns a shown number back for sorting (list sorting uses it).
+- Only added.
+
 ## 2026.12.21.24
 - One window at a time: only an addon's main window counts. Start here, guides, settings windows and side windows no longer close other windows and are no longer closed (T.NotMain for addons).
 - Decimals use the decimal mark of the game's language (T.Fmt; Compare gear and chart labels use it).
