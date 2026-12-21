@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.08
+- Chart kit (LibFury.Chart): one way for Fury addons to draw bars, lines, marks and labels in their own theme colors. Marks differ in shape as well as color. Nothing runs until an addon makes a chart, and nothing changes for players.
+
 ## 2026.12.21.07
 - Shared fight reader: an addon that starts listening while a fight is already running now gets the fight's start right away, with its real start time. Before, it missed that whole fight. Nothing changed or removed; only added.
 
