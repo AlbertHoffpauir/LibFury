@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122126  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122127  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
