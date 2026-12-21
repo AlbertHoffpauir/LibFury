@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.27
+- Fury's Inventory Ledger is now called Fury's Inventory Toolset in More from Fury and Better together.
+- New LibFury:MoveRenamed(table): settings saved under an addon's old name move to its new name once. The theme and one-window choices of the renamed addon move by themselves.
+
 ## 2026.12.21.26
 - Numbers in the game's language: T.Num and the new LibFury.Num group thousands with the game's mark, LibFury.Decimal and T.Fmt set the decimal mark, LibFury.English turns a shown number back for sorting (list sorting uses it).
 - Only added.

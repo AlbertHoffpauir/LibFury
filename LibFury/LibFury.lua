@@ -266,7 +266,7 @@ end
 L.mains = {}
 
 -- Closes the main windows of the other Fury addons. `win` is the main window that just opened.
--- A window in its own Fury scene (Inventory Ledger, Account Sync, Armory Toolset...) closes by
+-- A window in its own Fury scene (Inventory Toolset, Account Sync, Armory Toolset...) closes by
 -- going back to the game; one the game shows as a free window closes with HideTopLevel.
 function L:CloseOthers(win)
     local owner = win.furyMainOf
@@ -2274,7 +2274,7 @@ function L:New(cfg)
         { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
           about = GetString(LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
           url = "https://www.esoui.com/downloads/info5265.html" },
-        { global = "FurysInventoryLedger", name = "Fury's Inventory Ledger", short = "Inventory Ledger",
+        { global = "FurysInventoryLedger", name = "Fury's Inventory Toolset", short = "Inventory Toolset",
           about = GetString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
           url = "https://www.esoui.com/downloads/info5099.html" },
         { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
@@ -2317,7 +2317,7 @@ function L:New(cfg)
         { "Fury's Healer Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
         { "Fury's DPS Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
         { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
-        { "Fury's Armory Toolset", "Fury's Inventory Ledger", LIBFURY_BT_FA_IL },
+        { "Fury's Armory Toolset", "Fury's Inventory Toolset", LIBFURY_BT_FA_IL },
         { "Fury's Armory Toolset", "Fury's Character Tracker", LIBFURY_BT_FA_CT },
         { "Fury's Armory Toolset", "Fury's Healer Toolset", LIBFURY_BT_FA_PULL },
         { "Fury's Armory Toolset", "Fury's Tank Toolset", LIBFURY_BT_FA_PULL },
@@ -5159,6 +5159,23 @@ local function OneProductReady()
     if L.sv and L.sv.alertSeen then L:AddMover(ALERT_ID, AlertMove) end
 end
 
+------------------------------------------------------------------------------
+-- 2026.12.21.27 (Albert: Inventory Ledger is now Fury's Inventory Toolset): settings saved under an
+-- addon's old name move to its new name once. LibFury moves its own (theme and one-window choices);
+-- Fury's Command Center calls LibFury:MoveRenamed for the addons it hides. Old name = new name.
+------------------------------------------------------------------------------
+L.RENAMED = { ["Fury's Inventory Ledger"] = "Fury's Inventory Toolset" }
+
+function L:MoveRenamed(tbl)
+    if type(tbl) ~= "table" then return end
+    for old, new in pairs(L.RENAMED) do
+        if tbl[old] ~= nil then
+            if tbl[new] == nil then tbl[new] = tbl[old] end
+            tbl[old] = nil
+        end
+    end
+end
+
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
@@ -5169,6 +5186,8 @@ local function OnLoaded(_, name)
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
     if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
+    if L.sv.look then L:MoveRenamed(L.sv.look.per) end
+    if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
     ParseHidden(L.sv.hidden)
     ShowBadge()
     EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
