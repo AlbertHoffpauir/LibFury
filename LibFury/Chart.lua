@@ -181,6 +181,9 @@ function Canvas:Grid(box, min, max, step, fmt, vertical)
     local T = self.T
     fmt = fmt or Chart.Short
     local span = max - min
+    -- 2026.12.21.23: an empty range or a step of 0 can never divide by zero or loop without end
+    if span <= 0 then span = 1 end
+    if not step or step <= 0 then step = span end
     local function Scale(value)
         if vertical then return box.x + (value - min) / span * box.w end
         return box.y + box.h - (value - min) / span * box.h

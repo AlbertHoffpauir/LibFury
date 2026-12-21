@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122122  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122123  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -6155,8 +6155,9 @@ function R:Missing()
     for id in pairs(R.more) do ids[#ids + 1] = id end
     table.sort(ids)
     for _, id in ipairs(ids) do
-        local ok, line = pcall(R.more[id])
-        if ok and type(line) == "string" and line ~= "" then list[#list + 1] = line end
+        -- 2026.12.21.23: called plainly (no pcall, a code rule)
+        local line = R.more[id]()
+        if type(line) == "string" and line ~= "" then list[#list + 1] = line end
     end
     return list
 end

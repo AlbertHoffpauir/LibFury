@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.21.23
+- Before the pull: a line another Fury addon adds is asked for plainly (no protected call).
+- Chart kit: a grid with an empty range or a step of 0 can no longer stall the game.
+- Only added.
+
 ## 2026.12.21.22
 - Role boxes (LibFury.RoleBox): the Enemy debuffs box and the Set timers box of Fury's role toolsets are drawn by one shared piece, and with more than one toolset installed each kind shows once (the toolset of your group role first). The same rule gives one warning for a heavy hit on you.
 - Compare gear (LibFury.Compare): one shared part for the Setup check tab of the role toolsets.
