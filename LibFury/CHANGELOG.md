@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.28
+- Fury's Character Tracker is now called Fury's Character Toolset in More from Fury and Better together. Its theme and one-window choices move to the new name by themselves.
+
 ## 2026.12.21.27
 - Fury's Inventory Ledger is now called Fury's Inventory Toolset in More from Fury and Better together.
 - New LibFury:MoveRenamed(table): settings saved under an addon's old name move to its new name once. The theme and one-window choices of the renamed addon move by themselves.

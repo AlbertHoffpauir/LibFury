@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122127  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122128  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
@@ -2261,7 +2261,7 @@ function L:New(cfg)
         { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
           about = GetString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
           url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
-        { global = "FurysCharacterTracker", name = "Fury's Character Tracker", short = "Character Tracker",
+        { global = "FurysCharacterTracker", name = "Fury's Character Toolset", short = "Character Toolset",
           about = GetString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
           url = "https://www.esoui.com/downloads/info5078.html" },
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
@@ -2318,7 +2318,7 @@ function L:New(cfg)
         { "Fury's DPS Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
         { "Fury's DPS Toolset", "Fury's Healer Toolset", LIBFURY_BT_TT_HT },
         { "Fury's Armory Toolset", "Fury's Inventory Toolset", LIBFURY_BT_FA_IL },
-        { "Fury's Armory Toolset", "Fury's Character Tracker", LIBFURY_BT_FA_CT },
+        { "Fury's Armory Toolset", "Fury's Character Toolset", LIBFURY_BT_FA_CT },
         { "Fury's Armory Toolset", "Fury's Healer Toolset", LIBFURY_BT_FA_PULL },
         { "Fury's Armory Toolset", "Fury's Tank Toolset", LIBFURY_BT_FA_PULL },
         { "Fury's Guild Toolset", "Fury's Healer Toolset", LIBFURY_BT_GT_PULL },
@@ -5164,7 +5164,7 @@ end
 -- addon's old name move to its new name once. LibFury moves its own (theme and one-window choices);
 -- Fury's Command Center calls LibFury:MoveRenamed for the addons it hides. Old name = new name.
 ------------------------------------------------------------------------------
-L.RENAMED = { ["Fury's Inventory Ledger"] = "Fury's Inventory Toolset" }
+L.RENAMED = { ["Fury's Inventory Ledger"] = "Fury's Inventory Toolset", ["Fury's Character Tracker"] = "Fury's Character Toolset" }
 
 function L:MoveRenamed(tbl)
     if type(tbl) ~= "table" then return end
