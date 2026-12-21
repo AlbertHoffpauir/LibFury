@@ -31,12 +31,43 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122103  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122104  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
 L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
 L.host = nil        -- (LIB 40) the addon that lists the others, once it called LibFury:SetHost
+
+-- 2026.12.21 (Baertram: constants, not the same strings typed over and over): shared values for
+-- every Fury addon. Only added; nothing else changed.
+-- The game client's language ("en", "de", ...), read once. It only changes with a restart.
+L.LANG = GetCVar("language.2")
+-- Fury's fonts as Prose Antique strings. Pass them through <addon>.Theme.Font() as before, which
+-- swaps in the game's own faces in the ESO theme. Thin shadow unless the name says otherwise.
+L.FONT_13 = "$(ANTIQUE_FONT)|13|soft-shadow-thin"
+L.FONT_14 = "$(ANTIQUE_FONT)|14|soft-shadow-thin"
+L.FONT_15 = "$(ANTIQUE_FONT)|15|soft-shadow-thin"
+L.FONT_16 = "$(ANTIQUE_FONT)|16|soft-shadow-thin"
+L.FONT_17 = "$(ANTIQUE_FONT)|17|soft-shadow-thin"
+L.FONT_18 = "$(ANTIQUE_FONT)|18|soft-shadow-thin"
+L.FONT_18_PLAIN = "$(ANTIQUE_FONT)|18"
+L.FONT_15_THICK = "$(ANTIQUE_FONT)|15|soft-shadow-thick"
+L.FONT_16_THICK = "$(ANTIQUE_FONT)|16|soft-shadow-thick"
+L.FONT_17_THICK = "$(ANTIQUE_FONT)|17|soft-shadow-thick"
+L.FONT_18_THICK = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
+L.FONT_20_THICK = "$(ANTIQUE_FONT)|20|soft-shadow-thick"
+L.FONT_22_THICK = "$(ANTIQUE_FONT)|22|soft-shadow-thick"
+L.FONT_24_THICK = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
+L.FONT_26_THICK = "$(ANTIQUE_FONT)|26|soft-shadow-thick"
+L.FONT_30_THICK = "$(ANTIQUE_FONT)|30|soft-shadow-thick"
+-- Settings (LibAddonMenu) getters and setters for one saved field: getFunc = L.SvGet(sv, "key"),
+-- setFunc = L.SvSet(sv, "key"). Only for a settings table that is never swapped for another.
+function L.SvGet(t, key) return function() return t[key] end end
+function L.SvSet(t, key) return function(value) t[key] = value end end
+-- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
+-- ultimate 8 (slot 1 is the light attack, 2 the heavy attack).
+L.FIRST_SKILL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
+L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 
 -- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
 -- others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
@@ -574,20 +605,20 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     -- Fonts (ESO's own faces only)
     ------------------------------------------------------------------------------
-    T.FONT_TITLE   = "$(ANTIQUE_FONT)|26|soft-shadow-thick"
-    T.FONT_SECTION = "$(ANTIQUE_FONT)|22|soft-shadow-thick"
+    T.FONT_TITLE   = L.FONT_26_THICK
+    T.FONT_SECTION = L.FONT_22_THICK
     T.FONT_FLOAT   = "$(ANTIQUE_FONT)|22|outline"          -- text drawn over the game world
     -- LIB 27: Prose Antique on all window text (look "E"). Numbers drawn over the game world keep
     -- the game's own number font.
     T.FONT_HEADER  = "$(ANTIQUE_FONT)|19|soft-shadow-thick"
-    T.FONT_BODY    = "$(ANTIQUE_FONT)|18|soft-shadow-thin"
-    T.FONT_NUMBER  = "$(ANTIQUE_FONT)|24|soft-shadow-thick"
-    T.FONT_BOLD    = "$(ANTIQUE_FONT)|18|soft-shadow-thick"
-    T.FONT_SMALL   = "$(ANTIQUE_FONT)|15|soft-shadow-thin" -- notes, hover tips
+    T.FONT_BODY    = L.FONT_18
+    T.FONT_NUMBER  = L.FONT_24_THICK
+    T.FONT_BOLD    = L.FONT_18_THICK
+    T.FONT_SMALL   = L.FONT_15 -- notes, hover tips
     T.FONT_ALERT   = "$(ANTIQUE_FONT)|40|outline"          -- the one big line of an alert
     -- LIB 32 (Albert: the Start button's text looked blurry): a light button has dark text, and a
     -- shadow under dark letters on a light fill smears them, so light buttons draw it with none.
-    T.FONT_BUTTON_LIGHT = "$(ANTIQUE_FONT)|18"
+    T.FONT_BUTTON_LIGHT = L.FONT_18_PLAIN
     -- The same at another size, for buttons that grow (the raffle draw show): light = no shadow.
     function T.ButtonFont(size, light)
         size = math.max(math.floor((size or 18) + 0.5), 12)
@@ -622,6 +653,32 @@ function L:New(cfg)
         local face = (string.find(font, "thick", 1, true) or string.find(font, "outline", 1, true))
             and "$(BOLD_FONT)" or "$(MEDIUM_FONT)"
         return (string.gsub(font, "%$%(ANTIQUE_FONT%)", face))
+    end
+
+    -- 2026.12.21: the ESO theme for controls an addon made in XML (labels, text boxes, lines).
+    -- Fury's theme keeps the XML look. xmlLook = { { controlName, font, colorKey }, ... } is done
+    -- once the addon has loaded; rowLook[template] = { { childName, font, colorKey }, ... } is done
+    -- by the returned function, once per row made from that template. look is optional: an
+    -- addon's own function(control, font, colorKey, alpha) in place of the plain one.
+    function T.ThemeXml(addonName, xmlLook, rowLook, look)
+        look = look or function(control, font, color)
+            if not control then return end
+            if font then control:SetFont(T.Font(font)) end
+            if color then control:SetColor(T[color]:UnpackRGBA()) end
+        end
+        if ESO then
+            local tag = addonName .. "Theme"
+            EVENT_MANAGER:RegisterForEvent(tag, EVENT_ADD_ON_LOADED, function(_, name)
+                if name ~= addonName then return end
+                EVENT_MANAGER:UnregisterForEvent(tag, EVENT_ADD_ON_LOADED)
+                for _, s in ipairs(xmlLook) do look(_G[s[1]], s[2], s[3]) end
+            end)
+        end
+        return function(row, template)
+            if not ESO or row.furyThemed then return end
+            row.furyThemed = true
+            for _, s in ipairs(rowLook[template] or {}) do look(row:GetNamedChild(s[1]), s[2], s[3], s[4]) end
+        end
     end
 
     local TITLE_BAR_SMALL = 36   -- small windows (pickers, export, pop-ups)
@@ -1483,7 +1540,7 @@ function L:New(cfg)
     ------------------------------------------------------------------------------
     T.VERSION_COLOR = "|c" .. T.HEX.MUTED
 
-    T.FONT_VERSION = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thin")
+    T.FONT_VERSION = T.Font(L.FONT_14)
 
     -- "Fury's Something  v1.2.3" in one text, the version muted (for places without a title bar).
     function T.TitleText(text, version)
@@ -1543,7 +1600,7 @@ function L:New(cfg)
         Paint(title, T.VIOLET)
         title:SetAnchor(TOPLEFT, win, TOPLEFT, TIP_PAD + 2, TIP_PAD)
         local body = WINDOW_MANAGER:CreateControl(name .. "Text", win, CT_LABEL)
-        body:SetFont(T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"))
+        body:SetFont(T.Font(L.FONT_16))
         body:SetDrawLayer(DL_OVERLAY)
         body:SetDrawLevel(13)
         Paint(body, T.TEXT)
@@ -1676,7 +1733,7 @@ function L:New(cfg)
     -- line under it. A tab is a plain button, so SetText, SetEnabled and OnClicked work as usual;
     -- call T.TabActive to mark the one you are on.
     ------------------------------------------------------------------------------
-    T.FONT_TAB = T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick")
+    T.FONT_TAB = T.Font(L.FONT_18_THICK)
 
     function T.Tab(name, parent)
         local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
@@ -1772,7 +1829,7 @@ function L:New(cfg)
     end
     function T.OsDate(format, ts)
         ts = ts or os.time()
-        if GetCVar("language.2") == "en" then return os.date(format, ts) end
+        if L.LANG == "en" then return os.date(format, ts) end
         local t = os.date("*t", ts)
         return (format:gsub("%%(.)", function(code)
             if code == "A" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARWEEKDAYS", t.wday)) end
@@ -2020,16 +2077,16 @@ function L:New(cfg)
             end
             previous = label
         end
-        if intro then Add(intro, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 0) end
+        if intro then Add(intro, T.Font(L.FONT_18), T.SUB, 0) end
         for _, section in ipairs(sections) do
             Add(section.title, T.FONT_SECTION, T.BLUE, previous and 16 or 0)
             for _, line in ipairs(section.lines) do
-                Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.TEXT, 6)
+                Add(line, T.Font(L.FONT_18), T.TEXT, 6)
             end
         end
         Add(T.MORE_TITLE, T.FONT_SECTION, T.BLUE, 16)
         for _, line in ipairs(T.MoreLines()) do
-            Add(line, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"), T.SUB, 6)
+            Add(line, T.Font(L.FONT_18), T.SUB, 6)
         end
     end
 
@@ -3702,12 +3759,12 @@ function L:New(cfg)
 
         Text(CC_NAME, T.FONT_HEADER, T.VIOLET, 0)
         Text(GetString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2),
-            T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.SUB, 6)
-        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.TEXT, 10)
-        Text(CC_NAME, T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thick"), T.GOLD, 2)
+            T.Font(L.FONT_16), T.SUB, 6)
+        Text(GetString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH), T.Font(L.FONT_16), T.TEXT, 10)
+        Text(CC_NAME, T.Font(L.FONT_18_THICK), T.GOLD, 2)
         Button(GetString(LIBFURY_OPEN_ITS_ESOUI_PAGE), string.format(GetString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON), CC_NAME),
             function() RequestOpenUnsafeURL(CC_URL) end, 10)
-        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font("$(ANTIQUE_FONT)|16|soft-shadow-thin"), T.MUTED, 10)
+        Text(GetString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE), T.Font(L.FONT_16), T.MUTED, 10)
         local boxBg = WINDOW_MANAGER:CreateControlFromVirtual(name .. "LinkBg", panel, "ZO_EditBackdrop")
         boxBg:SetDimensions(width, 28)
         Place(boxBg, 28, 4)
@@ -3797,7 +3854,7 @@ local function MakeMoveBanner(T)
     local hud = T.Hud(MOVE, moveBanner)
     hud.Set(true, false)
     local label = WINDOW_MANAGER:CreateControl(MOVE .. "Text", moveBanner, CT_LABEL)
-    label:SetFont(T.Font("$(ANTIQUE_FONT)|18|soft-shadow-thin"))
+    label:SetFont(T.Font(L.FONT_18))
     T.Paint(label, T.TEXT)
     label:SetAnchor(LEFT, moveBanner, LEFT, 14, 0)
     label:SetText(GetString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM))
@@ -4109,7 +4166,7 @@ local function BuildBadge()
     icon:SetAnchor(LEFT, win, LEFT, BADGE_PAD, 0)
     icon:SetColor(violet:UnpackRGBA())
     local label = WINDOW_MANAGER:CreateControl("LibFuryStealthBadgeLabel", win, CT_LABEL)
-    label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or "$(ANTIQUE_FONT)|20|soft-shadow-thick")
+    label:SetFont(eso and "$(BOLD_FONT)|20|soft-shadow-thick" or L.FONT_20_THICK)
     label:SetColor(violet:UnpackRGBA())
     label:SetText(GetString(LIBFURY_STEALTH_ON))
     label:SetAnchor(LEFT, icon, RIGHT, 6, 1)

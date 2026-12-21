@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.04
+- Smaller and faster to load: English texts load once (an English game read them twice before), translator notes moved to docs/lang-notes.txt on GitHub, one table per language file.
+- Added (nothing changed or removed): 106 shared texts (LIBFURY_W_...) that every Fury addon uses for common words; LibFury.LANG (the game language, read once); LibFury.FONT_* font constants; LibFury.SvGet/SvSet for settings; LibFury.FIRST_SKILL_SLOT and ULT_SLOT; Theme.ThemeXml (the ESO theme for XML-made controls). Needs a full game restart (new file lang/strings.lua).
+
 ## 2026.12.21.03
 - **Before the pull** (for Fury's Command Center): one tile shared by Healer Toolset and Tank Toolset. Out of combat, while you queue or are in a group inside a dungeon or trial, it names what is missing: food or drink (or less than 10 minutes left), a mundus stone, empty skill slots on a bar you use, empty champion slots (from 160 champion points). Dark everywhere else.
 

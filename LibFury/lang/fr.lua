@@ -1,193 +1,302 @@
--- LibFury: French texts. Each line replaces the English text in lang/en.lua.
+-- LibFury: French texts. Each line replaces the English text in lang/strings.lua.
 -- Machine translation, checked by hand where possible. Better wording is welcome.
 
-SafeAddString(SI_BINDING_NAME_LIBFURY_STEALTH, "Activer ou désactiver le mode furtif", 1)
-SafeAddString(LIBFURY_NAME_AND_N_MORE, "%s et %d autres", 1)
-SafeAddString(LIBFURY_IMPORTANT_ONLY, "Important seulement", 1)
-SafeAddString(LIBFURY_CHAT_MESSAGES, "Messages du chat", 1)
-SafeAddString(LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS, "Quelles lignes de chat les addons de Fury affichent.", 1)
-SafeAddString(LIBFURY_ALL_MY_ADDONS, "Tous mes addons", 1)
-SafeAddString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE, "Pour tous les addons de Fury à la fois. Tous : chaque ligne. Important seulement : les avertissements et ce qui demande votre attention. Aucun : aucune ligne d'elle-même.\n\nLes réponses à une commande que vous tapez ou à un bouton que vous cliquez s'affichent toujours.", 1)
-SafeAddString(LIBFURY_SAME_AS_ALL_ADDONS, "Comme tous les addons", 1)
-SafeAddString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS, "Seulement %s. « Comme tous les addons » suit le réglage ci-dessus.", 1)
-SafeAddString(LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS, "Avis importants en fenêtre", 1)
-SafeAddString(LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2, "Pour tous les addons de Fury à la fois. Les avis importants s'affichent aussi dans une petite fenêtre, même quand le chat est réglé sur Aucun.", 1)
-SafeAddString(LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE, "Les réponses à une commande que vous tapez ou à un bouton que vous cliquez s'affichent toujours.", 1)
-SafeAddString(LIBFURY_CHAT_LINES, "Lignes de chat", 1)
-SafeAddString(LIBFURY_SAME_AS_ADDON, "Comme %s", 1)
-SafeAddString(LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT, "« Comme %s » suit la case Messages du chat.", 1)
-SafeAddString(LIBFURY_DO_IT_ENTER, "Valider (Entrée)", 1)
-SafeAddString(LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC, "Annuler sans rien changer (Échap)", 1)
-SafeAddString(LIBFURY_UNLOCKED_DRAG_TO_MOVE, "Déverrouillé : faites glisser pour déplacer", 1)
-SafeAddString(LIBFURY_CLOSE_ESC, "Fermer (Échap)", 1)
-SafeAddString(LIBFURY_START_HERE, "Commencer ici", 1)
-SafeAddString(LIBFURY_AM, " AM", 1)
-SafeAddString(LIBFURY_PM, " PM", 1)
-SafeAddString(LIBFURY_DAYS_SHORT, "dim. lun. mar. mer. jeu. ven. sam.", 1)
-SafeAddString(LIBFURY_MONTHS_SHORT, "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.", 1)
-SafeAddString(LIBFURY_JUST_NOW, "à l'instant", 1)
-SafeAddString(LIBFURY_N_MIN_AGO, "il y a %d min", 1)
-SafeAddString(LIBFURY_N_H_AGO, "il y a %d h", 1)
-SafeAddString(LIBFURY_N1_DAY_AGO, "1 jour auparavant", 1)
-SafeAddString(LIBFURY_N_DAYS_AGO, "il y a %d jours", 1)
-SafeAddString(LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS, "Cliquez pour ouvrir ou fermer cette section.", 1)
-SafeAddString(LIBFURY_BOX_NAME_ON, "%s  |c5EE6A0activé|r", 1)
-SafeAddString(LIBFURY_BOX_NAME_OFF, "%s  |c8A86B0désactivé|r", 1)
-SafeAddString(LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS, "Cliquez pour afficher ou masquer les réglages de %s.", 1)
-SafeAddString(LIBFURY_MORE_FROM_FURY, "Plus de Fury", 1)
-SafeAddString(LIBFURY_ALL_FREE_ON_ESOUI_AND_IN, "Tous gratuits sur ESOUI et dans Minion : cherchez \"Fury's\".", 1)
-SafeAddString(LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS, "aligne vos autres comptes sur ce PC sur votre compte principal : réglages, raccourcis, réglages des addons et archétypes.", 1)
-SafeAddString(LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS, "plus d'archétypes que l'armurerie n'a d'emplacements : des variantes illimitées de compétences, barres, caractéristiques, équipement et points de champion, chargées avec une liste étape par étape.", 1)
-SafeAddString(LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL, "tous vos personnages sur un seul tableau : lignes de compétences, artisanat, recherche, commandes quotidiennes, bourse et équipement.", 1)
-SafeAddString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE, "une petite barre et une page pour tous vos addons de Fury : ce qui demande votre attention maintenant, dans chacun d'eux.", 1)
-SafeAddString(LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS, "une boîte à outils d'officier : alertes de banque, rapports sur les membres et l'inactivité, totaux de la semaine du marchand, tombolas, inscriptions aux événements et recrutement.", 1)
-SafeAddString(LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE, "chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.", 1)
-SafeAddString(LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT, "de petits conforts pour le jeu de tous les jours : Tout sélectionner quand vous déconstruisez, une alerte de touche à la pêche avec le bon appât, une alerte de file d'attente et un verrou pour tout ce que vous portez.", 1)
-SafeAddString(LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR, "pour les tanks : un avertissement quand votre cible n'est pas provoquée, une liste de provocations avec minuteurs, un compteur et une page avec votre atténuation face aux plafonds.", 1)
-SafeAddString(LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON, "Ouvre la page ESOUI de %s dans votre navigateur. Le jeu demande d'abord confirmation.", 1)
-SafeAddString(LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT, "Conseillé pour une première configuration. Reste désactivé jusqu'à ce que vous l'activiez vous-même.", 1)
-SafeAddString(LIBFURY_NOTE_WARNING, "Remarque : %s", 1)
-SafeAddString(LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE, "Prend effet après un rechargement de l'interface.", 1)
-SafeAddString(LIBFURY_SUGGESTED, "   |cA08CFF(conseillé)|r", 1)
-SafeAddString(LIBFURY_TICK_ALL, "Tout cocher", 1)
-SafeAddString(LIBFURY_CLEAR_ALL, "Tout décocher", 1)
-SafeAddString(LIBFURY_BACK_TO_TOP, "Haut de page", 1)
-SafeAddString(LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE, "Remonte cette liste tout en haut.", 1)
-SafeAddString(LIBFURY_STEP_OF, "Étape %d sur %d", 1)
-SafeAddString(LIBFURY_THE_NEXT_STEP_ON_THE_LAST, "L'étape suivante. À la dernière étape, ferme ce guide.", 1)
-SafeAddString(LIBFURY_THE_STEP_BEFORE, "L'étape précédente.", 1)
-SafeAddString(LIBFURY_SKIP, "Passer", 1)
-SafeAddString(LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED, "Ferme ce guide. Vos choix jusqu'ici sont enregistrés. Commencer ici, dans la barre de titre, le rouvre.", 1)
-SafeAddString(LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN, "Ce que fait chaque fonction, en mots simples.", 1)
-SafeAddString(LIBFURY_SEARCH_SETTINGS, "Chercher dans les réglages", 1)
-SafeAddString(LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY, "Tapez un mot pour ne garder que les parties dont les réglages ou infobulles le contiennent. Échap efface.", 1)
-SafeAddString(LIBFURY_JUMP_TO, "Aller à :", 1)
-SafeAddString(LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP, "Fait défiler la liste jusqu'au groupe %s.", 1)
-SafeAddString(LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH, "Rien trouvé. Échap efface la recherche.", 1)
-SafeAddString(LIBFURY_TICK_AS_MANY_AS_YOU_LIKE, "Cochez autant de lignes que vous voulez. La première ligne décoche les autres.", 1)
-SafeAddString(LIBFURY_PICKED, "%d choisis", 1)
-SafeAddString(LIBFURY_CLEAR_THE_SEARCH, "Effacer la recherche", 1)
-SafeAddString(LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT, "Ctrl-clic choisit plusieurs lignes, Shift-clic toute une plage.", 1)
-SafeAddString(LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2, "Une petite barre et une page pour tous vos addons de Fury : ce qui demande votre attention maintenant, dans chacun d'eux. Il n'est pas installé.", 1)
-SafeAddString(LIBFURY_TO_GET_IT_IN_MINION_SEARCH, "Pour l'obtenir, dans Minion, cherchez", 1)
-SafeAddString(LIBFURY_OPEN_ITS_ESOUI_PAGE, "Ouvrir sa page ESOUI", 1)
-SafeAddString(LIBFURY_OR_COPY_THE_LINK_CLICK_THE, "Ou copiez le lien : cliquez dans la case, puis Ctrl+C.", 1)
-SafeAddString(LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI, "Le lien vers %s sur ESOUI. Cliquez pour le sélectionner, puis Ctrl+C pour le copier.", 1)
-SafeAddString(LIBFURY_DON_T_SHOW_AGAIN, "Ne plus afficher", 1)
-SafeAddString(LIBFURY_HIDES_THIS_PANEL_FOR_GOOD, "Masque ce panneau pour de bon, dans chaque addon de Fury. Installer %s plus tard fonctionne de la même façon dans les deux cas.", 1)
-SafeAddString(LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM, "Déplacer les fenêtres : faites-les glisser. Échap pour terminer.", 1)
-SafeAddString(LIBFURY_DONE, "Terminé", 1)
-SafeAddString(LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS, "Verrouille chaque fenêtre à sa place et vous ramène là où vous étiez.", 1)
-SafeAddString(LIBFURY_HIDDEN, "Masqué", 1)
-SafeAddString(LIBFURY_STEALTH_ON, "Furtif activé", 1)
-SafeAddString(LIBFURY_FURY_S_ADDONS, "|cA08CFF[Fury's addons]|r ", 1)
-SafeAddString(LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS, "Le mode furtif est activé : les comptes masqués, les montants d'or et vos addons privés sont cachés. La même touche, ou /fstealth, le désactive.", 1)
-SafeAddString(LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS, "Le mode furtif est désactivé. Tout s'affiche à nouveau.", 1)
-SafeAddString(LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT, "Envie de venir ? Tapez {code} dans le chat ou chuchotez-le-moi pour une invitation de groupe.", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF, "L'invitation auto est désactivée (désactivée dans les réglages).", 1)
-SafeAddString(LIBFURY_AD, "Annonce %d : %s", 1)
-SafeAddString(LIBFURY_FULL_PAUSED, "COMPLET (en pause)", 1)
-SafeAddString(LIBFURY_THE_INVITE_CODE_IS_NOW, "Le code d'invitation est maintenant %s.", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE, "Renvoyer les membres hors ligne est activé : tant que l'invitation auto est active et que vous menez le groupe, toute personne hors ligne depuis %d minutes est retirée du groupe.", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF, "Renvoyer les membres hors ligne est désactivé.", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE, "Renvoyer les membres hors ligne : après %d minutes hors ligne.", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_PUBLIC_CHAT, "Invitation auto : chat public", 1)
-SafeAddString(LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY, "Votre code est %s. En zone, dire et crier, quiconque tape %s reçoit une invitation tant que l'invitation auto est active, même s'il répondait à l'appel de quelqu'un d'autre. Avec Groupe dynamique, c'est souvent ce que vous voulez. Annuler décoche à nouveau Chat public.\n\nVous ne verrez ce message qu'une fois.", 1)
-SafeAddString(LIBFURY_KEEP_IT, "Garder", 1)
-SafeAddString(LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT, "Elle invite quiconque le tape jusqu'à ce que votre groupe compte %d, puis se désactive.", 1)
-SafeAddString(LIBFURY_IT_INVITES_FOR_EVENT, "Elle invite pour %s : jusqu'à la taille de groupe de l'événement (%d), puis se désactive.", 1)
-SafeAddString(LIBFURY_IT_INVITES_FOR_EVENT_CP, "Elle invite pour %s : jusqu'à la taille de groupe de l'événement (%d) et %d PC minimum, puis se désactive.", 1)
-SafeAddString(LIBFURY_THE_EVENT, "l'événement", 1)
-SafeAddString(LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO, "Groupe dynamique : elle invite quiconque le tape jusqu'à un groupe complet, se met en pause tant que le groupe est complet et invite à nouveau quand une place se libère.", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE, "Votre groupe compte déjà %d, il n'y a donc personne à inviter pour un groupe de %d.", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_ON_CODE, "L'invitation auto est activée. Code : %s. %s", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF, "L'invitation auto est désactivée.", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE, "Votre groupe compte maintenant %d, la taille choisie. L'invitation auto est désactivée.", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT, "Votre groupe compte maintenant %d, le groupe complet de l'événement. L'invitation auto est désactivée.", 1)
-SafeAddString(LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT, "Votre groupe compte maintenant %d, il est donc complet. L'invitation auto est en pause et reprend quand quelqu'un part.", 1)
-SafeAddString(LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE, "Une place s'est libérée (%d sur %d). L'invitation auto invite à nouveau. Code : %s.", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY, "%s a tapé le code d'invitation, mais seul le chef de groupe peut inviter.", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL, "%s a tapé le code d'invitation, mais le groupe est complet. Pas invité.", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING, "%s a tapé le code d'invitation, mais le groupe est complet (en comptant les invitations en attente). Pas invité.", 1)
-SafeAddString(LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS, "%s a tapé le code d'invitation, mais a PC %d (l'événement demande %d). Pas invité.", 1)
-SafeAddString(LIBFURY_INVITED_TYPED_THE_CODE, "%s invité (a tapé le code d'invitation).", 1)
-SafeAddString(LIBFURY_INVITED_TYPED_THE_CODE_CP, "%s invité (a tapé le code d'invitation, PC %d).", 1)
-SafeAddString(LIBFURY_YOU_LEFT_THE_GROUP_OR_IT, "Vous avez quitté le groupe, ou il s'est dissous. L'invitation auto est désactivée.", 1)
-SafeAddString(LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR, "%s retiré du groupe : hors ligne depuis %d minutes (Renvoyer les membres hors ligne).", 1)
-SafeAddString(LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND, "Vous êtes en train d'écrire dans le chat. Envoyez ou fermez d'abord, puis réessayez.", 1)
-SafeAddString(LIBFURY_PUBLIC_CHAT, "Chat public", 1)
-SafeAddString(LIBFURY_WHISPERS_ONLY, "chuchotements seulement", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS, "Invitation auto\nCode : %s\nÉcouter dans : %s (chuchotements toujours)\n\n%s\n\n%s", 1)
-SafeAddString(LIBFURY_CLICK_TO_TURN_IT_OFF_THE, "Cliquez pour la désactiver. L'engrenage ouvre l'invitation auto.", 1)
-SafeAddString(LIBFURY_CLICK_TO_TURN_IT_ON_THE, "Cliquez pour l'activer. L'engrenage ouvre l'invitation auto.", 1)
-SafeAddString(LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO, "Ouvrir l'invitation auto : code, Remplir jusqu'à, Écouter dans, annonce du code.", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_ON, "Invitation auto : |c5EE6A0ACTIVÉ|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_OFF, "Invitation auto : |cFFA45CDÉSACTIVÉ|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_BUTTON_FULL, "Invitation auto : |cFFC857COMPLET|r", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_2, "Invitation auto", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_IS_OFF_2, "L'invitation auto est désactivée", 1)
-SafeAddString(LIBFURY_AUTO_INVITE_OF_CODE, "Invitation auto %s (%d sur %d), code %s", 1)
-SafeAddString(LIBFURY_FULL_2, "COMPLET", 1)
-SafeAddString(LIBFURY_ON_4, "ACTIVÉE", 1)
-SafeAddString(LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON, "S'allume tant que l'invitation auto est active : quiconque tape votre code là où vous écoutez reçoit une invitation de groupe. Cliquez pour ouvrir l'invitation auto.", 1)
-SafeAddString(LIBFURY_THE_LINE_COPY_PUTS_IN_THE, "La ligne que Copier met dans le chat. {code} devient votre code, changer de code ne la casse donc jamais. Entrée enregistre, Échap annule.", 1)
-SafeAddString(LIBFURY_DEFAULT, "Par défaut", 1)
-SafeAddString(LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX, "Met la première ligne dans la case : %s", 1)
-SafeAddString(LIBFURY_SAVES_THIS_CODE_AD_ENTER, "Enregistre cette annonce du code (Entrée).", 1)
-SafeAddString(LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC, "Ferme sans rien changer (Échap).", 1)
-SafeAddString(LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS, "{code} est votre code. %d sur %d caractères", 1)
-SafeAddString(LIBFURY_NEW_CODE_AD, "Nouvelle annonce du code", 1)
-SafeAddString(LIBFURY_EDIT_CODE_AD, "Modifier l'annonce du code %d", 1)
-SafeAddString(LIBFURY_INVITE_BY_CODE, "Inviter par code", 1)
-SafeAddString(LIBFURY_TURN_ON, "Activer", 1)
-SafeAddString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL, "Active l'invitation auto (selon Remplir jusqu'à) ou la désactive. Tant qu'elle est active, quiconque tape %s (majuscules ou minuscules) dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Désactivée à chaque connexion, et se désactive quand vous quittez le groupe ou qu'il se dissout.", 1)
-SafeAddString(LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT, "Le code d'invitation : le message de chat entier doit être exactement celui-ci (majuscules ou minuscules). Tapez-en un nouveau et appuyez sur Entrée.", 1)
-SafeAddString(LIBFURY_FILL_TO, "Remplir jusqu'à", 1)
-SafeAddString(LIBFURY_LISTEN_IN, "Écouter dans", 1)
-SafeAddString(LIBFURY_OFFLINE_MEMBERS, "Membres hors ligne", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE, "Renvoyer les membres hors ligne : tant que l'invitation auto est active (ou en pause parce que le groupe est complet) et que vous menez le groupe, tout membre hors ligne depuis le nombre de minutes réglé ici est retiré du groupe, pour libérer sa place pour quelqu'un qui tape le code. Une ligne de chat dit qui et pourquoi. Désactivé au départ.", 1)
-SafeAddString(LIBFURY_AFTER, "après", 1)
-SafeAddString(LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE, "Minutes pendant lesquelles quelqu'un doit être hors ligne avant d'être retiré (1 à 60). Comptées depuis le moment où il est vu hors ligne pour la première fois. Entrée enregistre.", 1)
-SafeAddString(LIBFURY_MINUTES, "minutes", 1)
-SafeAddString(LIBFURY_CODE_AD, "Annonce du code", 1)
-SafeAddString(LIBFURY_ADDS_A_NEW_CODE_AD_UP, "Ajoute une nouvelle annonce du code (jusqu'à %d) : une fenêtre pour la taper.", 1)
-SafeAddString(LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN, "Modifie l'annonce du code choisie dans une fenêtre.", 1)
-SafeAddString(LIBFURY_PUTS_THE_PICKED_CODE_AD_IN, "Met l'annonce du code choisie dans le chat, avec votre code. Vous pouvez la modifier là, puis appuyer sur Entrée.", 1)
-SafeAddString(LIBFURY_DELETE_THIS_CODE_AD, "Supprimer cette annonce du code ?", 1)
-SafeAddString(LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS, "Supprime l'annonce du code choisie (demande d'abord). La dernière restante ne peut pas être supprimée.", 1)
-SafeAddString(LIBFURY_COPY_PUTS_THE_PICKED_AD_IN, "Copier met l'annonce choisie dans le chat.", 1)
-SafeAddString(LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2, "Active l'invitation auto (selon Remplir jusqu'à) ou la désactive.", 1)
-SafeAddString(LIBFURY_OFF_TURN_ON_STATUS, "Désactivée. Activer : %s", 1)
-SafeAddString(LIBFURY_TURN_OFF, "Désactiver", 1)
-SafeAddString(LIBFURY_THE_EVENT_S_GROUP_THEN_OFF, "Le groupe de l'événement (%d), puis arrêt", 1)
-SafeAddString(LIBFURY_FILLS_EVENT_S_GROUP, "Remplit le groupe de %s, puis se désactive.", 1)
-SafeAddString(LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL, "Groupe dynamique : le garder complet", 1)
-SafeAddString(LIBFURY_IA_2_THEN_OFF, "IA (2), puis arrêt", 1)
-SafeAddString(LIBFURY_GROUP_4_THEN_OFF, "Groupe (4), puis arrêt", 1)
-SafeAddString(LIBFURY_TRIAL_12_THEN_OFF, "Épreuve (12), puis arrêt", 1)
-SafeAddString(LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN, "Jusqu'où va l'invitation auto quand vous l'activez. Choisi pendant qu'elle est active, le changement est immédiat.", 1)
-SafeAddString(LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE, "Chat public (dire, crier, zone)", 1)
-SafeAddString(LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE, "Les chats où taper le code donne une invitation : vos guildes (aussi leur canal des officiers) et le chat public (dire, crier et chaque canal de zone). Les chuchotements comptent toujours.", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_ON, "Renvoi hors ligne : |c5EE6A0ACTIVÉ|r", 1)
-SafeAddString(LIBFURY_KICK_OFFLINE_OFF, "Renvoi hors ligne : |cFFA45CDÉSACTIVÉ|r", 1)
-SafeAddString(LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO, "Vos annonces du code enregistrées (jusqu'à %d), dans l'ordre de création. Copier utilise celle choisie.", 1)
-SafeAddString(LIBFURY_HOW_IT_WORKS_TEXT, "|cECEAF8Comment ça marche|r\nQuiconque tape le code dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Une réponse par personne et par minute.\n\n|cECEAF8Groupe dynamique|r : invite jusqu'à ce que le groupe soit complet, se met en pause (COMPLET) et reprend d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez.\n|cECEAF8IA / Groupe / Épreuve|r : remplit le groupe à 2 / 4 / 12, puis se désactive.\n\nElle se désactive toujours quand vous quittez le groupe ou qu'il se dissout, et à chaque connexion. Le renvoi hors ligne ne fonctionne que tant qu'elle est active ou en pause.", 1)
-SafeAddString(LIBFURY_HOW_IT_WORKS_TEXT_EVENT, "|cECEAF8Comment ça marche|r\nQuiconque tape le code dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Une réponse par personne et par minute.\n\n|cECEAF8Groupe dynamique|r : invite jusqu'à ce que le groupe soit complet, se met en pause (COMPLET) et reprend d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez.\n|cECEAF8Le groupe de l'événement|r : remplit le groupe de l'événement collé (sa taille et ses PC), puis se désactive.\n|cECEAF8IA / Groupe / Épreuve|r : remplit le groupe à 2 / 4 / 12, puis se désactive.\n\nElle se désactive toujours quand vous quittez le groupe ou qu'il se dissout, et à chaque connexion. Le renvoi hors ligne ne fonctionne que tant qu'elle est active ou en pause.", 1)
-SafeAddString(LIBFURY_THEME, "Thème", 1)
-SafeAddString(LIBFURY_THEME_TIP, "L'apparence des addons de Fury : thème Fury (bleu marine et violet) ou thème ESO (l'apparence du jeu).", 1)
-SafeAddString(LIBFURY_THEME_ALL_TIP, "Pour tous les addons Fury à la fois.", 1)
-SafeAddString(LIBFURY_THEME_FURY, "Thème Fury", 1)
-SafeAddString(LIBFURY_THEME_ESO, "Thème ESO", 1)
-SafeAddString(LIBFURY_THEME_NOTE, "Le thème Fury est bleu marine et violet. Le thème ESO ressemble aux fenêtres du jeu : noir, translucide, texte beige et polices du jeu. Un nouveau thème s'affiche après avoir rechargé l'interface.", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_TITLE, "Recharger l'interface maintenant ?", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_TEXT, "Le nouveau thème s'affiche après avoir rechargé l'interface. Annuler le garde pour le prochain rechargement ou la prochaine connexion.", 1)
-SafeAddString(LIBFURY_THEME_RELOAD_NOW, "Recharger", 1)
-SafeAddString(LIBFURY_READY_NAME, "Avant le pull", 1)
-SafeAddString(LIBFURY_READY_NO_FOOD, "Ni nourriture ni boisson", 1)
-SafeAddString(LIBFURY_READY_FOOD_LOW, "Nourriture ou boisson : fin dans <<1>> min", 1)
-SafeAddString(LIBFURY_READY_NO_MUNDUS, "Pas de pierre de Mundus", 1)
-SafeAddString(LIBFURY_READY_EMPTY_SKILLS, "Emplacements de compétence vides : <<1>>", 1)
-SafeAddString(LIBFURY_READY_EMPTY_STARS, "Emplacements de champion vides : <<1>>", 1)
-SafeAddString(LIBFURY_READY_ALL_SET, "Prêt : nourriture, Mundus, barres et emplacements de champion en place", 1)
-SafeAddString(LIBFURY_READY_NOT_NOW, "Vérifie pendant la file d'attente, ou en groupe dans un donjon ou une épreuve", 1)
-SafeAddString(LIBFURY_READY_TIP, "S'allume hors combat pendant que vous attendez dans la recherche de groupe, ou en groupe dans un donjon ou une épreuve, s'il manque nourriture ou boisson, une pierre de Mundus, une compétence ou un emplacement de champion.", 1)
+local strings = {
+SI_BINDING_NAME_LIBFURY_STEALTH = "Activer ou désactiver le mode furtif",
+LIBFURY_NAME_AND_N_MORE = "%s et %d autres",
+LIBFURY_IMPORTANT_ONLY = "Important seulement",
+LIBFURY_CHAT_MESSAGES = "Messages du chat",
+LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS = "Quelles lignes de chat les addons de Fury affichent.",
+LIBFURY_ALL_MY_ADDONS = "Tous mes addons",
+LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE = "Pour tous les addons de Fury à la fois. Tous : chaque ligne. Important seulement : les avertissements et ce qui demande votre attention. Aucun : aucune ligne d'elle-même.\n\nLes réponses à une commande que vous tapez ou à un bouton que vous cliquez s'affichent toujours.",
+LIBFURY_SAME_AS_ALL_ADDONS = "Comme tous les addons",
+LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS = "Seulement %s. « Comme tous les addons » suit le réglage ci-dessus.",
+LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS = "Avis importants en fenêtre",
+LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2 = "Pour tous les addons de Fury à la fois. Les avis importants s'affichent aussi dans une petite fenêtre, même quand le chat est réglé sur Aucun.",
+LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE = "Les réponses à une commande que vous tapez ou à un bouton que vous cliquez s'affichent toujours.",
+LIBFURY_CHAT_LINES = "Lignes de chat",
+LIBFURY_SAME_AS_ADDON = "Comme %s",
+LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT = "« Comme %s » suit la case Messages du chat.",
+LIBFURY_DO_IT_ENTER = "Valider (Entrée)",
+LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC = "Annuler sans rien changer (Échap)",
+LIBFURY_UNLOCKED_DRAG_TO_MOVE = "Déverrouillé : faites glisser pour déplacer",
+LIBFURY_CLOSE_ESC = "Fermer (Échap)",
+LIBFURY_START_HERE = "Commencer ici",
+LIBFURY_AM = " AM",
+LIBFURY_PM = " PM",
+LIBFURY_DAYS_SHORT = "dim. lun. mar. mer. jeu. ven. sam.",
+LIBFURY_MONTHS_SHORT = "janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.",
+LIBFURY_JUST_NOW = "à l'instant",
+LIBFURY_N_MIN_AGO = "il y a %d min",
+LIBFURY_N_H_AGO = "il y a %d h",
+LIBFURY_N1_DAY_AGO = "1 jour auparavant",
+LIBFURY_N_DAYS_AGO = "il y a %d jours",
+LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS = "Cliquez pour ouvrir ou fermer cette section.",
+LIBFURY_BOX_NAME_ON = "%s  |c5EE6A0activé|r",
+LIBFURY_BOX_NAME_OFF = "%s  |c8A86B0désactivé|r",
+LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS = "Cliquez pour afficher ou masquer les réglages de %s.",
+LIBFURY_MORE_FROM_FURY = "Plus de Fury",
+LIBFURY_ALL_FREE_ON_ESOUI_AND_IN = "Tous gratuits sur ESOUI et dans Minion : cherchez \"Fury's\".",
+LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS = "aligne vos autres comptes sur ce PC sur votre compte principal : réglages, raccourcis, réglages des addons et archétypes.",
+LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS = "plus d'archétypes que l'armurerie n'a d'emplacements : des variantes illimitées de compétences, barres, caractéristiques, équipement et points de champion, chargées avec une liste étape par étape.",
+LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL = "tous vos personnages sur un seul tableau : lignes de compétences, artisanat, recherche, commandes quotidiennes, bourse et équipement.",
+LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE = "une petite barre et une page pour tous vos addons de Fury : ce qui demande votre attention maintenant, dans chacun d'eux.",
+LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS = "une boîte à outils d'officier : alertes de banque, rapports sur les membres et l'inactivité, totaux de la semaine du marchand, tombolas, inscriptions aux événements et recrutement.",
+LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE = "chaque objet que vous possédez dans une seule liste, sur tous vos personnages, la banque et vos maisons, avec export vers Excel.",
+LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT = "de petits conforts pour le jeu de tous les jours : Tout sélectionner quand vous déconstruisez, une alerte de touche à la pêche avec le bon appât, une alerte de file d'attente et un verrou pour tout ce que vous portez.",
+LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR = "pour les tanks : un avertissement quand votre cible n'est pas provoquée, une liste de provocations avec minuteurs, un compteur et une page avec votre atténuation face aux plafonds.",
+LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON = "Ouvre la page ESOUI de %s dans votre navigateur. Le jeu demande d'abord confirmation.",
+LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT = "Conseillé pour une première configuration. Reste désactivé jusqu'à ce que vous l'activiez vous-même.",
+LIBFURY_NOTE_WARNING = "Remarque : %s",
+LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE = "Prend effet après un rechargement de l'interface.",
+LIBFURY_SUGGESTED = "   |cA08CFF(conseillé)|r",
+LIBFURY_TICK_ALL = "Tout cocher",
+LIBFURY_CLEAR_ALL = "Tout décocher",
+LIBFURY_BACK_TO_TOP = "Haut de page",
+LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE = "Remonte cette liste tout en haut.",
+LIBFURY_STEP_OF = "Étape %d sur %d",
+LIBFURY_THE_NEXT_STEP_ON_THE_LAST = "L'étape suivante. À la dernière étape, ferme ce guide.",
+LIBFURY_THE_STEP_BEFORE = "L'étape précédente.",
+LIBFURY_SKIP = "Passer",
+LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED = "Ferme ce guide. Vos choix jusqu'ici sont enregistrés. Commencer ici, dans la barre de titre, le rouvre.",
+LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN = "Ce que fait chaque fonction, en mots simples.",
+LIBFURY_SEARCH_SETTINGS = "Chercher dans les réglages",
+LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY = "Tapez un mot pour ne garder que les parties dont les réglages ou infobulles le contiennent. Échap efface.",
+LIBFURY_JUMP_TO = "Aller à :",
+LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP = "Fait défiler la liste jusqu'au groupe %s.",
+LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH = "Rien trouvé. Échap efface la recherche.",
+LIBFURY_TICK_AS_MANY_AS_YOU_LIKE = "Cochez autant de lignes que vous voulez. La première ligne décoche les autres.",
+LIBFURY_PICKED = "%d choisis",
+LIBFURY_CLEAR_THE_SEARCH = "Effacer la recherche",
+LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT = "Ctrl-clic choisit plusieurs lignes, Shift-clic toute une plage.",
+LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2 = "Une petite barre et une page pour tous vos addons de Fury : ce qui demande votre attention maintenant, dans chacun d'eux. Il n'est pas installé.",
+LIBFURY_TO_GET_IT_IN_MINION_SEARCH = "Pour l'obtenir, dans Minion, cherchez",
+LIBFURY_OPEN_ITS_ESOUI_PAGE = "Ouvrir sa page ESOUI",
+LIBFURY_OR_COPY_THE_LINK_CLICK_THE = "Ou copiez le lien : cliquez dans la case, puis Ctrl+C.",
+LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "Le lien vers %s sur ESOUI. Cliquez pour le sélectionner, puis Ctrl+C pour le copier.",
+LIBFURY_DON_T_SHOW_AGAIN = "Ne plus afficher",
+LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "Masque ce panneau pour de bon, dans chaque addon de Fury. Installer %s plus tard fonctionne de la même façon dans les deux cas.",
+LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "Déplacer les fenêtres : faites-les glisser. Échap pour terminer.",
+LIBFURY_DONE = "Terminé",
+LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "Verrouille chaque fenêtre à sa place et vous ramène là où vous étiez.",
+LIBFURY_HIDDEN = "Masqué",
+LIBFURY_STEALTH_ON = "Furtif activé",
+LIBFURY_FURY_S_ADDONS = "|cA08CFF[Fury's addons]|r ",
+LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS = "Le mode furtif est activé : les comptes masqués, les montants d'or et vos addons privés sont cachés. La même touche, ou /fstealth, le désactive.",
+LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS = "Le mode furtif est désactivé. Tout s'affiche à nouveau.",
+LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT = "Envie de venir ? Tapez {code} dans le chat ou chuchotez-le-moi pour une invitation de groupe.",
+LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF = "L'invitation auto est désactivée (désactivée dans les réglages).",
+LIBFURY_AD = "Annonce %d : %s",
+LIBFURY_FULL_PAUSED = "COMPLET (en pause)",
+LIBFURY_THE_INVITE_CODE_IS_NOW = "Le code d'invitation est maintenant %s.",
+LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE = "Renvoyer les membres hors ligne est activé : tant que l'invitation auto est active et que vous menez le groupe, toute personne hors ligne depuis %d minutes est retirée du groupe.",
+LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF = "Renvoyer les membres hors ligne est désactivé.",
+LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE = "Renvoyer les membres hors ligne : après %d minutes hors ligne.",
+LIBFURY_AUTO_INVITE_PUBLIC_CHAT = "Invitation auto : chat public",
+LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY = "Votre code est %s. En zone, dire et crier, quiconque tape %s reçoit une invitation tant que l'invitation auto est active, même s'il répondait à l'appel de quelqu'un d'autre. Avec Groupe dynamique, c'est souvent ce que vous voulez. Annuler décoche à nouveau Chat public.\n\nVous ne verrez ce message qu'une fois.",
+LIBFURY_KEEP_IT = "Garder",
+LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT = "Elle invite quiconque le tape jusqu'à ce que votre groupe compte %d, puis se désactive.",
+LIBFURY_IT_INVITES_FOR_EVENT = "Elle invite pour %s : jusqu'à la taille de groupe de l'événement (%d), puis se désactive.",
+LIBFURY_IT_INVITES_FOR_EVENT_CP = "Elle invite pour %s : jusqu'à la taille de groupe de l'événement (%d) et %d PC minimum, puis se désactive.",
+LIBFURY_THE_EVENT = "l'événement",
+LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO = "Groupe dynamique : elle invite quiconque le tape jusqu'à un groupe complet, se met en pause tant que le groupe est complet et invite à nouveau quand une place se libère.",
+LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE = "Votre groupe compte déjà %d, il n'y a donc personne à inviter pour un groupe de %d.",
+LIBFURY_AUTO_INVITE_IS_ON_CODE = "L'invitation auto est activée. Code : %s. %s",
+LIBFURY_AUTO_INVITE_IS_OFF = "L'invitation auto est désactivée.",
+LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE = "Votre groupe compte maintenant %d, la taille choisie. L'invitation auto est désactivée.",
+LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT = "Votre groupe compte maintenant %d, le groupe complet de l'événement. L'invitation auto est désactivée.",
+LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT = "Votre groupe compte maintenant %d, il est donc complet. L'invitation auto est en pause et reprend quand quelqu'un part.",
+LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE = "Une place s'est libérée (%d sur %d). L'invitation auto invite à nouveau. Code : %s.",
+LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY = "%s a tapé le code d'invitation, mais seul le chef de groupe peut inviter.",
+LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL = "%s a tapé le code d'invitation, mais le groupe est complet. Pas invité.",
+LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING = "%s a tapé le code d'invitation, mais le groupe est complet (en comptant les invitations en attente). Pas invité.",
+LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS = "%s a tapé le code d'invitation, mais a PC %d (l'événement demande %d). Pas invité.",
+LIBFURY_INVITED_TYPED_THE_CODE = "%s invité (a tapé le code d'invitation).",
+LIBFURY_INVITED_TYPED_THE_CODE_CP = "%s invité (a tapé le code d'invitation, PC %d).",
+LIBFURY_YOU_LEFT_THE_GROUP_OR_IT = "Vous avez quitté le groupe, ou il s'est dissous. L'invitation auto est désactivée.",
+LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR = "%s retiré du groupe : hors ligne depuis %d minutes (Renvoyer les membres hors ligne).",
+LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND = "Vous êtes en train d'écrire dans le chat. Envoyez ou fermez d'abord, puis réessayez.",
+LIBFURY_PUBLIC_CHAT = "Chat public",
+LIBFURY_WHISPERS_ONLY = "chuchotements seulement",
+LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS = "Invitation auto\nCode : %s\nÉcouter dans : %s (chuchotements toujours)\n\n%s\n\n%s",
+LIBFURY_CLICK_TO_TURN_IT_OFF_THE = "Cliquez pour la désactiver. L'engrenage ouvre l'invitation auto.",
+LIBFURY_CLICK_TO_TURN_IT_ON_THE = "Cliquez pour l'activer. L'engrenage ouvre l'invitation auto.",
+LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO = "Ouvrir l'invitation auto : code, Remplir jusqu'à, Écouter dans, annonce du code.",
+LIBFURY_AUTO_INVITE_BUTTON_ON = "Invitation auto : |c5EE6A0ACTIVÉ|r",
+LIBFURY_AUTO_INVITE_BUTTON_OFF = "Invitation auto : |cFFA45CDÉSACTIVÉ|r",
+LIBFURY_AUTO_INVITE_BUTTON_FULL = "Invitation auto : |cFFC857COMPLET|r",
+LIBFURY_AUTO_INVITE_2 = "Invitation auto",
+LIBFURY_AUTO_INVITE_IS_OFF_2 = "L'invitation auto est désactivée",
+LIBFURY_AUTO_INVITE_OF_CODE = "Invitation auto %s (%d sur %d), code %s",
+LIBFURY_FULL_2 = "COMPLET",
+LIBFURY_ON_4 = "ACTIVÉE",
+LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON = "S'allume tant que l'invitation auto est active : quiconque tape votre code là où vous écoutez reçoit une invitation de groupe. Cliquez pour ouvrir l'invitation auto.",
+LIBFURY_THE_LINE_COPY_PUTS_IN_THE = "La ligne que Copier met dans le chat. {code} devient votre code, changer de code ne la casse donc jamais. Entrée enregistre, Échap annule.",
+LIBFURY_DEFAULT = "Par défaut",
+LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX = "Met la première ligne dans la case : %s",
+LIBFURY_SAVES_THIS_CODE_AD_ENTER = "Enregistre cette annonce du code (Entrée).",
+LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC = "Ferme sans rien changer (Échap).",
+LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS = "{code} est votre code. %d sur %d caractères",
+LIBFURY_NEW_CODE_AD = "Nouvelle annonce du code",
+LIBFURY_EDIT_CODE_AD = "Modifier l'annonce du code %d",
+LIBFURY_INVITE_BY_CODE = "Inviter par code",
+LIBFURY_TURN_ON = "Activer",
+LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL = "Active l'invitation auto (selon Remplir jusqu'à) ou la désactive. Tant qu'elle est active, quiconque tape %s (majuscules ou minuscules) dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Désactivée à chaque connexion, et se désactive quand vous quittez le groupe ou qu'il se dissout.",
+LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT = "Le code d'invitation : le message de chat entier doit être exactement celui-ci (majuscules ou minuscules). Tapez-en un nouveau et appuyez sur Entrée.",
+LIBFURY_FILL_TO = "Remplir jusqu'à",
+LIBFURY_LISTEN_IN = "Écouter dans",
+LIBFURY_OFFLINE_MEMBERS = "Membres hors ligne",
+LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE = "Renvoyer les membres hors ligne : tant que l'invitation auto est active (ou en pause parce que le groupe est complet) et que vous menez le groupe, tout membre hors ligne depuis le nombre de minutes réglé ici est retiré du groupe, pour libérer sa place pour quelqu'un qui tape le code. Une ligne de chat dit qui et pourquoi. Désactivé au départ.",
+LIBFURY_AFTER = "après",
+LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE = "Minutes pendant lesquelles quelqu'un doit être hors ligne avant d'être retiré (1 à 60). Comptées depuis le moment où il est vu hors ligne pour la première fois. Entrée enregistre.",
+LIBFURY_MINUTES = "minutes",
+LIBFURY_CODE_AD = "Annonce du code",
+LIBFURY_ADDS_A_NEW_CODE_AD_UP = "Ajoute une nouvelle annonce du code (jusqu'à %d) : une fenêtre pour la taper.",
+LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN = "Modifie l'annonce du code choisie dans une fenêtre.",
+LIBFURY_PUTS_THE_PICKED_CODE_AD_IN = "Met l'annonce du code choisie dans le chat, avec votre code. Vous pouvez la modifier là, puis appuyer sur Entrée.",
+LIBFURY_DELETE_THIS_CODE_AD = "Supprimer cette annonce du code ?",
+LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS = "Supprime l'annonce du code choisie (demande d'abord). La dernière restante ne peut pas être supprimée.",
+LIBFURY_COPY_PUTS_THE_PICKED_AD_IN = "Copier met l'annonce choisie dans le chat.",
+LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2 = "Active l'invitation auto (selon Remplir jusqu'à) ou la désactive.",
+LIBFURY_OFF_TURN_ON_STATUS = "Désactivée. Activer : %s",
+LIBFURY_TURN_OFF = "Désactiver",
+LIBFURY_THE_EVENT_S_GROUP_THEN_OFF = "Le groupe de l'événement (%d), puis arrêt",
+LIBFURY_FILLS_EVENT_S_GROUP = "Remplit le groupe de %s, puis se désactive.",
+LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL = "Groupe dynamique : le garder complet",
+LIBFURY_IA_2_THEN_OFF = "IA (2), puis arrêt",
+LIBFURY_GROUP_4_THEN_OFF = "Groupe (4), puis arrêt",
+LIBFURY_TRIAL_12_THEN_OFF = "Épreuve (12), puis arrêt",
+LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN = "Jusqu'où va l'invitation auto quand vous l'activez. Choisi pendant qu'elle est active, le changement est immédiat.",
+LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE = "Chat public (dire, crier, zone)",
+LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE = "Les chats où taper le code donne une invitation : vos guildes (aussi leur canal des officiers) et le chat public (dire, crier et chaque canal de zone). Les chuchotements comptent toujours.",
+LIBFURY_KICK_OFFLINE_ON = "Renvoi hors ligne : |c5EE6A0ACTIVÉ|r",
+LIBFURY_KICK_OFFLINE_OFF = "Renvoi hors ligne : |cFFA45CDÉSACTIVÉ|r",
+LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO = "Vos annonces du code enregistrées (jusqu'à %d), dans l'ordre de création. Copier utilise celle choisie.",
+LIBFURY_HOW_IT_WORKS_TEXT = "|cECEAF8Comment ça marche|r\nQuiconque tape le code dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Une réponse par personne et par minute.\n\n|cECEAF8Groupe dynamique|r : invite jusqu'à ce que le groupe soit complet, se met en pause (COMPLET) et reprend d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez.\n|cECEAF8IA / Groupe / Épreuve|r : remplit le groupe à 2 / 4 / 12, puis se désactive.\n\nElle se désactive toujours quand vous quittez le groupe ou qu'il se dissout, et à chaque connexion. Le renvoi hors ligne ne fonctionne que tant qu'elle est active ou en pause.",
+LIBFURY_HOW_IT_WORKS_TEXT_EVENT = "|cECEAF8Comment ça marche|r\nQuiconque tape le code dans un chat que vous écoutez, ou vous le chuchote, reçoit une invitation de groupe tant que vous menez le groupe ou êtes seul. Une réponse par personne et par minute.\n\n|cECEAF8Groupe dynamique|r : invite jusqu'à ce que le groupe soit complet, se met en pause (COMPLET) et reprend d'elle-même quand une place se libère, jusqu'à ce que vous la désactiviez.\n|cECEAF8Le groupe de l'événement|r : remplit le groupe de l'événement collé (sa taille et ses PC), puis se désactive.\n|cECEAF8IA / Groupe / Épreuve|r : remplit le groupe à 2 / 4 / 12, puis se désactive.\n\nElle se désactive toujours quand vous quittez le groupe ou qu'il se dissout, et à chaque connexion. Le renvoi hors ligne ne fonctionne que tant qu'elle est active ou en pause.",
+LIBFURY_THEME = "Thème",
+LIBFURY_THEME_TIP = "L'apparence des addons de Fury : thème Fury (bleu marine et violet) ou thème ESO (l'apparence du jeu).",
+LIBFURY_THEME_ALL_TIP = "Pour tous les addons Fury à la fois.",
+LIBFURY_THEME_FURY = "Thème Fury",
+LIBFURY_THEME_ESO = "Thème ESO",
+LIBFURY_THEME_NOTE = "Le thème Fury est bleu marine et violet. Le thème ESO ressemble aux fenêtres du jeu : noir, translucide, texte beige et polices du jeu. Un nouveau thème s'affiche après avoir rechargé l'interface.",
+LIBFURY_THEME_RELOAD_TITLE = "Recharger l'interface maintenant ?",
+LIBFURY_THEME_RELOAD_TEXT = "Le nouveau thème s'affiche après avoir rechargé l'interface. Annuler le garde pour le prochain rechargement ou la prochaine connexion.",
+LIBFURY_THEME_RELOAD_NOW = "Recharger",
+LIBFURY_READY_NAME = "Avant le pull",
+LIBFURY_READY_NO_FOOD = "Ni nourriture ni boisson",
+LIBFURY_READY_FOOD_LOW = "Nourriture ou boisson : fin dans <<1>> min",
+LIBFURY_READY_NO_MUNDUS = "Pas de pierre de Mundus",
+LIBFURY_READY_EMPTY_SKILLS = "Emplacements de compétence vides : <<1>>",
+LIBFURY_READY_EMPTY_STARS = "Emplacements de champion vides : <<1>>",
+LIBFURY_READY_ALL_SET = "Prêt : nourriture, Mundus, barres et emplacements de champion en place",
+LIBFURY_READY_NOT_NOW = "Vérifie pendant la file d'attente, ou en groupe dans un donjon ou une épreuve",
+LIBFURY_READY_TIP = "S'allume hors combat pendant que vous attendez dans la recherche de groupe, ou en groupe dans un donjon ou une épreuve, s'il manque nourriture ou boisson, une pierre de Mundus, une compétence ou un emplacement de champion.",
+LIBFURY_W_POST = "Publier",
+LIBFURY_W_ZONE = "Zone",
+LIBFURY_W_CP_N = "PC %s",
+LIBFURY_W_ACCOUNT = "Compte",
+LIBFURY_W_SHOW = "Afficher : ",
+LIBFURY_W_DECONSTRUCT = "Déconstruire",
+LIBFURY_W_GOLD = "Or",
+LIBFURY_W_COUNT = "Nombre",
+LIBFURY_W_ITEM = "Objet",
+LIBFURY_W_COPY_FOR_DISCORD = "Copier pour Discord",
+LIBFURY_W_GROUP_ROLE = "Rôle de groupe",
+LIBFURY_W_CLEAR = "Effacer",
+LIBFURY_W_ACHIEVEMENT = "Succès",
+LIBFURY_W_TANK_SHIELD = "Bouclier de tank",
+LIBFURY_W_LOOK = "Apparence",
+LIBFURY_W_OPEN = "Ouvrir",
+LIBFURY_W_EMPTY = "(vide)",
+LIBFURY_W_DELETE = "Supprimer",
+LIBFURY_W_ALLIANCE = "Alliance",
+LIBFURY_W_CLASS = "Classe",
+LIBFURY_W_ALWAYS = "Toujours",
+LIBFURY_W_STOP = "Arrêter",
+LIBFURY_W_OPEN_SETTINGS = "Ouvrir les réglages",
+LIBFURY_W_VIDEO_TUTORIAL = "Tutoriel vidéo",
+LIBFURY_W_YOURE_SET = "C'est prêt",
+LIBFURY_W_THIS_WEEK = "Cette semaine",
+LIBFURY_W_COPY = "Copier",
+LIBFURY_W_BANK = "Banque",
+LIBFURY_W_GUILD_BANKS = "Banques de guilde",
+LIBFURY_W_SELECT_ALL = "Tout sélectionner",
+LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS = "Sélectionne tout le texte. Appuyez ensuite sur Ctrl+C pour le copier.",
+LIBFURY_W_LEVEL_UP = "Niveau supérieur",
+LIBFURY_W_HEAD_MARKINGS = "marques de tête",
+LIBFURY_W_BODY_MARKINGS = "marques corporelles",
+LIBFURY_W_FACIAL_HAIR_OR_HORNS = "pilosité faciale ou cornes",
+LIBFURY_W_CURRENT_BUILD_UNK = "Archétype actuel : UNK",
+LIBFURY_W_GROUP_ROLE_2 = ", rôle de groupe",
+LIBFURY_W_GAME_ORDER = "Ordre du jeu",
+LIBFURY_W_NAME_A_TO_Z = "Nom de A à Z",
+LIBFURY_W_FIRST_SAVED = "Premier enregistrement",
+LIBFURY_W_LAST_SAVED = "Dernier enregistrement",
+LIBFURY_W_LAST_LOADED = "Dernier chargement",
+LIBFURY_W_SUGGEST_A_NAME = "Suggérer un nom",
+LIBFURY_W_THE_RANDOM_MOUNT_SETTING = "le réglage de monture aléatoire",
+LIBFURY_W_ARMORY_STYLE = "Style d'armurerie",
+LIBFURY_W_N_VN_COMMANDS = "Commandes de <<1>> v<<2>> :",
+LIBFURY_W_ALL_TYPES = "Tous les types",
+LIBFURY_W_SEARCH = "Rechercher",
+LIBFURY_W_ONLY_IN_COMBAT = "Seulement en combat",
+LIBFURY_W_SKILL_STYLES_TOO = "Les styles de compétence aussi",
+LIBFURY_W_SUGGEST_BUILD_NAMES = "Suggérer des noms d'archétype",
+LIBFURY_W_OPEN_THE_WINDOW = "Ouvrir la fenêtre",
+LIBFURY_W_SOUND = "Son",
+LIBFURY_W_SIZE = "Taille",
+LIBFURY_W_ULTIMATE_READY = "Ultime prête",
+LIBFURY_W_CLICK_NEXT_TO_START = "Cliquez sur Suivant pour commencer.",
+LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK = "2. Quand cela vous convient, cliquez sur Terminé ou appuyez sur Esc.",
+LIBFURY_W_BACK_BAR = "Barre secondaire",
+LIBFURY_W_VAMPIRE = "Vampire",
+LIBFURY_W_ARMOR = "Armure",
+LIBFURY_W_LIGHT = "Légère",
+LIBFURY_W_HEAVY = "Lourde",
+LIBFURY_W_TANK = "Tank",
+LIBFURY_W_TYPE = "Type : ",
+LIBFURY_W_SKILL_POINTS = "Points de compétence",
+LIBFURY_W_GEAR = "Équipement",
+LIBFURY_W_N_VN_COMMANDS_2 = "Commandes de %s v%s :",
+LIBFURY_W_RESOURCES = "Ressources",
+LIBFURY_W_BASIC = "Basique",
+LIBFURY_W_ADVANCED = "Avancé",
+LIBFURY_W_EXPERT = "Expert",
+LIBFURY_W_STOP_THE_TEST = "Arrêter le test",
+LIBFURY_W_BEFORE_YOU_START = "Avant de commencer",
+LIBFURY_W_VERIFY_A_CARD = "Vérifier une carte",
+LIBFURY_W_CHAMPION_STARS = "Étoiles de champion",
+LIBFURY_W_CHARACTERS = "Personnages",
+LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE = "Le son du jeu qui est joué. En choisir un le joue pour que vous l'entendiez.",
+LIBFURY_W_PLAYS_THE_CHOSEN_SOUND_ONCE_SO = "Joue le son choisi une fois, pour que vous l'entendiez.",
+LIBFURY_W_TEST = "Tester",
+LIBFURY_W_DELETE_ALL_FIGHTS = "Supprimer tous les combats",
+LIBFURY_W_DUEL_BOUNDARY_WARNING = "Alerte de limite de duel",
+LIBFURY_W_ERROR_ALERT = "Alerte d'erreur",
+LIBFURY_W_DUEL_START = "Début de duel",
+LIBFURY_W_NEW_NOTIFICATION = "Nouvelle notification",
+LIBFURY_W_NEW_MAIL = "Nouveau courrier",
+LIBFURY_W_CHAMPION_POINTS_COMMITTED = "Points de champion validés",
+LIBFURY_W_QUEST_COMPLETED = "Quête terminée",
+LIBFURY_W_QUEST_ABANDONED = "Quête abandonnée",
+LIBFURY_W_BOOK_FOUND = "Livre trouvé",
+LIBFURY_W_SKILL_GAINED = "Compétence obtenue",
+LIBFURY_W_LOCKPICK_BREAKS = "Crochet cassé",
+LIBFURY_W_LOCKPICK_OPENS = "Serrure crochetée",
+LIBFURY_W_BOUNTY = "Prime",
+LIBFURY_W_ENLIGHTENED = "Éclairé",
+LIBFURY_W_TRIAL_SCORE = "Score d'épreuve",
+LIBFURY_W_BATTLEGROUND_COUNTDOWN = "Compte à rebours de champ de bataille",
+LIBFURY_W_COUNTDOWN_TICK = "Tic du compte à rebours",
+LIBFURY_W_CLICK = "Clic",
+LIBFURY_W_TRIALS = "Épreuves",
+LIBFURY_W_YOURE_ALL_SET = "Tout est prêt",
+LIBFURY_W_THIS_ACCOUNT = "Ce compte",
+LIBFURY_W_WINDOWS_TOOLS = "Outils Windows",
+LIBFURY_W_GET_THE_WINDOWS_TOOLS = "Obtenir les outils Windows",
+LIBFURY_W_OPENS_THE_DOWNLOAD_PAGE_ON_GITHUB = "Ouvre la page de téléchargement sur GitHub dans votre navigateur. Le jeu demande avant de l'ouvrir.",
+LIBFURY_W_COMMAND_CENTER_TILES = "Tuiles du Command Center",
+LIBFURY_W_HERE_IS_THE_WHOLE_IDEA_IN = "Voici toute l'idée en trois étapes :",
+}
+for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
