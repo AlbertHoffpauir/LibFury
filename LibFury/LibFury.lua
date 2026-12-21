@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122110  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122111  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2285,13 +2285,21 @@ function L:New(cfg)
         return list
     end
 
+    -- 2026.12.21.11: option.suggested may be a function, asked each time the row is shown, so a
+    -- walkthrough can mark other switches after the player picks where they are.
+    local function Suggested(option)
+        local suggested = option.suggested
+        if type(suggested) == "function" then return suggested() end
+        return suggested
+    end
+
     local function TipOf(option, inWalk)
         local name, text = Plain(Value(option.name)), Value(option.tooltip)
         local extra = {}
         if text and text ~= "" then extra[#extra + 1] = text end
         -- LIB 36: a walkthrough's suggestion. It is only a word: the switch stays as it is until
         -- you click it yourself.
-        if inWalk and option.suggested then
+        if inWalk and Suggested(option) then
             extra[#extra + 1] = GetString(LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
         end
         local warning = Value(option.warning)
@@ -2395,7 +2403,9 @@ function L:New(cfg)
                 local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
                 -- LIB 36: "suggested" after the name, in a walkthrough only. A word, not a color alone.
                 -- LIB 37: set before the row is measured, so a name that wraps gets its full height.
-                if walk and option.suggested and option.type == "checkbox" then
+                -- 2026.12.21.11: a suggestion that can change is measured with the word on it, so the
+                -- row is tall enough either way; the check box's refresh sets the real text.
+                if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function") then
                     label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
                 else
                     label:SetText(Plain(Value(option.name)))
@@ -2437,6 +2447,13 @@ function L:New(cfg)
                     word:SetText(on and (GetString(SI_CHECK_BUTTON_ON)) or GetString(SI_CHECK_BUTTON_OFF))
                     Paint(word, off and T.MUTED or (on and T.GOOD or T.MUTED))
                     Paint(row.label, off and T.MUTED or T.TEXT)
+                    if walk and type(option.suggested) == "function" then
+                        if option.suggested() then
+                            row.label:SetText(Plain(Value(option.name)) .. GetString(LIBFURY_SUGGESTED))
+                        else
+                            row.label:SetText(Plain(Value(option.name)))
+                        end
+                    end
                 end
                 ZO_CheckButton_SetToggleFunction(box, function(_, checked)
                     option.setFunc(checked == true)

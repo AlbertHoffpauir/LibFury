@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.11
+- Start here guides: the (suggested) tag on a switch can now follow a choice the player made earlier in the guide (an option's `suggested` may be a function). Nothing changed or removed; only added.
+
 ## 2026.12.21.10
 - The same words after every Fury command: `move` (Move my windows) and `options` now work after any Fury addon's command, and the help lists word them the same way (T.SlashWord, T.SlashHelp). Nothing changed or removed; only added.
 
