@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122120  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122121  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -183,6 +183,117 @@ end
 -- The theme an addon uses: its own, or else the one for all.
 function L:ThemeFor(name)
     return L:GetOwnTheme(name) or L:GetAllTheme()
+end
+
+------------------------------------------------------------------------------
+-- 2026.12.21.21 (Albert: "/fledger does not close guild toolset", then "make it an option both
+-- global and per addon"): one window at a time. Saved once per PC in LibFury_Saved.windows:
+-- `all` = "close" for every Fury addon (nothing saved = keep the others open, as before),
+-- `per[name]` = "close" or "keep" for one addon (none = the same as all). The addon whose main
+-- window opens decides. A main window is one that carries the title bar icons (T.TitleIcons).
+-- Pop-ups, copy windows and panels over the game never close. Nothing is hooked until one of
+-- these is set to "close".
+------------------------------------------------------------------------------
+local function WindowsSaved()
+    local sv = L.sv or LibFury_Saved
+    if sv == nil then return nil end
+    if sv.windows == nil then sv.windows = {} end
+    if sv.windows.per == nil then sv.windows.per = {} end
+    return sv.windows
+end
+
+function L:GetAllWindows()
+    local saved = WindowsSaved()
+    if saved and saved.all == "close" then return "close" end
+    return "keep"
+end
+
+function L:SetAllWindows(value)
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    saved.all = (value == "close") and "close" or nil
+    L:WindowHooks()
+end
+
+-- One addon's own choice ("close" or "keep"), or nil when it follows the choice for all.
+function L:GetOwnWindows(name)
+    local saved = WindowsSaved()
+    if saved == nil then return nil end
+    local own = saved.per[name]
+    if own == "close" or own == "keep" then return own end
+    return nil
+end
+
+function L:SetOwnWindows(name, value)
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    if value == "close" or value == "keep" then saved.per[name] = value else saved.per[name] = nil end
+    L:WindowHooks()
+end
+
+function L:ClosesOthers(name)
+    return (L:GetOwnWindows(name) or L:GetAllWindows()) == "close"
+end
+
+L.mains = {}
+
+-- Closes the main windows of the other Fury addons. `win` is the main window that just opened.
+-- A window in its own Fury scene (Inventory Ledger, Account Sync, Armory Toolset...) closes by
+-- going back to the game; one the game shows as a free window closes with HideTopLevel.
+function L:CloseOthers(win)
+    local owner = win.furyMainOf
+    if owner == nil or not L:ClosesOthers(owner) then return end
+    local winIsTop = SCENE_MANAGER.topLevelWindows[win] == true
+    for i = 1, #L.mains do
+        local other = L.mains[i]
+        if other ~= win and other.furyMainOf ~= owner and not other:IsHidden() then
+            if SCENE_MANAGER.topLevelWindows[other] == true then
+                SCENE_MANAGER:HideTopLevel(other)
+            elseif winIsTop then
+                -- only a Fury scene is left; a Fury window over a game screen (the bank) stays
+                local scene = SCENE_MANAGER:GetCurrentScene()
+                local sceneName = scene and scene:GetName() or ""
+                if string.sub(sceneName, 1, 4) == "Fury" then SCENE_MANAGER:ShowBaseScene() end
+            end
+        end
+    end
+end
+
+-- The two places a Fury main window opens: the game shows a free window (ShowTopLevel), or a
+-- Fury scene is shown. Set up once, the first time any addon is set to close the others.
+local windowHooks = false
+function L:WindowHooks()
+    if windowHooks then return end
+    local saved = WindowsSaved()
+    if saved == nil then return end
+    local on = saved.all == "close"
+    for _, value in pairs(saved.per) do
+        if value == "close" then on = true end
+    end
+    if not on then return end
+    windowHooks = true
+    ZO_PostHook(SCENE_MANAGER, "ShowTopLevel", function(_, top)
+        if top.furyMainOf then L:CloseOthers(top) end
+    end)
+    SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(scene, _, newState)
+        if newState ~= SCENE_SHOWN then return end
+        if string.sub(scene:GetName(), 1, 4) ~= "Fury" then return end
+        for i = 1, #L.mains do
+            local main = L.mains[i]
+            if not main:IsHidden() and SCENE_MANAGER.topLevelWindows[main] ~= true then
+                L:CloseOthers(main)
+                return
+            end
+        end
+    end)
+end
+
+-- T.TitleIcons marks the window as its addon's main window.
+function L:MarkMain(name, win)
+    if win.furyMainOf then return end
+    win.furyMainOf = name
+    L.mains[#L.mains + 1] = win
+    L:WindowHooks()
 end
 
 function L:New(cfg)
@@ -409,6 +520,7 @@ function L:New(cfg)
 
     function T.ThemeOptions()
         local names = { GetString(LIBFURY_THEME_FURY), GetString(LIBFURY_THEME_ESO) }
+        local winNames = { GetString(LIBFURY_WINDOWS_KEEP), GetString(LIBFURY_WINDOWS_CLOSE) }
         return {
             { type = "header", name = GetString(LIBFURY_THEME), tip = GetString(LIBFURY_THEME_TIP) },
             { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = names, choicesValues = { "fury", "eso" },
@@ -430,6 +542,20 @@ function L:New(cfg)
               end,
               tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
             { type = "description", text = GetString(LIBFURY_THEME_NOTE) },
+            -- 2026.12.21.21: the "One window at a time" box comes with the Theme box, so every
+            -- Fury addon has it without a change of its own.
+            { type = "header", name = GetString(LIBFURY_WINDOWS), tip = GetString(LIBFURY_WINDOWS_TIP) },
+            { type = "dropdown", name = GetString(LIBFURY_ALL_MY_ADDONS), choices = winNames, choicesValues = { "keep", "close" },
+              getFunc = function() return L:GetAllWindows() end,
+              setFunc = function(v) L:SetAllWindows(v) end,
+              tooltip = GetString(LIBFURY_WINDOWS_ALL_TIP) },
+            { type = "dropdown", name = CHAT,
+              choices = { GetString(LIBFURY_SAME_AS_ALL_ADDONS), winNames[1], winNames[2] },
+              choicesValues = { "same", "keep", "close" },
+              getFunc = function() return L:GetOwnWindows(MENU_NAME) or "same" end,
+              setFunc = function(v) L:SetOwnWindows(MENU_NAME, v) end,
+              tooltip = string.format(GetString(LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
+            { type = "description", text = GetString(LIBFURY_WINDOWS_NOTE) },
         }
     end
 
@@ -3829,6 +3955,7 @@ function L:New(cfg)
     -- without it the library draws them itself (2026.12.21; before, the title stayed as it was).
     function T.TitleIcons(win, rightOf, start, reserve)
         T.CommandCenterPanel(win)
+        L:MarkMain(MENU_NAME, win)   -- 2026.12.21.21: one window at a time (Windows box)
         local menuLib = L:Host()
         local info = win.furyTitle
         if not info then return end

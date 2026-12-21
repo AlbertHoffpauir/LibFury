@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.21
+- One window at a time: a new "One window at a time" box in every Fury addon's settings, next to Theme. One drop-down for all Fury addons and one for this addon only. Set to "Close the others", opening an addon's main window (the one with the title bar icons) closes the main windows of the other Fury addons. Pop-ups, copy windows and panels over the game stay open. Keep the others open is the default, as before; nothing is hooked until one is set to close. Only added.
+
 ## 2026.12.21.17
 - Role toolsets: LibFury.Roles.CardLines(T) lists the newest Qualification Card of every installed role toolset, for the Test tab of each. Only added.
 

@@ -340,5 +340,11 @@ LIBFURY_CARD_NONE = "%s：还没有卡",
 LIBFURY_BT_FA_CT = "配装会列出拥有其职业技能线的其他角色，职业标签页会显示每个角色的军械库配装。",
 LIBFURY_BT_FA_PULL = "“开怪前”会在你的队伍职责与已加载配装的职责不同时提醒你。",
 LIBFURY_BT_GT_PULL = "“开怪前”会在你的队伍职责与你报名活动时的职责不同时提醒你。",
+LIBFURY_WINDOWS = "一次一个窗口",
+LIBFURY_WINDOWS_TIP = "打开一个 Fury 窗口时，其他 Fury 窗口如何处理。",
+LIBFURY_WINDOWS_KEEP = "保持其他窗口打开",
+LIBFURY_WINDOWS_CLOSE = "关闭其他窗口",
+LIBFURY_WINDOWS_ALL_TIP = "同时适用于所有 Fury 插件。关闭其他窗口：打开某个 Fury 插件的主窗口时，会关闭其他 Fury 插件的主窗口，一次只开一个。",
+LIBFURY_WINDOWS_NOTE = "由打开窗口的插件决定。弹出窗口、复制窗口和游戏画面上的面板始终保持打开。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

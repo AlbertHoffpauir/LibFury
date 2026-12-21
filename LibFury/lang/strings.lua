@@ -346,5 +346,11 @@ LIBFURY_CARD_NONE = "%s: no card yet",
 LIBFURY_BT_FA_CT = "A build names your other characters that have its class lines, and the Class tab shows each character's Armory build.",
 LIBFURY_BT_FA_PULL = "Before the pull says when your group role differs from the role of the build you loaded.",
 LIBFURY_BT_GT_PULL = "Before the pull says when your group role differs from the role you signed up as for the event.",
+LIBFURY_WINDOWS = "One window at a time",
+LIBFURY_WINDOWS_TIP = "What happens to the other Fury windows when you open one.",
+LIBFURY_WINDOWS_KEEP = "Keep the others open",
+LIBFURY_WINDOWS_CLOSE = "Close the others",
+LIBFURY_WINDOWS_ALL_TIP = "For every Fury addon at once. Close the others: opening a Fury addon's main window closes the main windows of the other Fury addons, so only one is open at a time.",
+LIBFURY_WINDOWS_NOTE = "The addon whose window opens decides. Pop-ups, copy windows and panels over the game always stay open.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

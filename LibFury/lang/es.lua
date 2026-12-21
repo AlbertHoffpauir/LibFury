@@ -340,5 +340,11 @@ LIBFURY_CARD_NONE = "%s: aún sin tarjeta",
 LIBFURY_BT_FA_CT = "Una build nombra a tus otros personajes que tienen sus líneas de clase, y la pestaña Clase muestra la build de arsenal de cada personaje.",
 LIBFURY_BT_FA_PULL = "«Antes del pull» avisa cuando tu rol de grupo no coincide con el rol de la build cargada.",
 LIBFURY_BT_GT_PULL = "«Antes del pull» avisa cuando tu rol de grupo no coincide con el rol con el que te apuntaste al evento.",
+LIBFURY_WINDOWS = "Una ventana a la vez",
+LIBFURY_WINDOWS_TIP = "Qué pasa con las demás ventanas de Fury cuando abres una.",
+LIBFURY_WINDOWS_KEEP = "Dejar las demás abiertas",
+LIBFURY_WINDOWS_CLOSE = "Cerrar las demás",
+LIBFURY_WINDOWS_ALL_TIP = "Para todos los addons de Fury a la vez. Cerrar las demás: abrir la ventana principal de un addon de Fury cierra las ventanas principales de los demás addons de Fury, así solo hay una abierta.",
+LIBFURY_WINDOWS_NOTE = "Decide el addon cuya ventana se abre. Las ventanas emergentes, las ventanas de copia y los paneles sobre el juego siempre siguen abiertos.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
