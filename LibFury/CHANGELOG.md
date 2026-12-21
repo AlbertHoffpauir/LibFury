@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.14
+- Better together: every Fury addon's settings get a box, above More from Fury, that lists what this addon and each other Fury addon add to each other, with a ticked box when both are installed. Only links that work today are listed (T.TogetherLines; T.MoreOptions adds the box).
+
 ## 2026.12.21.13
 - Role toolsets (LibFury.Roles): with two or three of Fury's Tank, Healer and DPS Toolset installed, each one's window gets a row of role tabs on top that switches between them, and one "Follow my group role" switch makes every toolset show its boxes only while your group role is its role. With one toolset installed nothing changes. Only added.
 

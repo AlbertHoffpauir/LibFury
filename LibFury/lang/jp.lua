@@ -311,5 +311,14 @@ LIBFURY_ALERTS_HERE = "Furyアドオンのアラートはここに表示され�
 LIBFURY_SWITCH_TIP = "他のFuryアドオンの設定をワンクリックで開きます。",
 LIBFURY_FOLLOW_ROLE = "グループロールに合わせる",
 LIBFURY_FOLLOW_ROLE_TIP = "お持ちのFuryロール用ツールセットすべてに効く1つのスイッチです。各ツールセットは、グループロールがそのロールのときだけボックスを表示します。タンクならタンクのボックス、ダメージに切り替えればダメージのボックスに入れ替わります。オンの間、各ボックスの「グループロールが…のときのみ」スイッチは不要です。",
+LIBFURY_BT_TITLE = "組み合わせるともっと便利",
+LIBFURY_BT_INTRO = "このアドオンと他のFuryアドオンが互いに追加する機能です。設定は不要で、両方をインストールすればすぐに連携します。お持ちのFuryアドオンは、各ウィンドウのタイトルバーからもワンクリックで開けます。",
+LIBFURY_BT_NONE = "（未インストール）",
+LIBFURY_BT_FA_AS = "Armory Toolsetのビルドが他のアカウントにコピーされます。",
+LIBFURY_BT_FA_QOL = "アーモリースタイルが読み込んだビルドに合わせて切り替わります。",
+LIBFURY_BT_GT_QOL = "自動招待を共有：同じ招待コードがギルドイベントとグループの両方で使えます。",
+LIBFURY_BT_TT_HT = "戦闘の読み取りを共有し、各戦闘を一度だけ読み取ります。",
+LIBFURY_BT_CC_HAS = "このアドオンのカウントを、他のFuryアドオンと同じストリップに表示します。",
+LIBFURY_BT_CC_ADDS = "ストリップにカウントを追加します。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

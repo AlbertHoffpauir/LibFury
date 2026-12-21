@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122113  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122114  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
 L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
@@ -2116,7 +2116,52 @@ function L:New(cfg)
 
     -- Adds the section to the end of a LibAddonMenu options list: the lines, and a button per addon
     -- that opens its ESOUI page (the game asks before it opens a web page).
+    -- 2026.12.21: "Better together", the box above More from Fury: what this addon and each other
+    -- Fury addon add to each other, with a ticked box when both are installed. Only links that
+    -- work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
+    local TOGETHER = {
+        { "Fury's Account Sync", "Fury's Armory Toolset", LIBFURY_BT_FA_AS },
+        { "Fury's Armory Toolset", "Fury's Quality of Life", LIBFURY_BT_FA_QOL },
+        { "Fury's Guild Toolset", "Fury's Quality of Life", LIBFURY_BT_GT_QOL },
+        { "Fury's Healer Toolset", "Fury's Tank Toolset", LIBFURY_BT_TT_HT },
+    }
+    local NO_PAGE = { ["Fury's Healer Toolset"] = "FurysHealerToolset" }
+    local HOST_NAME = "Fury's Command Center"
+
+    function T.TogetherLines()
+        local rows = {}
+        local function Row(name, text)
+            local global = NO_PAGE[name]
+            for _, entry in ipairs(MORE) do
+                if entry.name == name then global = entry.global end
+            end
+            local on = global ~= nil and rawget(_G, global) ~= nil
+            if not on and NO_PAGE[name] then return end
+            rows[#rows + 1] = { name = name, line = (on and "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
+                or "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t ") .. "|c" .. T.HEX.VIOLET .. name .. "|r  "
+                .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(LIBFURY_BT_NONE) .. "|r")) }
+        end
+        for _, pair in ipairs(TOGETHER) do
+            if pair[1] == MENU_NAME then Row(pair[2], pair[3]) elseif pair[2] == MENU_NAME then Row(pair[1], pair[3]) end
+        end
+        if MENU_NAME == HOST_NAME then
+            for _, entry in ipairs(MORE) do
+                if entry.name ~= HOST_NAME then Row(entry.name, LIBFURY_BT_CC_ADDS) end
+            end
+            for name in pairs(NO_PAGE) do Row(name, LIBFURY_BT_CC_ADDS) end
+        else
+            Row(HOST_NAME, LIBFURY_BT_CC_HAS)
+        end
+        table.sort(rows, function(a, b) return a.name < b.name end)
+        local lines = { GetString(LIBFURY_BT_INTRO) }
+        for i, row in ipairs(rows) do lines[i + 1] = row.line end
+        return lines
+    end
+
     function T.MoreOptions(options)
+        options[#options + 1] = { type = "header", name = GetString(LIBFURY_BT_TITLE) }
+        -- read when the page is drawn: by then every addon has loaded
+        options[#options + 1] = { type = "description", text = function() return table.concat(T.TogetherLines(), "\n") end }
         options[#options + 1] = { type = "header", name = T.MORE_TITLE }
         options[#options + 1] = { type = "description", text = table.concat(T.MoreLines(), "\n") }
         for _, entry in ipairs(T.More()) do
