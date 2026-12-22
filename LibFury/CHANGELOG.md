@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.31
+- Settings pages: no more "[LAM2] Setting a handler on a panel is not recommended" chat lines. The addon switch at the top of each Fury settings page now refreshes through LibAddonMenu's own "page opened" callback.
+
 ## 2026.12.21.30
 - Text ids now start with SI_ like the game's own: SI_LIBFURY_... (thanks to Baertram). Nothing you see changes. Addons that use LibFury need their matching update.
 

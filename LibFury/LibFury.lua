@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122130  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122131  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -2253,7 +2253,10 @@ function L:New(cfg)
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, 2)
             switch:SetDrawLayer(DL_CONTROLS)
-            ZO_PostHookHandler(panel, "OnEffectivelyShown", function() switch.Fill() end)
+            -- LibAddonMenu warns about handlers set on its panels: use its callback instead.
+            CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
+                if opened == panel then switch.Fill() end
+            end)
             -- The title keeps the place LibAddonMenu gave it (the whole page hangs off it, so moving
             -- it pushed the boxes past the right edge); the glyph sits right after its text.
             panel.label:SetFont(T.FONT_TITLE)
