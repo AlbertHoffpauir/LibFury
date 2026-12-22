@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122132  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122201  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -4462,6 +4462,81 @@ function L:AddCharacterSource(fn)
     if L.sv then ParseHidden(L.sv.hidden) end
 end
 
+--------------------------------------------------------------------------------
+-- Characters, one list for every Fury addon (2026.12.22.01, one-product review C7).
+-- The game only tells an addon about the characters of the account you are on. The library reads
+-- that list once at login and keeps it in its saved settings, so every Fury addon reads the same
+-- list, and the characters of your other accounts are known from their last login on this PC.
+--   LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
+--                                 game's order: { { id = "<character id>", name =, gender =,
+--                                 level =, classId =, raceId =, alliance = }, ... }. Read only.
+--   LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
+--   LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
+--   LibFury.Chars.Name(id)        its name, or nil
+-- Rule for this part: only add.
+--------------------------------------------------------------------------------
+local Chars = {}
+L.Chars = Chars
+
+local function GameCharacters()
+    local list = {}
+    for i = 1, GetNumCharacters() do
+        local name, gender, level, classId, raceId, alliance, id = GetCharacterInfo(i)
+        list[i] = { id = id, name = zo_strformat("<<1>>", name), gender = gender, level = level,
+                    classId = classId, raceId = raceId, alliance = alliance }
+    end
+    return list
+end
+
+-- At login: the account you are on is read again, so a new, renamed or deleted character shows.
+function Chars.Refresh()
+    if not L.sv then return end
+    L.sv.roster = L.sv.roster or {}
+    L.sv.roster[GetDisplayName()] = GameCharacters()
+end
+
+function Chars.List(account)
+    local mine = GetDisplayName()
+    account = account or mine
+    local saved = L.sv and L.sv.roster and L.sv.roster[account]
+    if saved then return saved end
+    if account == mine then return GameCharacters() end
+    return {}
+end
+
+function Chars.Accounts()
+    local names = {}
+    for account in pairs(L.sv and L.sv.roster or {}) do names[#names + 1] = account end
+    table.sort(names, function(a, b) return string.lower(a) < string.lower(b) end)
+    return names
+end
+
+function Chars.Find(id)
+    id = tostring(id)
+    for account, list in pairs(L.sv and L.sv.roster or {}) do
+        for _, entry in ipairs(list) do
+            if tostring(entry.id) == id then return entry, account end
+        end
+    end
+    return nil
+end
+
+function Chars.Name(id)
+    local entry = Chars.Find(id)
+    return entry and entry.name or nil
+end
+
+-- Stealth mode: a hidden account's characters are hidden from this list too.
+local function RosterCharacters(account)
+    local names = {}
+    for name, list in pairs(L.sv and L.sv.roster or {}) do
+        if string.lower(name) == account then
+            for _, entry in ipairs(list) do names[#names + 1] = entry.name end
+        end
+    end
+    return names
+end
+
 function L:IsStealth()
     return L.sv ~= nil and L.sv.stealth == true
 end
@@ -5260,6 +5335,8 @@ local function OnLoaded(_, name)
     if L.sv.look then L:MoveRenamed(L.sv.look.per) end
     if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
     characterSources[#characterSources + 1] = SavedCharacters
+    Chars.Refresh()
+    characterSources[#characterSources + 1] = RosterCharacters
     ParseHidden(L.sv.hidden)
     SaveOwnCharacters()
     ShowBadge()
