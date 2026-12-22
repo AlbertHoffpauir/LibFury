@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122131  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122132  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -4409,18 +4409,57 @@ local stealthHooks = {}   -- functions run with (on) each time Stealth mode is t
 local guarded = {}        -- windows of the private addons
 local hiddenAccounts = {} -- "@name" in lower case -> true
 local hiddenWords = {}    -- every hidden name (accounts and characters) in lower case, longest first
+-- 2026.12.21.32 (Albert): a hidden account hides its characters too, without typing them in.
+-- Each source is fn(account) -> list of character names of that @account (any case), or nil.
+local characterSources = {}
+
+local function SavedCharacters(account)
+    return L.sv and L.sv.hiddenChars and L.sv.hiddenChars[account]
+end
 
 local function ParseHidden(text)
     hiddenAccounts, hiddenWords = {}, {}
-    for line in string.gmatch(text or "", "[^\r\n,;]+") do
-        local word = zo_strtrim(line)
-        if word ~= "" then
-            local key = string.lower(word)
-            if string.sub(key, 1, 1) == "@" then hiddenAccounts[key] = true end
+    local seen = {}
+    local function Add(word)
+        local key = string.lower(zo_strtrim(word or ""))
+        if key ~= "" and not seen[key] then
+            seen[key] = true
             hiddenWords[#hiddenWords + 1] = key
         end
     end
+    for line in string.gmatch(text or "", "[^\r\n,;]+") do
+        local key = string.lower(zo_strtrim(line))
+        if string.sub(key, 1, 1) == "@" then hiddenAccounts[key] = true end
+        Add(key)
+    end
+    for account in pairs(hiddenAccounts) do
+        for _, source in ipairs(characterSources) do
+            for _, name in ipairs(source(account) or {}) do Add(name) end
+        end
+    end
     table.sort(hiddenWords, function(a, b) return #a > #b end)
+end
+
+-- The characters of the account you are on, kept (only while it is a hidden account) so the
+-- other accounts on this PC can hide them too.
+local function SaveOwnCharacters()
+    local account = string.lower(GetDisplayName())
+    if not hiddenAccounts[account] then return end
+    local names = {}
+    for i = 1, GetNumCharacters() do
+        names[#names + 1] = zo_strformat("<<1>>", (GetCharacterInfo(i)))
+    end
+    L.sv.hiddenChars = L.sv.hiddenChars or {}
+    L.sv.hiddenChars[account] = names
+    ParseHidden(L.sv.hidden)
+end
+
+-- Another addon that knows the characters of other accounts (Fury's Character Toolset) adds
+-- fn(account) -> { "Name", ... } so their names are hidden with their account.
+function L:AddCharacterSource(fn)
+    if type(fn) ~= "function" then return end
+    characterSources[#characterSources + 1] = fn
+    if L.sv then ParseHidden(L.sv.hidden) end
 end
 
 function L:IsStealth()
@@ -5220,7 +5259,9 @@ local function OnLoaded(_, name)
     L.sv = LibFury_Saved
     if L.sv.look then L:MoveRenamed(L.sv.look.per) end
     if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
+    characterSources[#characterSources + 1] = SavedCharacters
     ParseHidden(L.sv.hidden)
+    SaveOwnCharacters()
     ShowBadge()
     EVENT_MANAGER:RegisterForEvent("LibFury_KeysPage", EVENT_PLAYER_ACTIVATED, AddKeysPage)
     EVENT_MANAGER:RegisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED, OneProductReady)

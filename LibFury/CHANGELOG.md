@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.21.32
+- Stealth mode: an account on your hidden list now hides its characters' names too, without typing them in. LibFury learns them when you log in on that account, and Fury's Character Toolset tells it the names it already knows.
+- New LibFury:AddCharacterSource(fn). Only added.
+
 ## 2026.12.21.31
 - Settings pages: no more "[LAM2] Setting a handler on a panel is not recommended" chat lines. The addon switch at the top of each Fury settings page now refreshes through LibAddonMenu's own "page opened" callback.
 
