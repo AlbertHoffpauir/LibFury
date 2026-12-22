@@ -3,192 +3,192 @@ The texts themselves are in the addon folder: lang/strings.lua (English) and lan
 Note format: where it shows | length limit | what it is about.
 
 SI_BINDING_NAME_LIBFURY_STEALTH	Controls > key name | ~40 chars | stealth mode (hides accounts and gold on screen)
-LIBFURY_NAME_AND_N_MORE	alert subline under held warnings: newest addon name, then how many more | no limit | held warnings
-LIBFURY_IMPORTANT_ONLY	LAM settings dropdown choice for chat level | ~25 chars | chat output settings
-LIBFURY_CHAT_MESSAGES	LAM header, turned into a box title | one line ~40 chars | chat output settings
-LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS	LAM header hover tip | long, wraps | chat output settings
-LIBFURY_ALL_MY_ADDONS	LAM dropdown label | ~40 chars | chat output and theme settings, all Fury addons
-LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE	LAM dropdown tooltip | long, wraps | chat output settings
-LIBFURY_SAME_AS_ALL_ADDONS	LAM dropdown choice | ~25 chars | per addon chat and theme settings
-LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS	LAM dropdown tooltip, %s is the addon name; quotes the option Same as all addons | long | per addon chat and theme settings
-LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS	LAM checkbox label | ~40 chars | chat notices as pop-ups
-LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2	LAM checkbox tooltip | long, wraps | chat notices as pop-ups
-LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE	LAM description text | long, wraps | chat output settings
-LIBFURY_CHAT_LINES	LAM dropdown label in a feature box | ~40 chars | chat output per feature
-LIBFURY_SAME_AS_ADDON	LAM dropdown choice, %s is the addon name | ~25 chars | chat output per feature
-LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT	LAM dropdown tooltip, %s is the addon name; quotes the choice Same as <addon> | long | chat output per feature
-LIBFURY_DO_IT_ENTER	tooltip of the confirm button in a confirm pop-up | long | confirm dialog
-LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC	tooltip of the Cancel button in a confirm pop-up | long | confirm dialog
-LIBFURY_UNLOCKED_DRAG_TO_MOVE	small tag on an unlocked HUD window, font 14 | ~25 chars | moving HUD windows
-LIBFURY_CLOSE_ESC	tooltip of every window close button | long | windows
-LIBFURY_START_HERE	button in window title bar, 110 px, no shrink | ~12 chars | first time guide
-LIBFURY_AM	suffix after a 12 hour clock time | 3 chars | time display
-LIBFURY_PM	suffix after a 12 hour clock time | 3 chars | time display
-LIBFURY_DAYS_SHORT	short weekday names Sunday first, space separated, used in dates when the game has no short form | 7 words | dates
-LIBFURY_MONTHS_SHORT	short month names January first, space separated (no spaces inside a name) | 12 words | dates
-LIBFURY_JUST_NOW	time ago text in lists | ~12 chars | timestamps
-LIBFURY_N_MIN_AGO	time ago text in lists, %d is minutes | ~12 chars | timestamps
-LIBFURY_N_H_AGO	time ago text in lists, %d is hours | ~12 chars | timestamps
-LIBFURY_N1_DAY_AGO	time ago text in lists | ~12 chars | timestamps
-LIBFURY_N_DAYS_AGO	time ago text in lists, %d is 2 to 6 days | ~12 chars | timestamps
-LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS	tooltip of a settings box (LAM submenu) | long | settings layout
-LIBFURY_BOX_NAME_ON	settings box title, %s is the box name, then a colored on | ~5 chars after the name | settings layout
-LIBFURY_BOX_NAME_OFF	settings box title, %s is the box name, then a colored off | ~5 chars after the name | settings layout
-LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS	tooltip of a settings box (LAM submenu), %s is the box name | long | settings layout
-LIBFURY_MORE_FROM_FURY	section title at end of Start here and settings page | one line ~30 chars | other Fury addons
-LIBFURY_ALL_FREE_ON_ESOUI_AND_IN	footer text under the More from Fury list | wraps | other Fury addons
-LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS	addon blurb after its name, More from Fury list | wraps | Account Sync addon
-LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS	addon blurb after its name, More from Fury list | wraps | Armory Toolset addon, armory builds
-LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL	addon blurb after its name, More from Fury list | wraps | Character Tracker addon, crafting
-LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE	addon blurb after its name, More from Fury list | wraps | Command Center addon
-LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS	addon blurb after its name, More from Fury list | wraps | Guild Toolset addon, guild officers
-LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE	addon blurb after its name, More from Fury list | wraps | Inventory addon, items
-LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT	addon blurb after its name, More from Fury list | wraps | QoL addon, crafting, fishing, queue
-LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR	addon blurb after its name, More from Fury list | wraps | Tank addon, combat taunts
-LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON	button tooltip, %s is the addon name | long | addon web page
-LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT	extra line in a setting tooltip during the guide | long, wraps | first time guide
-LIBFURY_NOTE_WARNING	setting tooltip line, %s is the warning text | long | settings
-LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE	line in a setting tooltip | long, wraps | settings needing UI reload
-LIBFURY_SUGGESTED	colored tag after a checkbox name in the guide | ~14 chars | first time guide
-LIBFURY_TICK_ALL	right click menu item on a multi pick dropdown | ~20 chars | dropdown with check boxes
-LIBFURY_CLEAR_ALL	right click menu item on a multi pick dropdown, unticks all | ~20 chars | dropdown with check boxes
-LIBFURY_BACK_TO_TOP	small link at right of a group heading in side menu, ~84 px | tight, ~12 chars | settings window
-LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE	tooltip of Back to top link | long | settings window
-LIBFURY_STEP_OF	step counter label at bottom of guide window | ~20 chars | first time guide
-LIBFURY_THE_NEXT_STEP_ON_THE_LAST	tooltip of Next button | long | first time guide
-LIBFURY_THE_STEP_BEFORE	tooltip of Back button | long | first time guide
-LIBFURY_SKIP	Fury button 110 px, guide window | ~12 chars | first time guide
-LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED	tooltip of Skip button | long | first time guide
-LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN	tooltip of Start here button | long | first time guide
-LIBFURY_SEARCH_SETTINGS	grey hint text in empty search box, side menu width | ~25 chars | settings search
-LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY	tooltip of the settings search box | long | settings search
-LIBFURY_JUMP_TO	label before a row of group links | ~12 chars | settings window
-LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP	link tooltip, %s is the group title | long | settings window
-LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH	text shown when search finds nothing | wraps | settings search
-LIBFURY_TICK_AS_MANY_AS_YOU_LIKE	hint text in multi pick dropdowns | wraps | dropdown with check boxes
-LIBFURY_PICKED	dropdown label when 3 or more items are ticked | ~15 chars | dropdown with check boxes
-LIBFURY_CLEAR_THE_SEARCH	tooltip of the clear search button | long | list search
-LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT	hint text in lists with row selection | wraps | list selection
-LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2	panel text, font 16, wraps | wraps | Command Center not installed
-LIBFURY_TO_GET_IT_IN_MINION_SEARCH	panel text, followed by the addon name on its own line | wraps | Command Center not installed
-LIBFURY_OPEN_ITS_ESOUI_PAGE	button in a panel | ~25 chars (guess) | Command Center addon web page
-LIBFURY_OR_COPY_THE_LINK_CLICK_THE	panel text under the link box | wraps | copying a web link
-LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI	tooltip of the link box, %s is the addon name | long | copying a web link
-LIBFURY_DON_T_SHOW_AGAIN	button in a panel | ~20 chars (guess) | Command Center hint panel
-LIBFURY_HIDES_THIS_PANEL_FOR_GOOD	button tooltip, %s is the addon name | long | Command Center hint panel
-LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM	banner text at top of screen while moving windows | ~50 chars, one line | moving HUD windows
-LIBFURY_DONE	Fury button in the move banner | ~10 chars | moving HUD windows
-LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS	tooltip of Done button | long | moving HUD windows
-LIBFURY_HIDDEN	placeholder shown instead of a hidden name or value | ~10 chars | stealth mode
-LIBFURY_STEALTH_ON	on screen badge, width fits the text, font 20 | ~15 chars | stealth mode
-LIBFURY_FURY_S_ADDONS	chat prefix, never translated | -- | chat output
-LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS	chat line | no limit | stealth mode
-LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS	chat line | no limit | stealth mode
-LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT	default chat ad that other players read, max ad length applies | ~90 chars | group auto invite
-LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF	chat line | no limit | group auto invite
-LIBFURY_AD	label of a saved ad in a dropdown | ~40 chars | group auto invite ads
-LIBFURY_FULL_PAUSED	status text | ~20 chars | group auto invite
-LIBFURY_THE_INVITE_CODE_IS_NOW	chat line | no limit | group auto invite code
-LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE	chat line | no limit | group auto invite, kick offline members
-LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF	chat line | no limit | group auto invite, kick offline members
-LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE	chat line | no limit | group auto invite, kick offline members
-LIBFURY_AUTO_INVITE_PUBLIC_CHAT	title of a confirm pop-up | one line ~40 chars | group auto invite
-LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY	text of a confirm pop-up | wraps | group auto invite in public chat
-LIBFURY_KEEP_IT	confirm pop-up button | ~14 chars | group auto invite
-LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT	status line in panel and chat | wraps | group auto invite fill size
-LIBFURY_IT_INVITES_FOR_EVENT	status line; %s event title, %d group size | wraps | group auto invite for an event
-LIBFURY_IT_INVITES_FOR_EVENT_CP	status line; %s event title, %d group size, %d min CP | wraps | group auto invite for an event, min CP
-LIBFURY_THE_EVENT	stand-in for a missing event title in a status line | ~15 chars | group auto invite for an event
-LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO	status line | wraps | group auto invite, dynamic group
-LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE	chat line | no limit | group auto invite
-LIBFURY_AUTO_INVITE_IS_ON_CODE	chat line, second %s is the status line | no limit | group auto invite
-LIBFURY_AUTO_INVITE_IS_OFF	chat line | no limit | group auto invite
-LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE	chat line | no limit | group auto invite
-LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT	chat line | no limit | group auto invite for an event
-LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT	chat line | no limit | group auto invite, dynamic group
-LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE	chat line | no limit | group auto invite, dynamic group
-LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY	chat line, %s is a player link | no limit | group auto invite, group leader
-LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL	chat line, %s is a player link | no limit | group auto invite
-LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING	chat line, %s is a player link; open invites count toward the group size | no limit | group auto invite
-LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS	chat line | no limit | group auto invite, event min CP
-LIBFURY_INVITED_TYPED_THE_CODE	chat line, %s is a player link | no limit | group auto invite
-LIBFURY_INVITED_TYPED_THE_CODE_CP	chat line, %s is a player link, %d their CP | no limit | group auto invite
-LIBFURY_YOU_LEFT_THE_GROUP_OR_IT	chat line | no limit | group auto invite
-LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR	chat line | no limit | group auto invite, kick offline members
-LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND	chat line | no limit | chat box in use
-LIBFURY_PUBLIC_CHAT	part of a list of chats joined by commas | ~20 chars | group auto invite Listen in
-LIBFURY_WHISPERS_ONLY	stand-in when no chat is picked | ~20 chars | group auto invite Listen in
-LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS	hover tip of the group button | long, wraps | group auto invite
-LIBFURY_CLICK_TO_TURN_IT_OFF_THE	last line of the group button tip | long | group auto invite
-LIBFURY_CLICK_TO_TURN_IT_ON_THE	last line of the group button tip | long | group auto invite
-LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO	tooltip of the gear next to the group button | long | group auto invite settings
-LIBFURY_AUTO_INVITE_BUTTON_ON	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
-LIBFURY_AUTO_INVITE_BUTTON_OFF	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
-LIBFURY_AUTO_INVITE_BUTTON_FULL	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
-LIBFURY_AUTO_INVITE_2	feature name in Command Center list | ~25 chars | group auto invite
-LIBFURY_AUTO_INVITE_IS_OFF_2	status line in Command Center | ~40 chars | group auto invite
-LIBFURY_AUTO_INVITE_OF_CODE	status line in Command Center; %s FULL/ON, %d of %d, %s code | ~40 chars | group auto invite
-LIBFURY_FULL_2	state word inside a status line | ~5 chars | group auto invite
-LIBFURY_ON_4	state word inside a status line | ~5 chars | group auto invite
-LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON	tooltip in Command Center | long | group auto invite
-LIBFURY_THE_LINE_COPY_PUTS_IN_THE	tooltip of the ad text box | long | group auto invite ads
-LIBFURY_DEFAULT	Fury button in ad editor pop-up | ~12 chars | group auto invite ads
-LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX	Default button tooltip, %s is the default ad text | long | group auto invite ads
-LIBFURY_SAVES_THIS_CODE_AD_ENTER	tooltip of Save button | long | group auto invite ads
-LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC	tooltip of Cancel button | long | group auto invite ads
-LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS	counter under the ad text box, small font | ~45 chars | group auto invite ads
-LIBFURY_NEW_CODE_AD	pop-up title | one line ~30 chars | group auto invite ads
-LIBFURY_EDIT_CODE_AD	pop-up title | one line ~30 chars | group auto invite ads
-LIBFURY_INVITE_BY_CODE	panel heading, header font | one line ~30 chars | group auto invite
-LIBFURY_TURN_ON	Fury button, turns the feature on | ~12 chars | group auto invite
-LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL	tooltip of Turn on / Turn off button | long | group auto invite
-LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT	tooltip of the code text box | long | group auto invite code
-LIBFURY_FILL_TO	row label left of a dropdown | tight, ~14 chars | group auto invite fill size
-LIBFURY_LISTEN_IN	row label left of a dropdown | tight, ~14 chars | group auto invite chats
-LIBFURY_OFFLINE_MEMBERS	row label left of an on/off button | tight, ~18 chars | group auto invite, kick offline
-LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE	tooltip of the Kick offline button | long | group auto invite, kick offline
-LIBFURY_AFTER	small label between the 170 px button and the minutes box | ~6 chars | kick offline
-LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE	tooltip of the minutes box | long | kick offline
-LIBFURY_MINUTES	label after the minutes box | ~10 chars | kick offline
-LIBFURY_CODE_AD	row label left of a dropdown | tight, ~14 chars | group auto invite ads
-LIBFURY_ADDS_A_NEW_CODE_AD_UP	tooltip of Add button | long | group auto invite ads
-LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN	tooltip of Edit button | long | group auto invite ads
-LIBFURY_PUTS_THE_PICKED_CODE_AD_IN	tooltip of Copy button | long | group auto invite ads
-LIBFURY_DELETE_THIS_CODE_AD	confirm pop-up title | one line ~30 chars | group auto invite ads
-LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS	tooltip of Delete button | long | group auto invite ads
-LIBFURY_COPY_PUTS_THE_PICKED_AD_IN	small muted note under the ad buttons | ~45 chars | group auto invite ads
-LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2	tooltip of Turn on button at panel bottom | long | group auto invite
-LIBFURY_OFF_TURN_ON_STATUS	panel status while off, %s is the status line | wraps | group auto invite
-LIBFURY_TURN_OFF	Fury button, turns the feature off | ~12 chars | group auto invite
-LIBFURY_THE_EVENT_S_GROUP_THEN_OFF	dropdown choice, min 280 px | ~35 chars | group auto invite fill size
-LIBFURY_FILLS_EVENT_S_GROUP	Fill to choice tooltip, %s is the event title | long | event group
-LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL	dropdown choice, min 280 px | ~35 chars | group auto invite fill size
-LIBFURY_IA_2_THEN_OFF	dropdown choice; IA is Infinite Archive | ~35 chars | group auto invite fill size
-LIBFURY_GROUP_4_THEN_OFF	dropdown choice | ~35 chars | group auto invite fill size
-LIBFURY_TRIAL_12_THEN_OFF	dropdown choice | ~35 chars | group auto invite fill size, trials
-LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN	tooltip of the Fill to dropdown | long | group auto invite fill size
-LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE	choice in a multi pick dropdown, min 240 px | ~30 chars | group auto invite chats
-LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE	tooltip of the Listen in dropdown | long | group auto invite chats
-LIBFURY_KICK_OFFLINE_ON	text on a 170 px Fury button, font shrinks | ~22 chars | kick offline
-LIBFURY_KICK_OFFLINE_OFF	text on a 170 px Fury button, font shrinks | ~22 chars | kick offline
-LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO	tooltip of the saved ads dropdown | long | group auto invite ads
-LIBFURY_HOW_IT_WORKS_TEXT	help text block in the panel, with heading | wraps | group auto invite help
-LIBFURY_HOW_IT_WORKS_TEXT_EVENT	help text block in the panel, with heading, when an event is pasted | wraps | group auto invite help, event group
-LIBFURY_THEME	LAM header, turned into a box title | one line ~40 chars | addon look and colors
-LIBFURY_THEME_TIP	LAM header hover tip | long, wraps | addon look and colors
-LIBFURY_THEME_ALL_TIP	LAM settings tooltip for the all-addons theme drop-down | long, wraps | UI theme for all Fury addons
-LIBFURY_THEME_FURY	LAM drop-down choice (theme name) | ~25 chars in drop-down | UI theme (navy and violet look)
-LIBFURY_THEME_ESO	LAM drop-down choice (theme name) | ~25 chars in drop-down | UI theme (game-style windows)
-LIBFURY_THEME_NOTE	LAM settings description text | long, wraps | UI theme colors, fonts, needs UI reload
-LIBFURY_THEME_RELOAD_TITLE	confirm dialog title (T.Confirm) | one line, ~35 chars | reload UI after theme change
-LIBFURY_THEME_RELOAD_TEXT	confirm dialog body text, Cancel = the dialog button | long, wraps | reload UI after theme change
-LIBFURY_THEME_RELOAD_NOW	confirm dialog button (Fury button) | ~14 chars, font shrinks to 13 | reload UI after theme change
-LIBFURY_READY_NAME	Command Center tile name | ~25 chars | check before a dungeon or trial fight
-LIBFURY_READY_NO_FOOD	status line part | short | no food or drink buff
-LIBFURY_READY_FOOD_LOW	status line part; <<1>> minutes left | short | food buff ending
-LIBFURY_READY_NO_MUNDUS	status line part | short | mundus stone
-LIBFURY_READY_EMPTY_SKILLS	status line part; <<1>> count | short, label form | skill bar slots
-LIBFURY_READY_EMPTY_STARS	status line part; <<1>> count | short, label form | champion bar slots
-LIBFURY_READY_ALL_SET	Command Center card line | one line | everything ready
-LIBFURY_READY_NOT_NOW	Command Center card line | one line | when the check runs
-LIBFURY_READY_TIP	Command Center tile hover text | wraps | when the tile lights
+SI_LIBFURY_NAME_AND_N_MORE	alert subline under held warnings: newest addon name, then how many more | no limit | held warnings
+SI_LIBFURY_IMPORTANT_ONLY	LAM settings dropdown choice for chat level | ~25 chars | chat output settings
+SI_LIBFURY_CHAT_MESSAGES	LAM header, turned into a box title | one line ~40 chars | chat output settings
+SI_LIBFURY_WHICH_CHAT_LINES_FURY_S_ADDONS	LAM header hover tip | long, wraps | chat output settings
+SI_LIBFURY_ALL_MY_ADDONS	LAM dropdown label | ~40 chars | chat output and theme settings, all Fury addons
+SI_LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE	LAM dropdown tooltip | long, wraps | chat output settings
+SI_LIBFURY_SAME_AS_ALL_ADDONS	LAM dropdown choice | ~25 chars | per addon chat and theme settings
+SI_LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS	LAM dropdown tooltip, %s is the addon name; quotes the option Same as all addons | long | per addon chat and theme settings
+SI_LIBFURY_IMPORTANT_NOTICES_AS_POP_UPS	LAM checkbox label | ~40 chars | chat notices as pop-ups
+SI_LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE_2	LAM checkbox tooltip | long, wraps | chat notices as pop-ups
+SI_LIBFURY_ANSWERS_TO_A_COMMAND_YOU_TYPE	LAM description text | long, wraps | chat output settings
+SI_LIBFURY_CHAT_LINES	LAM dropdown label in a feature box | ~40 chars | chat output per feature
+SI_LIBFURY_SAME_AS_ADDON	LAM dropdown choice, %s is the addon name | ~25 chars | chat output per feature
+SI_LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT	LAM dropdown tooltip, %s is the addon name; quotes the choice Same as <addon> | long | chat output per feature
+SI_LIBFURY_DO_IT_ENTER	tooltip of the confirm button in a confirm pop-up | long | confirm dialog
+SI_LIBFURY_CANCEL_AND_CHANGE_NOTHING_ESC	tooltip of the Cancel button in a confirm pop-up | long | confirm dialog
+SI_LIBFURY_UNLOCKED_DRAG_TO_MOVE	small tag on an unlocked HUD window, font 14 | ~25 chars | moving HUD windows
+SI_LIBFURY_CLOSE_ESC	tooltip of every window close button | long | windows
+SI_LIBFURY_START_HERE	button in window title bar, 110 px, no shrink | ~12 chars | first time guide
+SI_LIBFURY_AM	suffix after a 12 hour clock time | 3 chars | time display
+SI_LIBFURY_PM	suffix after a 12 hour clock time | 3 chars | time display
+SI_LIBFURY_DAYS_SHORT	short weekday names Sunday first, space separated, used in dates when the game has no short form | 7 words | dates
+SI_LIBFURY_MONTHS_SHORT	short month names January first, space separated (no spaces inside a name) | 12 words | dates
+SI_LIBFURY_JUST_NOW	time ago text in lists | ~12 chars | timestamps
+SI_LIBFURY_N_MIN_AGO	time ago text in lists, %d is minutes | ~12 chars | timestamps
+SI_LIBFURY_N_H_AGO	time ago text in lists, %d is hours | ~12 chars | timestamps
+SI_LIBFURY_N1_DAY_AGO	time ago text in lists | ~12 chars | timestamps
+SI_LIBFURY_N_DAYS_AGO	time ago text in lists, %d is 2 to 6 days | ~12 chars | timestamps
+SI_LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS	tooltip of a settings box (LAM submenu) | long | settings layout
+SI_LIBFURY_BOX_NAME_ON	settings box title, %s is the box name, then a colored on | ~5 chars after the name | settings layout
+SI_LIBFURY_BOX_NAME_OFF	settings box title, %s is the box name, then a colored off | ~5 chars after the name | settings layout
+SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS	tooltip of a settings box (LAM submenu), %s is the box name | long | settings layout
+SI_LIBFURY_MORE_FROM_FURY	section title at end of Start here and settings page | one line ~30 chars | other Fury addons
+SI_LIBFURY_ALL_FREE_ON_ESOUI_AND_IN	footer text under the More from Fury list | wraps | other Fury addons
+SI_LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS	addon blurb after its name, More from Fury list | wraps | Account Sync addon
+SI_LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS	addon blurb after its name, More from Fury list | wraps | Armory Toolset addon, armory builds
+SI_LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL	addon blurb after its name, More from Fury list | wraps | Character Tracker addon, crafting
+SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE	addon blurb after its name, More from Fury list | wraps | Command Center addon
+SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS	addon blurb after its name, More from Fury list | wraps | Guild Toolset addon, guild officers
+SI_LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE	addon blurb after its name, More from Fury list | wraps | Inventory addon, items
+SI_LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT	addon blurb after its name, More from Fury list | wraps | QoL addon, crafting, fishing, queue
+SI_LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR	addon blurb after its name, More from Fury list | wraps | Tank addon, combat taunts
+SI_LIBFURY_OPENS_THE_ESOUI_PAGE_OF_ADDON	button tooltip, %s is the addon name | long | addon web page
+SI_LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT	extra line in a setting tooltip during the guide | long, wraps | first time guide
+SI_LIBFURY_NOTE_WARNING	setting tooltip line, %s is the warning text | long | settings
+SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE	line in a setting tooltip | long, wraps | settings needing UI reload
+SI_LIBFURY_SUGGESTED	colored tag after a checkbox name in the guide | ~14 chars | first time guide
+SI_LIBFURY_TICK_ALL	right click menu item on a multi pick dropdown | ~20 chars | dropdown with check boxes
+SI_LIBFURY_CLEAR_ALL	right click menu item on a multi pick dropdown, unticks all | ~20 chars | dropdown with check boxes
+SI_LIBFURY_BACK_TO_TOP	small link at right of a group heading in side menu, ~84 px | tight, ~12 chars | settings window
+SI_LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE	tooltip of Back to top link | long | settings window
+SI_LIBFURY_STEP_OF	step counter label at bottom of guide window | ~20 chars | first time guide
+SI_LIBFURY_THE_NEXT_STEP_ON_THE_LAST	tooltip of Next button | long | first time guide
+SI_LIBFURY_THE_STEP_BEFORE	tooltip of Back button | long | first time guide
+SI_LIBFURY_SKIP	Fury button 110 px, guide window | ~12 chars | first time guide
+SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED	tooltip of Skip button | long | first time guide
+SI_LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN	tooltip of Start here button | long | first time guide
+SI_LIBFURY_SEARCH_SETTINGS	grey hint text in empty search box, side menu width | ~25 chars | settings search
+SI_LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY	tooltip of the settings search box | long | settings search
+SI_LIBFURY_JUMP_TO	label before a row of group links | ~12 chars | settings window
+SI_LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP	link tooltip, %s is the group title | long | settings window
+SI_LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH	text shown when search finds nothing | wraps | settings search
+SI_LIBFURY_TICK_AS_MANY_AS_YOU_LIKE	hint text in multi pick dropdowns | wraps | dropdown with check boxes
+SI_LIBFURY_PICKED	dropdown label when 3 or more items are ticked | ~15 chars | dropdown with check boxes
+SI_LIBFURY_CLEAR_THE_SEARCH	tooltip of the clear search button | long | list search
+SI_LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT	hint text in lists with row selection | wraps | list selection
+SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE_2	panel text, font 16, wraps | wraps | Command Center not installed
+SI_LIBFURY_TO_GET_IT_IN_MINION_SEARCH	panel text, followed by the addon name on its own line | wraps | Command Center not installed
+SI_LIBFURY_OPEN_ITS_ESOUI_PAGE	button in a panel | ~25 chars (guess) | Command Center addon web page
+SI_LIBFURY_OR_COPY_THE_LINK_CLICK_THE	panel text under the link box | wraps | copying a web link
+SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI	tooltip of the link box, %s is the addon name | long | copying a web link
+SI_LIBFURY_DON_T_SHOW_AGAIN	button in a panel | ~20 chars (guess) | Command Center hint panel
+SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD	button tooltip, %s is the addon name | long | Command Center hint panel
+SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM	banner text at top of screen while moving windows | ~50 chars, one line | moving HUD windows
+SI_LIBFURY_DONE	Fury button in the move banner | ~10 chars | moving HUD windows
+SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS	tooltip of Done button | long | moving HUD windows
+SI_LIBFURY_HIDDEN	placeholder shown instead of a hidden name or value | ~10 chars | stealth mode
+SI_LIBFURY_STEALTH_ON	on screen badge, width fits the text, font 20 | ~15 chars | stealth mode
+SI_LIBFURY_FURY_S_ADDONS	chat prefix, never translated | -- | chat output
+SI_LIBFURY_STEALTH_MODE_IS_ON_HIDDEN_ACCOUNTS	chat line | no limit | stealth mode
+SI_LIBFURY_STEALTH_MODE_IS_OFF_EVERYTHING_SHOWS	chat line | no limit | stealth mode
+SI_LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT	default chat ad that other players read, max ad length applies | ~90 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF	chat line | no limit | group auto invite
+SI_LIBFURY_AD	label of a saved ad in a dropdown | ~40 chars | group auto invite ads
+SI_LIBFURY_FULL_PAUSED	status text | ~20 chars | group auto invite
+SI_LIBFURY_THE_INVITE_CODE_IS_NOW	chat line | no limit | group auto invite code
+SI_LIBFURY_KICK_OFFLINE_MEMBERS_IS_ON_WHILE	chat line | no limit | group auto invite, kick offline members
+SI_LIBFURY_KICK_OFFLINE_MEMBERS_IS_OFF	chat line | no limit | group auto invite, kick offline members
+SI_LIBFURY_KICK_OFFLINE_MEMBERS_AFTER_MINUTES_OFFLINE	chat line | no limit | group auto invite, kick offline members
+SI_LIBFURY_AUTO_INVITE_PUBLIC_CHAT	title of a confirm pop-up | one line ~40 chars | group auto invite
+SI_LIBFURY_YOUR_CODE_IS_IN_ZONE_SAY	text of a confirm pop-up | wraps | group auto invite in public chat
+SI_LIBFURY_KEEP_IT	confirm pop-up button | ~14 chars | group auto invite
+SI_LIBFURY_IT_INVITES_ANYONE_WHO_TYPES_IT	status line in panel and chat | wraps | group auto invite fill size
+SI_LIBFURY_IT_INVITES_FOR_EVENT	status line; %s event title, %d group size | wraps | group auto invite for an event
+SI_LIBFURY_IT_INVITES_FOR_EVENT_CP	status line; %s event title, %d group size, %d min CP | wraps | group auto invite for an event, min CP
+SI_LIBFURY_THE_EVENT	stand-in for a missing event title in a status line | ~15 chars | group auto invite for an event
+SI_LIBFURY_DYNAMIC_GROUP_IT_INVITES_ANYONE_WHO	status line | wraps | group auto invite, dynamic group
+SI_LIBFURY_YOUR_GROUP_ALREADY_HAS_SO_THERE	chat line | no limit | group auto invite
+SI_LIBFURY_AUTO_INVITE_IS_ON_CODE	chat line, second %s is the status line | no limit | group auto invite
+SI_LIBFURY_AUTO_INVITE_IS_OFF	chat line | no limit | group auto invite
+SI_LIBFURY_YOUR_GROUP_HAS_NOW_THE_SIZE	chat line | no limit | group auto invite
+SI_LIBFURY_YOUR_GROUP_HAS_NOW_THE_EVENT	chat line | no limit | group auto invite for an event
+SI_LIBFURY_YOUR_GROUP_HAS_NOW_SO_IT	chat line | no limit | group auto invite, dynamic group
+SI_LIBFURY_A_SPOT_OPENED_OF_AUTO_INVITE	chat line | no limit | group auto invite, dynamic group
+SI_LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY	chat line, %s is a player link | no limit | group auto invite, group leader
+SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL	chat line, %s is a player link | no limit | group auto invite
+SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING	chat line, %s is a player link; open invites count toward the group size | no limit | group auto invite
+SI_LIBFURY_TYPED_THE_INVITE_CODE_BUT_HAS	chat line | no limit | group auto invite, event min CP
+SI_LIBFURY_INVITED_TYPED_THE_CODE	chat line, %s is a player link | no limit | group auto invite
+SI_LIBFURY_INVITED_TYPED_THE_CODE_CP	chat line, %s is a player link, %d their CP | no limit | group auto invite
+SI_LIBFURY_YOU_LEFT_THE_GROUP_OR_IT	chat line | no limit | group auto invite
+SI_LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR	chat line | no limit | group auto invite, kick offline members
+SI_LIBFURY_YOU_RE_TYPING_IN_CHAT_SEND	chat line | no limit | chat box in use
+SI_LIBFURY_PUBLIC_CHAT	part of a list of chats joined by commas | ~20 chars | group auto invite Listen in
+SI_LIBFURY_WHISPERS_ONLY	stand-in when no chat is picked | ~20 chars | group auto invite Listen in
+SI_LIBFURY_AUTO_INVITE_CODE_LISTEN_IN_WHISPERS	hover tip of the group button | long, wraps | group auto invite
+SI_LIBFURY_CLICK_TO_TURN_IT_OFF_THE	last line of the group button tip | long | group auto invite
+SI_LIBFURY_CLICK_TO_TURN_IT_ON_THE	last line of the group button tip | long | group auto invite
+SI_LIBFURY_OPEN_AUTO_INVITE_CODE_FILL_TO	tooltip of the gear next to the group button | long | group auto invite settings
+SI_LIBFURY_AUTO_INVITE_BUTTON_ON	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_BUTTON_OFF	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_BUTTON_FULL	bar button text with colored state word, font shrinks | ~16 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_2	feature name in Command Center list | ~25 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_IS_OFF_2	status line in Command Center | ~40 chars | group auto invite
+SI_LIBFURY_AUTO_INVITE_OF_CODE	status line in Command Center; %s FULL/ON, %d of %d, %s code | ~40 chars | group auto invite
+SI_LIBFURY_FULL_2	state word inside a status line | ~5 chars | group auto invite
+SI_LIBFURY_ON_4	state word inside a status line | ~5 chars | group auto invite
+SI_LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON	tooltip in Command Center | long | group auto invite
+SI_LIBFURY_THE_LINE_COPY_PUTS_IN_THE	tooltip of the ad text box | long | group auto invite ads
+SI_LIBFURY_DEFAULT	Fury button in ad editor pop-up | ~12 chars | group auto invite ads
+SI_LIBFURY_PUTS_THE_FIRST_LINE_IN_THE_BOX	Default button tooltip, %s is the default ad text | long | group auto invite ads
+SI_LIBFURY_SAVES_THIS_CODE_AD_ENTER	tooltip of Save button | long | group auto invite ads
+SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC	tooltip of Cancel button | long | group auto invite ads
+SI_LIBFURY_CODE_IS_YOUR_CODE_OF_LETTERS	counter under the ad text box, small font | ~45 chars | group auto invite ads
+SI_LIBFURY_NEW_CODE_AD	pop-up title | one line ~30 chars | group auto invite ads
+SI_LIBFURY_EDIT_CODE_AD	pop-up title | one line ~30 chars | group auto invite ads
+SI_LIBFURY_INVITE_BY_CODE	panel heading, header font | one line ~30 chars | group auto invite
+SI_LIBFURY_TURN_ON	Fury button, turns the feature on | ~12 chars | group auto invite
+SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL	tooltip of Turn on / Turn off button | long | group auto invite
+SI_LIBFURY_THE_INVITE_CODE_THE_WHOLE_CHAT	tooltip of the code text box | long | group auto invite code
+SI_LIBFURY_FILL_TO	row label left of a dropdown | tight, ~14 chars | group auto invite fill size
+SI_LIBFURY_LISTEN_IN	row label left of a dropdown | tight, ~14 chars | group auto invite chats
+SI_LIBFURY_OFFLINE_MEMBERS	row label left of an on/off button | tight, ~18 chars | group auto invite, kick offline
+SI_LIBFURY_KICK_OFFLINE_MEMBERS_WHILE_AUTO_INVITE	tooltip of the Kick offline button | long | group auto invite, kick offline
+SI_LIBFURY_AFTER	small label between the 170 px button and the minutes box | ~6 chars | kick offline
+SI_LIBFURY_MINUTES_SOMEONE_HAS_TO_BE_OFFLINE	tooltip of the minutes box | long | kick offline
+SI_LIBFURY_MINUTES	label after the minutes box | ~10 chars | kick offline
+SI_LIBFURY_CODE_AD	row label left of a dropdown | tight, ~14 chars | group auto invite ads
+SI_LIBFURY_ADDS_A_NEW_CODE_AD_UP	tooltip of Add button | long | group auto invite ads
+SI_LIBFURY_CHANGES_THE_PICKED_CODE_AD_IN	tooltip of Edit button | long | group auto invite ads
+SI_LIBFURY_PUTS_THE_PICKED_CODE_AD_IN	tooltip of Copy button | long | group auto invite ads
+SI_LIBFURY_DELETE_THIS_CODE_AD	confirm pop-up title | one line ~30 chars | group auto invite ads
+SI_LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS	tooltip of Delete button | long | group auto invite ads
+SI_LIBFURY_COPY_PUTS_THE_PICKED_AD_IN	small muted note under the ad buttons | ~45 chars | group auto invite ads
+SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2	tooltip of Turn on button at panel bottom | long | group auto invite
+SI_LIBFURY_OFF_TURN_ON_STATUS	panel status while off, %s is the status line | wraps | group auto invite
+SI_LIBFURY_TURN_OFF	Fury button, turns the feature off | ~12 chars | group auto invite
+SI_LIBFURY_THE_EVENT_S_GROUP_THEN_OFF	dropdown choice, min 280 px | ~35 chars | group auto invite fill size
+SI_LIBFURY_FILLS_EVENT_S_GROUP	Fill to choice tooltip, %s is the event title | long | event group
+SI_LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL	dropdown choice, min 280 px | ~35 chars | group auto invite fill size
+SI_LIBFURY_IA_2_THEN_OFF	dropdown choice; IA is Infinite Archive | ~35 chars | group auto invite fill size
+SI_LIBFURY_GROUP_4_THEN_OFF	dropdown choice | ~35 chars | group auto invite fill size
+SI_LIBFURY_TRIAL_12_THEN_OFF	dropdown choice | ~35 chars | group auto invite fill size, trials
+SI_LIBFURY_HOW_FAR_AUTO_INVITE_GOES_WHEN	tooltip of the Fill to dropdown | long | group auto invite fill size
+SI_LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE	choice in a multi pick dropdown, min 240 px | ~30 chars | group auto invite chats
+SI_LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE	tooltip of the Listen in dropdown | long | group auto invite chats
+SI_LIBFURY_KICK_OFFLINE_ON	text on a 170 px Fury button, font shrinks | ~22 chars | kick offline
+SI_LIBFURY_KICK_OFFLINE_OFF	text on a 170 px Fury button, font shrinks | ~22 chars | kick offline
+SI_LIBFURY_YOUR_SAVED_CODE_ADS_UP_TO	tooltip of the saved ads dropdown | long | group auto invite ads
+SI_LIBFURY_HOW_IT_WORKS_TEXT	help text block in the panel, with heading | wraps | group auto invite help
+SI_LIBFURY_HOW_IT_WORKS_TEXT_EVENT	help text block in the panel, with heading, when an event is pasted | wraps | group auto invite help, event group
+SI_LIBFURY_THEME	LAM header, turned into a box title | one line ~40 chars | addon look and colors
+SI_LIBFURY_THEME_TIP	LAM header hover tip | long, wraps | addon look and colors
+SI_LIBFURY_THEME_ALL_TIP	LAM settings tooltip for the all-addons theme drop-down | long, wraps | UI theme for all Fury addons
+SI_LIBFURY_THEME_FURY	LAM drop-down choice (theme name) | ~25 chars in drop-down | UI theme (navy and violet look)
+SI_LIBFURY_THEME_ESO	LAM drop-down choice (theme name) | ~25 chars in drop-down | UI theme (game-style windows)
+SI_LIBFURY_THEME_NOTE	LAM settings description text | long, wraps | UI theme colors, fonts, needs UI reload
+SI_LIBFURY_THEME_RELOAD_TITLE	confirm dialog title (T.Confirm) | one line, ~35 chars | reload UI after theme change
+SI_LIBFURY_THEME_RELOAD_TEXT	confirm dialog body text, Cancel = the dialog button | long, wraps | reload UI after theme change
+SI_LIBFURY_THEME_RELOAD_NOW	confirm dialog button (Fury button) | ~14 chars, font shrinks to 13 | reload UI after theme change
+SI_LIBFURY_READY_NAME	Command Center tile name | ~25 chars | check before a dungeon or trial fight
+SI_LIBFURY_READY_NO_FOOD	status line part | short | no food or drink buff
+SI_LIBFURY_READY_FOOD_LOW	status line part; <<1>> minutes left | short | food buff ending
+SI_LIBFURY_READY_NO_MUNDUS	status line part | short | mundus stone
+SI_LIBFURY_READY_EMPTY_SKILLS	status line part; <<1>> count | short, label form | skill bar slots
+SI_LIBFURY_READY_EMPTY_STARS	status line part; <<1>> count | short, label form | champion bar slots
+SI_LIBFURY_READY_ALL_SET	Command Center card line | one line | everything ready
+SI_LIBFURY_READY_NOT_NOW	Command Center card line | one line | when the check runs
+SI_LIBFURY_READY_TIP	Command Center tile hover text | wraps | when the tile lights

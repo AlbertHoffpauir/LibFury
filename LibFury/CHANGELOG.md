@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.21.30
+- Text ids now start with SI_ like the game's own: SI_LIBFURY_... (thanks to Baertram). Nothing you see changes. Addons that use LibFury need their matching update.
+
 ## 2026.12.21.29
 - New LibFury:AddTexts and LibFury:Texts: an addon can keep its texts in one table inside LibFury instead of one global string id per text. LibFury:Texts("LibFury") reads LibFury's own texts the same way. All old ids stay.
 - Only added.
