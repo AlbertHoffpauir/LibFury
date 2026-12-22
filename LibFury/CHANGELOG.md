@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.22.02
+- Smoother first seconds after a login or /reloadui: windows made ahead of time are now made in smaller pieces, so the frame rate no longer drops while they are made.
+- Prebuild steps may answer true to run again (a long job in small pieces). Only added.
+
 ## 2026.12.21.32
 - Stealth mode: an account on your hidden list now hides its characters' names too, without typing them in. LibFury learns them when you log in on that account, and Fury's Character Toolset tells it the names it already knows.
 - New LibFury:AddCharacterSource(fn). Only added.

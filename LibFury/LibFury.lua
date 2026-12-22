@@ -132,7 +132,10 @@ L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 -- Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
 -- while you are out of combat, so the window is ready before you first open it. It returns
 -- `finish`: call it where the window used to be built; it runs every step not run yet, so a
--- window opened early is still whole. Each step runs once. Its own timer, not a LibAsync task:
+-- window opened early is still whole. Each step runs once.
+-- LIB 2026.12.22.02 (ESO Profiler after a /reloadui: steps of 100 to 300 ms dropped FPS to under
+-- 20 for several seconds): a step may answer true to be run again, so a long job is done in small
+-- pieces (one row, a few hundred entries) instead of in one heavy step. Keep each call small. Its own timer, not a LibAsync task:
 -- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
 do
     local jobs = {}
@@ -150,8 +153,8 @@ do
             armed = false
             return
         end
-        job.n = job.n + 1
-        job.steps[job.n]()
+        -- LIB 2026.12.22.02: a step that answers true is not done yet and runs again next tick.
+        if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
     end
     local listening = false
     local function Arm()
@@ -171,8 +174,7 @@ do
         Arm()
         return function()
             while job.n < #job.steps do
-                job.n = job.n + 1
-                job.steps[job.n]()
+                if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
             end
         end
     end
@@ -3308,7 +3310,8 @@ function L:New(cfg)
         end
 
         ---------------------------------------------------------------- the window
-        local function Build()
+        local SelectSaved
+        local function Build(noPage)
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
             win:SetDimensions(SW_W, SW_H)
             win:SetDrawTier(T.WINDOW_TIER)
@@ -3479,6 +3482,10 @@ function L:New(cfg)
 
             SCENE_MANAGER:RegisterTopLevel(win, false)
             Filter()
+            if not noPage then SelectSaved() end
+        end
+        -- Opens the page you were on last time (the first one the first time).
+        function SelectSaved()
             local wanted = T.saved and T.saved.furySettingsPage
             local chosen
             for _, entry in ipairs(sw.entries) do
@@ -3500,6 +3507,7 @@ function L:New(cfg)
                 return
             end
             if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
+            if not sw.current then SelectSaved() end   -- made ahead without its page (sw:Prebuild)
             SCENE_MANAGER:ShowTopLevel(win)
             T.OnTop(win)
             -- Settings may have changed on the game's settings page or by a key since last time.
@@ -3532,7 +3540,11 @@ function L:New(cfg)
         -- have it made ahead of time, hidden, once you stand idle after login (L.Prebuild).
         function sw:Prebuild()
             if walk then return end
-            L.Prebuild({ function() if not win then Build() end end })
+            -- LIB 2026.12.22.02: the window and its page are two steps (it was 0.28 s in one).
+            L.Prebuild({
+                function() if not win then Build(true) end end,
+                function() if win and not sw.current then SelectSaved() end end,
+            })
         end
 
         function sw:IsShown()
