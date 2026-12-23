@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.22.04
+- The short notes Fury's addons used to put in the game's corner alerts ("Your assistant isn't ready yet" and the like) now show in the shared alert stack, with the addon's icon and name, in smaller text that wraps. New for addon code: T.Note(text, level, ms).
+- Only added.
+
 ## 2026.12.22.03
 - Gear sets, carry kits and groups now live in LibFury, so Fury's Quality of Life can show them without Fury's Armory Toolset. Both addons use the same list. Sets made in the Armory Toolset are copied over once; the Armory Toolset keeps its old copy as a backup.
 - Carry kits: a set that holds any number of pieces in any slots, for your bag (a training kit, say). Take it out of the bank and put it back in one click. It is never worn as a whole.

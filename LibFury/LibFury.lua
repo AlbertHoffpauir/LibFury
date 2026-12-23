@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122203  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122204  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -1657,6 +1657,15 @@ function L:New(cfg)
         if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
         L:PushAlert(T, CHAT, GLYPH, text, level, ms, sub, tint)
+    end
+
+    -- 2026.12.22.04 (Albert "Do it": the notes Fury addons put in the game's corner alerts join the
+    -- one stack). T.Note(text, level, ms): a sentence in the same stack as T.Alert, with the addon's
+    -- icon and name, in smaller text that wraps, without the screen tint. level as T.Alert; ms is
+    -- how long it stays (4000 if left out). Sounds are the addon's own.
+    function T.Note(text, level, ms)
+        if PRIVATE and L:IsStealth() then return end
+        L:PushAlert(T, CHAT, GLYPH, L:Scrub(text), level, ms or 4000, nil, false, true)
     end
 
     ------------------------------------------------------------------------------
@@ -5119,6 +5128,7 @@ local ALERT_LOOK = {
     { text = 30, who = 18, icon = 26, h = 40, alpha = 0.92 },
     { text = 24, who = 16, icon = 22, h = 34, alpha = 0.8 },
 }
+local ALERT_NOTE_W, ALERT_NOTE_FONT = 520, 20
 local alertStack, alertRows = {}, {}
 local alertBox, alertWash, alertHud
 local alertTicking, alertMoving = false, false
@@ -5196,7 +5206,14 @@ local function AlertBuild(T)
             sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
             sub:SetAnchor(TOP, row, BOTTOM, 0, 2)
         end
-        alertRows[i] = { row = row, icon = icon, who = who, text = text, sub = sub }
+        -- 2026.12.22.04 (T.Note): a note's text, smaller and wrapped, in place of the big line
+        local note = WINDOW_MANAGER:CreateControl(name .. "Note", row, CT_LABEL)
+        note:SetAnchor(LEFT, who, RIGHT, 12, 0)
+        note:SetWidth(ALERT_NOTE_W)
+        note:SetMaxLineCount(3)
+        note:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        note:SetHidden(true)
+        alertRows[i] = { row = row, icon = icon, who = who, text = text, sub = sub, note = note }
     end
 end
 
@@ -5216,10 +5233,21 @@ local function AlertRender()
             T.Paint(r.text, entry.level == "bad" and T.BAD or entry.level == "warn" and T.WARN
                 or entry.level == "good" and T.GOOD or T.TEXT)
             r.text:SetText(entry.text)
-            r.row:SetDimensions(look.icon + 8 + r.who:GetTextWidth() + 12 + r.text:GetTextWidth(), look.h)
+            r.text:SetHidden(entry.small == true)
+            r.note:SetHidden(entry.small ~= true)
+            local wide, high = r.text:GetTextWidth(), look.h
+            if entry.small then
+                -- a note: one smaller size in every row, wrapped, up to three lines
+                r.note:SetFont(T.Font("$(ANTIQUE_FONT)|" .. ALERT_NOTE_FONT .. "|outline"))
+                T.Paint(r.note, entry.level == "bad" and T.BAD or entry.level == "warn" and T.WARN
+                    or entry.level == "good" and T.GOOD or T.TEXT)
+                r.note:SetText(entry.text)
+                wide, high = r.note:GetTextWidth(), zo_max(look.h, r.note:GetTextHeight() + 10)
+            end
+            r.row:SetDimensions(look.icon + 8 + r.who:GetTextWidth() + 12 + wide, high)
             r.row:ClearAnchors()
             r.row:SetAnchor(TOP, alertBox, TOP, 0, y)
-            y = y + look.h
+            y = y + high
             if r.sub then
                 local has = type(entry.sub) == "string" and entry.sub ~= ""
                 r.sub:SetHidden(not has)
@@ -5281,7 +5309,8 @@ local function AlertMove(on)
 end
 
 -- who = the addon's short name, glyph = its icon; the rest as T.Alert got it.
-function L:PushAlert(T, who, glyph, text, level, ms, sub, tint)
+-- 2026.12.22.04: small = true makes it a note (T.Note): smaller wrapped text, no screen tint.
+function L:PushAlert(T, who, glyph, text, level, ms, sub, tint, small)
     AlertBuild(T)
     -- its place joins Move my windows once any addon has alerted on this PC
     L:AddMover(ALERT_ID, AlertMove)
@@ -5294,7 +5323,8 @@ function L:PushAlert(T, who, glyph, text, level, ms, sub, tint)
         text = text or "", level = level, sub = sub,
         ends = GetGameTimeMilliseconds() + (ms or 900),
         -- in combat the screen tint is left off, so the fight stays clear, unless `tint` asks for it
-        wash = tint == true or not IsUnitInCombat("player"),
+        wash = small ~= true and (tint == true or not IsUnitInCombat("player")),
+        small = small == true,
     })
     while #alertStack > #ALERT_LOOK do table.remove(alertStack) end
     AlertRender()
