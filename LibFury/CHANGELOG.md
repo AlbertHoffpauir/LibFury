@@ -1,5 +1,14 @@
 # LibFury changelog
 
+## 2026.12.22.03
+- Gear sets, carry kits and groups now live in LibFury, so Fury's Quality of Life can show them without Fury's Armory Toolset. Both addons use the same list. Sets made in the Armory Toolset are copied over once; the Armory Toolset keeps its old copy as a backup.
+- Carry kits: a set that holds any number of pieces in any slots, for your bag (a training kit, say). Take it out of the bank and put it back in one click. It is never worn as a whole.
+- Groups can be "Carry only": their sets may share slots, and the group is taken out and stored, never worn.
+- Take out: moves a set's pieces from the open bank or storage chest into your bag without putting them on. When your bag is full it stops and names what stayed in the bank.
+- Right-click a piece in your bag, bank or chest: "Add to <the set you used last>", "Add to a gear set..." (pick a set or name a new one) and "Remove from <set>". Needs LibCustomMenu.
+- Gear keys 1 to 5 (Controls > Fury's Addons): give each a set, kit or group in its editor. A set or group is worn; a kit at the bank is taken out, or stored when it is in your bag.
+- Only added.
+
 ## 2026.12.22.02
 - Smoother first seconds after a login or /reloadui: windows made ahead of time are now made in smaller pieces, so the frame rate no longer drops while they are made.
 - Prebuild steps may answer true to run again (a long job in small pieces). Only added.

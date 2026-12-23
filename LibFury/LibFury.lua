@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122202  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122203  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
