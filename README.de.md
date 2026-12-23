@@ -24,6 +24,10 @@ Ein Schalter für Kurse, Streams und Bildschirmfreigabe. Solange er an ist, schr
 
 Bis Dezember 2026 trug jedes Fury-Addon seine eigene Kopie dieses Codes. Eine Bibliothek heißt: Eine Korrektur erreicht alle Fury-Addons auf einmal.
 
+## Selbsttest
+
+Tippe `/fcheck` (oder `/furycheck`) in den Chat, um das ganze Set zu prüfen. Es listet LibFury und jedes deiner Fury-Addons mit Version auf und sagt, welche ausgeschaltet sind, welche nicht geladen wurden und was ihnen fehlt: eine Bibliothek, die nicht installiert, ausgeschaltet oder zu alt ist.
+
 ## Für Addon-Autoren
 
 Jedes Addon fordert beim Laden einmal seinen eigenen Satz Hilfsfunktionen an:

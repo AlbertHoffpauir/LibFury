@@ -18,6 +18,10 @@ One switch for classes, streams and screen sharing. While it is on, every Fury a
 - Your hidden list and the switch are saved on your PC only, in `SavedVariables/LibFury.lua`.
 - It covers Fury's addons only. The game's own windows and other addons still show what they show.
 
+## Self-test
+
+Type `/fcheck` (or `/furycheck`) in chat to test the whole set. It lists LibFury and every Fury addon you have with its version, and says which are turned off, which did not load, and what each of those is missing: a library that is not installed, turned off, or too old.
+
 ## Gear sets at the bank
 
 Fury's Quality of Life and Fury's Armory Toolset share one list of gear sets, carry kits and groups, kept here once per PC. A small window next to the bank or a storage chest lets you Wear a set, Take out a set or kit into your bag, or Store it back. Right-click a piece in your bag or bank to add it to a set (needs [LibCustomMenu](https://www.esoui.com/downloads/info1146-LibCustomMenu.html)). Gear keys 1 to 5 are under Controls > Fury's Addons.

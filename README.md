@@ -22,6 +22,10 @@ One switch for classes, streams and screen sharing. While it is on, every Fury a
 
 Until December 2026 every Fury addon carried its own copy of this code. One library means a fix reaches every Fury addon at once.
 
+## Self-test
+
+Type `/fcheck` (or `/furycheck`) in chat to test the whole set. It lists LibFury and every Fury addon you have with its version, and says which are turned off, which did not load, and what each of those is missing: a library that is not installed, turned off, or too old.
+
 ## For addon authors
 
 Each addon asks for its own set of helpers once, while it loads:

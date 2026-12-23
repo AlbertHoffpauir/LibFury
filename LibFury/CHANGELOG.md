@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.23.02
+- New: `/fcheck` (or `/furycheck`) tests the whole set. It lists LibFury and every Fury addon you have with its version, and says which are turned off, which did not load, and what each of those is missing: a library that is not installed, turned off, or too old.
+- Only added.
+
 ## 2026.12.23.01
 - Settings pages: the drop-down that switches between Fury addons no longer covers the end of a long page title. It sits on the Author and Version line now.
 

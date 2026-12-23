@@ -24,6 +24,10 @@ Un interrupteur pour les cours, les streams et le partage d'écran. Tant qu'il e
 
 Jusqu'en décembre 2026, chaque addon de Fury avait sa propre copie de ce code. Une seule bibliothèque signifie qu'une correction atteint tous les addons de Fury d'un coup.
 
+## Autotest
+
+Tapez `/fcheck` (ou `/furycheck`) dans le chat pour tester tout l'ensemble. La commande liste LibFury et chacun de vos addons Fury avec sa version, et indique lesquels sont désactivés, lesquels n'ont pas été chargés et ce qui leur manque : une bibliothèque non installée, désactivée ou trop ancienne.
+
 ## Pour les auteurs d'addons
 
 Chaque addon demande une fois son propre jeu d'outils pendant son chargement :

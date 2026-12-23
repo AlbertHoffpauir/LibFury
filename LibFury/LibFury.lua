@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122301  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122302  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -5344,6 +5344,87 @@ function L:PushAlert(T, who, glyph, text, level, ms, sub, tint, small)
     AlertTick()
 end
 
+------------------------------------------------------------------------------
+-- 2026.12.23.02 (Albert Q266): /fcheck, a self-test of the whole set. Lists LibFury and every Fury
+-- addon in the AddOns folder with its version, and says which are turned off, which did not load,
+-- and what each of those is missing (a library that is not installed, turned off, or too old).
+-- "Loaded, but did not start" = the game loaded it but it never called LibFury:New, which is what
+-- a Lua error in its first lines looks like. In Stealth mode the private addons are left out.
+-- LibFury:Check() returns the rows and the number of problems for an addon that wants to show them.
+------------------------------------------------------------------------------
+local function CheckVersion(n)
+    local s = tostring(n or 0)
+    if #s == 10 then return s:sub(1, 4) .. "." .. s:sub(5, 6) .. "." .. s:sub(7, 8) .. "." .. s:sub(9, 10) end
+    return s
+end
+
+function L:Check()
+    local AM = GetAddOnManager()
+    local stealth = L:IsStealth()
+    local reported = {}
+    for _, entry in ipairs(L.all) do reported[entry.name] = true end
+    local rows, problems = {}, 0
+    for i = 1, AM:GetNumAddOns() do
+        local name, title, _, _, enabled, state = AM:GetAddOnInfo(i)
+        local isLib = name == "LibFury"
+        if isLib or name:sub(1, 5) == "Furys" then
+            local plain = title:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("v?%d%d%d%d%.%d%d%.%d%d%.%d%d", "")
+            plain = zo_strtrim(plain)
+            local hidden = stealth and (L.private[plain] or not (isLib or reported[plain]))
+            if not hidden then
+                local row = { name = plain, version = CheckVersion(AM:GetAddOnVersion(i)), state = "ok", notes = {} }
+                if not enabled then
+                    row.state = "off"
+                else
+                    local usesLib = false   -- only an addon built on LibFury reports in through LibFury:New
+                    for j = 1, AM:GetAddOnNumDependencies(i) do
+                        local dep, exists, active, minVersion, version = AM:GetAddOnDependencyInfo(i, j)
+                        if dep == "LibFury" then usesLib = true end
+                        if not exists then
+                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_MISSING), dep)
+                        elseif not active then
+                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_OFF), dep)
+                        elseif (version or 0) < (minVersion or 0) then
+                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_NEWER),
+                                dep, CheckVersion(minVersion), CheckVersion(version))
+                        end
+                    end
+                    if state ~= ADDON_STATE_ENABLED or #row.notes > 0 then
+                        row.state = "failed"
+                    elseif usesLib and not reported[plain] then
+                        row.state = "silent"
+                    end
+                end
+                if row.state == "failed" or row.state == "silent" then problems = problems + 1 end
+                rows[#rows + 1] = row
+            end
+        end
+    end
+    table.sort(rows, function(a, b) return a.name < b.name end)
+    return rows, problems
+end
+
+local CHECK_LINE = {
+    ok = SI_LIBFURY_CHECK_OK, off = SI_LIBFURY_CHECK_OFF,
+    failed = SI_LIBFURY_CHECK_NOT_LOADED, silent = SI_LIBFURY_CHECK_SILENT,
+}
+
+local function CheckSlash()
+    local rows, problems = L:Check()
+    FurySay(GetString(SI_LIBFURY_CHECK_HEAD))
+    for _, row in ipairs(rows) do
+        local line = string.format(GetString(CHECK_LINE[row.state]), row.name, row.version)
+        if row.state == "failed" or row.state == "silent" then line = "|cFF6A5A" .. line .. "|r" end
+        FurySay("  " .. line)
+        for _, note in ipairs(row.notes) do FurySay("      " .. note) end
+    end
+    if problems == 0 then
+        FurySay(string.format(GetString(SI_LIBFURY_CHECK_ALL_GOOD), #rows))
+    else
+        FurySay(string.format(GetString(SI_LIBFURY_CHECK_PROBLEMS), problems))
+    end
+end
+
 -- Once you are in the world: /fury (only when free and there are two or more Fury addons), and
 -- the alert stack's place in Move my windows when an addon has alerted before.
 local function OneProductReady()
@@ -5378,6 +5459,8 @@ local function OnLoaded(_, name)
     SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
     -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
     if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
+    SLASH_COMMANDS["/furycheck"] = CheckSlash   -- 2026.12.23.02: the self-test of the whole set
+    if SLASH_COMMANDS["/fcheck"] == nil then SLASH_COMMANDS["/fcheck"] = CheckSlash end
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
     if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
