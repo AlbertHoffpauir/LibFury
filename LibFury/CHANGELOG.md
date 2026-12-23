@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.23.06
+- The "Fury's Command Center isn't installed" panel beside a window is now a window of its own, so its buttons and "Don't show again" can be pressed.
+- Move my windows: the Esc and cursor-key hooks are only in place while the move screen is up, and are taken out again when it closes.
+
 ## 2026.12.23.05
 - Set timers box: a used weapon charge or armour wear no longer makes it read all your gear again.
 - Enemy debuffs and Set timers boxes do no reading or drawing while they cannot show.

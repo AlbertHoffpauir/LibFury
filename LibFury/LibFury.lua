@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122303  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122306  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -1671,6 +1671,10 @@ function L:New(cfg)
             if w.furyGripFrame then
                 w.furyGripFrame:SetDrawTier(T.WINDOW_TIER)
                 w.furyGripFrame:SetDrawLevel(TOP_BASE + i)
+            end
+            if w.furyCCPanel then
+                w.furyCCPanel:SetDrawTier(T.WINDOW_TIER)
+                w.furyCCPanel:SetDrawLevel(TOP_BASE + i)
             end
         end
         win:BringWindowToTop()
@@ -4270,9 +4274,15 @@ function L:New(cfg)
         if win.furyCCPanel or L:Host() or PanelDismissed() then return end
         local name = win:GetName() .. "FuryCC"
         local width = PANEL_W - 2 * PANEL_PAD
-        local panel = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
+        -- 2026.12.23.06: a window of its own, as the resize grips got in LIB 39. As a child of
+        -- the window it sat outside the window's bounds, where the game sends no mouse, so its
+        -- buttons and "Don't show again" could not be pressed.
+        local panel = WINDOW_MANAGER:CreateTopLevelWindow(name)
         panel:SetWidth(PANEL_W)
         panel:SetMouseEnabled(true)
+        panel:SetDrawTier(win:GetDrawTier())
+        panel:SetDrawLevel(win:GetDrawLevel())
+        panel:SetHidden(win:IsHidden())
         win.furyCCPanel = panel
         local edge = T.Rect(name .. "Edge", panel, T.EDGE, DL_BACKGROUND, 0)
         edge:SetAnchorFill(panel)
@@ -4347,11 +4357,17 @@ function L:New(cfg)
         panel:SetHeight(height + PANEL_PAD)
 
         PlacePanel(win, panel)
-        -- Added after the window's own handlers, which keep working as before.
-        ZO_PostHookHandler(win, "OnEffectivelyShown", function()
-            if PanelDismissed() then panel:SetHidden(true) else PlacePanel(win, panel) end
-        end)
-        ZO_PostHookHandler(win, "OnMoveStop", function() PlacePanel(win, panel) end)
+        -- Named handlers: they sit beside the window's own, which keep working as before.
+        win:SetHandler("OnEffectivelyShown", function()
+            if PanelDismissed() then
+                panel:SetHidden(true)
+            else
+                PlacePanel(win, panel)
+                panel:SetHidden(false)
+            end
+        end, "FuryCC")
+        win:SetHandler("OnEffectivelyHidden", function() panel:SetHidden(true) end, "FuryCC")
+        win:SetHandler("OnMoveStop", function() PlacePanel(win, panel) end, "FuryCC")
     end
 
     ------------------------------------------------------------------------------
@@ -4377,7 +4393,12 @@ local moving = false
 local moveBack            -- what runs after Done or Esc (reopens the settings you came from)
 local moveBackNow = false -- true when the screen closed by Done, Esc or the cursor key
 local moveBanner, moveFragment
-local moveWatching = false
+-- 2026.12.23.06: the three key hooks and the scene callback are only in place while the move
+-- screen is up (they stayed for the rest of the session, so every later Esc ran through a function
+-- made by addon code).
+local MOVE_KEYS = { "OnToggleGameMenuBinding", "OnToggleHUDUIBinding", "OnToggleUIModeBinding" }  -- Esc, ".", the other cursor key
+local moveHooks = {}      -- [name] = { before = what the scene manager held (nil = its class method), mine = our hook }
+local UnwatchMoving
 
 function L:AddMover(id, set)
     for i = 1, #L.movers do
@@ -4467,6 +4488,7 @@ end
 local function StopMoving()
     if not moving then return end
     moving = false
+    UnwatchMoving()
     KeepCursor(false)
     HUD_UI_SCENE:RemoveFragment(moveFragment)
     moveBanner:SetHidden(true)
@@ -4493,23 +4515,44 @@ local function TakeKey()
     return true
 end
 
+local function OnMoveScene(_, newState)
+    if not moving then return end
+    if newState == SCENE_HIDING then
+        -- Done, Esc and the cursor key all go back to the plain game screen ("hud").
+        -- 2026.12.12.07: ends right here (it waited for SCENE_HIDDEN)
+        moveBackNow = SCENE_MANAGER:IsShowingNext("hud")
+        StopMoving()
+    elseif newState == SCENE_HIDDEN then
+        StopMoving()
+    end
+end
+
 local function WatchMoving()
-    if moveWatching then return end
-    moveWatching = true
-    ZO_PreHook(SCENE_MANAGER, "OnToggleGameMenuBinding", TakeKey)   -- Esc
-    ZO_PreHook(SCENE_MANAGER, "OnToggleHUDUIBinding", TakeKey)      -- "." (cursor key)
-    ZO_PreHook(SCENE_MANAGER, "OnToggleUIModeBinding", TakeKey)     -- the other cursor key
-    HUD_UI_SCENE:RegisterCallback("StateChange", function(_, newState)
-        if not moving then return end
-        if newState == SCENE_HIDING then
-            -- Done, Esc and the cursor key all go back to the plain game screen ("hud").
-            -- 2026.12.12.07: ends right here (it waited for SCENE_HIDDEN)
-            moveBackNow = SCENE_MANAGER:IsShowingNext("hud")
-            StopMoving()
-        elseif newState == SCENE_HIDDEN then
-            StopMoving()
+    for i = 1, #MOVE_KEYS do
+        local name = MOVE_KEYS[i]
+        -- Still ours from last time (another addon hooked on top, so it could not be taken out):
+        -- never hook a second time.
+        if not moveHooks[name] then
+            local before = rawget(SCENE_MANAGER, name)
+            ZO_PreHook(SCENE_MANAGER, name, TakeKey)
+            moveHooks[name] = { before = before, mine = rawget(SCENE_MANAGER, name) }
         end
-    end)
+    end
+    HUD_UI_SCENE:RegisterCallback("StateChange", OnMoveScene)
+end
+
+-- Puts back what the scene manager held before. When another addon hooked the same key after us,
+-- ours stays (taking it out would remove theirs too); TakeKey does nothing while not moving.
+UnwatchMoving = function()
+    for i = 1, #MOVE_KEYS do
+        local name = MOVE_KEYS[i]
+        local hook = moveHooks[name]
+        if hook and rawget(SCENE_MANAGER, name) == hook.mine then
+            SCENE_MANAGER[name] = hook.before
+            moveHooks[name] = nil
+        end
+    end
+    HUD_UI_SCENE:UnregisterCallback("StateChange", OnMoveScene)
 end
 
 function L:StartMoving(T, back)
