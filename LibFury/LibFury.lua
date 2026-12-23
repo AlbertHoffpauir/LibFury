@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122302  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122303  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -137,47 +137,165 @@ L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 -- 20 for several seconds): a step may answer true to be run again, so a long job is done in small
 -- pieces (one row, a few hundred entries) instead of in one heavy step. Keep each call small. Its own timer, not a LibAsync task:
 -- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
+-- LIB 2026.12.23.03 (full review, B1 + B6: with every Fury addon on, 253 steps ran after each login
+-- and reload, for every window whether it is ever opened or not). Only added:
+--   L.Prebuild(steps, key)   key = a text that names the window ("FurysTankTools.page"), or a
+--       table { key = , order = }. A window with a key is made ahead only when this character
+--       opened it in the last 7 days; the returned `finish` notes the opening, so call it where
+--       the window really opens. Lower order runs first (5 when not given); within one order the
+--       window opened last comes first. Without a key everything is as before.
+--   L.AfterLogin(fn, order)  one shared line for the work an addon does right after arriving:
+--       from 1 s after the loading screen one job runs per tick, lowest order first, never in a
+--       fight; fn may answer true to be called again. The made-ahead steps wait until it is empty.
+-- Cheap steps no longer hold the line: a tick runs steps until 2 ms are used (a heavy step is
+-- still alone in its tick). The timer only runs once you are in the world (it was registered
+-- while files loaded), and the loading-screen listener is registered at add-on loaded.
 do
-    local jobs = {}
+    local WEEK = 7 * 24 * 60 * 60
+    local STEP_MS = 2
+    local jobs = {}        -- windows to make ahead
+    local first = {}       -- after-login jobs
+    local seq = 0
     local armed = false
-    local readyAt = 0
-    local function Tick()
-        if not IsPlayerActivated() or GetFrameTimeMilliseconds() < readyAt or IsUnitInCombat("player") then return end
-        local job = jobs[1]
-        while job and job.n >= #job.steps do
-            table.remove(jobs, 1)
-            job = jobs[1]
+    local sorted = true
+    local readyAt, firstAt = 0, 0
+
+    local function UsedAt(key)
+        local used = L.sv and L.sv.used
+        local mine = used and used[GetCurrentCharacterId()]
+        return mine and mine[key] or 0
+    end
+    local function NoteUse(key)
+        local sv = L.sv
+        if not sv then return end
+        sv.used = sv.used or {}
+        local id = GetCurrentCharacterId()
+        sv.used[id] = sv.used[id] or {}
+        sv.used[id][key] = GetTimeStamp()
+    end
+    -- Before the first step after a change: windows not opened lately leave the line (their own
+    -- finish() still builds them on the first opening), the rest go in order.
+    local function ByOrder(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        if a.usedAt ~= b.usedAt then return a.usedAt > b.usedAt end
+        return a.seq < b.seq
+    end
+    local function Sort()
+        sorted = true
+        local now = GetTimeStamp()
+        for i = #jobs, 1, -1 do
+            local job = jobs[i]
+            if job.key and not job.checked then
+                job.checked = true
+                job.usedAt = UsedAt(job.key)
+                if now - job.usedAt > WEEK then table.remove(jobs, i) end
+            end
         end
-        if not job then
-            EVENT_MANAGER:UnregisterForUpdate("LibFuryPrebuild")
-            armed = false
+        table.sort(jobs, ByOrder)
+    end
+    local function FirstByOrder(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        return a.seq < b.seq
+    end
+
+    local function Tick()
+        if not IsPlayerActivated() or IsUnitInCombat("player") then return end
+        local now = GetFrameTimeMilliseconds()
+        if first[1] then
+            if now < firstAt then return end
+            if first[1].fn() ~= true then table.remove(first, 1) end
             return
         end
-        -- LIB 2026.12.22.02: a step that answers true is not done yet and runs again next tick.
-        if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
+        if now < readyAt then return end
+        if not sorted then Sort() end
+        local started = GetGameTimeMilliseconds()
+        repeat
+            local job = jobs[1]
+            while job and job.n >= #job.steps do
+                table.remove(jobs, 1)
+                job = jobs[1]
+            end
+            if not job then
+                EVENT_MANAGER:UnregisterForUpdate("LibFuryPrebuild")
+                armed = false
+                return
+            end
+            -- LIB 2026.12.22.02: a step that answers true is not done yet and runs again.
+            if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
+        until GetGameTimeMilliseconds() - started >= STEP_MS
     end
-    local listening = false
     local function Arm()
-        if not listening then
-            listening = true
-            EVENT_MANAGER:RegisterForEvent("LibFuryPrebuild", EVENT_PLAYER_ACTIVATED, function()
-                readyAt = GetFrameTimeMilliseconds() + 10000
-            end)
-        end
-        if armed then return end
+        if armed or not IsPlayerActivated() then return end
+        if not first[1] and not jobs[1] then return end
         armed = true
         EVENT_MANAGER:RegisterForUpdate("LibFuryPrebuild", 100, Tick)
     end
-    function L.Prebuild(steps)
-        local job = { steps = steps, n = 0 }
+    -- Called once from LibFury's add-on loaded: after every loading screen the line waits again.
+    function L.PrebuildListen()
+        EVENT_MANAGER:RegisterForEvent("LibFuryPrebuild", EVENT_PLAYER_ACTIVATED, function()
+            local now = GetFrameTimeMilliseconds()
+            readyAt = now + 10000
+            firstAt = now + 1000
+            Arm()
+        end)
+    end
+    function L.Prebuild(steps, opts)
+        local key = opts
+        local order = 5
+        if type(opts) == "table" then
+            key = opts.key
+            order = opts.order or 5
+        end
+        seq = seq + 1
+        local job = { steps = steps, n = 0, key = key, order = order, usedAt = 0, seq = seq }
         jobs[#jobs + 1] = job
+        sorted = false
+        -- A first call after the loading screen waits its 10 s too.
+        if readyAt == 0 and IsPlayerActivated() then readyAt = GetFrameTimeMilliseconds() + 10000 end
         Arm()
+        local noted = false
         return function()
+            if key and not noted then
+                noted = true
+                NoteUse(key)
+            end
             while job.n < #job.steps do
                 if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
             end
         end
     end
+    function L.AfterLogin(fn, order)
+        seq = seq + 1
+        first[#first + 1] = { fn = fn, order = order or 5, seq = seq }
+        table.sort(first, FirstByOrder)
+        Arm()
+    end
+    -- Old stamps go at add-on loaded, so the saved list stays as small as the windows in use.
+    function L.PrebuildTrim()
+        local used = L.sv and L.sv.used
+        if not used then return end
+        local now = GetTimeStamp()
+        for id, mine in pairs(used) do
+            for key, at in pairs(mine) do
+                if now - at > WEEK then mine[key] = nil end
+            end
+            if next(mine) == nil then used[id] = nil end
+        end
+    end
+end
+
+-- LIB 2026.12.23.03 (full review, A1: a pop-up that came up by itself took the keyboard, so the
+-- Enter meant for a chat line answered Yes). True when the player just asked for what is
+-- happening: a mouse click in the last 1.5 s while no chat line is being typed, or a slash
+-- command typed right now (the game's DoCommand is on the call stack). T.Confirm takes the
+-- keyboard only then; any other pop-up is answered with the mouse, or with Enter and Esc after a
+-- click on it. The click time is noted at add-on loaded (EVENT_GLOBAL_MOUSE_DOWN).
+L.clickedAt = -100000
+function L.AskedFor()
+    if GetFrameTimeMilliseconds() - L.clickedAt <= 1500 then
+        return not CHAT_SYSTEM:IsTextEntryOpen()
+    end
+    return zo_strfind(debug.traceback(), "DoCommand", 1, true) ~= nil
 end
 
 -- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
@@ -880,7 +998,8 @@ function L:New(cfg)
         c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
         c.win:SetHidden(false)
         ConfirmKeepCursor(true)
-        c.keys:TakeFocus()
+        -- LIB 2026.12.23.03: the keyboard only for a pop-up the player just asked for (L.AskedFor).
+        if L.AskedFor() then c.keys:TakeFocus() end
     end
 
     ------------------------------------------------------------------------------
@@ -3522,6 +3641,7 @@ function L:New(cfg)
                 GoTo(step or 1)
                 return
             end
+            if sw.noteOpen then sw.noteOpen() end   -- LIB 2026.12.23.03: notes the opening (L.Prebuild)
             if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
             if not sw.current then SelectSaved() end   -- made ahead without its page (sw:Prebuild)
             SCENE_MANAGER:ShowTopLevel(win)
@@ -3557,10 +3677,11 @@ function L:New(cfg)
         function sw:Prebuild()
             if walk then return end
             -- LIB 2026.12.22.02: the window and its page are two steps (it was 0.28 s in one).
-            L.Prebuild({
+            -- LIB 2026.12.23.03: only when this character opened it in the last 7 days.
+            sw.noteOpen = L.Prebuild({
                 function() if not win then Build(true) end end,
                 function() if win and not sw.current then SelectSaved() end end,
-            })
+            }, ADDON_NAME .. ".settings")
         end
 
         function sw:IsShown()
@@ -5464,6 +5585,9 @@ local function OnLoaded(_, name)
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
     if LibFury_Saved == nil then LibFury_Saved = {} end
     L.sv = LibFury_Saved
+    L.PrebuildTrim()
+    L.PrebuildListen()
+    EVENT_MANAGER:RegisterForEvent("LibFury_Click", EVENT_GLOBAL_MOUSE_DOWN, function() L.clickedAt = GetFrameTimeMilliseconds() end)
     if L.sv.look then L:MoveRenamed(L.sv.look.per) end
     if L.sv.windows then L:MoveRenamed(L.sv.windows.per) end
     characterSources[#characterSources + 1] = SavedCharacters
