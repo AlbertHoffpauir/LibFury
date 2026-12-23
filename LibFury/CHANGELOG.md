@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.23.05
+- Set timers box: a used weapon charge or armour wear no longer makes it read all your gear again.
+- Enemy debuffs and Set timers boxes do no reading or drawing while they cannot show.
+
 ## 2026.12.23.04
 - Fights: the shared fight reader no longer makes a new table on every combat event when several boxes read the same events.
 - Before the pull: an experience scroll, an Ambrosia or an event's experience buff no longer counts as food.

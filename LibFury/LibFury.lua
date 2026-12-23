@@ -7249,13 +7249,19 @@ function RoleBox.Debuffs(cfg)
         local T = cfg.T
         local now = GetFrameTimeSeconds()
         local moving = cfg.moving()
+        -- LIB 2026.12.23.05 (full review C7): a box that cannot show does no reading at all.
+        local may = cfg.when() and RoleBox.Mine("debuffs", cfg.role)
+        if not may and not moving then
+            b.Show(false)
+            return
+        end
         local enemies = {}
         if DoesUnitExist("boss1") and not IsUnitDead("boss1") then enemies[#enemies + 1] = { "boss1", SI_LIBFURY_BOX_BOSS } end
         if DoesUnitExist("reticleover") and IsUnitAttackable("reticleover") and not IsUnitDead("reticleover")
             and not (enemies[1] and AreUnitsEqual("reticleover", "boss1")) then
             enemies[#enemies + 1] = { "reticleover", SI_LIBFURY_BOX_TARGET }
         end
-        local show = #enemies > 0 and cfg.when() and RoleBox.Mine("debuffs", cfg.role)
+        local show = #enemies > 0 and may
         if not show and not moving then
             b.Show(false)
             return
@@ -7406,6 +7412,12 @@ function RoleBox.Sets(cfg)
         end
         local now = GetFrameTimeSeconds()
         local moving = cfg.moving()
+        -- LIB 2026.12.23.05 (full review C7): a box that cannot show writes no rows.
+        local show = #worn > 0 and cfg.when() and RoleBox.Mine("sets", cfg.role)
+        if not show and not moving then
+            b.Show(false)
+            return
+        end
         local n = 0
         for _, set in ipairs(worn) do
             if n < MAX then
@@ -7442,12 +7454,18 @@ function RoleBox.Sets(cfg)
         end
         HideRows(rows, n + 1)
         b.win:SetHeight(BOX_PAD * 2 + math.max(n, 1) * BOX_ROW_H)
-        b.Show(#worn > 0 and cfg.when() and RoleBox.Mine("sets", cfg.role))
+        b.Show(show)
     end
 
     -- Through the shared fight reader (one game event for every Fury addon that reads it).
     local FEEDS = {
-        worn = function() dirty = true end,
+        -- LIB 2026.12.23.05 (full review C1): a used weapon charge and armour wear also come as
+        -- a worn-slot update. They change no set, so they no longer start a new scan.
+        worn = function(_, _, _, _, reason)
+            if reason ~= INVENTORY_UPDATE_REASON_ITEM_CHARGE and reason ~= INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then
+                dirty = true
+            end
+        end,
         bars = function() dirty = true end,
         playerHit = function(_, _, abilityName) Seen(abilityName) end,
         playerEffect = function(changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, _, sourceType)
