@@ -1,4 +1,4 @@
-[QUOTE][B]AI disclosure:[/B] This library's code was written with the assistance of an AI coding assistant (Claude by Anthropic), working from my designs and instructions. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it. Please report any problem in the comments.
+[QUOTE][B]AI disclosure:[/B] This library's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it.
 
 [COLOR="#A08CFF"][B]Credits[/B][/COLOR]
 [LIST]
