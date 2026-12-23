@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.07
+- New for the role toolsets: LibFury.Roles.Code (the verify-code maths), LibFury.Roles.TrimCards and LibFury.Clock. The Tank, Healer and DPS Toolsets each carried their own copy.
+
 ## 2026.12.23.06
 - The "Fury's Command Center isn't installed" panel beside a window is now a window of its own, so its buttons and "Don't show again" can be pressed.
 - Move my windows: the Esc and cursor-key hooks are only in place while the move screen is up, and are taken out again when it closes.

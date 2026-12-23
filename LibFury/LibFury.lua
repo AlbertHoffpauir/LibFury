@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122306  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122307  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -7014,6 +7014,102 @@ function Roles.CheckAll(code, account)
         end
     end
     return table.concat(out, "\n")
+end
+
+-- LIB 2026.12.23.07 (full review E4, Albert: "do it"): the plumbing of the qualification tests
+-- was written out three times, once in each role toolset. It lives here once now. Each toolset
+-- keeps what is its own: its key, what it packs into a code, its checks and its card.
+--
+--   LibFury.Clock(ms)                      "m:ss"
+--   LibFury.Roles.TrimCards(cards, field, keep)
+--                        cards = newest first. Cards marked with `field` always stay; of the
+--                        rest, the `keep` newest stay.
+--   LibFury.Roles.Code(key)                the verify code of one toolset. key is that toolset's
+--                        own secret word, so the codes of old cards stay valid. Returns
+--     .Minutes(time)       minutes since 2026-01-01 00:00 UTC, 22 bits
+--     .Time(minutes)       the other way
+--     .Make(a, number, account)   a = the toolset's own packed number (under 2^40). Gives
+--                          "XXXXXX-XXXXXX-XXXXXX": a, the card number, the account, a check.
+--     .Read(code, account) -> a, number   or   nil, "length" | "letter" | "mismatch"
+function L.Clock(ms)
+    local s = math.floor(math.max(ms or 0, 0) / 1000)
+    return string.format("%d:%02d", math.floor(s / 60), s % 60)
+end
+
+function Roles.TrimCards(cards, field, keep)
+    local loose = 0
+    for i = 1, #cards do
+        if not cards[i][field] then loose = loose + 1 end
+    end
+    for i = #cards, 1, -1 do
+        if loose <= keep then break end
+        if not cards[i][field] then
+            table.remove(cards, i)
+            loose = loose - 1
+        end
+    end
+end
+
+do
+    local ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   -- no I, L, O, U: nothing to mix up
+    local BASE_TIME = 1767225600                         -- 2026-01-01 00:00 UTC
+
+    local function Hash(text, mod)
+        local h = 7
+        for i = 1, #text do h = (h * 131 + string.byte(text, i)) % mod end
+        return h
+    end
+
+    local function Encode(n, chars)
+        local out = {}
+        for i = chars, 1, -1 do
+            local d = n % 32
+            out[i] = string.sub(ALPHABET, d + 1, d + 1)
+            n = (n - d) / 32
+        end
+        return table.concat(out)
+    end
+
+    local function Decode(text)
+        local n = 0
+        for i = 1, #text do
+            local at = string.find(ALPHABET, string.sub(text, i, i), 1, true)
+            if not at then return nil end
+            n = n * 32 + at - 1
+        end
+        return n
+    end
+
+    function Roles.Code(key)
+        local C = {}
+        local function Check(a, b0, account)
+            return Hash(key .. ":" .. a .. ":" .. b0 .. ":" .. zo_strlower(account), 1048573)
+        end
+        function C.Minutes(time)
+            return math.max(math.floor((time - BASE_TIME) / 60), 0) % 4194304
+        end
+        function C.Time(minutes) return BASE_TIME + minutes * 60 end
+        function C.Make(a, number, account)
+            local b0 = (number % 4096) * 65536 + Hash(zo_strlower(account), 65521)
+            local b = b0 * 1048576 + Check(a, b0, account)
+            local text = Encode(a, 8) .. Encode(b, 10)
+            return string.sub(text, 1, 6) .. "-" .. string.sub(text, 7, 12) .. "-" .. string.sub(text, 13, 18)
+        end
+        function C.Read(code, account)
+            code = zo_strupper(code or "")
+            code = string.gsub(code, "[%s%-]", "")
+            code = string.gsub(code, "O", "0")
+            code = string.gsub(code, "[IL]", "1")
+            if #code ~= 18 then return nil, "length" end
+            local a, b = Decode(string.sub(code, 1, 8)), Decode(string.sub(code, 9, 18))
+            if not a or not b then return nil, "letter" end
+            local check = b % 1048576
+            local b0 = (b - check) / 1048576
+            if Check(a, b0, account) ~= check then return nil, "mismatch" end
+            return a, math.floor(b0 / 65536)
+        end
+        return C
+    end
 end
 
 function Roles.CardLines(T, verify)
