@@ -31,7 +31,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122204  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122301  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
 
 -- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
@@ -2262,7 +2262,14 @@ function L:New(cfg)
             panel.furyStyled = true
             -- 2026.12.21: the other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
-            switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, 2)
+            -- 2026.12.23.01 (Albert's screenshot: it covered the end of a long page title): it sits
+            -- on the Author / Version line under the title, which is short.
+            local y = 32
+            if panel.info then
+                local top = panel.info:GetTop() - panel:GetTop() - 5
+                if top > 10 and top < 80 then y = top end
+            end
+            switch:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -28, y)
             switch:SetDrawLayer(DL_CONTROLS)
             -- LibAddonMenu warns about handlers set on its panels: use its callback instead.
             CALLBACK_MANAGER:RegisterCallback("LAM-PanelOpened", function(opened)
