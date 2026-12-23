@@ -1,5 +1,12 @@
 # LibFury changelog
 
+## 2026.12.23.04
+- Fights: the shared fight reader no longer makes a new table on every combat event when several boxes read the same events.
+- Before the pull: an experience scroll, an Ambrosia or an event's experience buff no longer counts as food.
+- Buttons and drop-downs fitted to their text have the right width on 1440p and 4K screens and at any UI scale.
+- Lists sorted by LibFury can sort a date or an "ago" column by its real time (the addon hands the time over).
+- New for addon code: T.TextWidth(label, text), LibFury.Ready.Food(), a second answer from T.SortRows' getValue. Only added.
+
 ## 2026.12.23.03
 - Pop-ups: a question that comes up by itself no longer takes the keyboard, so the Enter you press to send a chat line can no longer answer Yes. Answer it with the mouse, or click the pop-up once and use Enter and Esc as before. A pop-up you asked for with a click or a typed command works as before.
 - Faster first minute after a login or /reloadui: a window is made ahead of time only when this character opened it in the last 7 days. The settings window of an addon follows this rule now; other windows follow as their addons are updated.

@@ -1261,6 +1261,10 @@ function L:New(cfg)
     local function TextWidth(label, text)
         return label:GetStringWidth(text) / GetUIGlobalScale()
     end
+    -- LIB 2026.12.23.04 (full review E7), only added: how wide `text` would be in this label's
+    -- font, in UI units. The game's GetStringWidth answers in pixels, which only equal UI units
+    -- on a 1080p screen at UI scale 1; sizes and anchors are always UI units.
+    T.TextWidth = TextWidth
     function T.FitFont(control, font, room)
         local label = control.GetLabelControl and control:GetLabelControl() or control
         control:SetFont(font)
@@ -3856,7 +3860,10 @@ function L:New(cfg)
             local icons = 0
             local text = tostring(label:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
             text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-            width = math.max(label:GetStringWidth(text) + icons, label:GetTextWidth()) + 28
+            -- LIB 2026.12.23.04 (full review E7): the measured text in UI units, like everything
+            -- it is added to. In pixels the button came out up to twice too wide on 1440p and 4K
+            -- screens and too narrow at a small UI scale.
+            width = math.max(TextWidth(label, text) + icons, label:GetTextWidth()) + 28
         end
         width = math.ceil(math.max(min or 80, width))
         button:SetWidth(width)
@@ -4020,6 +4027,12 @@ function L:New(cfg)
         text = T.PlainText(text)
         if text == "" then return 2, "" end
         if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
+        -- LIB 2026.12.23.04 (full review E5): "12-02 15:16" has no year: a month later than next
+        -- month was last year.
+        local month = text:match("^(%d%d)%-%d%d %d")
+        if month then
+            return 1, ((tonumber(month) > tonumber(os.date("%m")) + 1) and "0" or "1") .. text
+        end
         local number, suffix = L.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
         if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
         return 1, zo_strlower(text)
@@ -4027,10 +4040,16 @@ function L:New(cfg)
 
     -- A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last
     -- either way, and rows that tie keep their order.
+    -- LIB 2026.12.23.04 (full review E5: "Dec 23" and "2 h ago" sorted by their letters), only
+    -- added: getValue may give a second answer, the cell's own sort value (a time stamp for a
+    -- date or an "ago" text, a level for a word). When it is there and the cell isn't empty, the
+    -- rows sort by it: a number as a number, a text as a text.
     function T.SortRows(rows, getValue, descending)
         local keyed = {}
         for i, row in ipairs(rows) do
-            local kind, key = T.SortKey(getValue(row))
+            local value, own = getValue(row)
+            local kind, key = T.SortKey(value)
+            if own ~= nil and kind ~= 2 then kind, key = (type(own) == "number") and 0 or 1, own end
             keyed[i] = { row = row, kind = kind, key = key, at = i }
         end
         table.sort(keyed, function(a, b)
@@ -6627,17 +6646,36 @@ local function Waiting()
     return IsUnitGrouped("player") and (IsUnitInDungeon("player") or IsPlayerInRaid())
 end
 
--- Seconds left on your longest food or drink, or nil.
-local function FoodLeft()
-    local now, best = GetFrameTimeSeconds(), nil
+-- LIB 2026.12.23.04 (full review E6: an experience scroll counted as food, so "No food or drink"
+-- stayed quiet). Buffs that raise experience gained last as long as food and some come from a
+-- drink, but they are not food. The game's ability ids for: Psijic Ambrosia, experience scroll,
+-- anniversary cake, the three Crown experience scrolls, Mythic Aetherial Ambrosia, Aetherial
+-- Ambrosia, and the Jester's Festival experience pie.
+local XP_BUFFS = {
+    [64210] = true, [66776] = true, [77123] = true,
+    [85501] = true, [85502] = true, [85503] = true,
+    [88445] = true, [89683] = true, [91369] = true,
+}
+R.XP_BUFFS = XP_BUFFS
+
+-- Only added: your longest food or drink. Returns the seconds left and its name as the game
+-- writes it, or nil. One reader for every Fury addon.
+function R.Food()
+    local now, best, bestName = GetFrameTimeSeconds(), nil, nil
     for i = 1, GetNumBuffs("player") do
-        local _, started, ends, _, _, _, _, effectType = GetUnitBuffInfo("player", i)
+        local name, started, ends, _, _, _, _, effectType, _, _, abilityId = GetUnitBuffInfo("player", i)
         local length = ends - started
-        if effectType == BUFF_EFFECT_TYPE_BUFF and length >= FOOD_MIN and length <= FOOD_MAX and ends > now then
-            if not best or ends - now > best then best = ends - now end
+        if effectType == BUFF_EFFECT_TYPE_BUFF and length >= FOOD_MIN and length <= FOOD_MAX and ends > now
+           and not XP_BUFFS[abilityId] then
+            if not best or ends - now > best then best, bestName = ends - now, name end
         end
     end
-    return best
+    if best then return best, zo_strformat(SI_ABILITY_NAME, bestName) end
+end
+
+-- Seconds left on your longest food or drink, or nil.
+local function FoodLeft()
+    return (R.Food())
 end
 
 -- Empty slots on the bars you use (a bar with no skill at all, like a one-bar build's back bar, is left out).

@@ -102,18 +102,13 @@ local live = {}       -- feed -> true while its game event is registered
 local function Dispatch(feed, ...)
     local list = order[feed]
     local fns = subs[feed]
-    local n = #list
-    if n == 1 then
-        local fn = fns[list[1]]
-        if fn then fn(...) end
-        return
-    end
-    -- Walk a copy: a reader may unsubscribe inside its own callback, which shifts the live list
-    -- and would make the next reader miss this event.
-    local snap = {}
-    for i = 1, n do snap[i] = list[i] end
-    for i = 1, n do
-        local fn = fns[snap[i]]
+    -- LIB 2026.12.23.04 (full review C4: a new table was made for every combat event once a feed
+    -- had two readers). A reader may unsubscribe (or subscribe) inside its own callback. FR.On
+    -- and FR.Off now put a NEW list in order[feed] instead of changing this one, so the list
+    -- fetched above never shifts under the loop and no copy is needed per event. A reader that
+    -- left mid-event is skipped by the `if fn` check; one that joined gets the next event.
+    for i = 1, #list do
+        local fn = fns[list[i]]
         if fn then fn(...) end
     end
 end
@@ -171,7 +166,13 @@ function FR.On(owner, feed, fn)
     subs[feed] = subs[feed] or {}
     order[feed] = order[feed] or {}
     local new = not subs[feed][owner]
-    if new then table.insert(order[feed], owner) end
+    if new then
+        -- a new list, never a change to the one a running Dispatch walks (see Dispatch)
+        local old, list = order[feed], {}
+        for i = 1, #old do list[i] = old[i] end
+        list[#list + 1] = owner
+        order[feed] = list
+    end
     subs[feed][owner] = fn
     if feed == "fight" then
         FR.On(NAME, "combat", OnCombat)
@@ -193,10 +194,11 @@ function FR.Off(owner, feed)
     local fns = subs[feed]
     if not fns or not fns[owner] then return end
     fns[owner] = nil
-    local list = order[feed]
-    for i = #list, 1, -1 do
-        if list[i] == owner then table.remove(list, i) end
+    local old, list = order[feed], {}
+    for i = 1, #old do
+        if old[i] ~= owner then list[#list + 1] = old[i] end
     end
+    order[feed] = list
     if #list > 0 then return end
     if feed == "fight" then
         FR.Off(NAME, "combat")
