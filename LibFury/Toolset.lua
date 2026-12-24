@@ -222,6 +222,11 @@ end
 -- switches say (suggested), and a later step has everything in the steps before it.
 local function AddSteps(A, o)
     A.STEPS = o.steps
+    local byKey = {}
+    for _, step in ipairs(o.steps) do byKey[step.key] = step end
+
+    -- The step you picked, or nil.
+    function A.Step() return byKey[A.SV().step or ""] end
 
     function A.PickStep(index)
         local step = o.steps[index]
@@ -321,7 +326,8 @@ local function AddSlash(A, o)
     local function Help()
         A.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), A.title, A.version))
         A.Theme.SlashHelp(o.slash, "open", "start", "settings", "move")
-        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE, SI_LIBFURY_TOOL_HELP_TABS }) do
+        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE, SI_LIBFURY_TOOL_HELP_TABS,
+            SI_LIBFURY_TOOL_HELP_CARD, SI_LIBFURY_TOOL_HELP_VERIFY }) do
             A.Msg(string.format(GetString(id), o.slash))
         end
         for _, id in ipairs(o.help) do A.Msg(GetString(id)) end
@@ -351,7 +357,7 @@ local function AddLoad(A, o)
     local function OnActivated()
         EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_PLAYER_ACTIVATED)
         A.DropRolesBox()
-        local first = A.Theme.Welcome(sv, "welcomed", GetString(o.welcome))
+        local first = A.Theme.Welcome(sv, "welcomed", string.format(GetString(SI_LIBFURY_TOOL_INSTALLED), A.title, o.slash))
         if o.activated then o.activated(first) end
     end
 
@@ -455,13 +461,20 @@ local function AddOptions(A, o)
         return A.Option(field, option)
     end
 
+    -- "Only when my group role is Tank", in the game's own word for the role. tip = another tip than a box has.
+    function A.RoleSwitch(key, disabled, tip)
+        local role = GetString("SI_LFGROLE", o.role)
+        return A.Switch(key .. o.only, string.format(GetString(SI_LIBFURY_ONLY_MY_ROLE), role),
+            string.format(GetString(tip or SI_LIBFURY_ONLY_MY_ROLE_TIP), role), disabled)
+    end
+
     -- The "When it shows" group of every box.
     function A.When(key)
         local off = A.Off(key .. "On")
         return { heading = GetString(SI_LIBFURY_TOOL_WHEN),
             A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), off),
             A.StayChoice(key),
-            A.Switch(key .. o.only, GetString(o.onlyText), GetString(o.onlyTip), off) }
+            A.RoleSwitch(key, off) }
     end
 
     -- The size of a box, the one of its spot when the roles share their places.
@@ -546,7 +559,7 @@ local function AddOptions(A, o)
 end
 
 -- Start here: a walkthrough with the real switches in it, one part a step (T.SettingsWindow). A.Walk has
--- what a step is made of; A.WALK is { title, where, steps }: each of steps is a function that returns a step.
+-- what a step is made of; A.WALK is { where, steps }: each of steps is a function that returns a step.
 local function AddWalk(A, o)
     local W, walk = {}, nil
     A.Walk = W
@@ -571,6 +584,12 @@ local function AddWalk(A, o)
     end
     function W.Step(title, intro, controls)
         return { title = GetString(title), intro = GetString(intro), controls = controls }
+    end
+    -- The first step.
+    function W.Welcome(intro, controls)
+        local step = W.Step(SI_LIBFURY_TOOL_WELCOME_TO, intro, controls)
+        step.title = string.format(step.title, A.title)
+        return step
     end
     function W.Add(controls, more)
         for _, control in ipairs(more) do controls[#controls + 1] = control end
@@ -660,7 +679,8 @@ local function AddWalk(A, o)
         if not walk then
             local steps = {}
             for place, Step in ipairs(A.WALK.steps) do steps[place] = Step() end
-            walk = A.Theme.SettingsWindow(nil, { title = A.WALK.title, version = A.version, steps = steps })
+            local title = string.format(GetString(SI_LIBFURY_TOOL_WALK_TITLE), A.title)
+            walk = A.Theme.SettingsWindow(nil, { title = title, version = A.version, steps = steps })
         end
         walk:Show(1)
     end
@@ -678,6 +698,8 @@ function Roles.Toolset(A, o)
     AddFirstOpen(A, o)
     AddLoad(A, o)
     AddOptions(A, o)
+    Roles.Options(A, o)
+    Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
     Roles.Trackers(A, o)

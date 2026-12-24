@@ -346,3 +346,102 @@ SI_LIBFURY_TRK_BOX_EMPTY	Trackers tab and box | one line | shared by Tank, Heale
 SI_LIBFURY_TRK_COPY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_COPY_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_WHAT_IT_SHOWS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_OVERVIEW	role window, tab | short |
+SI_LIBFURY_TAB_SETUP	role window, tab | short |
+SI_LIBFURY_TAB_LEARN	role window, tab | short |
+SI_LIBFURY_PAGE_YOU	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PAGE_LINE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PARTS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_LAST_FIGHT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_MY_CARDS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_AGAIN	Setup check, line | |
+SI_LIBFURY_SETUP_AGAIN_TIP	hover text | |
+SI_LIBFURY_COPY_AS_TEXT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_COPY_TIP	hover text | |
+SI_LIBFURY_OLDER_TIP	hover text | |
+SI_LIBFURY_NEWER_TIP	hover text | |
+SI_LIBFURY_START_TEST	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOUR_GEAR	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_GEAR_NOT_GOLD	Setup check, line | |
+SI_LIBFURY_GEAR_UNDER_LEVEL	Setup check, line | |
+SI_LIBFURY_GEAR_NO_ENCHANT	Setup check, line | |
+SI_LIBFURY_GEAR_NO_TRAIT	Setup check, line | |
+SI_LIBFURY_GEAR_GOOD	Setup check, line | |
+SI_LIBFURY_READY_TO_GO	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_FOOD	Setup check, line | |
+SI_LIBFURY_SETUP_NO_FOOD	Setup check, line | |
+SI_LIBFURY_SETUP_MUNDUS	Setup check, line | |
+SI_LIBFURY_SETUP_NO_MUNDUS	Setup check, line | |
+SI_LIBFURY_SETUP_CONDITION	Setup check, line | |
+SI_LIBFURY_SETUP_CHARGE	Setup check, line | |
+SI_LIBFURY_SETUP_EMPTY_SLOTS	Setup check, line | |
+SI_LIBFURY_SETUP_SKILL_POINTS	Setup check, line | |
+SI_LIBFURY_SETUP_ATTRIBUTE_POINTS	Setup check, line | |
+SI_LIBFURY_SETUP_CHAMPION_POINTS	Setup check, line | |
+SI_LIBFURY_GROW_TITLE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOU_ARE_HERE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_STEPS_TIP	hover text | |
+SI_LIBFURY_DEB_TIP	hover text | |
+SI_LIBFURY_SETS_TIP	hover text | |
+SI_LIBFURY_MIN_SECONDS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_MIN_SECONDS_TIP	hover text | |
+SI_LIBFURY_OPEN_AFTER	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_OPEN_AFTER_TIP	hover text | |
+SI_LIBFURY_PLACES_TIP	hover text | |
+SI_LIBFURY_RUNNING_DRY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_DRY_PCT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_POTION_READY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SYNERGIES	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOUR_STATS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PAGE_NO_STEP	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_COPY_HINT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_FIGHT_N_OF	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_H_M	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_M	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_LEARN_INTRO	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_WHY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_NO_FIGHTS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_FIGHTS_OFF	Fights tab | %s = the addon |
+SI_LIBFURY_START_HERE_TIP	hover text | %s = the addon |
+SI_LIBFURY_PAGE_NO_CARD	Overview | %s = Healer test, DPS test, Tank test |
+SI_LIBFURY_MY_CARDS_TIP	hover text | |
+SI_LIBFURY_START_TEST_TIP	hover text | |
+SI_LIBFURY_SHOW_BOX	settings switch | %s = the box name |
+SI_LIBFURY_DELETE_FIGHTS_TIP	hover text | |
+SI_LIBFURY_ONLY_MY_ROLE	settings switch | %s = the role in the game’s own word |
+SI_LIBFURY_ONLY_MY_ROLE_TIP	hover text | %s = the role |
+SI_LIBFURY_FIGHTS_ONLY_TIP	hover text | %s = the role |
+SI_LIBFURY_TOOL_WALK_TITLE	Start here, window title | %s = the addon |
+SI_LIBFURY_TOOL_WELCOME_TO	Start here, first step | %s = the addon |
+SI_LIBFURY_TOOL_INSTALLED	pop-up after the install | %s = the addon, %s = its command |
+SI_LIBFURY_SHOWN_IN	Learn tab | %s = a tab or box |
+SI_LIBFURY_BLOCKED	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DAMAGE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT_TEXT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT_TIP	hover text | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_HITS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIGHT_ATTACKS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_NAME	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_NAME_THIS_FIGHT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_POST_TIP	hover text | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHARE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHIELDED	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SPENT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TIME	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ULTIMATE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_STEP_DUNGEONS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_STEP_STARTING_OUT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_HEALING	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SYNERGIES_YOU_GAVE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_YOUR_NUMBERS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_TEST	role window, tab | short
+SI_LIBFURY_KEPT_UP	heading in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FIGHT_GRAPH	heading on the Fights tab | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DEBUG_OFF	chat line | one line | /ftank debug, /fheal debug
+SI_LIBFURY_OFF	a word in a line or a cell | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FOR_DAMAGE_DEALERS	More from Fury, after "Fury's DPS Toolset: " | 1-2 lines | what the DPS Toolset does
+SI_LIBFURY_TOOL_HELP_CARD	chat, list of commands | one line | %s = /ftank, /fheal or /fdps; keep the command
+SI_LIBFURY_TOOL_HELP_VERIFY	chat, list of commands | one line | %s = /ftank, /fheal or /fdps; keep "verify CODE @account"
+SI_LIBFURY_NAME_THIS_FIGHT_TEXT	pop-up for naming a kept fight | 1-2 lines |
+SI_LIBFURY_SYNERGIES_YOU_TOOK	heading / row on the Fights tab | short | shared by Tank and Healer Toolset

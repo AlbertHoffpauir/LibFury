@@ -15,10 +15,13 @@ local PARTS = {
 
 local function Refresh() Roles.Refresh() end
 
+-- The saved fields of a part in the toolset with settings o; the first is its main switch.
+function Roles.Fields(o, part) return o.fields and o.fields[part] or { part .. "On" } end
+
 -- fn(sv, fields) for every toolset that has the part.
 local function EachPart(part, fn)
     Roles.Each(function(A, o)
-        local fields = o.fields and o.fields[part] or { part .. "On" }
+        local fields = Roles.Fields(o, part)
         if A.defaults[fields[#fields]] ~= nil then fn(A.SV(), fields) end
     end)
 end

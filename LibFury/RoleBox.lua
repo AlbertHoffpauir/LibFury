@@ -499,6 +499,27 @@ function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey, place)
     return b
 end
 
+-- Lines of text (RoleBox.Lines) inside a page that draws the rest itself, `width` wide. Draw(y, Fill) puts them y
+-- under the top, filled by Fill(lines), and returns where they end.
+function RoleBox.View(T, parent, name, width)
+    local view = { child = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL), lineWidth = width, lineCount = 0 }
+    view.child:SetWidth(width)
+    function view:GetName() return name end
+    function view.Hide() view.child:SetHidden(true) end
+    function view.Draw(y, Fill)
+        view.child:ClearAnchors()
+        view.child:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, y)
+        view.child:SetHidden(false)
+        local lines = RoleBox.Lines(T, view)
+        Fill(lines)
+        lines.Done()
+        local height = lines.Height()
+        view.child:SetHeight(height)
+        return y + height
+    end
+    return view
+end
+
 -- A Fury window with a title and a close button; Esc closes it. With `scroll`, win.child is a
 -- scrolling body that ends `scroll` above the bottom.
 function RoleBox.Window(T, name, w, h, title, scroll)

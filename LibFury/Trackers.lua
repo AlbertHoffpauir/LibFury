@@ -557,7 +557,8 @@ local function AddTab(A, TR, o)
         for _, e in ipairs((L.sv.trkSeen or {})[side] or {}) do
             if #found >= EFFECTS_PER_SIDE then break end
             if CanTrigger(side, e) then
-                found[#found + 1] = { id = TR.Key(side, e.name), label = EffectLabel(side, e.name), side = side, name = e.name, icon = e.icon }
+                found[#found + 1] = { id = TR.Key(side, e.name), label = EffectLabel(side, e.name),
+                                      side = side, name = e.name, icon = e.icon }
             end
         end
         return A.Theme.SortChoices(found)
@@ -850,25 +851,6 @@ local function AddTab(A, TR, o)
             "sub")
         FillFilters(lines)
         FillSeen(lines, seen)
-    end
-
-    -- The tab inside `parent`, for a window that draws its own pages (Tank's). Draw() returns its height.
-    function TR.View(parent, width)
-        local name = parent:GetName() .. "Trackers"
-        local page = { child = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL), lineWidth = width, lineCount = 0 }
-        page.child:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, 0)
-        page.child:SetDimensions(width, 10)
-        function page:GetName() return name end
-        function page.Show(shown) page.child:SetHidden(not shown) end
-        function page.Draw()
-            local lines = A.Lines(page)
-            TR.Fill(lines)
-            lines.Done()
-            local height = lines.Height()
-            page.child:SetHeight(height)
-            return height
-        end
-        return page
     end
 
     -- The buttons at the bottom of the window on this tab: the box on or off, Move my boxes, Reset places.

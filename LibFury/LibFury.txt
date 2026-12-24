@@ -27,6 +27,9 @@ Fight.lua
 Trackers.lua
 Live.lua
 AllRoles.lua
+Check.lua
+Options.lua
+Page.lua
 Chart.lua
 Gear.lua
 GearUI.lua
