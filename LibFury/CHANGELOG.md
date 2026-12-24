@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.08
+- Nothing changes in game. The comments in the code were shortened and tidied; the longer explanations moved to docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.23.07
 - New for the role toolsets: LibFury.Roles.Code (the verify-code maths), LibFury.Roles.TrimCards and LibFury.Clock. The Tank, Healer and DPS Toolsets each carried their own copy.
 

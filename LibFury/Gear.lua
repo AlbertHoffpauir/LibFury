@@ -1,35 +1,5 @@
--- LibFury: gear sets, carry kits and groups for every Fury addon (2026.12.22.03).
---
--- Albert ("Take a look at XL Gear Banker. Can we do that with Armory Toolset sets and Groups?",
--- then "I would like this in QoL ... I don't want people to have to get the whole armory addon
--- just for this feature", and picked "Move it into LibFury"): the gear sets and groups that were
--- Fury's Armory Toolset's own live here now, with their bank moves and the side window at the
--- bank, so Fury's Quality of Life shows them without the Armory Toolset. Both addons read and
--- change the same list, kept once per PC in LibFury_Saved.gear.
---
---   gear set   a name plus pieces, one per slot, that you wear together.
---   carry kit  (Albert: "a training gear package with 19 pieces ... so I don't have to go back to
---              the bank to swap things out when I max skill on something") a set that holds any
---              number of pieces in any slots. You take it out of the bank into your bag and put
---              it back; it is never worn as a whole.
---   group      a list of gear sets worn together (Set 1, Set 2...). "Carry only" lets its sets
---              share slots: such a group is taken out and stored, never worn.
---
--- Take out moves pieces from the open bank or storage chest into your bag; Store moves them back
--- (pieces you wear come off first, after a question). Wear puts a set or group on. Right-click a
--- piece in your bag, bank or chest to add it to a set (needs LibCustomMenu). Gear keys 1 to 5
--- (Controls) wear, take out or store whatever you gave them.
---
--- An addon that shows it:
---   LibFury.Gear:AddHost({ name =, T =, active = function() return on end, chat = function(text) end,
---       wear = function(kind, id) end,   -- optional: the addon wears sets itself (Armory Toolset)
---       busy = function() end,           -- optional: true while the addon moves gear itself
---       full = { text =, tip =, fn = },  -- optional: a button in the side window's title bar
---       shows = { { id =, label =, rows = fn(items), gear = fn(id), detail = fn(id), act = fn(id), actText = } },
---       changed = function() end })      -- optional: after a set or group changed
---   LibFury.Gear:HostChanged()           after a host's active changes
---   LibFury.Gear.Store(seed)             the saved list; seed = an older home of it, copied once
-------------------------------------------------------------------------------
+-- LibFury: gear sets, carry kits and groups for every Fury addon, so a player can use them without
+-- installing the whole Armory Toolset.
 local L = LibFury
 local G = { hosts = {} }
 L.Gear = G
@@ -40,14 +10,8 @@ local BANKERS = { 267, 6376, 8994, 9743, 11097, 12413 }
 
 local function Clean(text) return zo_strformat("<<1>>", text or "") end
 
-------------------------------------------------------------------------------
--- Saved data
---   LibFury_Saved.gear = { sets = { [id] = set }, nextSet, groups = { [id] = group }, nextGroup,
---     opts = { side, bagSide, menu, show, spot, bagSpot, size, last, keys = { [n] = { kind, id } } },
---     chests = { [account] = { [bag] = { name, items = { { u, link } } } } } }
---   set   = { id, name, kind, slots, gear = { { e, u, link } }, tags, at, kit }
---   group = { id, name, list = { set id, ... }, tags, at, carry }
-------------------------------------------------------------------------------
+-- Saved data lives in LibFury_Saved.gear (sets, groups, opts, chests). The layout is in
+-- docs/CODE-NOTES.md.
 local function Saved()
     L.sv = L.sv or LibFury_Saved
     if L.sv == nil then LibFury_Saved = {} L.sv = LibFury_Saved end
@@ -66,10 +30,8 @@ local function Copy(t)
     return out
 end
 
--- seed: the table an addon kept its sets in before (Fury's Armory Toolset's gearSets). It is
--- copied once, while LibFury has none of its own yet; the addon's copy stays as a backup.
--- The seed counts only while LibFury's list is still empty (another addon may have asked for the
--- list first, before any set was made).
+-- seed: the table an addon kept its sets in before (Fury's Armory Toolset's gearSets). It is copied
+-- once, while LibFury has none of its own yet; the addon's copy stays as a backup.
 function G.Store(seed)
     local g = Saved()
     g.sets, g.groups = g.sets or {}, g.groups or {}
@@ -112,9 +74,7 @@ end
 function G.IsKit(set) return set ~= nil and set.kit == true end
 function G.IsCarry(group) return group ~= nil and group.carry == true end
 
-------------------------------------------------------------------------------
 -- Hosts
-------------------------------------------------------------------------------
 function G:AddHost(host)
     self.hosts[#self.hosts + 1] = host
     self:HostChanged()
@@ -156,9 +116,7 @@ local function Changed()
 end
 G.Changed = Changed
 
-------------------------------------------------------------------------------
 -- Pieces
-------------------------------------------------------------------------------
 -- every slot a set can hold, top to bottom as the character window shows them
 G.SLOTS = {
     EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
@@ -220,9 +178,7 @@ function G.ItemSig(link)
     return sig
 end
 
-------------------------------------------------------------------------------
 -- Bank and storage chests
-------------------------------------------------------------------------------
 -- House storage chests can't be read closed, so what each held when it was last open is kept,
 -- per account (the saved file is shared by every account on the PC).
 function G.Chests()
@@ -329,19 +285,13 @@ function G.OwnedItems(withBank)
     return items
 end
 
-------------------------------------------------------------------------------
 -- Where each piece is
-------------------------------------------------------------------------------
 local REACH = { bag = true, later = true, open = true }   -- can be used now
 local AWAY = { bank = true, chest = true }                -- waits for the bank or the chest
 
 -- One entry per piece: { g = the piece, src, item, near }.
 --   src "worn" on, in its slot; "later" worn in another slot; "bag"; "open" (the bank or chest
 --   open now); "bank" (closed); "chest" (opened earlier, closed now); "missing".
---   near = true: no exact copy anywhere, so one with another enchant or quality is used.
--- An exact copy counts as the piece; each copy is used once. The second result is every copy
--- that was looked at. items: what G.OwnedItems() gave (nil: read now, with the bank).
--- target.noNear: exact copies only.
 function G.GearPlan(target, items)
     local wornU, wornLink = {}, {}
     for _, e in ipairs(G.SLOTS) do
@@ -419,9 +369,7 @@ local function PlanOf(gear, items, exact)
     return G.GearPlan({ gear = gear, noNear = exact }, items)
 end
 
-------------------------------------------------------------------------------
 -- What a row holds
-------------------------------------------------------------------------------
 -- The pieces of a list of sets, slot by slot; a later set wins a slot an earlier one has.
 function G.StackPieces(list)
     local all, bySlot = G.Sets(), {}
@@ -476,9 +424,7 @@ function G.InSets(u, link)
     return false
 end
 
-------------------------------------------------------------------------------
 -- Moving
-------------------------------------------------------------------------------
 function G.Move(fromBag, fromSlot, toBag, toSlot)
     if IsProtectedFunction("RequestMoveItem") then
         CallSecureProtected("RequestMoveItem", fromBag, fromSlot, toBag, toSlot, 1)
@@ -505,7 +451,6 @@ end
 -- One move at a time; each waits for the piece to arrive (3 s, then once more in a fresh slot).
 -- moves = { { bag, slot, u } }, dest() -> bag, slot (nil: no room, the move is skipped),
 -- each(n) after every move, done(stopped) at the end: stopped "closed", "slow" or nil.
--- alive() says whether the run is still wanted.
 local ANSWER_MS, LOOK_MS = 3000, 50
 function G.RunMoves(moves, dest, each, done, alive)
     local at = 0
@@ -587,10 +532,8 @@ local function Says(stopped, left, moved, total, okId, name)
     return true
 end
 
-------------------------------------------------------------------------------
 -- Take out, Store, Wear
-------------------------------------------------------------------------------
--- Take out (Albert's Q227): the pieces in the open bank or chest go into your bag.
+-- Take out: the pieces in the open bank or chest go into your bag.
 function G.TakeOut(gear, name, exact)
     if Busy() then Msg(GetString(SI_LIBFURY_GEAR_STILL_MOVING)) return end
     if #G.OpenBags() == 0 then Msg(GetString(SI_LIBFURY_GEAR_OPEN_THE_BANK)) return end
@@ -746,9 +689,7 @@ function G.Wear(kind, id)
     SimpleWear(gear, name)
 end
 
-------------------------------------------------------------------------------
 -- Making and changing sets
-------------------------------------------------------------------------------
 local function TakenNames(list)
     local taken = {}
     for _, x in pairs(list) do taken[zo_strlower(x.name)] = true end
@@ -944,9 +885,7 @@ function G.SetKey(kind, id, n)
     if n then keys[n] = { kind = kind, id = id } end
 end
 
-------------------------------------------------------------------------------
 -- Where a row's pieces are, in a few words: "On now", or a count per place by its name
-------------------------------------------------------------------------------
 function G.Where(gear, items, carried)
     if #gear == 0 then return GetString(SI_LIBFURY_GEAR_NO_PIECES), false end
     local on, missing = 0, 0
@@ -975,11 +914,9 @@ function G.Where(gear, items, carried)
     return table.concat(parts, ", "), false
 end
 
-------------------------------------------------------------------------------
--- Gear keys 1 to 5 (Albert's Q230: "give the option but let's keep it down to 5 or so")
+-- Gear keys 1 to 5
 --   A gear set or group: wear it. A kit or carry only group at the open bank: take it out when
 --   any of it is in that bank, else store it.
-------------------------------------------------------------------------------
 function G.Key(n)
     if not G.Active() then return end
     local k = G.Opts().keys[n]
@@ -994,21 +931,15 @@ function G.Key(n)
     G.StoreGear(gear, name, true, true)
 end
 
-------------------------------------------------------------------------------
 -- Your banker assistant
-------------------------------------------------------------------------------
 function G.BankerOwned()
     for _, id in ipairs(BANKERS) do
         if IsCollectibleUnlocked(id) then return id end
     end
 end
 
-------------------------------------------------------------------------------
--- Right-click a piece (Albert's Q229: "have the last gear set name listed so choosing a bunch of
--- items is less painful, and a popup to create/choose a set"). Needs LibCustomMenu; registered
--- the first time it is turned on (LibCustomMenu can't take a menu back, so the menu then looks
--- at the switch).
-------------------------------------------------------------------------------
+-- Right-click a piece. Needs LibCustomMenu; registered the first time it is turned on (LibCustomMenu
+-- can't take a menu back, so the menu then looks at the switch).
 local menuDone = false
 local function MenuOn() return G.Active() and G.Opts().menu == true end
 
@@ -1049,9 +980,7 @@ end
 
 function G.MenuReady() return rawget(_G, "LibCustomMenu") ~= nil end
 
-------------------------------------------------------------------------------
 -- Events: only while a host is on. Off means off.
-------------------------------------------------------------------------------
 local listening, bagListening = false, false
 
 local function OnOpenBank(_, bankBag)

@@ -1,0 +1,1082 @@
+# LibFury: code notes
+
+Longer explanations of how the code works. They used to sit in the code as comments;
+the code keeps a short line and the full text lives here. Grouped by file, in file order.
+
+## Chart.lua
+
+Above `local LF = LibFury`:
+
+```text
+LibFury - chart kit (.09: a text with a width stays on one line)
+One way to draw a chart in every Fury addon: bars, lines, marks and labels on a canvas, in the
+addon's own theme colors. A canvas keeps the controls it made and uses them again on the next
+draw, so redrawing costs no new controls. Nothing here runs until an addon makes a canvas.
+
+  local chart = LibFury.Chart.New(name, parent, T)    T = the addon's theme (LibFury:New)
+  chart.control                                        the canvas; anchor and size it yourself
+  chart:Clear()                                        hide everything before a new draw
+  chart:Rect(x, y, w, h, color, alpha, tip)            a filled box; tip = hover text or nil
+  chart:Frame(x, y, w, h, color, alpha, tip)           an empty box (four thin sides)
+  chart:Line(x1, y1, x2, y2, color, thickness, alpha)  a straight line at any angle
+  chart:Text(x, y, text, opts)                         opts = { font, color, align, width, lines, tip }
+                                                       align "left" (default), "center", "right":
+                                                       which part of the text sits on x
+  chart:Mark(shape, x, y, size, color, tip)            centered on x, y. Shapes: "square", "open"
+                                                       (empty square), "up", "down" (triangles),
+                                                       "check"
+  chart:Grid(box, min, max, step, fmt, vertical)       value lines with labels; returns a function
+                                                       value -> pixel (y, or x when vertical)
+  chart:Columns(box, scale, items, opts)               upright bars: items = { { value, tick, label,
+                                                       sub, top, topColor, tip, alpha } }; tick draws a
+                                                       line across the bar at another value
+  chart:Rows(box, scale, items, opts)                  the same lying down, a row per item
+  chart:Path(points, color, thickness, dot, tips)      points = { { x, y }, ... } joined by lines,
+                                                       with a square of `dot` pixels on each
+  LibFury.Chart.Short(n)                               1,234,567 -> "1.23M", 285,004 -> "285k"
+
+box = { x, y, w, h } inside the canvas. Colors are ZO_ColorDef (T.BLUE, T.GOOD ...).
+Marks have different shapes on purpose: a chart must read without telling two colors apart.
+
+Rule for this file: only add. Functions and fields that an addon uses are never changed or removed.
+```
+
+## Fight.lua
+
+Above `local LF = LibFury`:
+
+```text
+LibFury - shared fight reader (more feeds)
+Fury's toolsets ask the game for the same fight facts. This reader asks once and hands the
+answer to every addon that wants it, so two toolsets turned on cost about the same as one.
+It only listens while some addon is subscribed to a feed: when every feature that needs a feed
+is off, the game event is unregistered and nothing runs.
+
+  LibFury.Fight.On(owner, feed, fn)    subscribe; fn gets the game event's own arguments
+  LibFury.Fight.Off(owner, feed)       unsubscribe (the last one out unregisters the event)
+  LibFury.Fight.Buffs(tag)             the unit's buffs and debuffs, read at most once per
+                                       100 ms for all addons together (see READ_MS)
+  LibFury.Fight.InFight()              true from your first combat until 3 s out of combat
+
+Feeds (a feed's arguments are the game event's, after the event code):
+  combat        EVENT_PLAYER_COMBAT_STATE (inCombat)
+  fight         Fury's fight bounds: fn("start", startMs) and fn("end", startMs, endMs); the end
+                comes 3 s after you leave combat (endMs is when you left). A reader that subscribes
+                while a fight is running gets its "start" right away
+  slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
+  death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
+  bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
+  worn          EVENT_INVENTORY_SINGLE_SLOT_UPDATE, worn gear only
+  playerHeal    EVENT_COMBAT_EVENT: your heals (heal, critical heal, heal over time ticks)
+  playerHit     EVENT_COMBAT_EVENT: every result you are the source of
+  castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
+  playerEffect  EVENT_EFFECT_CHANGED on you
+  groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
+  ultimate      EVENT_POWER_UPDATE: your ultimate
+  stamina       EVENT_POWER_UPDATE: your stamina          (with all below)
+  magicka       EVENT_POWER_UPDATE: your magicka
+  stunned       EVENT_PLAYER_STUNNED_STATE_CHANGED (stunned)
+  reticle       EVENT_RETICLE_TARGET_CHANGED
+  hitOnPlayer   EVENT_COMBAT_EVENT: what lands on you: damage (normal, critical, blocked, over
+                time, shielded) and heals (normal, critical, over time)
+  playerDamage  EVENT_COMBAT_EVENT: the damage you deal (normal, critical, blocked, over time,
+                shielded)
+  petDamage     EVENT_COMBAT_EVENT: the same, dealt by your pets
+
+Rule for this file: only add. Feeds and fields that an addon uses are never changed or removed.
+```
+
+Above `for i = 1, #list do`:
+
+```text
+A reader may unsubscribe (or subscribe) inside its own callback. FR.On
+and FR.Off now put a NEW list in order[feed] instead of changing this one, so the list
+fetched above never shifts under the loop and no copy is needed per event. A reader that
+left mid-event is skipped by the `if fn` check; one that joined gets the next event.
+```
+
+Above `local cache = {}      -- tag -> { at = ms, list = {...} }`:
+
+```text
+Buffs(tag): one read of a unit's effects shared by every addon in the same 100 ms.
+Each entry: name (as the game shows it), raw (the game's own string), started, ending (seconds,
+GetGameTimeSeconds clock), slot, stacks, icon, buffType, effectType, abilityType, statusType,
+id (ability id), canClickOff, byMe (you cast it). The tables are reused on the next read:
+read what you need now, don't keep them.
+```
+
+## Gear.lua
+
+Above `local L = LibFury`:
+
+```text
+LibFury: gear sets, carry kits and groups for every Fury addon.
+Albert ("Take a look at XL Gear Banker. Can we do that with Armory Toolset sets and Groups?",
+then "I would like this in QoL ... I don't want people to have to get the whole armory addon
+just for this feature", and picked "Move it into LibFury"): the gear sets and groups that were
+Fury's Armory Toolset's own live here now, with their bank moves and the side window at the
+bank, so Fury's Quality of Life shows them without the Armory Toolset. Both addons read and
+change the same list, kept once per PC in LibFury_Saved.gear.
+  gear set   a name plus pieces, one per slot, that you wear together.
+  carry kit a set that holds any
+             number of pieces in any slots. You take it out of the bank into your bag and put
+             it back; it is never worn as a whole.
+  group      a list of gear sets worn together (Set 1, Set 2...). "Carry only" lets its sets
+             share slots: such a group is taken out and stored, never worn.
+Take out moves pieces from the open bank or storage chest into your bag; Store moves them back
+(pieces you wear come off first, after a question). Wear puts a set or group on. Right-click a
+piece in your bag, bank or chest to add it to a set (needs LibCustomMenu). Gear keys 1 to 5
+(Controls) wear, take out or store whatever you gave them.
+An addon that shows it:
+  LibFury.Gear:AddHost({ name =, T =, active = function() return on end, chat = function(text) end,
+      wear = function(kind, id) end,   -- optional: the addon wears sets itself (Armory Toolset)
+      busy = function() end,           -- optional: true while the addon moves gear itself
+      full = { text =, tip =, fn = },  -- optional: a button in the side window's title bar
+      shows = { { id =, label =, rows = fn(items), gear = fn(id), detail = fn(id), act = fn(id), actText = } },
+      changed = function() end })      -- optional: after a set or group changed
+  LibFury.Gear:HostChanged()           after a host's active changes
+  LibFury.Gear.Store(seed)             the saved list; seed = an older home of it, copied once
+```
+
+Above `local function Saved()`:
+
+```text
+Saved data
+  LibFury_Saved.gear = { sets = { [id] = set }, nextSet, groups = { [id] = group }, nextGroup,
+    opts = { side, bagSide, menu, show, spot, bagSpot, size, last, keys = { [n] = { kind, id } } },
+    chests = { [account] = { [bag] = { name, items = { { u, link } } } } } }
+  set   = { id, name, kind, slots, gear = { { e, u, link } }, tags, at, kit }
+  group = { id, name, list = { set id, ... }, tags, at, carry }
+```
+
+Above `function G.Store(seed)`:
+
+```text
+seed: the table an addon kept its sets in before (Fury's Armory Toolset's gearSets). It is
+copied once, while LibFury has none of its own yet; the addon's copy stays as a backup.
+The seed counts only while LibFury's list is still empty (another addon may have asked for the
+list first, before any set was made).
+```
+
+Above `function G.GearPlan(target, items)`:
+
+```text
+One entry per piece: { g = the piece, src, item, near }.
+  src "worn" on, in its slot; "later" worn in another slot; "bag"; "open" (the bank or chest
+  open now); "bank" (closed); "chest" (opened earlier, closed now); "missing".
+  near = true: no exact copy anywhere, so one with another enchant or quality is used.
+An exact copy counts as the piece; each copy is used once. The second result is every copy
+that was looked at. items: what G.OwnedItems() gave (nil: read now, with the bank).
+target.noNear: exact copies only.
+```
+
+Above `local ANSWER_MS, LOOK_MS = 3000, 50`:
+
+```text
+One move at a time; each waits for the piece to arrive (3 s, then once more in a fresh slot).
+moves = { { bag, slot, u } }, dest() -> bag, slot (nil: no room, the move is skipped),
+each(n) after every move, done(stopped) at the end: stopped "closed", "slow" or nil.
+alive() says whether the run is still wanted.
+```
+
+## LibFury.lua
+
+Above `LibFury = {}`:
+
+```text
+LibFury: the shared library of Fury's addons.
+
+Everything the Fury addons share lives here, once: the Fury Night look (colors, fonts, window
+header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings
+window), numbers, dates and times, chat lines, the welcome line, saved settings, confirm
+pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
+
+Until December 2026 each addon carried its own copy of this code (Theme.lua). Now each addon
+asks for its own set of these helpers once, while it loads:
+
+  LibFury:New({
+      addon    = MyAddon,                     -- the addon's own table; the helpers go to MyAddon.Theme
+      chat     = "My Addon",                  -- the name in front of its chat lines
+      menuName = "Fury's My Addon",           -- its name in Fury's Command Center
+      icon     = "MyAddon/Art/Icon.dds",      -- its icon
+      open     = function() ... end,          -- opens its window
+      settings = function() ... end,          -- opens its settings
+      isMenu   = true,                        -- only for Fury's Command Center itself
+      private  = true,                        -- hidden while Stealth mode is on
+  })
+
+Each call gets its own set, named after that addon, so the addons never get in each other's
+way: it works exactly as the copies did. The library keeps no saved settings of its own.
+Stealth mode: one switch for classes, streams and screen sharing. See the end
+of this file.
+The Fury sidebar comes from Fury's Command Center, which is optional: without it there is no
+sidebar, no /fury and no title-bar icons, and the addons work as before.
+
+This library's code was written with the assistance of an AI coding assistant (Claude by
+Anthropic), working from my designs and instructions. License: PolyForm Noncommercial 1.0.0.
+```
+
+Above `L.texts = {}`:
+
+```text
+An addon's texts live
+in one table here instead of one global string id per text. The addon's lang/strings.lua calls
+LibFury:AddTexts("MyAddon", { KEY = "English text" }) and its lang/<xx>.lua calls it again with
+the same keys, which replaces them. The code reads them with
+  local S = LibFury:Texts("MyAddon")   ...   S.KEY
+LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the SI_LIBFURY_W_GEAR text),
+so an addon needs none of LibFury's globals. LibFury's old LIBFURY_* ids all stay (only added).
+A key with no text shows its own name, as the game shows an unknown string id.
+Keybind names (SI_BINDING_NAME_*) stay string ids: the game finds them by name.
+```
+
+Above `local NUM_GROUP, NUM_DECIMAL = GetString(SI_DIGIT_GROUP_SEPARATOR), GetString(SI_DIGIT_DECIMAL_SEPAR`:
+
+```text
+Numbers with the marks of the game's
+language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own grouping mark
+(12,345 in English, 12.345 in German). L.English(text) turns a text with such numbers back to
+the English marks, for code that sorts by or reads a number out of a cell: never read a shown
+number without it. Texts another player's addon may read back (guild notes) stay English.
+```
+
+Above `do`:
+
+```text
+Windows built ahead of time, a
+little at a time. L.Prebuild(steps) takes a list of functions that build one window, in order.
+Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
+while you are out of combat, so the window is ready before you first open it. It returns
+`finish`: call it where the window used to be built; it runs every step not run yet, so a
+window opened early is still whole. Each step runs once.
+A step may answer true to be run again, so a long job is done in small
+pieces (one row, a few hundred entries) instead of in one heavy step. Keep each call small. Its own timer, not a LibAsync task:
+one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
+Only added:
+  L.Prebuild(steps, key)   key = a text that names the window ("FurysTankTools.page"), or a
+      table { key = , order = }. A window with a key is made ahead only when this character
+      opened it in the last 7 days; the returned `finish` notes the opening, so call it where
+      the window really opens. Lower order runs first (5 when not given); within one order the
+      window opened last comes first. Without a key everything is as before.
+  L.AfterLogin(fn, order)  one shared line for the work an addon does right after arriving:
+      from 1 s after the loading screen one job runs per tick, lowest order first, never in a
+      fight; fn may answer true to be called again. The made-ahead steps wait until it is empty.
+Cheap steps no longer hold the line: a tick runs steps until 2 ms are used (a heavy step is
+still alone in its tick). The timer only runs once you are in the world (it was registered
+while files loaded), and the loading-screen listener is registered at add-on loaded.
+```
+
+Above `L.clickedAt = -100000`:
+
+```text
+True when the player just asked for what is
+happening: a mouse click in the last 1.5 s while no chat line is being typed, or a slash
+command typed right now (the game's DoCommand is on the call stack). T.Confirm takes the
+keyboard only then; any other pop-up is answered with the mouse, or with Enter and Esc after a
+click on it. The click time is noted at add-on loaded (EVENT_GLOBAL_MOUSE_DOWN).
+```
+
+Above `function L:SetHost(host)`:
+
+```text
+The library no longer looks for any addon by name. An addon that wants to list the
+others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
+  host:Register(entry)        called once per addon, with its { name, glyph, open, settings, private }
+  host:TitleIcons(win, opts)  draws the other addons' icons in a window's title bar
+  host.Clock24()              true when times are written on a 24-hour clock
+```
+
+Above `local function LookSaved()`:
+
+```text
+The theme.
+"fury" = Fury's theme (Fury Night, as before), "eso" = ESO theme (the game's own look). Saved
+once per PC in LibFury_Saved.look: `all` for every Fury addon (Fury's Command Center shows that
+switch), `per[name]` for one addon (each addon's own Theme box; none = the same as all). A
+theme is read when an addon loads, so a change shows after a reload of the UI.
+```
+
+Above `local function WindowsSaved()`:
+
+```text
+One window at a time. Saved once per PC in LibFury_Saved.windows:
+`all` = "close" for every Fury addon (nothing saved = keep the others open, as before),
+`per[name]` = "close" or "keep" for one addon (none = the same as all). The addon whose main
+window opens decides. A main window is one that carries the title bar icons (T.TitleIcons).
+Pop-ups, copy windows and panels over the game never close. Nothing is hooked until one of
+these is set to "close".
+```
+
+Above `T.PRIVATE = PRIVATE`:
+
+```text
+Stealth mode, the same in every addon. All of it does nothing while Stealth is off.
+  T.Stealth()          true while Stealth mode is on
+  T.HiddenAccount(n)   true when `n` (an @name, or text that starts with one) is hidden now
+  T.Account(n)         `n`, or "Hidden" while it is hidden
+  T.Scrub(text)        text with every hidden account and character written as "Hidden"
+  T.Secret(text)       `text`, or the mask while gold amounts are hidden (for gold written
+                       without T.Gold)
+  T.OnStealth(fn)      fn(on) runs each time Stealth mode is turned on or off
+```
+
+Above `function T.ChatLevel(feature)`:
+
+```text
+Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
+Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
+the player's level for its feature, then for this addon, then for all Fury addons
+(All / Important only / None). A line without a kind (the answer to a command you typed or a
+button you clicked) always shows. With "Important notices as pop-ups" on, an important line
+also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
+kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
+```
+
+Above `function T.SlashWord(word)`:
+
+```text
+The same words after every Fury
+command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
+know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
+"settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
+when it did something.
+```
+
+Above `function T.SavedVars(svName)`:
+
+```text
+Saved settings, the standard way: call it in the addon's EVENT_ADD_ON_LOADED (never before) with
+the name from the manifest's ## SavedVariables line. One set for the whole PC, as before.
+Builds up to November 2026 kept their settings at the top of the file: they are moved into
+place the first time, so nothing is lost. The second result is true on a brand-new install.
+```
+
+Above `local confirmNames, confirmCount = {}, 0`:
+
+```text
+Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the
+UI, logs out or can't be undone runs without one. `yes` is the text on the first button
+(default "Confirm"); onNo is optional and runs on Cancel. Drawn in Fury Night colors,
+Enter answers yes and Esc cancels; kind "danger" paints the yes button red (kick, delete).
+In gamepad mode the game's own pop-up is used, as before.
+```
+
+Above `function T.ThemeXml(addonName, xmlLook, rowLook, look)`:
+
+```text
+The ESO theme for controls an addon made in XML (labels, text boxes, lines).
+Fury's theme keeps the XML look. xmlLook = { { controlName, font, colorKey }, ... } is done
+once the addon has loaded; rowLook[template] = { { childName, font, colorKey }, ... } is done
+by the returned function, once per row made from that template. look is optional: an
+addon's own function(control, font, colorKey, alpha) in place of the plain one.
+```
+
+Above `local WORN = "LibFury/Art/Worn.dds"`:
+
+```text
+The window background (look "E"): no frame line. The panel color fades out into the
+game over its last pixels on every side, and a worn, grainy texture of our own lies over it.
+It reaches SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
+One copy of the window texture, in the library (each addon carried its own before).
+```
+
+Above `local function C(hex) return ZO_ColorDef:New(hex) end`:
+
+```text
+Buttons: flat Fury Night buttons in place of the game's stone ones. kind:
+  "normal"  dark with an indigo edge, lavender text (most buttons)
+  "main"    violet with dark text (the one thing a window is for: Yes, Start, Send)
+  "danger"  dark red edge and text (kick, delete, blacklist)
+They light up under the mouse. Works on any CT_BUTTON with text, ZO_DefaultButton included.
+The fill runs from a lighter top to a darker bottom, the edge is faint
+and brightens under the mouse.
+```
+
+Above `local FIT_MIN = 13`:
+
+```text
+Text wider than
+the room it has gets a smaller size of the same font, down to 13, instead of being cut
+off. Longer words in other languages are the usual cause. Text that fits is not touched,
+so English looks the same as before.
+  T.FitFont(control, font, room): a label or a button; font is its normal font; room in
+  UI units. Sets the font that fits and returns it.
+Every Fury button (T.Button, T.SkinButton) fits its text by itself: when its text or width
+changes and each time it shows. Nothing that was here changed (only added).
+```
+
+Above `local function SkinnedEnter(self)`:
+
+```text
+A Fury-skinned T.Button keeps its tip in
+button.furyButtonTip and shows it from the hover-light handlers it already has, instead of two
+more handlers per button (each SetHandler is costly when a window is first built). It acts as
+T.Tip did: if an addon later gives the button its own unnamed OnMouseEnter/OnMouseExit (or calls
+T.Tip on it), that handler wins and this tip stays quiet, as when it replaced T.Tip's handler.
+```
+
+Above `local GRIP_OUT, GRIP_IN = SOFT_OUT, 0`:
+
+```text
+T.Resizable(win, opts) lets a window be
+resized by dragging its edges and corners, like Fury's Guild Toolset 1.34.59. The faded
+backdrop reaches past the window's own edge, so the grips sit on the edge you see, in the
+faded border outside the window's own bounds (see below), with the game's resize mouse pointer.
+  opts.minW, opts.minH   smallest size (default: the window's size now, its old fixed size)
+  opts.sides             "both" (default), "width" or "height"
+  opts.get()             the saved size { w =, h = } or nil (nil opens at the smallest size)
+  opts.save(w, h)        saves the size when you let go
+  opts.moved()           saves the position (dragging the left or top edge moves the window)
+  opts.onSize()          lays the contents out again: a few times a second while you drag,
+                         and once more when you let go
+Returns a handle: handle:Fit() puts the saved size back inside the screen (call it before
+showing the window: the UI scale changes the screen size); handle:SetMinHeight(h).
+The grips sat 6 pixels inside the window, across the top of the title bar, so a drag
+by the title bar started a resize.
+The edge you see is the faded backdrop, SOFT_OUT pixels OUTSIDE the window's own
+bounds, and the game only sends the mouse to a window's children inside those bounds: the
+part of a grip that reached outside never worked, so the only place that resized was the
+strip inside the real corner. The grips now belong to a frame window of their own that is
+GRIP_OUT pixels larger than the window on every side. The frame itself lets the mouse
+through; only its grips, in the faded border, take it. Nothing reaches inside the window.
+```
+
+Above `function T.SkinAll(control, kinds)`:
+
+```text
+A whole window at once: every text button under `control` gets the Fury Night look
+and every text box its dark field, for windows whose buttons are made in XML. Buttons with no
+text (close, gear, check boxes) and tabs are left alone. `kinds` is optional:
+{ [button] = "main" or "danger" } for the buttons that aren't "normal".
+```
+
+Above `local TOP_BASE = 20`:
+
+```text
+The window you just opened is in front of every other Fury window, whichever addon
+it belongs to. One list for all the addons (it lives on the library, not on one addon's
+copy of T): the open windows in the order they were shown, numbered upward from
+TOP_BASE. Only open windows are counted, so the numbers stay far below 140, where the game
+puts its tooltips and dropdown lists (ZO_HIGH_TIER_TOOLTIPS).
+```
+
+Above `T.WINDOW_TIER = DT_LOW`:
+
+```text
+The game draws in three tiers, and a higher tier is always drawn over a lower
+one; clicking only changes the order inside a tier. The game's own windows (inventory, guild
+roster, mail) are LOW; its pop-ups (ZO_Dialogs) and the chat box are MEDIUM; menus, dropdown
+lists and tooltips are HIGH. Fury windows were HIGH, so they covered every game pop-up.
+Now they sit in the game windows' tier, and Fury's own pop-ups in the game pop-ups' place.
+```
+
+Above `T.HUD_ALPHA = 0.85`:
+
+```text
+Floating panels: one look for every panel that sits over the game world (meters,
+lists, trackers, markers). local hud = T.Hud(name, box) draws, behind everything else in
+`box`: a thin indigo frame, the panel color at 85%, and the same 2 px violet top line the
+windows have. hud.Set(back, moving) then says what shows:
+  back    the frame and fill show (false for a panel that is only icons or text);
+  moving  the panel is unlocked: the frame turns violet, the fill always shows, and
+          "Unlocked: drag to move" stands above it. The same in every addon.
+The pieces do not overlap each other and all sit on the lowest level, so whatever the addon
+draws in the box is on top of them.
+```
+
+Above `T.ALERT_FADE_MS = 250`:
+
+```text
+Big on-screen alerts: one line of Prose Antique 40 with an outline over a soft
+violet wash, a short line under it colored by how urgent it is, an optional smaller second
+line, and a quick fade out. T.Alert(text, level, ms, sub): level is "info" (violet, the
+default), "good", "warn" or "bad"; ms is how long it stays (900 if left out). A later alert
+replaces an earlier one. The mouse goes straight through it. Sounds are the addon's own.
+```
+
+Above `function T.Alert(text, level, ms, sub, tint)`:
+
+```text
+In combat the screen tint is left off, so the fight stays clear; `tint` true keeps
+it (the Tank Toolset Qualification test, which is meant to show mid-fight).
+The alerts of every Fury addon share one stack (LibFury:PushAlert): the newest on
+top, three lines at most, each with its addon's icon and name. An addon's later alert still
+replaces its own earlier one. Before, each addon drew its own alert at the same spot.
+```
+
+Above `function T.Window(win, opts)`:
+
+```text
+Window frame: opaque indigo-edged panel, title glow, accent line, glyph, Prose Antique title.
+Call once after the XML is loaded. Options (all optional):
+  bg     name of the Backdrop child (default "Bg")
+  title  name of the title Label child (default "Title")
+  bar    height of the title area, where the violet line goes (default 46)
+  center true for a centered title (no glyph, title stays where the XML put it)
+  font   title font (default T.FONT_TITLE)
+  plain  true for colors and title font only: no glow, line or glyph (alerts and dialogs)
+  small  true for a small window: a lower title bar, smaller title and glyph
+  still  true for no fade when it opens
+```
+
+Above `T.VERSION_COLOR = "|c" .. T.HEX.MUTED`:
+
+```text
+The same window header in every Fury addon, as in the Guild Toolset:
+  [glyph] Title  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
+The version sits right after the title in muted violet, Start here right after the version,
+the settings gear left of the close button, and every one of them has a hover tip.
+```
+
+Above `local function TipEnter(self)`:
+
+```text
+A hover tip on any control. `tip` is a text, or a function that returns one when the mouse comes in.
+The tip is kept on the control and shown by one shared
+handler (control.libFuryTip). Calling T.Tip again on the same control (a list redrawn) only changes the text, with
+no new handlers, unless something else took the control's mouse-over handlers since.
+```
+
+Above `T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"`:
+
+```text
+Numbers, gold, dates and times: the same way in every Fury addon.
+  T.Num(12345)      "12,345"
+  T.Short(1234567)  "1.23M" (below 10,000 the whole number, then 12.3k, then 1.23M)
+  T.Gold(12345)     "12,345" in gold with the gold coin after it
+  T.Time(ts)        "3:05 PM", or "15:05" when Fury's Command Center is set to a 24-hour clock
+  T.Date(ts)        "Dec 2" this year, "Dec 2, 2025" other years
+  T.DateTime(ts)    "Dec 2 3:05 PM"
+  T.Ago(ts)         "just now", "5 min ago", "3 h ago", "2 days ago", then the date
+The clock is chosen once, in Fury's Command Center settings; without it, 12-hour.
+```
+
+Above `function T.Fmt(format, ...)`:
+
+```text
+String.format, then every
+decimal point between two digits becomes the decimal mark of the game's language
+(12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
+Only the %.1f / %.2f numbers themselves get the mark, so a text that
+already holds a grouped number (12.345 in German) is left as it is.
+```
+
+Above `local dateWords`:
+
+```text
+os.date with the game's own day and month names in every client language.
+ English output is exactly os.date's. %A/%B come from the
+game (SI_GREGORIANCALENDAR...), %a/%b from SI_LIBFURY_DAYS_SHORT/MONTHS_SHORT,
+%p from SI_LIBFURY_AM/PM. Other codes go to os.date as they are.
+```
+
+Above `local BOX_TIP = GetString(SI_LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS)`:
+
+```text
+Settings boxes (from the Guild Toolset): every feature sits in its own box that
+opens and closes (a LibAddonMenu submenu, closed at first). Each header starts a box that holds
+the controls under it, up to the next header; a header with sub = true stays inside the box as
+a small heading. A section that already is a box stays one, and a header with no controls under
+it stays a plain heading. What comes before the first header stays open, on top.
+  Boxes are sorted A to Z. A plain heading splits the page: boxes are sorted on each side of
+  it, never across it. fixed = true on a header or box keeps that one where it is. Pass
+  keepOrder = true when the order matters for the whole page (steps you do in order).
+  state = function() return true/false end on a header or box adds "on" or "off" to its name.
+  group = true on a header makes it a group heading: it stays a plain heading and the
+  boxes under it, up to the next group heading, are sorted A to Z among themselves.
+Only where the controls sit changes: the saved settings stay the same.
+```
+
+Above `function T.AddonSwitch(name, parent, before, min)`:
+
+```text
+The settings page's own title: the addon's glyph in violet and its name in the same
+Prose Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
+A drop-down with the installed Fury addons that have settings, A to Z; picking
+one opens its settings. `before` runs first (closes the window the drop-down is in). Hidden
+while fewer than two addons are listed. Fill it again with button.Fill().
+```
+
+Above `local TOGETHER = {`:
+
+```text
+Adds the section to the end of a LibAddonMenu options list: the lines, and a button per addon
+that opens its ESOUI page (the game asks before it opens a web page).
+"Better together", the box above More from Fury: what this addon and each other
+Fury addon add to each other, with a ticked box when both are installed. Only links that
+work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
+```
+
+Above `local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30`:
+
+```text
+Settings window: the addon's whole settings page in a Fury window of its own, with a
+menu on the left. Built from the same option list LibAddonMenu shows (after T.Boxes and
+T.MoreOptions), so the two always hold the same settings and change the same saved values.
+Every box is one entry in the menu; clicking one shows its settings on the right. Entries keep
+the order of the page (A to Z, fixed ones where they are). An entry whose header has `state`
+says "On" or "Off" in words beside its name. A search box on top keeps only the entries whose
+text, settings, tips or notes hold the words typed.
+  local sw = T.SettingsWindow(options, { panel = panel, title = ..., version = ... })
+  sw:Show(), sw:Hide(), sw:Toggle()
+panel: the LibAddonMenu panel, so its page redraws after a change made here.
+start: what a Start here button in the title bar opens (no button without it).
+The window as the addon's main window (Start here and settings in one):
+about: { ["Box name"] = { { title = "..." (optional), lines = { "...", ... } }, ... } } puts what
+  the feature does on top of its page, its settings under it, and leaves out the settings
+  page's own untitled notes and "What it does" notes, so nothing is said twice.
+overview: { intro = "...", sections = { { title = "...", lines = {...} }, ... } } adds an
+  "Overview" entry at the top of the menu.
+gear, gearTip: the gear left of the close button (normally the game's settings page).
+Supported option types: checkbox, slider, dropdown, editbox, button (width "half" pairs up),
+description (with title), header (a small heading inside an entry) and submenu (an entry).
+Steps = { { title, note, intro, controls = { options as above } }, ... } turns the
+window into a first-time walkthrough instead: one step at a time, no menu, with Back, Next
+and Skip at the bottom. note = a line in the warning color at the top of that step;
+intro = plain words under it. A description whose text is a function is refreshed with
+the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
+sw:Show(1) opens it on step 1.
+```
+
+Above `if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function"`:
+
+```text
+"suggested" after the name, in a walkthrough only. A word, not a color alone.
+Set before the row is measured, so a name that wraps gets its full height.
+A suggestion that can change is measured with the word on it, so the
+row is tall enough either way; the check box's refresh sets the real text.
+```
+
+Above `local function JumpLink(parent, text, font, color, tip, onClick)`:
+
+```text
+A menu with 3 or more group headings
+gets a "Jump to" row under the search box, one text link per group, the same look as the
+Jump to row on the game's settings page. A click scrolls the menu so that group's
+heading sits at the top. A search that hides the group is cleared first.
+```
+
+Above `local MENU_FIRST = 16`:
+
+```text
+The menu rows you see first are made at once, the rest (below the fold) a few
+per frame. Before, every row was made in the click that opened the window.
+The rest are made one row per step by a LibAsync task, which does as many steps in
+a frame as this computer has time for. A row made that way stays hidden until the
+last one is made; Filter then lays them all out.
+```
+
+Above `T.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"`:
+
+```text
+The Lists part sits above the Command Center's early way out below, so the
+Command Center gets these helpers too (its Inbox uses them).
+Lists: one way to filter, search, sort and select in every Fury list.
+Taken from Fury's Guild Toolset 2026.12.11.08.
+Everything here is new: nothing an addon already used was changed.
+
+Drop-downs. A filter is a button that reads "Label: value" with an arrow and opens a menu;
+the pick is marked with a ticked box, never by color alone. choices = { { id =, label =,
+text = (optional: the menu line, e.g. with a count) }, ... }, "All" first, then A to Z.
+  local drop = T.DropDown(name, parent)
+  T.SetDrop(drop, { prefix = "Guild: ", choices = list, value = saved, tip = "...",
+                    multi = true, onPick = function(value) saved = value; Refresh() end })
+With multi = true several lines can be ticked: value is then the first choice's id ("All")
+or a set { [id] = true }. T.IsPicked(value, id, allId) answers for both kinds of value, so
+a saved single pick from an older build keeps working.
+T.LayoutBar(bar, left, right) puts filters on the left and actions on the right.
+T.SearchBox(...) is the search box with its X; T.SearchRows and T.SortRows do the work.
+T.Selection() keeps rows picked with Ctrl-click and Shift-click, by key (an @name), and
+T.Paced runs an action on several of them one at a time.
+```
+
+Above `function T.ShowChoices(anchor, choices, value, onPick, opts)`:
+
+```text
+Opens the menu under `anchor`. opts.allId: the "All" choice (default: the first one).
+onPick(value) gets the id, or for opts.multi the new pick.
+With opts.multi every line is one of the game's own menu check boxes, and
+those do not close the menu: tick as many as you like, click anywhere else to close it.
+(Before, the menu closed after each tick and was meant to come back by itself; it did not.)
+```
+
+Above `function T.SortRows(rows, getValue, descending)`:
+
+```text
+A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last
+either way, and rows that tie keep their order.
+Only
+added: getValue may give a second answer, the cell's own sort value (a time stamp for a
+date or an "ago" text, a level for a word). When it is there and the cell isn't empty, the
+rows sort by it: a number as a number, a text as a text.
+```
+
+Above `T.SELECT_ON = PICK_ON`:
+
+```text
+Rows picked with the mouse. Ctrl-click adds or removes one row; Shift-click takes every
+row from the last one clicked to this one. Rows are kept by key (an @name), so the
+selection stays while the list is scrolled, sorted or searched.
+  local sel = T.Selection()
+  if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
+```
+
+Above `function T.BackToGame()`:
+
+```text
+These helpers sit above the Command Center's early return below, so the
+Command Center gets them too (they were after it: CC's T had no BackToGame or AddMover).
+Back to the game. After a pick in a menu on the HUD, or once a chat box an
+addon filled is sent or dropped, the cursor goes away and you play on, as when you close a
+window. It uses the game's own check: nothing happens while a window, a menu screen or the
+chat box is open, so a pick made in a window keeps the cursor. Without this the game often
+left the cursor up, because it only puts it away when the mouse is over no window at all.
+```
+
+Above `function T.AddMover(set) L:AddMover(ADDON_NAME, set) end`:
+
+```text
+Move my windows: one screen for every Fury window on the game screen, shared
+by all Fury addons. See LibFury:AddMover below.
+  T.AddMover(set)     once while the addon loads; set(on) unlocks (true) or locks (false)
+                      every window this addon has on the game screen
+  T.StartMoving(back) the "Move my windows" button; back() runs after Done or Esc
+  T.IsMoving()        true while that screen is up
+```
+
+Above `local MENU_ENTRY = { name = MENU_NAME, glyph = GLYPH, open = MenuOpen, settings = MenuSettings, priv`:
+
+```text
+Fury's Command Center (FurysCommandCenter) lists the installed Fury addons. It is optional:
+ this addon puts itself on it when it is installed, and nothing here runs when it
+is not. The retired Fury's Addons Menu is no longer looked for. The addon's own tiles for
+the Command Center are registered in its own file, not here.
+```
+
+Above `function T.TitleIcons(win, rightOf, start, reserve)`:
+
+```text
+The other installed Fury addons as a row of small icons in a window's title bar, between its
+name and its version. `rightOf` is the leftmost control on the right side of the title bar,
+`reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
+did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
+without it the library draws them itself (before, the title stayed as it was).
+```
+
+Above `L.movers = {}     -- { id, set } per addon, in load order`:
+
+```text
+Move my windows
+
+One screen to place every Fury window on the game screen against each other, whichever addon
+it belongs to. Each addon hands over its windows once while it loads (T.AddMover). Any addon's
+"Move my windows" button (T.StartMoving) closes the menus, puts up the game screen with the
+cursor (the game's own "hudui"), unlocks the windows of every addon and shows a banner with
+Done. Done, Esc or the cursor key lock them all where they are, then back() runs, so the
+settings you came from open again. Opening another menu instead (inventory, map...) only locks
+them. An addon can add its own button to the banner (LibFury:AddMoveButton).
+```
+
+Above `local savedHidesAutomatically`:
+
+```text
+Cause, in the game's own scene manager (ingamescenemanager.lua): leaving a menu for the cursor
+screen ("hudui", the base scene while the cursor is on) counts as going back to the game, so
+ConsiderExitingUIMode turns the cursor off and shows "hud". The click's mouse-up over the empty
+screen does the same (OnGlobalMouseUp). Both only happen while hudUISceneHidesAutomatically is
+true, the switch the game itself turns off for screens that must keep the cursor (housing
+editor). So it is off while the move screen is up and back as it was after. Only the flag is
+set: no scene is shown from here, nothing watches or repeats.
+```
+
+Above `local function TakeKey()`:
+
+```text
+The game handles Esc and the cursor
+key on the game screen in more than one way, and some of them never close "hudui" the normal
+way, so the screen could end half way. Now Esc and the cursor keys are taken first while the
+screen is up: one press locks every window, Fury's and the game's, and goes back to the
+settings you came from (as Done does). Esc still closes an open pop-up first.
+Only the key presses are taken. The .01 watcher on the plain game screen
+("hud") put the cursor screen back from inside the game's own scene change, which started the
+same change again, over and over (call depth error, then Error 318 from the cursor calls).
+Never show a scene from inside a scene's StateChange callback.
+```
+
+Above `L.MASK = "•••"`:
+
+```text
+Stealth mode
+
+For classes, streams and screen sharing: one switch that, in every Fury addon at once,
+  - hides the addons that asked for it (LibFury:New{ private = true }): their windows close and
+    won't open, their chat lines and alerts stay quiet, and Fury's Command Center leaves them
+    off its strip, title bars, Bridge and inbox;
+  - writes the accounts and characters you list ("Hidden accounts") as "Hidden", or leaves
+    them out of lists;
+  - writes gold amounts as ••• (unless you turn that part off).
+A small "Stealth on" badge stays on screen while it is on. The switch: its key (Controls >
+Keybindings > Fury's Addons), /furystealth, /fury stealth and the Command Center's settings.
+What you list is kept only in this library's saved settings, on your PC.
+Off means off: until Stealth is first turned on, nothing here is built and nothing runs.
+```
+
+Above `local Chars = {}`:
+
+```text
+Characters, one list for every Fury addon.
+The game only tells an addon about the characters of the account you are on. The library reads
+that list once at login and keeps it in its saved settings, so every Fury addon reads the same
+list, and the characters of your other accounts are known from their last login on this PC.
+  LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
+                                game's order: { { id = "<character id>", name =, gender =,
+                                level =, classId =, raceId =, alliance = }, ... }. Read only.
+  LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
+  LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
+  LibFury.Chars.Name(id)        its name, or nil
+Rule for this part: only add.
+```
+
+Above `local KEYS_PAGE = "Fury's Addons"`:
+
+```text
+A "Fury's Addons" page in the game menu's Controls, next to Keybindings
+(and Addon Keybinds, when libAddonKeybinds is installed). It shows every keybinding category whose
+name starts with "Fury's ", each under its own heading, and those categories leave the other
+pages. Built the way libAddonKeybinds builds its page: one more Controls panel that shows the
+game's own keybindings list, filtered.
+```
+
+Above `-- The installed Fury addons, A to Z, without the ones hiding in Stealth mode and without 'skip'.`:
+
+```text
+One product
+
+What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
+addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
+The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
+icons and /fury are its own, as before.
+```
+
+Above `local JUMP_ICON, JUMP_GAP = 30, 2`:
+
+```text
+Jump icons: the other Fury addons as small icons between a window's name and its version,
+built the first time the window shows. Left-click opens the addon, right-click its settings.
+  [glyph] Title  [icons]  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
+opts as for a host's TitleIcons: skip, label, version, rightOf, reserve, start.
+```
+
+Above `local ALERT_ID = "LibFuryAlerts"`:
+
+```text
+The alert stack (T.Alert): the alerts of every Fury addon in one place, the newest on top at
+full size, up to three lines, each with its addon's icon and name. Older lines sit lower,
+smaller and fainter; a fourth alert pushes the oldest out; an addon's new alert replaces its
+own earlier one. One position for all, moved in Move my windows. The mouse goes through it.
+```
+
+Above `local function CheckVersion(n)`:
+
+```text
+/fcheck, a self-test of the whole set. Lists LibFury and every Fury
+addon in the AddOns folder with its version, and says which are turned off, which did not load,
+and what each of those is missing (a library that is not installed, turned off, or too old).
+"Loaded, but did not start" = the game loaded it but it never called LibFury:New, which is what
+a Lua error in its first lines looks like. In Stealth mode the private addons are left out.
+LibFury:Check() returns the rows and the number of problems for an addon that wants to show them.
+```
+
+Above `local I = { hosts = {}, panels = {}, watchers = {} }`:
+
+```text
+Auto invite: invite by code, once, for every Fury addon.
+
+Anyone who types your code in a chat you listen in (your guilds, officer chats with their
+guild, and public chat if you tick it), or whispers it to you, gets a group invite while you
+lead the group or are solo. Fill to says how far it goes. Until now this lived in Fury's Guild
+Toolset (Events, "Auto group"); it moved here so Fury's Quality of Life can show it too
+without the Toolset. Both show the same panel and share one setting and one listener.
+
+An addon that shows it:
+  LibFury.Invite:AddHost({ name = "Guild Toolset", active = function() return on end,
+      chat = function(text, kind) ... end, open = function() ... end })
+    active  true while that addon's Auto invite is turned on (its setting)
+    chat    prints one line as that addon (kind "minor" or nil); the first active host prints
+    open    shows that addon's Auto invite page (the Command Center tile uses the first one)
+  LibFury.Invite:HostChanged()        call after a host's active changes
+  LibFury.Invite:SetEventSource(fn)   fn() -> nil or { title =, size =, minCP = }: a pasted
+                                      event (Guild Toolset); adds "The event's group" to Fill to
+  LibFury.Invite:Seed(t)              first-time settings from an older home (Guild Toolset)
+  LibFury.Invite:Panel(T, parent, name, opts)   builds the panel with that addon's look
+  LibFury.Invite:OnChange(fn)         fn() after any change (tab titles and the like)
+Settings are kept in LibFury_Saved.invite, once per PC. Being on is never saved: it starts
+turned off at every login and /reloadui, and turns off when you leave the group.
+```
+
+Above `local function Ads()`:
+
+```text
+Code ad: the line Copy code ad puts in the chat box. {code} is swapped for the code.
+More than one. Saved in .ads (a list, in the order made) and .adPick
+(the one Copy code ad uses). The one older .ad becomes Ad 1; .ad itself is left as it was.
+Ad(), AdText() and SetAd() work on the picked ad, as before (only added).
+```
+
+Above `local GEAR = "EsoUI/Art/ChatWindow/chat_options_%s.dds"`:
+
+```text
+The game's Group page: one button at the top right while Auto invite is turned
+on in an addon. Click turns Auto invite on or off; the gear opens Auto invite. It is a top-level
+control of our own, only anchored to the game's list and shown with its fragment: nothing is
+parented to or changed in the game's window.
+```
+
+Above `local R = {}`:
+
+```text
+"Before the pull", one Command Center tile
+for the role toolsets (Healer, Tank), registered by the first one that asks. It lights only out
+of combat while you wait in the group finder, or while you are in a group inside a dungeon or
+trial, and names what is missing: food or drink, a mundus stone, empty skill slots on a bar you
+use, empty champion slots. Anywhere else it stays dark and costs a combat check.
+```
+
+Above `local XP_BUFFS = {`:
+
+```text
+Buffs that raise experience gained last as long as food and some come from a
+drink, but they are not food. The game's ability ids for: Psijic Ambrosia, experience scroll,
+anniversary cake, the three Crown experience scrolls, Mythic Aetherial Ambrosia, Aetherial
+Ambrosia, and the Jester's Festival experience pie.
+```
+
+Above `local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }`:
+
+```text
+Role toolsets: Fury's Tank, Healer and DPS Toolset tell the library that they
+are here, so two or three of them can act as one.
+  LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
+                                      def = { show = function() end, hide = function() end,
+                                              refresh = function() end }
+  LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
+                                      when two or more toolsets are here: a click on another role
+                                      puts this window away and opens that toolset's window.
+                                      "Follow my group role" sits at its end.
+  LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
+                                      toolsets are here: every toolset then shows its boxes only
+                                      while your group role is its role.
+Rule for this part: only add.
+```
+
+Above `function Roles.Pick(fights, from, to, field)`:
+
+```text
+One fight, every side. A toolset may give Register a `fight` function:
+  def.fight(from, to)  the lines (texts) of its own saved fight whose END time stamp lies
+                       between from and to (seconds, GetTimeStamp), or nil when it has none.
+  LibFury.Roles.Pick(fights, from, to, field)   the record in a list whose rec[field] lies in
+                       that window, the closest to its middle; nil when none does.
+  LibFury.Roles.Sides(role, stamp)     for the fight a toolset is showing (the time stamp of
+                       its end): what the OTHER installed toolsets saved about the same
+                       fight, as { { role =, title =, lines = { ... } }, ... }.
+```
+
+Above `function Roles.OpenFight(stamp, seconds)`:
+
+```text
+  def.open(from, to)   opens that toolset's Fights tab on its saved fight in the window; true
+                       when it had one.
+  LibFury.Roles.OpenFight(stamp, seconds)   opens the report of the fight that ended at that
+                       time stamp, in the toolset of your role first; true when one toolset
+                       had it. When the caller only has the fight's start, it gives the
+                       length in seconds too and the search widens by it. For another
+                       addon's "open this fight" link.
+  LibFury.Roles.Build()   the name of the Armory Toolset build that is loaded now, or nil
+                       (Armory Toolset is optional).
+```
+
+Above `local ROLE_LETTER = { tank = "T", healer = "H", dps = "D" }`:
+
+```text
+  def.card()           this toolset's newest Qualification Card of the account that is logged
+                       in: { tier = 1..3, time = stamp, code = "...", verify = "/fdps verify" },
+                       or nil when there is none.
+  LibFury.Roles.CardLines(T)   with two or more toolsets here: a title and one line of text for
+                       each installed role (its level, date and the check command), for the
+                       Test tab of every toolset: { title = "...", lines = { ... } }. Else nil.
+One check code for all roles: the newest card of each role in one code,
+"T:code/H:code/D:code". Every role toolset's verify command takes it; a part whose toolset is
+not installed says so. def.check(code, account) -> the text that toolset shows for one code.
+```
+
+Above `function L.Clock(ms)`:
+
+```text
+The plumbing of the qualification tests
+was written out three times, once in each role toolset. It lives here once now. Each toolset
+keeps what is its own: its key, what it packs into a code, its checks and its card.
+
+  LibFury.Clock(ms)                      "m:ss"
+  LibFury.Roles.TrimCards(cards, field, keep)
+                       cards = newest first. Cards marked with `field` always stay; of the
+                       rest, the `keep` newest stay.
+  LibFury.Roles.Code(key)                the verify code of one toolset. key is that toolset's
+                       own secret word, so the codes of old cards stay valid. Returns
+    .Minutes(time)       minutes since 2026-01-01 00:00 UTC, 22 bits
+    .Time(minutes)       the other way
+    .Make(a, number, account)   a = the toolset's own packed number (under 2^40). Gives
+                         "XXXXXX-XXXXXX-XXXXXX": a, the card number, the account, a check.
+    .Read(code, account) -> a, number   or   nil, "length" | "letter" | "mismatch"
+```
+
+Above `local CHAR_SKIP = { charSettings = true, version = true, dataVersion = true, moving = true }`:
+
+```text
+Characters: "All characters" or "This character only" for an addon's settings,
+one piece for every addon that offers the choice.
+  local sv, chars = LibFury.Characters(T, shared, { title = "Fury's DPS Toolset",
+                        keep = { "cards" }, panel = function() return settingsPanel end })
+  shared = what T.SavedVars gave. sv = this character's own copy when it picked "This character
+  only", else shared. keep = tables that stay shared whatever is picked. Call it once, when
+  the settings load, before the defaults are filled in.
+  chars.IsOwn(), chars.Set(true/false) and chars.CopyToAll() ask first; Set reloads the UI.
+  chars.Controls() = the two settings rows (drop-down and "Copy to all characters").
+Rule for this part: only add.
+```
+
+Above `local RoleBox = { want = {}, claims = {} }`:
+
+```text
+Role boxes: the Enemy debuffs box and the Set timers box of Fury's role
+toolsets, drawn by this one piece, and shown once however many toolsets have them on.
+  local Refresh = LibFury.RoleBox.Debuffs(cfg)     local Refresh = LibFury.RoleBox.Sets(cfg)
+  cfg = { name = control name, role = "tank"/"healer"/"dps", T = the addon's Theme,
+          on = function() -> the box's switch,  when = function() -> its "when it shows" rules,
+          moving = function() -> boxes are being moved,
+          makeBox = function(name) -> { win, box, Place(), Show(shown) },
+          label = function(name, parent, size, color, align) -> label,
+          own = function() -> { [debuff name] = true } your bars give (Debuffs, optional),
+          sets = function() -> { { name =, cd = seconds or nil }, ... } (Sets, optional: read
+                 here from your worn sets when the addon gives none) }
+  Refresh() builds the box the first time its switch is on, and listens only while it is on.
+  LibFury.RoleBox.Claim(kind, role, fn)   an addon with its own box of that kind ("debuffs",
+          "sets", "heavy"): while fn() is true, that box is the one shown.
+  LibFury.RoleBox.Mine(kind, role)        true when this role's box is the one to show: a
+          claimed box first, then the toolset of your group role, then tank, healer, dps.
+Rule for this part: only add.
+```
+
+Above `local Compare = { rows = {} }`:
+
+```text
+Compare gear: save your numbers, change gear, see what changed. The same
+part on the Setup check tab of every role toolset, with the numbers that role looks at.
+  LibFury.Compare.Fill({ T = Theme, L = the tab's line list (Add, and Control for the buttons),
+      role = "healer"/"dps", name = control name, parent = the control the buttons sit in,
+      get = function() -> the saved numbers or nil,  set = function(saved or nil),
+      redraw = function() })
+  LibFury.Compare.Read(role) -> { { key, name, value, pct }, ... }   the numbers now
+Names come from the game's own character sheet, so they need no translation.
+Rule for this part: only add.
+```

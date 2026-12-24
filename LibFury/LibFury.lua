@@ -1,48 +1,13 @@
--- LibFury: the shared library of Fury's addons.
---
--- Everything the Fury addons share lives here, once: the Fury Night look (colors, fonts, window
--- header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings
--- window), numbers, dates and times, chat lines, the welcome line, saved settings, confirm
--- pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
---
--- Until December 2026 each addon carried its own copy of this code (Theme.lua). Now each addon
--- asks for its own set of these helpers once, while it loads:
---
---   LibFury:New({
---       addon    = MyAddon,                     -- the addon's own table; the helpers go to MyAddon.Theme
---       chat     = "My Addon",                  -- the name in front of its chat lines
---       menuName = "Fury's My Addon",           -- its name in Fury's Command Center
---       icon     = "MyAddon/Art/Icon.dds",      -- its icon
---       open     = function() ... end,          -- opens its window
---       settings = function() ... end,          -- opens its settings
---       isMenu   = true,                        -- only for Fury's Command Center itself
---       private  = true,                        -- (1.0.1) hidden while Stealth mode is on
---   })
---
--- Each call gets its own set, named after that addon, so the addons never get in each other's
--- way: it works exactly as the copies did. The library keeps no saved settings of its own.
--- Stealth mode (1.0.1, LIB 33): one switch for classes, streams and screen sharing. See the end
--- of this file.
--- The Fury sidebar comes from Fury's Command Center, which is optional: without it there is no
--- sidebar, no /fury and no title-bar icons, and the addons work as before.
---
--- This library's code was written with the assistance of an AI coding assistant (Claude by
--- Anthropic), working from my designs and instructions. License: PolyForm Noncommercial 1.0.0.
+-- LibFury: the shared library of Fury's addons. This library's code was written with the assistance of
+-- an AI coding assistant (Claude by Anthropic), working from my designs and instructions. License:
+-- PolyForm Noncommercial 1.0.0.
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122307  -- the library's one version number: always the same as ## AddOnVersion in
-                    -- LibFury.txt. The old count (LIB 1 to 40, in the notes below) is retired.
+L.LIB = 2026122308  -- the library's one version number: always the same as ## AddOnVersion in
+                    -- LibFury.txt. The old count (in the notes below) is retired.
 
--- 2026.12.21.29 (Baertram, Albert: "anything shared goes through LibFury"): an addon's texts live
--- in one table here instead of one global string id per text. The addon's lang/strings.lua calls
--- LibFury:AddTexts("MyAddon", { KEY = "English text" }) and its lang/<xx>.lua calls it again with
--- the same keys, which replaces them. The code reads them with
---   local S = LibFury:Texts("MyAddon")   ...   S.KEY
--- LibFury:Texts("LibFury") also gives LibFury's own texts (S.W_GEAR = the SI_LIBFURY_W_GEAR text),
--- so an addon needs none of LibFury's globals. LibFury's old LIBFURY_* ids all stay (only added).
--- A key with no text shows its own name, as the game shows an unknown string id.
--- Keybind names (SI_BINDING_NAME_*) stay string ids: the game finds them by name.
+-- An addon's texts live in one table here instead of one global string id per text.
 L.texts = {}
 function L:Texts(addon)
     local t = L.texts[addon]
@@ -63,11 +28,8 @@ function L:AddTexts(addon, list)
     for key, text in pairs(list) do t[key] = text end
 end
 
--- 2026.12.21.26 (Albert: "give them what they are used to"): numbers with the marks of the game's
--- language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own grouping mark
--- (12,345 in English, 12.345 in German). L.English(text) turns a text with such numbers back to
--- the English marks, for code that sorts by or reads a number out of a cell: never read a shown
--- number without it. Texts another player's addon may read back (guild notes) stay English.
+-- Numbers with the marks of the game's language. L.Num(n) is the game's ZO_CommaDelimitNumber with the
+-- game's own grouping mark (12,345 in English, 12.345 in German).
 local NUM_GROUP, NUM_DECIMAL = GetString(SI_DIGIT_GROUP_SEPARATOR), GetString(SI_DIGIT_DECIMAL_SEPARATOR)
 if NUM_GROUP == "" then NUM_GROUP = "," end
 if NUM_DECIMAL == "" then NUM_DECIMAL = "." end
@@ -90,15 +52,14 @@ function L.English(text)
     return (string.gsub(text, "\1", ","))
 end
 
-L.private = {}      -- (LIB 33) the menu names of the addons that asked to hide in Stealth mode
-L.themes = {}       -- (LIB 40) every addon's set of helpers made by LibFury:New, in load order
-L.entries = {}      -- (LIB 40) every addon's { name, glyph, open, settings, private } for a host
-L.host = nil        -- (LIB 40) the addon that lists the others, once it called LibFury:SetHost
-L.all = {}          -- (2026.12.21) every addon that called LibFury:New, the host too: { name, chat, glyph, open, settings, private, theme }
+L.private = {}      -- the menu names of the addons that asked to hide in Stealth mode
+L.themes = {}       -- every addon's set of helpers made by LibFury:New, in load order
+L.entries = {}      -- every addon's { name, glyph, open, settings, private } for a host
+L.host = nil        -- the addon that lists the others, once it called LibFury:SetHost
+L.all = {}          -- every addon that called LibFury:New, the host too: { name, chat, glyph, open, settings, private, theme }
 
--- 2026.12.21 (Baertram: constants, not the same strings typed over and over): shared values for
--- every Fury addon. Only added; nothing else changed.
--- The game client's language ("en", "de", ...), read once. It only changes with a restart.
+-- Shared values for every Fury addon. Only added; nothing else changed. The game client's language
+-- ("en", "de", ...), read once. It only changes with a restart.
 L.LANG = GetCVar("language.2")
 -- Fury's fonts as Prose Antique strings. Pass them through <addon>.Theme.Font() as before, which
 -- swaps in the game's own faces in the ESO theme. Thin shadow unless the name says otherwise.
@@ -127,29 +88,8 @@ function L.SvSet(t, key) return function(value) t[key] = value end end
 L.FIRST_SKILL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
 L.ULT_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
 
--- LIB 2026.12.21.05 (ESO Profiler, Albert: "fix it, why wait?"): windows built ahead of time, a
--- little at a time. L.Prebuild(steps) takes a list of functions that build one window, in order.
--- Once the game has settled after a loading screen (10 s), LibFury runs one step every 100 ms
--- while you are out of combat, so the window is ready before you first open it. It returns
--- `finish`: call it where the window used to be built; it runs every step not run yet, so a
--- window opened early is still whole. Each step runs once.
--- LIB 2026.12.22.02 (ESO Profiler after a /reloadui: steps of 100 to 300 ms dropped FPS to under
--- 20 for several seconds): a step may answer true to be run again, so a long job is done in small
--- pieces (one row, a few hundred entries) instead of in one heavy step. Keep each call small. Its own timer, not a LibAsync task:
--- one step per tick and a pause in combat, where LibAsync would run several steps in one frame.
--- LIB 2026.12.23.03 (full review, B1 + B6: with every Fury addon on, 253 steps ran after each login
--- and reload, for every window whether it is ever opened or not). Only added:
---   L.Prebuild(steps, key)   key = a text that names the window ("FurysTankTools.page"), or a
---       table { key = , order = }. A window with a key is made ahead only when this character
---       opened it in the last 7 days; the returned `finish` notes the opening, so call it where
---       the window really opens. Lower order runs first (5 when not given); within one order the
---       window opened last comes first. Without a key everything is as before.
---   L.AfterLogin(fn, order)  one shared line for the work an addon does right after arriving:
---       from 1 s after the loading screen one job runs per tick, lowest order first, never in a
---       fight; fn may answer true to be called again. The made-ahead steps wait until it is empty.
--- Cheap steps no longer hold the line: a tick runs steps until 2 ms are used (a heavy step is
--- still alone in its tick). The timer only runs once you are in the world (it was registered
--- while files loaded), and the loading-screen listener is registered at add-on loaded.
+-- Windows built ahead of time, a little at a time. L.Prebuild(steps) takes a list of functions that
+-- build one window, in order.
 do
     local WEEK = 7 * 24 * 60 * 60
     local STEP_MS = 2
@@ -220,7 +160,7 @@ do
                 armed = false
                 return
             end
-            -- LIB 2026.12.22.02: a step that answers true is not done yet and runs again.
+            -- A step that answers true is not done yet and runs again.
             if job.steps[job.n + 1]() ~= true then job.n = job.n + 1 end
         until GetGameTimeMilliseconds() - started >= STEP_MS
     end
@@ -284,12 +224,8 @@ do
     end
 end
 
--- LIB 2026.12.23.03 (full review, A1: a pop-up that came up by itself took the keyboard, so the
--- Enter meant for a chat line answered Yes). True when the player just asked for what is
--- happening: a mouse click in the last 1.5 s while no chat line is being typed, or a slash
--- command typed right now (the game's DoCommand is on the call stack). T.Confirm takes the
--- keyboard only then; any other pop-up is answered with the mouse, or with Enter and Esc after a
--- click on it. The click time is noted at add-on loaded (EVENT_GLOBAL_MOUSE_DOWN).
+-- True when the player just asked for what is happening: a mouse click in the last 1.5 s while no chat
+-- line is being typed, or a slash command typed right now (the game's DoCommand is on the call stack).
 L.clickedAt = -100000
 function L.AskedFor()
     if GetFrameTimeMilliseconds() - L.clickedAt <= 1500 then
@@ -298,30 +234,21 @@ function L.AskedFor()
     return zo_strfind(debug.traceback(), "DoCommand", 1, true) ~= nil
 end
 
--- LIB 40: the library no longer looks for any addon by name. An addon that wants to list the
--- others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
---   host:Register(entry)        called once per addon, with its { name, glyph, open, settings, private }
---   host:TitleIcons(win, opts)  draws the other addons' icons in a window's title bar
---   host.Clock24()              true when times are written on a 24-hour clock
+-- The library no longer looks for any addon by name. An addon that wants to list the others (Fury's
+-- Command Center does) hands itself over here while it loads.
 function L:SetHost(host)
     L.host = host
     for i = 1, #L.entries do host:Register(L.entries[i]) end
 end
 
 -- The host, or nil. BRIDGE, to take out once nobody runs an older build: a Command Center from
--- before 2026.12.08.01 does not call SetHost, so it is still found by its name here. This one
+-- before SetHost existed does not call it, so it is still found by its name here. This one
 -- line is the only place the library names an addon in code.
 function L:Host()
     return L.host or rawget(_G, "FurysCommandCenter")
 end
 
-------------------------------------------------------------------------------
--- 2026.12.19.05 (Albert: "I want them to be able to choose which look they want"): the theme.
--- "fury" = Fury's theme (Fury Night, as before), "eso" = ESO theme (the game's own look). Saved
--- once per PC in LibFury_Saved.look: `all` for every Fury addon (Fury's Command Center shows that
--- switch), `per[name]` for one addon (each addon's own Theme box; none = the same as all). A
--- theme is read when an addon loads, so a change shows after a reload of the UI.
-------------------------------------------------------------------------------
+-- The theme. "fury" = Fury's theme (Fury Night, as before), "eso" = ESO theme (the game's own look).
 local function LookSaved()
     local sv = L.sv or LibFury_Saved
     if sv == nil then return nil end
@@ -362,15 +289,9 @@ function L:ThemeFor(name)
     return L:GetOwnTheme(name) or L:GetAllTheme()
 end
 
-------------------------------------------------------------------------------
--- 2026.12.21.21 (Albert: "/fledger does not close guild toolset", then "make it an option both
--- global and per addon"): one window at a time. Saved once per PC in LibFury_Saved.windows:
--- `all` = "close" for every Fury addon (nothing saved = keep the others open, as before),
--- `per[name]` = "close" or "keep" for one addon (none = the same as all). The addon whose main
--- window opens decides. A main window is one that carries the title bar icons (T.TitleIcons).
--- Pop-ups, copy windows and panels over the game never close. Nothing is hooked until one of
--- these is set to "close".
-------------------------------------------------------------------------------
+-- One window at a time. Saved once per PC in LibFury_Saved.windows: `all` = "close" for every Fury
+-- addon (nothing saved = keep the others open, as before), `per[name]` = "close" or "keep" for one
+-- addon (none = the same as all).
 local function WindowsSaved()
     local sv = L.sv or LibFury_Saved
     if sv == nil then return nil end
@@ -465,9 +386,9 @@ function L:WindowHooks()
     end)
 end
 
--- 2026.12.21.24 (Albert: "only the main windows"): a helper window (Start here, a guide, a
--- settings window, a side window of an addon) is not a main window: opening it closes nothing and
--- nothing closes it. T.NotMain(win) from an addon; the library's own helper windows call this.
+-- A helper window (Start here, a guide, a settings window, a side window of an addon) is not a main
+-- window: opening it closes nothing and nothing closes it. T.NotMain(win) from an addon; the library's
+-- own helper windows call this.
 function L:NotMain(win)
     win.furyHelper = true
     if not win.furyMainOf then return end
@@ -479,7 +400,7 @@ end
 
 -- T.TitleIcons marks the window as its addon's main window.
 function L:MarkMain(name, win)
-    if win.furyHelper or win.furyMainOf then return end   -- 2026.12.21.24: helper windows never count
+    if win.furyHelper or win.furyMainOf then return end   -- helper windows never count
     win.furyMainOf = name
     L.mains[#L.mains + 1] = win
     L:WindowHooks()
@@ -492,8 +413,8 @@ function L:New(cfg)
     local MENU_NAME = cfg.menuName
     local function MenuOpen() cfg.open() end
     local function MenuSettings() cfg.settings() end
-    -- LIB 33: an addon that asks for it hides while Stealth mode is on (its windows, chat lines,
-    -- alerts and its place in Fury's Command Center). Public code never names those addons.
+    -- An addon that asks for it hides while Stealth mode is on (its windows, chat lines, alerts and
+    -- its place in Fury's Command Center). Public code never names those addons.
     local PRIVATE = cfg.private == true
     if PRIVATE then L.private[MENU_NAME] = true end
 
@@ -506,10 +427,8 @@ function L:New(cfg)
     -- The start of every control name these helpers make, "FurysGuildToolset" and the like.
     local ADDON_NAME = "Furys" .. (string.gsub(CHAT, " ", ""))
 
-    ------------------------------------------------------------------------------
     -- Palette
-    ------------------------------------------------------------------------------
-    -- 2026.12.19.05: the theme this addon uses, read once while it loads.
+    -- The theme this addon uses, read once while it loads.
     T.THEME = L:ThemeFor(MENU_NAME)
     T.ESO = T.THEME == "eso"
     local ESO = T.ESO
@@ -539,7 +458,7 @@ function L:New(cfg)
         local function Game(color) return ZO_ColorDef:New(color:UnpackRGBA()) end
         T.VOID   = ZO_ColorDef:New("000000")
         T.PANEL  = ZO_ColorDef:New("0A0A08")
-        T.STRIPE = ZO_ColorDef:New("1F1E18")   -- 2026.12.19.08: was 17160F, too close to the panel to see
+        T.STRIPE = ZO_ColorDef:New("1F1E18")   -- was 17160F, too close to the panel to see
         T.HOVER  = ZO_ColorDef:New("2A2820")
         T.SELECT = ZO_ColorDef:New("3B372A")
         T.EDGE   = ZO_ColorDef:New("5B5545")
@@ -573,21 +492,10 @@ function L:New(cfg)
         T.RGB[key] = { r, g, b }
     end
 
-    ------------------------------------------------------------------------------
     -- Which version of the library this is (LibFury.LIB, the same number as its AddOnVersion).
-    ------------------------------------------------------------------------------
     T.LIB = L.LIB
 
-    ------------------------------------------------------------------------------
-    -- Stealth mode (LIB 33), the same in every addon. All of it does nothing while Stealth is off.
-    --   T.Stealth()          true while Stealth mode is on
-    --   T.HiddenAccount(n)   true when `n` (an @name, or text that starts with one) is hidden now
-    --   T.Account(n)         `n`, or "Hidden" while it is hidden
-    --   T.Scrub(text)        text with every hidden account and character written as "Hidden"
-    --   T.Secret(text)       `text`, or the mask while gold amounts are hidden (for gold written
-    --                        without T.Gold)
-    --   T.OnStealth(fn)      fn(on) runs each time Stealth mode is turned on or off
-    ------------------------------------------------------------------------------
+    -- Stealth mode, the same in every addon. All of it does nothing while Stealth is off.
     T.PRIVATE = PRIVATE
     function T.Stealth() return L:IsStealth() end
     function T.HiddenAccount(name) return L:IsHiddenAccount(name) end
@@ -602,15 +510,7 @@ function L:New(cfg)
     end
     function T.OnStealth(fn) L:OnStealth(fn) end
 
-    ------------------------------------------------------------------------------
     -- Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
-    ------------------------------------------------------------------------------
-    -- 2026.12.11.04: Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
-    -- the player's level for its feature, then for this addon, then for all Fury addons
-    -- (All / Important only / None). A line without a kind (the answer to a command you typed or a
-    -- button you clicked) always shows. With "Important notices as pop-ups" on, an important line
-    -- also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
-    -- kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
     function T.ChatLevel(feature)
         return L:ChatLevel(CHAT, feature)
     end
@@ -623,8 +523,8 @@ function L:New(cfg)
         return true
     end
 
-    -- 2026.12.11.05: an important notice as a pop-up. In combat it waits until the fight ends;
-    -- several held in one fight show as the newest, with "and N more" under it.
+    -- An important notice as a pop-up. In combat it waits until the fight ends; several held in one
+    -- fight show as the newest, with "and N more" under it.
     local held = {}
     local HELD_EVENT = ADDON_NAME .. "FuryHeldNotices"
 
@@ -652,7 +552,7 @@ function L:New(cfg)
 
     -- A line under another name (the Guild Crier inside the Guild Toolset).
     function T.ChatAs(name, text, feature, kind)
-        if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
+        if PRIVATE and L:IsStealth() then return end   -- quiet in Stealth mode
         text = L:Scrub(text)
         if kind == "imp" and L:ChatPopups() then T.Notice(text, name) end
         if not T.ChatShows(feature, kind) then return end
@@ -668,7 +568,7 @@ function L:New(cfg)
     function T.Welcome(saved, field, text)
         if saved[field] then return false end
         saved[field] = true
-        -- 2026.12.21: several new addons in one login share one line (LibFury:QueueWelcome)
+        -- Several new addons in one login share one line (LibFury:QueueWelcome)
         L:QueueWelcome(T, MENU_NAME, text)
         return true
     end
@@ -699,9 +599,9 @@ function L:New(cfg)
         }
     end
 
-    -- 2026.12.19.05: the "Theme" box, the same in every Fury addon (made like the Chat messages box):
-    -- one drop-down for all Fury addons and one for this addon only. A change asks to reload the UI,
-    -- because a theme is read while an addon loads.
+    -- The "Theme" box, the same in every Fury addon (made like the Chat messages box): one drop-down
+    -- for all Fury addons and one for this addon only. A change asks to reload the UI, because a theme
+    -- is read while an addon loads.
     local function AskReload()
         T.Confirm(GetString(SI_LIBFURY_THEME_RELOAD_TITLE), GetString(SI_LIBFURY_THEME_RELOAD_TEXT),
             GetString(SI_LIBFURY_THEME_RELOAD_NOW), function() ReloadUI("ingame") end)
@@ -731,8 +631,8 @@ function L:New(cfg)
               end,
               tooltip = string.format(GetString(SI_LIBFURY_ONLY_ADDON_SAME_AS_ALL_ADDONS), MENU_NAME) },
             { type = "description", text = GetString(SI_LIBFURY_THEME_NOTE) },
-            -- 2026.12.21.21: the "One window at a time" box comes with the Theme box, so every
-            -- Fury addon has it without a change of its own.
+            -- The "One window at a time" box comes with the Theme box, so every Fury addon has it
+            -- without a change of its own.
             { type = "header", name = GetString(SI_LIBFURY_WINDOWS), tip = GetString(SI_LIBFURY_WINDOWS_TIP) },
             { type = "dropdown", name = GetString(SI_LIBFURY_ALL_MY_ADDONS), choices = winNames, choicesValues = { "keep", "close" },
               getFunc = function() return L:GetAllWindows() end,
@@ -757,9 +657,9 @@ function L:New(cfg)
             tooltip = (tip and (tip .. "\n\n") or "") .. string.format(GetString(SI_LIBFURY_SAME_AS_ADDON_FOLLOWS_THE_CHAT), CHAT) }
     end
 
-    -- Slash commands (LIB 40). `long` is the addon's own command ("/furygt"): no other addon
-    -- uses it, so it is always set. Each short one ("/gt") is only set when no other addon has
-    -- taken it already, so this addon never takes a command away from another one.
+    -- Slash commands. `long` is the addon's own command ("/furygt"): no other addon uses it, so it is
+    -- always set. Each short one ("/gt") is only set when no other addon has taken it already, so this
+    -- addon never takes a command away from another one.
     function T.Slash(fn, long, ...)
         SLASH_COMMANDS[long] = fn
         for i = 1, select("#", ...) do
@@ -768,11 +668,8 @@ function L:New(cfg)
         end
     end
 
-    -- 2026.12.21.10 (Albert "go" on the one-product review, B2): the same words after every Fury
-    -- command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
-    -- know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
-    -- "settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
-    -- when it did something.
+    -- The same words after every Fury command: settings, start, help, move. An addon calls T.SlashWord
+    -- for a word it doesn't know itself: `if T.SlashWord(word) then return end`.
     function T.SlashWord(word)
         word = zo_strlower(zo_strtrim(word or ""))
         if word == "move" then
@@ -799,8 +696,6 @@ function L:New(cfg)
 
     -- Saved settings, the standard way: call it in the addon's EVENT_ADD_ON_LOADED (never before) with
     -- the name from the manifest's ## SavedVariables line. One set for the whole PC, as before.
-    -- Builds up to November 2026 kept their settings at the top of the file: they are moved into
-    -- place the first time, so nothing is lost. The second result is true on a brand-new install.
     function T.SavedVars(svName)
         local old = _G[svName]
         local newInstall = old == nil or next(old) == nil
@@ -818,18 +713,14 @@ function L:New(cfg)
     end
 
     -- For an addon that makes its saved settings another way: hands them to these helpers, which keep
-    -- the "Command Center isn't installed" panel's "Don't show again" in them (LIB 19).
+    -- the "Command Center isn't installed" panel's "Don't show again" in them.
     function T.UseSaved(saved)
         T.saved = saved
     end
 
-    ------------------------------------------------------------------------------
-    -- Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the
-    -- UI, logs out or can't be undone runs without one. `yes` is the text on the first button
-    -- (default "Confirm"); onNo is optional and runs on Cancel. LIB 21: drawn in Fury Night colors,
-    -- Enter answers yes and Esc cancels; kind "danger" paints the yes button red (kick, delete).
-    -- In gamepad mode the game's own pop-up is used, as before.
-    ------------------------------------------------------------------------------
+    -- Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the UI,
+    -- logs out or can't be undone runs without one. `yes` is the text on the first button (default
+    -- "Confirm"); onNo is optional and runs on Cancel.
     local confirmNames, confirmCount = {}, 0
     local CONFIRM_PREFIX = "FURY_" .. string.upper((string.gsub(CHAT, " ", ""))) .. "_CONFIRM"
     local CONFIRM_W, CONFIRM_PAD = 460, 20
@@ -866,9 +757,7 @@ function L:New(cfg)
 
     local confirm   -- the window, made the first time it is needed
 
-    -- 2026.12.12.08 (Albert: a pop-up that came up by itself at login had no mouse pointer, and the
-    -- pointer key did nothing because the pop-up holds the keyboard for Enter and Esc): while a
-    -- pop-up is open, the pointer is put back whenever something else turned it off.
+    -- While a pop-up is open, the pointer is put back whenever something else turned it off.
     local CONFIRM_CURSOR = ADDON_NAME .. "ConfirmCursor"
     local function ConfirmCursorOn()
         if not IsGameCameraUIModeActive() then SetGameCameraUIMode(true) end
@@ -888,8 +777,8 @@ function L:New(cfg)
         T.HideTip()
         if not job then return end
         if isYes then job.onYes() elseif job.onNo then job.onNo() end
-        -- 2026.12.12.02 (Albert: the cursor stayed up after a pop-up): T.Confirm turns the cursor on
-        -- itself, so it puts it away again, unless a window or a menu screen is open.
+        -- T.Confirm turns the cursor on itself, so it puts it away again, unless a window or a menu
+        -- screen is open.
         T.BackToGame()
     end
 
@@ -897,8 +786,8 @@ function L:New(cfg)
         if confirm then return confirm end
         local name = ADDON_NAME .. "FuryConfirm"
         local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-        -- 2026.12.16.01: the game's pop-up layer (medium, level 20, like ZO_Dialogs), over the Fury
-        -- windows and under the game's menus and tooltips.
+        -- The game's pop-up layer (medium, level 20, like ZO_Dialogs), over the Fury windows and under
+        -- the game's menus and tooltips.
         win:SetDrawTier(T.POPUP_TIER)
         win:SetDrawLevel(T.POPUP_LEVEL)
         win:SetDrawLayer(DL_OVERLAY)
@@ -952,9 +841,9 @@ function L:New(cfg)
         return confirm
     end
 
-    -- LIB 40: a question that comes up by itself in a fight (you are not in cursor mode) waits for
-    -- the end of the fight, so it never takes the mouse and keyboard away mid-fight. One that you
-    -- asked for with a click shows at once, as before. A newer waiting question replaces an older one.
+    -- A question that comes up by itself in a fight (you are not in cursor mode) waits for the end of
+    -- the fight, so it never takes the mouse and keyboard away mid-fight. One that you asked for with
+    -- a click shows at once, as before. A newer waiting question replaces an older one.
     local CONFIRM_WAIT = ADDON_NAME .. "ConfirmWait"
     local confirmWaiting = nil
     local function ConfirmAfterFight(_, inCombat)
@@ -965,7 +854,7 @@ function L:New(cfg)
         T.Confirm(w.title, w.text, w.yes, w.onYes, w.onNo, w.kind)
     end
 
-    -- True while a Fury pop-up waits for an answer (2026.12.12.08). Only added.
+    -- True while a Fury pop-up waits for an answer. Only added.
     function T.ConfirmOpen()
         return confirm ~= nil and confirm.job ~= nil
     end
@@ -992,32 +881,30 @@ function L:New(cfg)
         c.text:SetText(L:Scrub(text))
         c.yes:SetText(yes)
         T.SkinButton(c.yes, kind == "danger" and "danger" or "main")
-        -- 2026.12.17.06 (Albert: an info pop-up showed Cancel next to Got it): kind "info" is a
-        -- message with one button; Esc closes it too. Only added: every other kind is as before.
+        -- Kind "info" is a message with one button; Esc closes it too. Only added: every other kind is
+        -- as before.
         c.no:SetHidden(kind == "info")
         c.win:SetHeight(16 + c.title:GetTextHeight() + 10 + c.text:GetTextHeight() + 22 + 30 + 16)
         c.win:SetHidden(false)
         ConfirmKeepCursor(true)
-        -- LIB 2026.12.23.03: the keyboard only for a pop-up the player just asked for (L.AskedFor).
+        -- The keyboard only for a pop-up the player just asked for (L.AskedFor).
         if L.AskedFor() then c.keys:TakeFocus() end
     end
 
-    ------------------------------------------------------------------------------
     -- Fonts (ESO's own faces only)
-    ------------------------------------------------------------------------------
     T.FONT_TITLE   = L.FONT_26_THICK
     T.FONT_SECTION = L.FONT_22_THICK
     T.FONT_FLOAT   = "$(ANTIQUE_FONT)|22|outline"          -- text drawn over the game world
-    -- LIB 27: Prose Antique on all window text (look "E"). Numbers drawn over the game world keep
-    -- the game's own number font.
+    -- Prose Antique on all window text (look "E"). Numbers drawn over the game world keep the game's
+    -- own number font.
     T.FONT_HEADER  = "$(ANTIQUE_FONT)|19|soft-shadow-thick"
     T.FONT_BODY    = L.FONT_18
     T.FONT_NUMBER  = L.FONT_24_THICK
     T.FONT_BOLD    = L.FONT_18_THICK
     T.FONT_SMALL   = L.FONT_15 -- notes, hover tips
     T.FONT_ALERT   = "$(ANTIQUE_FONT)|40|outline"          -- the one big line of an alert
-    -- LIB 32 (Albert: the Start button's text looked blurry): a light button has dark text, and a
-    -- shadow under dark letters on a light fill smears them, so light buttons draw it with none.
+    -- A light button has dark text, and a shadow under dark letters on a light fill smears them, so
+    -- light buttons draw it with none.
     T.FONT_BUTTON_LIGHT = L.FONT_18_PLAIN
     -- The same at another size, for buttons that grow (the raffle draw show): light = no shadow.
     function T.ButtonFont(size, light)
@@ -1026,8 +913,8 @@ function L:New(cfg)
         return string.format("$(ANTIQUE_FONT)|%d|soft-shadow-thick", size)
     end
 
-    -- 2026.12.19.05: the ESO theme writes with the game's own fonts (the game's body and bold
-    -- faces) in place of Prose Antique.
+    -- The ESO theme writes with the game's own fonts (the game's body and bold faces) in place of
+    -- Prose Antique.
     if ESO then
         T.FONT_TITLE   = "$(BOLD_FONT)|26|soft-shadow-thick"
         T.FONT_SECTION = "$(BOLD_FONT)|22|soft-shadow-thick"
@@ -1055,11 +942,9 @@ function L:New(cfg)
         return (string.gsub(font, "%$%(ANTIQUE_FONT%)", face))
     end
 
-    -- 2026.12.21: the ESO theme for controls an addon made in XML (labels, text boxes, lines).
-    -- Fury's theme keeps the XML look. xmlLook = { { controlName, font, colorKey }, ... } is done
-    -- once the addon has loaded; rowLook[template] = { { childName, font, colorKey }, ... } is done
-    -- by the returned function, once per row made from that template. look is optional: an
-    -- addon's own function(control, font, colorKey, alpha) in place of the plain one.
+    -- The ESO theme for controls an addon made in XML (labels, text boxes, lines). Fury's theme keeps
+    -- the XML look. xmlLook = { { controlName, font, colorKey }, ... } is done once the addon has
+    -- loaded; rowLook[template] = { { childName, font, colorKey }, ...
     function T.ThemeXml(addonName, xmlLook, rowLook, look)
         look = look or function(control, font, color)
             if not control then return end
@@ -1085,9 +970,7 @@ function L:New(cfg)
 
     local TITLE_BAR = 46   -- height of the glow behind the title; the accent line sits under it
 
-    ------------------------------------------------------------------------------
     -- Helpers
-    ------------------------------------------------------------------------------
     local function Paint(control, color)
         control:SetColor(color:UnpackRGBA())
     end
@@ -1113,7 +996,7 @@ function L:New(cfg)
         texture:SetVertexColors(VERTEX_POINTS_BOTTOMRIGHT, r2, g2, b2, a2)
     end
 
-    -- LIB 27: a color with its own alpha at each corner of a texture (tl, tr, bl, br: 0 to 1).
+    -- A color with its own alpha at each corner of a texture (tl, tr, bl, br: 0 to 1).
     local function Corners(texture, color, tl, tr, bl, br)
         local r, g, b = color:UnpackRGB()
         texture:SetColor(1, 1, 1, 1)
@@ -1129,22 +1012,19 @@ function L:New(cfg)
         Corners(texture, color, alpha or 1, 0, alpha or 1, 0)
     end
 
-    ------------------------------------------------------------------------------
-    -- The window background (LIB 27, look "E"): no frame line. The panel color fades out into the
-    -- game over its last pixels on every side, and a worn, grainy texture of our own lies over it.
-    -- It reaches SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
-    ------------------------------------------------------------------------------
-    -- LIB 40: one copy of the window texture, in the library (each addon carried its own before).
+    -- The window background (look "E"): no frame line. The panel color fades out into the game over
+    -- its last pixels on every side, and a worn, grainy texture of our own lies over it. It reaches
+    -- SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
     local WORN = "LibFury/Art/Worn.dds"
     local SOFT_OUT, SOFT_IN = 14, 18
     T.PANEL_ALPHA = 0.97
 
     function T.SoftBack(win)
         local name = win:GetName() .. "ThemeSoft"
-        -- 2026.12.19.05: the ESO theme uses the game's own window backdrop.
+        -- The ESO theme uses the game's own window backdrop.
         if ESO then
-            -- 2026.12.19.07: a dark fill under it, because the game's backdrop alone lets windows
-            -- behind show through (Albert: another addon's text read through the Trader window).
+            -- A dark fill under it, because the game's backdrop alone lets windows behind show
+            -- through.
             local fill = WINDOW_MANAGER:CreateControl(name .. "Fill", win, CT_TEXTURE)
             fill:SetDrawLayer(DL_BACKGROUND)
             fill:SetDrawLevel(0)
@@ -1155,9 +1035,9 @@ function L:New(cfg)
             local back = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Game", win, "ZO_DefaultBackdrop")
             back:SetDrawLayer(DL_BACKGROUND)
             back:SetDrawLevel(1)
-            -- 2026.12.20.03 (Voracity): the backdrop's dark middle lay over item icons and other
-            -- pictures in the window and made them look faded. The dark fill above already does
-            -- that job, so only the game's frame is kept.
+            -- The backdrop's dark middle lay over item icons and other pictures in the window and made
+            -- them look faded. The dark fill above already does that job, so only the game's frame is
+            -- kept.
             back:SetCenterColor(0, 0, 0, 0)
             return
         end
@@ -1215,15 +1095,7 @@ function L:New(cfg)
         worn:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 0, 0)
     end
 
-    ------------------------------------------------------------------------------
-    -- Buttons (LIB 21): flat Fury Night buttons in place of the game's stone ones. kind:
-    --   "normal"  dark with an indigo edge, lavender text (most buttons)
-    --   "main"    violet with dark text (the one thing a window is for: Yes, Start, Send)
-    --   "danger"  dark red edge and text (kick, delete, blacklist)
-    -- They light up under the mouse. Works on any CT_BUTTON with text, ZO_DefaultButton included.
-    ------------------------------------------------------------------------------
-    -- LIB 27 (look "E"): the fill runs from a lighter top to a darker bottom, the edge is faint
-    -- and brightens under the mouse.
+    -- Buttons: flat Fury Night buttons in place of the game's stone ones.
     local function C(hex) return ZO_ColorDef:New(hex) end
     T.BUTTON = {
         normal = { top = C("352E78"), bottom = C("131028"), topOn = C("463C9A"), bottomOn = C("1B1740"),
@@ -1238,7 +1110,7 @@ function L:New(cfg)
 
     local function LightButton(button, on)
         local skin = button.furySkin
-        -- LIB 31: a skinned edit box marks itself with furySkin = true (no button skin to light).
+        -- A skinned edit box marks itself with furySkin = true (no button skin to light).
         if type(skin) ~= "table" then return end
         local style = skin.style
         if button:GetState() == BSTATE_DISABLED then on = false end
@@ -1247,23 +1119,15 @@ function L:New(cfg)
     end
     T.LightButton = LightButton
 
-    ------------------------------------------------------------------------------
-    -- LIB 2026.12.19.04 (Albert's Russian test: "Сохранить но", "Переименова"): text wider than
-    -- the room it has gets a smaller size of the same font, down to 13, instead of being cut
-    -- off. Longer words in other languages are the usual cause. Text that fits is not touched,
-    -- so English looks the same as before.
-    --   T.FitFont(control, font, room): a label or a button; font is its normal font; room in
-    --   UI units. Sets the font that fits and returns it.
-    -- Every Fury button (T.Button, T.SkinButton) fits its text by itself: when its text or width
-    -- changes and each time it shows. Nothing that was here changed (only added).
-    ------------------------------------------------------------------------------
+    -- Text wider than the room it has gets a smaller size of the same font, down to 13, instead of
+    -- being cut off. Longer words in other languages are the usual cause.
     local FIT_MIN = 13
     local function TextWidth(label, text)
         return label:GetStringWidth(text) / GetUIGlobalScale()
     end
-    -- LIB 2026.12.23.04 (full review E7), only added: how wide `text` would be in this label's
-    -- font, in UI units. The game's GetStringWidth answers in pixels, which only equal UI units
-    -- on a 1080p screen at UI scale 1; sizes and anchors are always UI units.
+    -- Only added: how wide `text` would be in this label's font, in UI units. The game's
+    -- GetStringWidth answers in pixels, which only equal UI units on a 1080p screen at UI scale 1;
+    -- sizes and anchors are always UI units.
     T.TextWidth = TextWidth
     function T.FitFont(control, font, room)
         local label = control.GetLabelControl and control:GetLabelControl() or control
@@ -1303,8 +1167,8 @@ function L:New(cfg)
         button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
     end
 
-    -- 2026.12.19.05: the ESO theme keeps the game's own stone button and its text colors; a "danger"
-    -- button keeps its red words. A button made without the game's button art gets it here.
+    -- The ESO theme keeps the game's own stone button and its text colors; a "danger" button keeps its
+    -- red words. A button made without the game's button art gets it here.
     local GAME_BUTTON = "EsoUI/Art/Buttons/ESO_buttonLarge_"
     local function GameButton(button, kind)
         if not button.furyGame then
@@ -1324,11 +1188,9 @@ function L:New(cfg)
         return button
     end
 
-    -- LIB 2026.12.20.01 (ESO Profiler, Albert's "do B2"): a Fury-skinned T.Button keeps its tip in
-    -- button.furyButtonTip and shows it from the hover-light handlers it already has, instead of two
-    -- more handlers per button (each SetHandler is costly when a window is first built). It acts as
-    -- T.Tip did: if an addon later gives the button its own unnamed OnMouseEnter/OnMouseExit (or calls
-    -- T.Tip on it), that handler wins and this tip stays quiet, as when it replaced T.Tip's handler.
+    -- A Fury-skinned T.Button keeps its tip in button.furyButtonTip and shows it from the hover-light
+    -- handlers it already has, instead of two more handlers per button (each SetHandler is costly when
+    -- a window is first built).
     local function SkinnedEnter(self)
         LightButton(self, true)
         local tip = self.furyButtonTip
@@ -1386,35 +1248,14 @@ function L:New(cfg)
         button:SetHandler("OnClicked", onClick)
         T.SkinButton(button, kind)
         if tip then
-            -- LIB 2026.12.20.01: a Fury-skinned button shows its tip from its own hover handlers.
+            -- A Fury-skinned button shows its tip from its own hover handlers.
             if type(button.furySkin) == "table" then button.furyButtonTip = tip else T.Tip(button, tip) end
         end
         return button
     end
 
-    ------------------------------------------------------------------------------
-    -- LIB 30 (Albert: "I really like the resize option"): T.Resizable(win, opts) lets a window be
-    -- resized by dragging its edges and corners, like Fury's Guild Toolset 1.34.59. The faded
-    -- backdrop reaches past the window's own edge, so the grips sit on the edge you see, in the
-    -- faded border outside the window's own bounds (see LIB 39 below), with the game's resize mouse pointer.
-    --   opts.minW, opts.minH   smallest size (default: the window's size now, its old fixed size)
-    --   opts.sides             "both" (default), "width" or "height"
-    --   opts.get()             the saved size { w =, h = } or nil (nil opens at the smallest size)
-    --   opts.save(w, h)        saves the size when you let go
-    --   opts.moved()           saves the position (dragging the left or top edge moves the window)
-    --   opts.onSize()          lays the contents out again: a few times a second while you drag,
-    --                          and once more when you let go
-    -- Returns a handle: handle:Fit() puts the saved size back inside the screen (call it before
-    -- showing the window: the UI scale changes the screen size); handle:SetMinHeight(h).
-    ------------------------------------------------------------------------------
-    -- LIB 38: the grips sat 6 pixels inside the window, across the top of the title bar, so a drag
-    -- by the title bar started a resize.
-    -- LIB 39: the edge you see is the faded backdrop, SOFT_OUT pixels OUTSIDE the window's own
-    -- bounds, and the game only sends the mouse to a window's children inside those bounds: the
-    -- part of a grip that reached outside never worked, so the only place that resized was the
-    -- strip inside the real corner. The grips now belong to a frame window of their own that is
-    -- GRIP_OUT pixels larger than the window on every side. The frame itself lets the mouse
-    -- through; only its grips, in the faded border, take it. Nothing reaches inside the window.
+    -- T.Resizable(win, opts) lets a window be resized by dragging its edges and corners, like Fury's
+    -- Guild Toolset 1.34.59.
     local GRIP_OUT, GRIP_IN = SOFT_OUT, 0
     local GRIP_DEFS = {   -- name, x side (-1 left, 1 right), y side (-1 top, 1 bottom), pointer
         { "L", -1, 0, "MOUSE_CURSOR_RESIZE_EW" }, { "R", 1, 0, "MOUSE_CURSOR_RESIZE_EW" },
@@ -1490,8 +1331,8 @@ function L:New(cfg)
             if opts.onSize then opts.onSize() end
         end
 
-        -- LIB 39: the frame the grips live in. It follows the window: shown and hidden with it,
-        -- and T.OnTop gives it the window's place in the order.
+        -- The frame the grips live in. It follows the window: shown and hidden with it, and T.OnTop
+        -- gives it the window's place in the order.
         local frame = WINDOW_MANAGER:CreateTopLevelWindow(win:GetName() .. "FuryGripFrame")
         frame:SetMouseEnabled(false)
         frame:SetDrawTier(win:GetDrawTier())
@@ -1535,14 +1376,12 @@ function L:New(cfg)
         return handle
     end
 
-    ------------------------------------------------------------------------------
-    -- Text boxes (LIB 21): every box looks the same, a near-black field with an indigo edge that
-    -- turns violet while you type in it. `backdrop` is the box's ZO_EditBackdrop, `edit` the
-    -- text box inside it (optional), `edgeColor` an edge color of its own (optional).
-    ------------------------------------------------------------------------------
+    -- Text boxes: every box looks the same, a near-black field with an indigo edge that turns violet
+    -- while you type in it. `backdrop` is the box's ZO_EditBackdrop, `edit` the text box inside it
+    -- (optional), `edgeColor` an edge color of its own (optional).
     function T.SkinEdit(backdrop, edit, edgeColor)
-        -- 2026.12.19.05: the ESO theme keeps the game's own text box. Only the room between its
-        -- soft frame and the text is set (the frame ran into the text, LIB 23).
+        -- The ESO theme keeps the game's own text box. Only the room between its soft frame and the
+        -- text is set (the frame ran into the text).
         if ESO then
             if not edit or edit.furySkin then return end
             edit.furySkin = true
@@ -1558,8 +1397,8 @@ function L:New(cfg)
         end
         local skin = backdrop.furyEdit
         if not skin then
-            -- LIB 23: the game's own frame is a soft picture that is wider than the box and ran into
-            -- the text. It is made see-through, and a flat field with a 1 pixel edge is drawn instead.
+            -- The game's own frame is a soft picture that is wider than the box and ran into the text.
+            -- It is made see-through, and a flat field with a 1 pixel edge is drawn instead.
             backdrop:SetCenterColor(0, 0, 0, 0)
             backdrop:SetEdgeColor(0, 0, 0, 0)
             local name = backdrop:GetName()
@@ -1577,7 +1416,7 @@ function L:New(cfg)
         if not edit or edit.furySkin then return end
         edit.furySkin = true
         edit:SetColor(T.TEXT:UnpackRGBA())
-        -- LIB 29: the typed text and the grey hint in the box use the header font too.
+        -- The typed text and the grey hint in the box use the header font too.
         edit:SetFont(T.FONT_BODY)
         edit:SetDrawLayer(DL_CONTROLS)
         edit:SetDrawLevel(skin.level + 3)
@@ -1593,7 +1432,7 @@ function L:New(cfg)
         edit:SetHandler("OnFocusLost", function() skin.edge:SetColor(skin.rest:UnpackRGBA()) end, "FuryNight")
     end
 
-    -- 2026.12.19.05: for windows made in XML, whose fonts and colors are written there. In the ESO
+    -- For windows made in XML, whose fonts and colors are written there. In the ESO
     -- theme each named child gets a theme font and color; Fury's theme leaves them as they are.
     -- styles = { ChildName = { "FONT_BODY", "SUB" }, ... } (either part may be false).
     function T.Restyle(parent, styles)
@@ -1607,12 +1446,9 @@ function L:New(cfg)
         end
     end
 
-    ------------------------------------------------------------------------------
-    -- A whole window at once (LIB 22): every text button under `control` gets the Fury Night look
-    -- and every text box its dark field, for windows whose buttons are made in XML. Buttons with no
-    -- text (close, gear, check boxes) and tabs are left alone. `kinds` is optional:
-    -- { [button] = "main" or "danger" } for the buttons that aren't "normal".
-    ------------------------------------------------------------------------------
+    -- A whole window at once: every text button under `control` gets the Fury Night look and every
+    -- text box its dark field, for windows whose buttons are made in XML. Buttons with no text (close,
+    -- gear, check boxes) and tabs are left alone.
     function T.SkinAll(control, kinds)
         for i = 1, control:GetNumChildren() do
             local child = control:GetChild(i)
@@ -1635,22 +1471,14 @@ function L:New(cfg)
         end
     end
 
-    ------------------------------------------------------------------------------
-    -- LIB 37: the window you just opened is in front of every other Fury window, whichever addon
-    -- it belongs to. One list for all the addons (it lives on the library, not on one addon's
-    -- copy of T): the open windows in the order they were shown, numbered upward from
-    -- TOP_BASE. Only open windows are counted, so the numbers stay far below 140, where the game
-    -- puts its tooltips and dropdown lists (ZO_HIGH_TIER_TOOLTIPS).
-    ------------------------------------------------------------------------------
+    -- The window you just opened is in front of every other Fury window. One list for all the addons,
+    -- numbered upward from TOP_BASE, so the numbers stay far below 140, where the game puts its
+    -- tooltips.
     local TOP_BASE = 20
     L.open = L.open or {}
 
-    -- 2026.12.16.01 (Albert: the game's Edit note pop-up showed behind Guild Toolset and would not
-    -- come forward). The game draws in three tiers, and a higher tier is always drawn over a lower
-    -- one; clicking only changes the order inside a tier. The game's own windows (inventory, guild
-    -- roster, mail) are LOW; its pop-ups (ZO_Dialogs) and the chat box are MEDIUM; menus, dropdown
-    -- lists and tooltips are HIGH. Fury windows were HIGH, so they covered every game pop-up.
-    -- Now they sit in the game windows' tier, and Fury's own pop-ups in the game pop-ups' place.
+    -- The game draws in three tiers, and a higher tier is always drawn over a lower one; clicking only
+    -- changes the order inside a tier.
     T.WINDOW_TIER = DT_LOW
     T.POPUP_TIER = DT_MEDIUM
     T.POPUP_LEVEL = ZO_MEDIUM_TIER_KEYBOARD_STANDARD_DIALOG
@@ -1667,7 +1495,7 @@ function L:New(cfg)
         for i = 1, #kept do
             local w = kept[i]
             w:SetDrawLevel(TOP_BASE + i)
-            -- LIB 39: the window's resize frame keeps the window's place in the order.
+            -- The window's resize frame keeps the window's place in the order.
             if w.furyGripFrame then
                 w.furyGripFrame:SetDrawTier(T.WINDOW_TIER)
                 w.furyGripFrame:SetDrawLevel(TOP_BASE + i)
@@ -1688,9 +1516,7 @@ function L:New(cfg)
         win:SetHandler("OnMouseDown", function(self) T.OnTop(self) end, "FuryOnTop")
     end
 
-    ------------------------------------------------------------------------------
-    -- Windows fade in over 0.12 seconds when they open (LIB 21). Closing stays instant.
-    ------------------------------------------------------------------------------
+    -- Windows fade in over 0.12 seconds when they open. Closing stays instant.
     T.FADE_MS = 120
 
     function T.FadeIn(win)
@@ -1703,17 +1529,8 @@ function L:New(cfg)
         win:SetHandler("OnEffectivelyShown", function() timeline:PlayFromStart() end, "FuryNight")
     end
 
-    ------------------------------------------------------------------------------
-    -- Floating panels (LIB 24): one look for every panel that sits over the game world (meters,
-    -- lists, trackers, markers). local hud = T.Hud(name, box) draws, behind everything else in
-    -- `box`: a thin indigo frame, the panel color at 85%, and the same 2 px violet top line the
-    -- windows have. hud.Set(back, moving) then says what shows:
-    --   back    the frame and fill show (false for a panel that is only icons or text);
-    --   moving  the panel is unlocked: the frame turns violet, the fill always shows, and
-    --           "Unlocked: drag to move" stands above it. The same in every addon.
-    -- The pieces do not overlap each other and all sit on the lowest level, so whatever the addon
-    -- draws in the box is on top of them.
-    ------------------------------------------------------------------------------
+    -- Floating panels: one look for every panel that sits over the game world (meters, lists,
+    -- trackers, markers).
     T.HUD_ALPHA = 0.85
     T.HUD_MOVE_TEXT = GetString(SI_LIBFURY_UNLOCKED_DRAG_TO_MOVE)
     T.FONT_HUD_TAG = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thick")
@@ -1766,39 +1583,29 @@ function L:New(cfg)
         return hud
     end
 
-    ------------------------------------------------------------------------------
-    -- Big on-screen alerts (LIB 24): one line of Prose Antique 40 with an outline over a soft
-    -- violet wash, a short line under it colored by how urgent it is, an optional smaller second
-    -- line, and a quick fade out. T.Alert(text, level, ms, sub): level is "info" (violet, the
-    -- default), "good", "warn" or "bad"; ms is how long it stays (900 if left out). A later alert
-    -- replaces an earlier one. The mouse goes straight through it. Sounds are the addon's own.
-    ------------------------------------------------------------------------------
+    -- Big on-screen alerts: one line of Prose Antique 40 with an outline over a soft violet wash, a
+    -- short line under it colored by how urgent it is, an optional smaller second line, and a quick
+    -- fade out.
     T.ALERT_FADE_MS = 250
 
-    -- 2026.12.11.05: in combat the screen tint is left off, so the fight stays clear; `tint` true keeps
-    -- it (the Tank Toolset Qualification test, which is meant to show mid-fight).
-    -- 2026.12.21: the alerts of every Fury addon share one stack (LibFury:PushAlert): the newest on
-    -- top, three lines at most, each with its addon's icon and name. An addon's later alert still
-    -- replaces its own earlier one. Before, each addon drew its own alert at the same spot.
+    -- In combat the screen tint is left off, so the fight stays clear; `tint` true keeps it (the Tank
+    -- Toolset Qualification test, which is meant to show mid-fight).
     function T.Alert(text, level, ms, sub, tint)
-        if PRIVATE and L:IsStealth() then return end   -- LIB 33: quiet in Stealth mode
+        if PRIVATE and L:IsStealth() then return end   -- quiet in Stealth mode
         text, sub = L:Scrub(text), L:Scrub(sub)
         L:PushAlert(T, CHAT, GLYPH, text, level, ms, sub, tint)
     end
 
-    -- 2026.12.22.04 (Albert "Do it": the notes Fury addons put in the game's corner alerts join the
-    -- one stack). T.Note(text, level, ms): a sentence in the same stack as T.Alert, with the addon's
-    -- icon and name, in smaller text that wraps, without the screen tint. level as T.Alert; ms is
-    -- how long it stays (4000 if left out). Sounds are the addon's own.
+    -- T.Note(text, level, ms): a sentence in the same stack as T.Alert, with the addon's icon and
+    -- name, in smaller text that wraps, without the screen tint. level as T.Alert; ms is how long it
+    -- stays (4000 if left out). Sounds are the addon's own.
     function T.Note(text, level, ms)
         if PRIVATE and L:IsStealth() then return end
         L:PushAlert(T, CHAT, GLYPH, L:Scrub(text), level, ms or 4000, nil, false, true)
     end
 
-    ------------------------------------------------------------------------------
-    -- "Nothing here yet" (LIB 21): the addon's glyph, a line of text and an optional button, in the
-    -- middle of an empty list. T.ShowEmpty(empty, text) shows it with that text, nil hides it.
-    ------------------------------------------------------------------------------
+    -- "Nothing here yet": the addon's glyph, a line of text and an optional button, in the middle of
+    -- an empty list. T.ShowEmpty(empty, text) shows it with that text, nil hides it.
     function T.EmptyState(name, parent, buttonText, onClick, tip)
         local empty = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL)
         empty:SetDimensions(420, 160)
@@ -1831,22 +1638,12 @@ function L:New(cfg)
         if text then empty.label:SetText(text) end
     end
 
-    ------------------------------------------------------------------------------
     -- Window frame: opaque indigo-edged panel, title glow, accent line, glyph, Prose Antique title.
-    -- Call once after the XML is loaded. Options (all optional):
-    --   bg     name of the Backdrop child (default "Bg")
-    --   title  name of the title Label child (default "Title")
-    --   bar    height of the title area, where the violet line goes (default 46)
-    --   center true for a centered title (no glyph, title stays where the XML put it)
-    --   font   title font (default T.FONT_TITLE)
-    --   plain  true for colors and title font only: no glow, line or glyph (alerts and dialogs)
-    --   small  true for a small window: a lower title bar, smaller title and glyph (LIB 21)
-    --   still  true for no fade when it opens (LIB 21)
-    ------------------------------------------------------------------------------
+    -- Call once after the XML is loaded.
     function T.Window(win, opts)
         opts = opts or {}
-        if PRIVATE then L:GuardWindow(win) end   -- LIB 33: won't stay open in Stealth mode
-        T.KeepOnTop(win)                          -- LIB 37: opens in front of the other Fury windows
+        if PRIVATE then L:GuardWindow(win) end   -- won't stay open in Stealth mode
+        T.KeepOnTop(win)                          -- opens in front of the other Fury windows
         local bar = opts.bar or (opts.small and TITLE_BAR_SMALL or TITLE_BAR)
         if not opts.still then T.FadeIn(win) end
 
@@ -1854,7 +1651,7 @@ function L:New(cfg)
         bg:SetDrawLayer(DL_BACKGROUND)
         bg:SetDrawLevel(0)
         bg:SetAlpha(1)
-        -- LIB 27: the backdrop itself is see-through; T.SoftBack draws the worn, fading panel.
+        -- The backdrop itself is see-through; T.SoftBack draws the worn, fading panel.
         bg:SetCenterColor(0, 0, 0, 0)
         bg:SetEdgeColor(0, 0, 0, 0)
         T.SoftBack(win)
@@ -1864,7 +1661,7 @@ function L:New(cfg)
         if opts.plain then return end
         Paint(title, T.TEXT)
 
-        -- LIB 27: no glow. The violet line under the title fades out at both ends.
+        -- No glow. The violet line under the title fades out at both ends.
         local line = T.Rect("$(parent)ThemeLine", win, T.VIOLET, DL_BACKGROUND, 2)
         line:SetAnchor(TOPLEFT, win, TOPLEFT, 8, bar)
         line:SetAnchor(BOTTOMRIGHT, win, TOP, 0, bar + 2)
@@ -1896,12 +1693,8 @@ function L:New(cfg)
         row:GetNamedChild("Highlight"):SetHidden(not on)
     end
 
-    ------------------------------------------------------------------------------
-    -- The same window header in every Fury addon, as in the Guild Toolset:
-    --   [glyph] Title  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
-    -- The version sits right after the title in muted violet, Start here right after the version,
-    -- the settings gear left of the close button, and every one of them has a hover tip.
-    ------------------------------------------------------------------------------
+    -- The same window header in every Fury addon: glyph, title, version, Start here, then search, the
+    -- settings gear and the close button. Every one of them has a hover tip.
     T.VERSION_COLOR = "|c" .. T.HEX.MUTED
 
     T.FONT_VERSION = T.Font(L.FONT_14)
@@ -1929,11 +1722,9 @@ function L:New(cfg)
         info.versionLabel:SetText(T.VERSION_COLOR .. "v" .. version .. "|r")
     end
 
-    ------------------------------------------------------------------------------
-    -- Hover tips (LIB 21): our own tip box in Fury Night colors (dark, indigo edge, violet line on
-    -- top) in place of the game's. Shown above the control, or below it when there is no room.
-    -- `text` is a text, or { title = "...", text = "..." } for a tip with a heading.
-    ------------------------------------------------------------------------------
+    -- Hover tips: our own tip box in Fury Night colors (dark, indigo edge, violet line on top) in
+    -- place of the game's. Shown above the control, or below it when there is no room. `text` is a
+    -- text, or { title = "...", text = "..." } for a tip with a heading.
     local TIP_MAX, TIP_PAD = 340, 10
     local tip, tipOwner
 
@@ -1981,7 +1772,7 @@ function L:New(cfg)
     local function FillTip(box, text)
         local heading, words = nil, text
         if type(text) == "table" then heading, words = text.title, text.text end
-        heading, words = L:Scrub(heading), L:Scrub(words)   -- LIB 33: hidden accounts read "Hidden"
+        heading, words = L:Scrub(heading), L:Scrub(words)   -- hidden accounts read "Hidden"
         local width = 0
         box.title:SetHidden(not heading)
         if heading then
@@ -2047,10 +1838,8 @@ function L:New(cfg)
     end
     T.ShowTip, T.HideTip = ShowTip, HideTip
 
-    -- A hover tip on any control. `tip` is a text, or a function that returns one when the mouse comes in.
-    -- LIB 2026.12.21.05 (ESO Profiler): the tip is kept on the control and shown by one shared
-    -- handler (control.libFuryTip). Calling T.Tip again on the same control (a list redrawn) only changes the text, with
-    -- no new handlers, unless something else took the control's mouse-over handlers since.
+    -- A hover tip on any control. `tip` is a text, or a function that returns one when the mouse comes
+    -- in. The tip is kept on the control and shown by one shared handler (control.libFuryTip).
     local function TipEnter(self)
         local text = self.libFuryTip
         if type(text) == "function" then text = text() end
@@ -2100,11 +1889,9 @@ function L:New(cfg)
         return start
     end
 
-    ------------------------------------------------------------------------------
     -- Tabs: bold lavender words, white on hover, and the tab you are on is white with a violet
     -- line under it. A tab is a plain button, so SetText, SetEnabled and OnClicked work as usual;
     -- call T.TabActive to mark the one you are on.
-    ------------------------------------------------------------------------------
     T.FONT_TAB = T.Font(L.FONT_18_THICK)
 
     function T.Tab(name, parent)
@@ -2137,28 +1924,15 @@ function L:New(cfg)
         return line
     end
 
-    ------------------------------------------------------------------------------
-    -- Numbers, gold, dates and times (LIB 21): the same way in every Fury addon.
-    --   T.Num(12345)      "12,345"
-    --   T.Short(1234567)  "1.23M" (below 10,000 the whole number, then 12.3k, then 1.23M)
-    --   T.Gold(12345)     "12,345" in gold with the gold coin after it
-    --   T.Time(ts)        "3:05 PM", or "15:05" when Fury's Command Center is set to a 24-hour clock
-    --   T.Date(ts)        "Dec 2" this year, "Dec 2, 2025" other years
-    --   T.DateTime(ts)    "Dec 2 3:05 PM"
-    --   T.Ago(ts)         "just now", "5 min ago", "3 h ago", "2 days ago", then the date
-    -- The clock is chosen once, in Fury's Command Center settings; without it, 12-hour.
-    ------------------------------------------------------------------------------
+    -- Numbers, gold, dates and times: the same way in every Fury addon.
     T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"
 
     function T.Num(n)
-        return L.Num(zo_round(n or 0))   -- 2026.12.21.26: the game's grouping mark
+        return L.Num(zo_round(n or 0))   -- the game's grouping mark
     end
 
-    -- 2026.12.21.24 (Albert: decimals in the game's own format): string.format, then every
-    -- decimal point between two digits becomes the decimal mark of the game's language
-    -- (12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
-    -- 2026.12.21.26: only the %.1f / %.2f numbers themselves get the mark, so a text that
-    -- already holds a grouped number (12.345 in German) is left as it is.
+    -- String.format, then every decimal point between two digits becomes the decimal mark of the
+    -- game's language (12.5 in English, 12,5 in German). Use it wherever a text holds %.1f or %.2f.
     function T.Fmt(format, ...)
         if NUM_DECIMAL == "." then return string.format(format, ...) end
         local args, count, index = { ... }, select("#", ...), 0
@@ -2185,7 +1959,7 @@ function L:New(cfg)
     end
 
     function T.Gold(n, short)
-        if L:HidesGold() then return L.MASK_TEXT end   -- LIB 33: Stealth mode
+        if L:HidesGold() then return L.MASK_TEXT end   -- Stealth mode
         return "|c" .. T.HEX.GOLD .. (short and T.Short(n) or T.Num(n)) .. "|r " .. T.COIN
     end
 
@@ -2204,10 +1978,7 @@ function L:New(cfg)
         return shown .. os.date(":%M", ts) .. (hour < 12 and (GetString(SI_LIBFURY_AM)) or GetString(SI_LIBFURY_PM))
     end
 
-    -- os.date with the game's own day and month names in every client language
-    -- (2026.12.20.02). English output is exactly os.date's. %A/%B come from the
-    -- game (SI_GREGORIANCALENDAR...), %a/%b from SI_LIBFURY_DAYS_SHORT/MONTHS_SHORT,
-    -- %p from SI_LIBFURY_AM/PM. Other codes go to os.date as they are.
+    -- os.date with the game's own day and month names in every client language.
     local dateWords
     local function DateWords()
         if dateWords then return dateWords end
@@ -2256,20 +2027,8 @@ function L:New(cfg)
         return T.Date(ts)
     end
 
-    ------------------------------------------------------------------------------
-    -- Settings boxes (LIB 21, from the Guild Toolset 1.34.32): every feature sits in its own box that
-    -- opens and closes (a LibAddonMenu submenu, closed at first). Each header starts a box that holds
-    -- the controls under it, up to the next header; a header with sub = true stays inside the box as
-    -- a small heading. A section that already is a box stays one, and a header with no controls under
-    -- it stays a plain heading. What comes before the first header stays open, on top.
-    --   Boxes are sorted A to Z. A plain heading splits the page: boxes are sorted on each side of
-    --   it, never across it. fixed = true on a header or box keeps that one where it is. Pass
-    --   keepOrder = true when the order matters for the whole page (steps you do in order).
-    --   state = function() return true/false end on a header or box adds "on" or "off" to its name.
-    --   group = true on a header (LIB 36) makes it a group heading: it stays a plain heading and the
-    --   boxes under it, up to the next group heading, are sorted A to Z among themselves.
-    -- Only where the controls sit changes: the saved settings stay the same.
-    ------------------------------------------------------------------------------
+    -- Settings boxes (from the Guild Toolset): every feature sits in its own box that opens and closes
+    -- (a LibAddonMenu submenu, closed at first).
     local BOX_TIP = GetString(SI_LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS)
 
     local function PlainName(name)
@@ -2318,15 +2077,15 @@ function L:New(cfg)
         end
         for _, option in ipairs(options) do
             if option.type == "header" and option.group then
-                -- LIB 36: a group heading. It stays a plain heading and splits the page: the boxes
-                -- under it are sorted among themselves, up to the next group heading.
+                -- A group heading. It stays a plain heading and splits the page: the boxes under it
+                -- are sorted among themselves, up to the next group heading.
                 Close()
                 boxed[#boxed + 1] = option
             elseif option.type == "header" and not option.sub then
                 Close()
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
-                        furyPlain = option.name, state = option.state,   -- LIB 25: for the settings window
+                        furyPlain = option.name, state = option.state,   -- for the settings window
                         tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name) .. (option.tip and (" " .. option.tip) or "") }
                 if option.state then box.name = StateName(option.name, option.state) end
                 boxed[#boxed + 1] = box
@@ -2350,13 +2109,8 @@ function L:New(cfg)
         return boxed
     end
 
-    ------------------------------------------------------------------------------
-    -- The settings page's own title (LIB 21): the addon's glyph in violet and its name in the same
-    -- Prose Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
-    ------------------------------------------------------------------------------
-    -- 2026.12.21: a drop-down with the installed Fury addons that have settings, A to Z; picking
-    -- one opens its settings. `before` runs first (closes the window the drop-down is in). Hidden
-    -- while fewer than two addons are listed. Fill it again with button.Fill().
+    -- The settings page's own title: the addon's glyph in violet and its name in the same Prose
+    -- Antique as the windows. Call it with the panel LibAddonMenu's RegisterAddonPanel returned.
     function T.AddonSwitch(name, parent, before, min)
         local button = T.DropDown(name, parent)
         button:SetHeight(28)
@@ -2387,10 +2141,9 @@ function L:New(cfg)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
-            -- 2026.12.21: the other Fury addons' settings, one click away, right of the title
+            -- The other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
-            -- 2026.12.23.01 (Albert's screenshot: it covered the end of a long page title): it sits
-            -- on the Author / Version line under the title, which is short.
+            -- It sits on the Author / Version line under the title, which is short.
             local y = 32
             if panel.info then
                 local top = panel.info:GetTop() - panel:GetTop() - 5
@@ -2424,10 +2177,8 @@ function L:New(cfg)
         end)
     end
 
-    ------------------------------------------------------------------------------
     -- More from Fury: the other public Fury addons, in the same words everywhere. Shown at the end
     -- of a Start here page and of the settings page; the addon you are in is left out.
-    ------------------------------------------------------------------------------
     T.MORE_TITLE = GetString(SI_LIBFURY_MORE_FROM_FURY)
     T.MORE_FOOT = GetString(SI_LIBFURY_ALL_FREE_ON_ESOUI_AND_IN)
 
@@ -2447,7 +2198,7 @@ function L:New(cfg)
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
-        -- 2026.12.21.24 (Albert: "link it now"): Healer Toolset has its ESOUI page
+        -- Healer Toolset has its ESOUI page
         { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
           about = GetString(SI_LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
           url = "https://www.esoui.com/downloads/info5265.html" },
@@ -2484,9 +2235,6 @@ function L:New(cfg)
 
     -- Adds the section to the end of a LibAddonMenu options list: the lines, and a button per addon
     -- that opens its ESOUI page (the game asks before it opens a web page).
-    -- 2026.12.21: "Better together", the box above More from Fury: what this addon and each other
-    -- Fury addon add to each other, with a ticked box when both are installed. Only links that
-    -- work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
     local TOGETHER = {
         { "Fury's Account Sync", "Fury's Armory Toolset", SI_LIBFURY_BT_FA_AS },
         { "Fury's Armory Toolset", "Fury's Quality of Life", SI_LIBFURY_BT_FA_QOL },
@@ -2549,10 +2297,8 @@ function L:New(cfg)
         end
     end
 
-    ------------------------------------------------------------------------------
     -- Start here page: a window (from the addon's StartHere.xml) with numbered sections.
     -- sections = { { title = "1. ...", lines = { "...", "..." } }, ... }
-    ------------------------------------------------------------------------------
     function T.FillStartPage(win, intro, sections)
         local child = win:GetNamedChild("Body"):GetNamedChild("ScrollChild")
         local width = win:GetWidth() - 64
@@ -2590,7 +2336,7 @@ function L:New(cfg)
     function T.StartPage(win, intro, sections)
         if not win.furyReady then
             win.furyReady = true
-            L:NotMain(win)   -- 2026.12.21.24: a guide is a helper window (One window at a time)
+            L:NotMain(win)   -- a guide is a helper window (One window at a time)
             T.Window(win)
             T.CloseTip(win:GetNamedChild("Close"))
             T.FillStartPage(win, intro, sections)
@@ -2599,36 +2345,11 @@ function L:New(cfg)
         SCENE_MANAGER:ShowTopLevel(win)
     end
 
-    ------------------------------------------------------------------------------
-    -- Settings window (LIB 25): the addon's whole settings page in a Fury window of its own, with a
-    -- menu on the left. Built from the same option list LibAddonMenu shows (after T.Boxes and
-    -- T.MoreOptions), so the two always hold the same settings and change the same saved values.
-    -- Every box is one entry in the menu; clicking one shows its settings on the right. Entries keep
-    -- the order of the page (A to Z, fixed ones where they are). An entry whose header has `state`
-    -- says "On" or "Off" in words beside its name. A search box on top keeps only the entries whose
-    -- text, settings, tips or notes hold the words typed.
-    --   local sw = T.SettingsWindow(options, { panel = panel, title = ..., version = ... })
-    --   sw:Show(), sw:Hide(), sw:Toggle()
-    -- panel: the LibAddonMenu panel, so its page redraws after a change made here.
-    -- start: what a Start here button in the title bar opens (no button without it).
-    -- LIB 26, the window as the addon's main window (Start here and settings in one):
-    -- about: { ["Box name"] = { { title = "..." (optional), lines = { "...", ... } }, ... } } puts what
-    --   the feature does on top of its page, its settings under it, and leaves out the settings
-    --   page's own untitled notes and "What it does" notes, so nothing is said twice.
-    -- overview: { intro = "...", sections = { { title = "...", lines = {...} }, ... } } adds an
-    --   "Overview" entry at the top of the menu.
-    -- gear, gearTip: the gear left of the close button (normally the game's settings page).
-    -- Supported option types: checkbox, slider, dropdown, editbox, button (width "half" pairs up),
-    -- description (with title), header (a small heading inside an entry) and submenu (an entry).
-    ------------------------------------------------------------------------------
-    -- LIB 35: steps = { { title, note, intro, controls = { options as above } }, ... } turns the
-    -- window into a first-time walkthrough instead: one step at a time, no menu, with Back, Next
-    -- and Skip at the bottom. note = a line in the warning color at the top of that step;
-    -- intro = plain words under it. A description whose text is a function is refreshed with
-    -- the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
-    -- sw:Show(1) opens it on step 1.
+    -- Settings window: the addon's whole settings page in a Fury window of its own, with a menu on the
+    -- left. Built from the same option list LibAddonMenu shows (after T.Boxes and T.MoreOptions), so
+    -- the two always hold the same settings and change the same saved values.
     local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30
-    local WK_W, WK_H = 760, 640   -- LIB 35: the walkthrough window
+    local WK_W, WK_H = 760, 640   -- the walkthrough window
     local SW_WIDGET = 230   -- room on the right of a row for its check box, slider or list
 
     local function Value(x)
@@ -2670,7 +2391,7 @@ function L:New(cfg)
                 list[#list + 1] = { title = Plain(Value(option.furyPlain or option.name)), state = option.state,
                                     controls = option.controls or {} }
             elseif option.type == "header" and option.group then
-                -- LIB 36: a group heading is a small label in the menu, not a page.
+                -- A group heading is a small label in the menu, not a page.
                 current = nil
                 list[#list + 1] = { title = Plain(Value(option.name)), group = true, controls = {} }
             elseif option.type == "header" and not option.sub then
@@ -2694,8 +2415,8 @@ function L:New(cfg)
         return list
     end
 
-    -- 2026.12.21.11: option.suggested may be a function, asked each time the row is shown, so a
-    -- walkthrough can mark other switches after the player picks where they are.
+    -- Option.suggested may be a function, asked each time the row is shown, so a walkthrough can mark
+    -- other switches after the player picks where they are.
     local function Suggested(option)
         local suggested = option.suggested
         if type(suggested) == "function" then return suggested() end
@@ -2706,8 +2427,8 @@ function L:New(cfg)
         local name, text = Plain(Value(option.name)), Value(option.tooltip)
         local extra = {}
         if text and text ~= "" then extra[#extra + 1] = text end
-        -- LIB 36: a walkthrough's suggestion. It is only a word: the switch stays as it is until
-        -- you click it yourself.
+        -- A walkthrough's suggestion. It is only a word: the switch stays as it is until you click it
+        -- yourself.
         if inWalk and Suggested(option) then
             extra[#extra + 1] = GetString(SI_LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
         end
@@ -2725,7 +2446,7 @@ function L:New(cfg)
 
     function T.SettingsWindow(options, opts)
         opts = opts or {}
-        local walk = opts.steps ~= nil   -- LIB 35: a first-time walkthrough
+        local walk = opts.steps ~= nil   -- a first-time walkthrough
         local sw = { pages = {}, rows = {} }
         if walk then
             sw.entries = {}
@@ -2735,7 +2456,7 @@ function L:New(cfg)
             end
         else
             sw.entries = Entries(options, opts)
-            -- 2026.12.18.01: 3 or more group headings = Jump to links (see JumpTo below)
+            -- 3 or more group headings = Jump to links (see JumpTo below)
             local groups = 0
             for _, entry in ipairs(sw.entries) do
                 if entry.group then
@@ -2748,7 +2469,7 @@ function L:New(cfg)
         local name = ADDON_NAME .. (walk and "FuryWalk" or "FurySettings")
         local win, menu, menuChild, body, bodyChild, search
 
-        ---------------------------------------------------------------- after a change
+        -- after a change
         local function Changed()
             for _, refresh in ipairs(sw.current and sw.current.refresh or {}) do refresh() end
             for _, row in ipairs(sw.rows) do row.Refresh() end
@@ -2757,7 +2478,7 @@ function L:New(cfg)
             end
         end
 
-        ---------------------------------------------------------------- one page
+        -- one page
         local width = walk and (WK_W - 2 * SW_PAD - 28) or (SW_W - SW_MENU - 3 * SW_PAD - 28)   -- room for the scroll bar
         local count = 0
         local function NewName() count = count + 1 return name .. "C" .. count end
@@ -2793,7 +2514,7 @@ function L:New(cfg)
             line:SetDimensions(width, 2)
             T.FadeRight(line, T.VIOLET)
             Place(line, 2, 6)
-            -- LIB 35: a walkthrough step's note (warning color) and its plain words.
+            -- A walkthrough step's note (warning color) and its plain words.
             if entry.note then
                 local note = Label(page, T.FONT_BODY, T.WARN, width)
                 note:SetText(entry.note)
@@ -2810,10 +2531,8 @@ function L:New(cfg)
                 local row = WINDOW_MANAGER:CreateControl(NewName(), page, CT_CONTROL)
                 row:SetMouseEnabled(true)
                 local label = Label(row, T.FONT_BODY, T.TEXT, width - SW_WIDGET - 16)
-                -- LIB 36: "suggested" after the name, in a walkthrough only. A word, not a color alone.
-                -- LIB 37: set before the row is measured, so a name that wraps gets its full height.
-                -- 2026.12.21.11: a suggestion that can change is measured with the word on it, so the
-                -- row is tall enough either way; the check box's refresh sets the real text.
+                -- "suggested" after the name, in a walkthrough only. A word, not a color alone. Set
+                -- before the row is measured, so a name that wraps gets its full height.
                 if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function") then
                     label:SetText(Plain(Value(option.name)) .. GetString(SI_LIBFURY_SUGGESTED))
                 else
@@ -2840,7 +2559,7 @@ function L:New(cfg)
 
             local function AddCheckbox(option)
                 local row = Row(option)
-                -- LIB 27: the game's own check box.
+                -- The game's own check box.
                 local box = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_CheckButton")
                 box:SetDimensions(20, 20)
                 box:SetAnchor(RIGHT, row, RIGHT, -4, 0)
@@ -2882,8 +2601,8 @@ function L:New(cfg)
                 local value = Label(row, T.FONT_BOLD, T.TEXT, 48)
                 value:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
                 value:SetAnchor(RIGHT, row, RIGHT, -4, 0)
-                -- 2026.12.19.05: the game's own slider (ZO_Slider) in both themes; Fury's theme tints
-                -- its track violet, the ESO theme leaves it as the game draws it.
+                -- The game's own slider (ZO_Slider) in both themes; Fury's theme tints its track
+                -- violet, the ESO theme leaves it as the game draws it.
                 local slider = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_Slider")
                 slider:SetDimensions(SW_WIDGET - 64, 16)
                 slider:SetAnchor(RIGHT, value, LEFT, -10, 0)
@@ -2912,7 +2631,7 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = Refresh
             end
 
-            -- 2026.12.17.01: a dropdown that keeps several picks (only added; single pick is unchanged)
+            -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
@@ -2933,8 +2652,8 @@ function L:New(cfg)
                 drop:UpdateItems()
                 local enabled   -- what SetEnabled was last given
                 local function Refresh()
-                    -- 2026.12.17.03: leave the list alone when it already shows the saved picks, so an
-                    -- open list stays open while you tick (resetting it after each tick closed it)
+                    -- Leave the list alone when it already shows the saved picks, so an open list
+                    -- stays open while you tick (resetting it after each tick closed it)
                     local saved, shown, same = {}, {}, true
                     for _, v in ipairs(option.getFunc() or {}) do saved[v] = true end
                     for _, item in ipairs(drop:GetSelectedItemData()) do
@@ -2945,8 +2664,8 @@ function L:New(cfg)
                         if not shown[v] then same = false end
                     end
                     if not same then
-                        -- 2026.12.17.02: SetSelectedItemByEval picks only the first match, so one call
-                        -- per saved value (as LibAddonMenu does)
+                        -- SetSelectedItemByEval picks only the first match, so one call per saved
+                        -- value (as LibAddonMenu does)
                         drop:ClearAllSelections()
                         for _, wanted in ipairs(option.getFunc() or {}) do
                             drop:SetSelectedItemByEval(function(item) return item.value == wanted end, true)
@@ -2981,14 +2700,14 @@ function L:New(cfg)
 
             local function AddDropdown(option)
                 local row = Row(option)
-                -- LIB 27: the game's own dropdown, with the game's own list.
+                -- The game's own dropdown, with the game's own list.
                 local combo = WINDOW_MANAGER:CreateControlFromVirtual(NewName(), row, "ZO_ComboBox")
                 combo:SetDimensions(SW_WIDGET, 28)
                 combo:SetAnchor(RIGHT, row, RIGHT, 0, 0)
                 local drop = ZO_ComboBox_ObjectFromContainer(combo)
                 drop:SetSortsItems(false)
                 drop:SetFont(T.FONT_BODY)
-                -- 2026.12.17.01: multiSelect = true, the game's own multi-pick list (like LibAddonMenu's):
+                -- MultiSelect = true, the game's own multi-pick list (like LibAddonMenu's):
                 -- getFunc returns a list of choicesValues, setFunc gets one. Right-click: all or none.
                 if Value(option.multiSelect) then
                     AddMultiDropdown(option, row, combo, drop)
@@ -3066,9 +2785,9 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
             end
 
-            -- 2026121501: a note in a box of its own (Albert: "I like the separation of thought").
-            -- option.box = true (blue), "warn", "good" or "accent" (violet). A thin frame in that
-            -- color and a faint fill; the note's title (if any) in that color, its text inside.
+            -- 2026121501: a note in a box of its own. option.box = true (blue), "warn", "good" or
+            -- "accent" (violet). A thin frame in that color and a faint fill; the note's title (if
+            -- any) in that color, its text inside.
             local BOX_COLORS = { warn = T.WARN, good = T.GOOD, accent = T.VIOLET }
             local BOX_PAD = 10
             local function AddBox(option, kind)
@@ -3127,7 +2846,7 @@ function L:New(cfg)
                     local label = Label(page, T.FONT_BODY, T.SUB, width)
                     label:SetText(text)
                     Place(label, label:GetTextHeight(), 6)
-                    -- LIB 35: words that change (a walkthrough's last step) are read again.
+                    -- Words that change (a walkthrough's last step) are read again.
                     if type(option.text) == "function" then
                         page.refresh[#page.refresh + 1] = function() label:SetText(Value(option.text)) end
                     end
@@ -3140,7 +2859,7 @@ function L:New(cfg)
                 Place(h, h:GetTextHeight(), 14)
             end
 
-            -- LIB 26: what the feature does, before its settings.
+            -- What the feature does, before its settings.
             local function AddGuide(sections, intro)
                 local first = true
                 if intro and intro ~= "" then
@@ -3203,7 +2922,7 @@ function L:New(cfg)
             return page
         end
 
-        ---------------------------------------------------------------- the menu
+        -- the menu
         local function Select(entry)
             T.HideTip()
             -- Pages you are not on wait in a hidden holder, so the scroll area fits the one you see.
@@ -3227,10 +2946,8 @@ function L:New(cfg)
             if T.saved and not walk then T.saved.furySettingsPage = entry.title end
         end
 
-        -- 2026.12.18.01 (Albert: too many entries to scroll): a menu with 3 or more group headings
-        -- gets a "Jump to" row under the search box, one text link per group, the same look as the
-        -- Jump to row on the game's settings page. A click scrolls the menu so that group's
-        -- heading sits at the top. A search that hides the group is cleared first.
+        -- A menu with 3 or more group headings gets a "Jump to" row under the search box, one text
+        -- link per group, the same look as the Jump to row on the game's settings page.
         local function JumpLink(parent, text, font, color, tip, onClick)
             local link = WINDOW_MANAGER:CreateControl(NewName(), parent, CT_BUTTON)
             link:SetFont(font)
@@ -3261,7 +2978,7 @@ function L:New(cfg)
             end
         end
 
-        -- LIB 36: a group heading in the menu: a small blue label with a thin line, not clickable.
+        -- A group heading in the menu: a small blue label with a thin line, not clickable.
         local function GroupRow(entry, index)
             local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
             local label = Label(row, T.FONT_SMALL, T.BLUE, SW_MENU - 24)
@@ -3272,8 +2989,8 @@ function L:New(cfg)
             line:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, 0)
             line:SetHeight(1)
             row:SetDimensions(SW_MENU - 12, 32)
-            -- 2026.12.18.01: with Jump to links on top, every group heading but the first also
-            -- has a small "Back to top" link on its right (like the settings page's headings).
+            -- With Jump to links on top, every group heading but the first also has a small "Back to
+            -- top" link on its right (like the settings page's headings).
             if sw.jump and entry ~= sw.firstGroup then
                 label:SetWidth(SW_MENU - 24 - 84)
                 local top = JumpLink(row, GetString(SI_LIBFURY_BACK_TO_TOP), T.FONT_SMALL, T.SUB,
@@ -3310,10 +3027,9 @@ function L:New(cfg)
                 local chosen = sw.selected == entry
                 light:SetHidden(not (chosen or hover))
                 if ESO then
-                    -- 2026.12.19.07 (Albert: the chosen entry showed as a solid white bar until the
-                    -- mouse passed over it): the ESO theme uses one flat color, not a fade made
+                    -- The ESO theme uses one flat color, not a fade made
                     -- with corner colors.
-                    -- 2026.12.19.09: a plain light grey, no texture (.08's game textures were teal).
+                    -- A plain light grey, no texture (.08's game textures were teal).
                     light:SetColor(1, 1, 1, chosen and 0.16 or 0.08)
                 else
                     T.FadeRight(light, T.VIOLET, chosen and 0.36 or 0.18)
@@ -3345,7 +3061,7 @@ function L:New(cfg)
         local function Filter()
             local words = zo_strlower(search and search:GetText() or "")
             local previous, first
-            -- LIB 36: a group heading shows while at least one entry under it does.
+            -- A group heading shows while at least one entry under it does.
             local groupShows, group = {}, nil
             for _, row in ipairs(sw.rows) do
                 if row.entry.group then
@@ -3380,10 +3096,10 @@ function L:New(cfg)
             end
         end
 
-        ---------------------------------------------------------------- the walkthrough (LIB 35)
+        -- the walkthrough
         local stepLabel, back, nextButton, skip
         local function Finish()
-            -- LIB 36: onDone runs from the window's OnHide, so Esc and sw:Hide() count as closing too.
+            -- OnDone runs from the window's OnHide, so Esc and sw:Hide() count as closing too.
             if win then SCENE_MANAGER:HideTopLevel(win) end
         end
         local function GoTo(index)
@@ -3426,8 +3142,8 @@ function L:New(cfg)
             end, GetString(SI_LIBFURY_THE_NEXT_STEP_ON_THE_LAST), "main")
             nextButton:SetDimensions(120, 30)
             nextButton:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
-            -- LIB 2026.12.20.04: SI_GAME_MENU_BACK and SI_PROMPT_SKIP_TUTORIAL_BUTTON exist only before
-            -- login (pregame strings), so Back and Skip showed no words. Back = an in-game string, Skip = our own.
+            -- SI_GAME_MENU_BACK and SI_PROMPT_SKIP_TUTORIAL_BUTTON exist only before login (pregame
+            -- strings), so Back and Skip showed no words. Back = an in-game string, Skip = our own.
             back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end, GetString(SI_LIBFURY_THE_STEP_BEFORE))
             back:SetDimensions(110, 30)
             back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
@@ -3452,7 +3168,7 @@ function L:New(cfg)
             SCENE_MANAGER:RegisterTopLevel(win, false)
         end
 
-        ---------------------------------------------------------------- the window
+        -- the window
         local SelectSaved
         local function Build(noPage)
             win = WINDOW_MANAGER:CreateTopLevelWindow(name)
@@ -3482,8 +3198,8 @@ function L:New(cfg)
             close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
             close:SetHandler("OnClicked", function() sw:Hide() end)
             T.Window(win)
-            -- LIB 30 (Albert, as in the Guild Toolset): drag the top or bottom edge to make the
-            -- window taller. The pages are laid out for its width, so the width stays.
+            -- Drag the top or bottom edge to make the window taller. The pages are laid out for its
+            -- width, so the width stays.
             sw.resize = T.Resizable(win, {
                 minW = SW_W, minH = SW_H, sides = "height",
                 get = function() return T.saved and T.saved.furySettingsSize end,
@@ -3495,7 +3211,7 @@ function L:New(cfg)
             T.SetTitle(win, opts.title or MENU_NAME, opts.version or "")
             local start, gear
             if opts.start then
-                -- LIB 34: start = true makes Start here open this window's first page (the
+                -- Start = true makes Start here open this window's first page (the
                 -- Overview), with the search box cleared so the whole menu shows.
                 local onStart = opts.start
                 if onStart == true then
@@ -3508,12 +3224,12 @@ function L:New(cfg)
             end
             if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
             -- The other Fury addons, one click each, in the title bar.
-            L:NotMain(win)   -- 2026.12.21.24: a settings or Start here window is a helper window
+            L:NotMain(win)   -- a settings or Start here window is a helper window
             if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
 
             -- Left: the search box and the menu.
             local top = 46 + 14
-            -- 2026.12.21: above them, the drop-down that switches to another Fury addon's settings
+            -- Above them, the drop-down that switches to another Fury addon's settings
             if not walk then
                 local others = 0
                 for _, entry in ipairs(L.all) do
@@ -3545,7 +3261,7 @@ function L:New(cfg)
             end)
             T.Tip(searchBack, GetString(SI_LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY))
 
-            -- 2026.12.18.01: the Jump to row, between the search box and the menu.
+            -- The Jump to row, between the search box and the menu.
             local menuTop = searchBack
             if sw.jump then
                 local jump = WINDOW_MANAGER:CreateControl(name .. "Jump", win, CT_CONTROL)
@@ -3576,13 +3292,8 @@ function L:New(cfg)
             menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, SW_PAD, -SW_PAD)
             menu:SetWidth(SW_MENU)
             menuChild = menu:GetNamedChild("ScrollChild")
-            -- 2026.12.13.01 (Albert: a settings window must not get slower to open as features are
-            -- added): the menu rows you see first are made at once, the rest (below the fold) a few
-            -- per frame. Before, every row was made in the click that opened the window.
-            -- 2026.12.13.03 (Albert: LibAsync is required, use it wherever work is done in parts):
-            -- the rest are made one row per step by a LibAsync task, which does as many steps in
-            -- a frame as this computer has time for. A row made that way stays hidden until the
-            -- last one is made; Filter then lays them all out.
+            -- The menu rows you see first are made at once, the rest (below the fold) a few per frame.
+            -- Before, every row was made in the click that opened the window.
             local MENU_FIRST = 16
             local made = 0
             local function MakeRows(upTo)
@@ -3600,7 +3311,7 @@ function L:New(cfg)
                     sw.rows[made]:SetHidden(true)
                     if made < #sw.entries then return true end
                     Filter()
-                    for _, row in ipairs(sw.rows) do row.Refresh() end   -- 2026.12.19.07: see sw:Show
+                    for _, row in ipairs(sw.rows) do row.Refresh() end   -- see sw:Show
                     return false
                 end)
             end
@@ -3642,14 +3353,14 @@ function L:New(cfg)
 
         function sw:Show(step)
             if walk then
-                -- LIB 35: the walkthrough opens on the step asked for (step 1 by default).
+                -- The walkthrough opens on the step asked for (step 1 by default).
                 if not win then BuildWalk() end
                 SCENE_MANAGER:ShowTopLevel(win)
-                T.OnTop(win)   -- LIB 37: also when it was already open behind another window
+                T.OnTop(win)   -- also when it was already open behind another window
                 GoTo(step or 1)
                 return
             end
-            if sw.noteOpen then sw.noteOpen() end   -- LIB 2026.12.23.03: notes the opening (L.Prebuild)
+            if sw.noteOpen then sw.noteOpen() end   -- notes the opening (L.Prebuild)
             if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
             if not sw.current then SelectSaved() end   -- made ahead without its page (sw:Prebuild)
             SCENE_MANAGER:ShowTopLevel(win)
@@ -3657,9 +3368,7 @@ function L:New(cfg)
             -- Settings may have changed on the game's settings page or by a key since last time.
             if sw.current then for _, refresh in ipairs(sw.current.refresh) do refresh() end end
             for _, row in ipairs(sw.rows) do row.Refresh() end
-            -- 2026.12.19.07 (Albert, ESO theme: the chosen menu entry showed as a solid white bar
-            -- until the mouse passed over it, which redraws it): draw the menu again once the
-            -- window is on screen.
+            -- Draw the menu again once the window is on screen.
             zo_callLater(function()
                 if win and not win:IsHidden() then
                     for _, row in ipairs(sw.rows) do row.Refresh() end
@@ -3671,7 +3380,7 @@ function L:New(cfg)
             if win then SCENE_MANAGER:HideTopLevel(win) end
         end
 
-        -- LIB 35: redraws the step you are on (after a change made outside the walkthrough).
+        -- Redraws the step you are on (after a change made outside the walkthrough).
         function sw:Refresh()
             if win and not win:IsHidden() then Changed() end
         end
@@ -3680,12 +3389,12 @@ function L:New(cfg)
             if win and not win:IsHidden() then sw:Hide() else sw:Show() end
         end
 
-        -- LIB 2026.12.21.05 (ESO Profiler): an addon whose main window is its settings window can
-        -- have it made ahead of time, hidden, once you stand idle after login (L.Prebuild).
+        -- An addon whose main window is its settings window can have it made ahead of time, hidden,
+        -- once you stand idle after login (L.Prebuild).
         function sw:Prebuild()
             if walk then return end
-            -- LIB 2026.12.22.02: the window and its page are two steps (it was 0.28 s in one).
-            -- LIB 2026.12.23.03: only when this character opened it in the last 7 days.
+            -- The window and its page are two steps (it was 0.28 s in one). Only when this character
+            -- opened it in the last 7 days.
             sw.noteOpen = L.Prebuild({
                 function() if not win then Build(true) end end,
                 function() if win and not sw.current then SelectSaved() end end,
@@ -3699,26 +3408,9 @@ function L:New(cfg)
         return sw
     end
 
-    -- 2026.12.11.03: the Lists part sits above the Command Center's early way out below, so the
-    -- Command Center gets these helpers too (its Inbox uses them).
-    -- Lists (2026.12.11.01): one way to filter, search, sort and select in every Fury list.
-    -- Taken from Fury's Guild Toolset 2026.12.11.08 (Albert: "standardize them across the board").
-    -- Everything here is new: nothing an addon already used was changed.
-    --
-    -- Drop-downs. A filter is a button that reads "Label: value" with an arrow and opens a menu;
-    -- the pick is marked with a ticked box, never by color alone. choices = { { id =, label =,
-    -- text = (optional: the menu line, e.g. with a count) }, ... }, "All" first, then A to Z.
-    --   local drop = T.DropDown(name, parent)
-    --   T.SetDrop(drop, { prefix = "Guild: ", choices = list, value = saved, tip = "...",
-    --                     multi = true, onPick = function(value) saved = value; Refresh() end })
-    -- With multi = true several lines can be ticked: value is then the first choice's id ("All")
-    -- or a set { [id] = true }. T.IsPicked(value, id, allId) answers for both kinds of value, so
-    -- a saved single pick from an older build keeps working.
-    -- T.LayoutBar(bar, left, right) puts filters on the left and actions on the right.
-    -- T.SearchBox(...) is the search box with its X; T.SearchRows and T.SortRows do the work.
-    -- T.Selection() keeps rows picked with Ctrl-click and Shift-click, by key (an @name), and
-    -- T.Paced runs an action on several of them one at a time.
-    ------------------------------------------------------------------------------
+    -- The Lists part sits above the Command Center's early way out below, so the Command Center gets
+    -- these helpers too (its Inbox uses them). Lists: one way to filter, search, sort and select in
+    -- every Fury list.
     T.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"
     T.SORT_DOWN = " |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds:inheritcolor|t"
     T.SORT_UP = " |t14:14:EsoUI/Art/Miscellaneous/list_sortUp.dds:inheritcolor|t"
@@ -3800,9 +3492,6 @@ function L:New(cfg)
 
     -- Opens the menu under `anchor`. opts.allId: the "All" choice (default: the first one).
     -- onPick(value) gets the id, or for opts.multi the new pick.
-    -- 2026.12.11.03: with opts.multi every line is one of the game's own menu check boxes, and
-    -- those do not close the menu: tick as many as you like, click anywhere else to close it.
-    -- (Before, the menu closed after each tick and was meant to come back by itself; it did not.)
     function T.ShowChoices(anchor, choices, value, onPick, opts)
         opts = opts or {}
         local allId = opts.allId
@@ -3855,18 +3544,17 @@ function L:New(cfg)
 
     -- A button as wide as its text (plus room each side), never narrower than `min`.
     function T.FitButton(button, min)
-        -- 2026.12.11.02: the text is measured on its own (GetStringWidth), not as it is drawn now.
-        -- A button narrower than its text draws the text cut off, and GetTextWidth then answers
-        -- with the cut width ("Copy for Dis").
+        -- The text is measured on its own (GetStringWidth), not as it is drawn now. A button narrower
+        -- than its text draws the text cut off, and GetTextWidth then answers with the cut width
+        -- ("Copy for Dis").
         local label = button:GetLabelControl()
         local width = 0
         if label then
             local icons = 0
             local text = tostring(label:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
             text = text:gsub("|t(%d+):[^|]*|t", function(size) icons = icons + tonumber(size); return "" end)
-            -- LIB 2026.12.23.04 (full review E7): the measured text in UI units, like everything
-            -- it is added to. In pixels the button came out up to twice too wide on 1440p and 4K
-            -- screens and too narrow at a small UI scale.
+            -- The measured text in UI units, like everything it is added to. In pixels the button came
+            -- out up to twice too wide on 1440p and 4K screens and too narrow at a small UI scale.
             width = math.max(TextWidth(label, text) + icons, label:GetTextWidth()) + 28
         end
         width = math.ceil(math.max(min or 80, width))
@@ -4031,8 +3719,7 @@ function L:New(cfg)
         text = T.PlainText(text)
         if text == "" then return 2, "" end
         if text:find("^%d%d%d%d%-%d%d%-%d%d") then return 1, text end
-        -- LIB 2026.12.23.04 (full review E5): "12-02 15:16" has no year: a month later than next
-        -- month was last year.
+        -- "12-02 15:16" has no year: a month later than next month was last year.
         local month = text:match("^(%d%d)%-%d%d %d")
         if month then
             return 1, ((tonumber(month) > tonumber(os.date("%m")) + 1) and "0" or "1") .. text
@@ -4042,12 +3729,8 @@ function L:New(cfg)
         return 1, zo_strlower(text)
     end
 
-    -- A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last
-    -- either way, and rows that tie keep their order.
-    -- LIB 2026.12.23.04 (full review E5: "Dec 23" and "2 h ago" sorted by their letters), only
-    -- added: getValue may give a second answer, the cell's own sort value (a time stamp for a
-    -- date or an "ago" text, a level for a word). When it is there and the cell isn't empty, the
-    -- rows sort by it: a number as a number, a text as a text.
+    -- A sorted copy of rows. getValue(row) gives the cell (text or number). Empty cells go last either
+    -- way, and rows that tie keep their order.
     function T.SortRows(rows, getValue, descending)
         local keyed = {}
         for i, row in ipairs(rows) do
@@ -4077,11 +3760,9 @@ function L:New(cfg)
         return title .. (descending and T.SORT_DOWN or T.SORT_UP)
     end
 
-    -- Rows picked with the mouse. Ctrl-click adds or removes one row; Shift-click takes every
-    -- row from the last one clicked to this one. Rows are kept by key (an @name), so the
-    -- selection stays while the list is scrolled, sorted or searched.
-    --   local sel = T.Selection()
-    --   if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
+    -- Rows picked with the mouse. Ctrl-click adds or removes one row; Shift-click takes every row from
+    -- the last one clicked to this one. Rows are kept by key (an @name), so the selection stays while
+    -- the list is scrolled, sorted or searched.
     T.SELECT_ON = PICK_ON
     T.SELECT_HINT = GetString(SI_LIBFURY_CTRL_CLICK_PICKS_SEVERAL_ROWS_SHIFT)
     function T.Selection()
@@ -4154,18 +3835,11 @@ function L:New(cfg)
         return job
     end
 
-    -- 2026.12.12.05: these helpers sit above the Command Center's early return below, so the
-    -- Command Center gets them too (they were after it: CC's T had no BackToGame or AddMover).
-    ------------------------------------------------------------------------------
-    -- Back to the game (2026.12.12.01). After a pick in a menu on the HUD, or once a chat box an
-    -- addon filled is sent or dropped, the cursor goes away and you play on, as when you close a
-    -- window. It uses the game's own check: nothing happens while a window, a menu screen or the
-    -- chat box is open, so a pick made in a window keeps the cursor. Without this the game often
-    -- left the cursor up, because it only puts it away when the mouse is over no window at all.
-    ------------------------------------------------------------------------------
+    -- These helpers sit above the Command Center's early return below, so the Command Center gets them
+    -- too (they were after it: CC's T had no BackToGame or AddMover).
     function T.BackToGame()
         zo_callLater(function()
-            if T.ConfirmOpen and T.ConfirmOpen() then return end   -- 2026.12.12.08: a pop-up keeps it
+            if T.ConfirmOpen and T.ConfirmOpen() then return end   -- a pop-up keeps it
             if SCENE_MANAGER:IsShowing("hudui") and not SCENE_MANAGER:GetNextScene() then
                 SCENE_MANAGER:ConsiderExitingUIMode(true)
             end
@@ -4185,19 +3859,13 @@ function L:New(cfg)
         end)
     end
 
-    ------------------------------------------------------------------------------
-    -- Move my windows (2026.12.12.03): one screen for every Fury window on the game screen, shared
-    -- by all Fury addons. See LibFury:AddMover below.
-    --   T.AddMover(set)     once while the addon loads; set(on) unlocks (true) or locks (false)
-    --                       every window this addon has on the game screen
-    --   T.StartMoving(back) the "Move my windows" button; back() runs after Done or Esc
-    --   T.IsMoving()        true while that screen is up
-    ------------------------------------------------------------------------------
+    -- Move my windows: one screen for every Fury window on the game screen, shared by all Fury addons.
+    -- See LibFury:AddMover below.
     function T.AddMover(set) L:AddMover(ADDON_NAME, set) end
     function T.StartMoving(back) L:StartMoving(T, back) end
     function T.IsMoving() return L:IsMoving() end
-    function T.StopMoving() L:StopMoving() end   -- 2026.12.12.06
-    -- 2026.12.12.04: a button of this addon's own on the move banner; onClick(button)
+    function T.StopMoving() L:StopMoving() end
+    -- A button of this addon's own on the move banner; onClick(button)
     function T.AddMoveButton(text, onClick, tip, width) L:AddMoveButton(ADDON_NAME .. text, text, onClick, tip, width) end
 
     if cfg.isMenu then
@@ -4207,26 +3875,20 @@ function L:New(cfg)
         return T
     end
 
-    ------------------------------------------------------------------------------
-    -- Fury's Command Center (FurysCommandCenter) lists the installed Fury addons. It is optional
-    -- (LIB 17/18): this addon puts itself on it when it is installed, and nothing here runs when it
-    -- is not. LIB 40: the retired Fury's Addons Menu is no longer looked for. The addon's own tiles for
-    -- the Command Center are registered in its own file, not here.
-    ------------------------------------------------------------------------------
+    -- Fury's Command Center (FurysCommandCenter) lists the installed Fury addons. It is optional:
+    --  this addon puts itself on it when it is installed, and nothing here runs when it
+    -- is not. The retired Fury's Addons Menu is no longer looked for.
     local MENU_ENTRY = { name = MENU_NAME, glyph = GLYPH, open = MenuOpen, settings = MenuSettings, private = PRIVATE or nil }
     L.entries[#L.entries + 1] = MENU_ENTRY
     local host = L:Host()
     if host then host:Register(MENU_ENTRY) end
     T.MENU_NAME = MENU_NAME
 
-    -- The other installed Fury addons as a row of small icons in a window's title bar, between its
-    -- name and its version. `rightOf` is the leftmost control on the right side of the title bar,
-    -- `reserve` extra width to keep free left of it, `start` the Start here button when T.StartButton
-    -- did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
-    -- without it the library draws them itself (2026.12.21; before, the title stayed as it was).
+    -- The other installed Fury addons as a row of small icons in a window's title bar. Call it after
+    -- T.SetTitle. The Command Center draws them when it is installed; without it the library does.
     function T.TitleIcons(win, rightOf, start, reserve)
         T.CommandCenterPanel(win)
-        L:MarkMain(MENU_NAME, win)   -- 2026.12.21.21: one window at a time (Windows box)
+        L:MarkMain(MENU_NAME, win)   -- one window at a time (Windows box)
         local menuLib = L:Host()
         local info = win.furyTitle
         if not info then return end
@@ -4238,15 +3900,13 @@ function L:New(cfg)
             reserve = reserve,
             start = start,
         }
-        -- 2026.12.21: without a host the library draws the same row itself (LibFury:JumpIcons)
+        -- Without a host the library draws the same row itself (LibFury:JumpIcons)
         if menuLib then menuLib:TitleIcons(win, opts) else L:JumpIcons(T, win, opts) end
     end
 
-    ------------------------------------------------------------------------------
-    -- "Fury's Command Center isn't installed" (LIB 19): a small panel beside the window, on the
-    -- side where the Fury sidebar used to be, with how to get it. It only shows while the window is
-    -- open, never pops up by itself, and "Don't show again" hides it in every Fury addon.
-    ------------------------------------------------------------------------------
+    -- "Fury's Command Center isn't installed": a small panel beside the window, on the side where the
+    -- Fury sidebar used to be, with how to get it. It only shows while the window is open, never pops
+    -- up by itself, and "Don't show again" hides it in every Fury addon.
     local CC_NAME = "Fury's Command Center"
     local CC_URL = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html"
     local PANEL_W, PANEL_PAD, PANEL_GAP = 250, 12, 6
@@ -4274,9 +3934,9 @@ function L:New(cfg)
         if win.furyCCPanel or L:Host() or PanelDismissed() then return end
         local name = win:GetName() .. "FuryCC"
         local width = PANEL_W - 2 * PANEL_PAD
-        -- 2026.12.23.06: a window of its own, as the resize grips got in LIB 39. As a child of
-        -- the window it sat outside the window's bounds, where the game sends no mouse, so its
-        -- buttons and "Don't show again" could not be pressed.
+        -- A window of its own, as the resize grips got. As a child of the window it sat outside the
+        -- window's bounds, where the game sends no mouse, so its buttons and "Don't show again" could
+        -- not be pressed.
         local panel = WINDOW_MANAGER:CreateTopLevelWindow(name)
         panel:SetWidth(PANEL_W)
         panel:SetMouseEnabled(true)
@@ -4370,21 +4030,12 @@ function L:New(cfg)
         win:SetHandler("OnMoveStop", function() PlacePanel(win, panel) end, "FuryCC")
     end
 
-    ------------------------------------------------------------------------------
     return T
 end
 
---------------------------------------------------------------------------------
--- Move my windows (2026.12.12.03)
---
+-- Move my windows
 -- One screen to place every Fury window on the game screen against each other, whichever addon
--- it belongs to. Each addon hands over its windows once while it loads (T.AddMover). Any addon's
--- "Move my windows" button (T.StartMoving) closes the menus, puts up the game screen with the
--- cursor (the game's own "hudui"), unlocks the windows of every addon and shows a banner with
--- Done. Done, Esc or the cursor key lock them all where they are, then back() runs, so the
--- settings you came from open again. Opening another menu instead (inventory, map...) only locks
--- them. 2026.12.12.04: an addon can add its own button to the banner (LibFury:AddMoveButton).
---------------------------------------------------------------------------------
+-- it belongs to. Each addon hands over its windows once while it loads (T.AddMover).
 L.movers = {}     -- { id, set } per addon, in load order
 L.moveButtons = {} -- { id, text, onClick, tip, width } per added banner button, in load order
 
@@ -4393,9 +4044,8 @@ local moving = false
 local moveBack            -- what runs after Done or Esc (reopens the settings you came from)
 local moveBackNow = false -- true when the screen closed by Done, Esc or the cursor key
 local moveBanner, moveFragment
--- 2026.12.23.06: the three key hooks and the scene callback are only in place while the move
--- screen is up (they stayed for the rest of the session, so every later Esc ran through a function
--- made by addon code).
+-- The three key hooks and the scene callback are only in place while the move screen is up (they
+-- stayed for the rest of the session, so every later Esc ran through a function made by addon code).
 local MOVE_KEYS = { "OnToggleGameMenuBinding", "OnToggleHUDUIBinding", "OnToggleUIModeBinding" }  -- Esc, ".", the other cursor key
 local moveHooks = {}      -- [name] = { before = what the scene manager held (nil = its class method), mine = our hook }
 local UnwatchMoving
@@ -4430,7 +4080,7 @@ local function MakeMoveBanner(T)
     moveBanner:SetAnchor(TOP, GuiRoot, TOP, 0, 60)
     moveBanner:SetMouseEnabled(true)
     moveBanner:SetHidden(true)
-    -- 2026.12.12.06: above every box on the screen (the game windows' boxes covered Done)
+    -- Above every box on the screen (the game windows' boxes covered Done)
     moveBanner:SetDrawTier(DT_HIGH)
     moveBanner:SetDrawLevel(100)
     local hud = T.Hud(MOVE, moveBanner)
@@ -4447,7 +4097,7 @@ local function MakeMoveBanner(T)
         GetString(SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS), "main")
     done:SetDimensions(90, 28)
     done:SetAnchor(RIGHT, moveBanner, RIGHT, -10, 0)
-    -- 2026.12.12.04: the buttons addons added (LibFury:AddMoveButton), right to left before Done
+    -- The buttons addons added (LibFury:AddMoveButton), right to left before Done
     local width = zo_ceil(label:GetTextWidth()) + 14 + 24 + 90 + 10
     local last = done
     for i = #L.moveButtons, 1, -1 do
@@ -4463,14 +4113,9 @@ local function MakeMoveBanner(T)
     moveFragment = ZO_SimpleSceneFragment:New(moveBanner)
 end
 
--- 2026.12.14.03 (Albert: Move my windows opened on the plain game screen, no cursor, no banner).
 -- Cause, in the game's own scene manager (ingamescenemanager.lua): leaving a menu for the cursor
 -- screen ("hudui", the base scene while the cursor is on) counts as going back to the game, so
--- ConsiderExitingUIMode turns the cursor off and shows "hud". The click's mouse-up over the empty
--- screen does the same (OnGlobalMouseUp). Both only happen while hudUISceneHidesAutomatically is
--- true, the switch the game itself turns off for screens that must keep the cursor (housing
--- editor). So it is off while the move screen is up and back as it was after. Only the flag is
--- set: no scene is shown from here, nothing watches or repeats.
+-- ConsiderExitingUIMode turns the cursor off and shows "hud".
 local savedHidesAutomatically
 
 local function KeepCursor(on)
@@ -4498,16 +4143,8 @@ local function StopMoving()
     if back then zo_callLater(function() back() end, 100) end
 end
 
--- 2026.12.14.01 (Albert: Esc hid the game boxes but left his own windows unlocked, took the
--- cursor away and needed Esc again, "." and Done to get out). The game handles Esc and the cursor
--- key on the game screen in more than one way, and some of them never close "hudui" the normal
--- way, so the screen could end half way. Now Esc and the cursor keys are taken first while the
--- screen is up: one press locks every window, Fury's and the game's, and goes back to the
--- settings you came from (as Done does). Esc still closes an open pop-up first.
--- 2026.12.14.02: only the key presses are taken. The .01 watcher on the plain game screen
--- ("hud") put the cursor screen back from inside the game's own scene change, which started the
--- same change again, over and over (call depth error, then Error 318 from the cursor calls).
--- Never show a scene from inside a scene's StateChange callback.
+-- The game handles Esc and the cursor key on the game screen in more than one way, and some of them
+-- never close "hudui" the normal way, so the screen could end half way.
 local function TakeKey()
     if not moving then return false end
     if ZO_Dialogs_IsShowingDialog() then return false end
@@ -4518,8 +4155,8 @@ end
 local function OnMoveScene(_, newState)
     if not moving then return end
     if newState == SCENE_HIDING then
-        -- Done, Esc and the cursor key all go back to the plain game screen ("hud").
-        -- 2026.12.12.07: ends right here (it waited for SCENE_HIDDEN)
+        -- Done, Esc and the cursor key all go back to the plain game screen ("hud"). Ends right here
+        -- (it waited for SCENE_HIDDEN)
         moveBackNow = SCENE_MANAGER:IsShowingNext("hud")
         StopMoving()
     elseif newState == SCENE_HIDDEN then
@@ -4564,9 +4201,9 @@ function L:StartMoving(T, back)
     SetMovers(true)
     HUD_UI_SCENE:AddFragment(moveFragment)
     SCENE_MANAGER:Show("hudui")
-    -- 2026.12.12.08 (Albert): from some menus the game landed on the game screen WITHOUT the
-    -- cursor, so nothing showed until you pressed the cursor key. Turn the cursor on ourselves,
-    -- once now and once more after the menu has closed.
+    -- From some menus the game landed on the game screen WITHOUT the cursor, so nothing showed until
+    -- you pressed the cursor key. Turn the cursor on ourselves, once now and once more after the menu
+    -- has closed.
     SCENE_MANAGER:SetInUIMode(true)
     zo_callLater(function()
         if moving and not SCENE_MANAGER:IsInUIMode() then
@@ -4580,9 +4217,9 @@ function L:IsMoving()
     return moving
 end
 
--- 2026.12.12.06: Done (and an addon's own "move" command a second time) ends the screen itself:
--- everything locks and back() runs at once, then the cursor goes away. Before, Done only asked
--- the game to leave cursor mode and waited for the screen to close, which could leave you stuck.
+-- Done (and an addon's own "move" command a second time) ends the screen itself: everything locks and
+-- back() runs at once, then the cursor goes away. Before, Done only asked the game to leave cursor
+-- mode and waited for the screen to close, which could leave you stuck.
 function L:StopMoving()
     if not moving then return end
     local back = moveBack
@@ -4597,21 +4234,7 @@ function L:StopMoving()
     end
 end
 
---------------------------------------------------------------------------------
--- Stealth mode (1.0.1, LIB 33)
---
--- For classes, streams and screen sharing: one switch that, in every Fury addon at once,
---   - hides the addons that asked for it (LibFury:New{ private = true }): their windows close and
---     won't open, their chat lines and alerts stay quiet, and Fury's Command Center leaves them
---     off its strip, title bars, Bridge and inbox;
---   - writes the accounts and characters you list ("Hidden accounts") as "Hidden", or leaves
---     them out of lists;
---   - writes gold amounts as ••• (unless you turn that part off).
--- A small "Stealth on" badge stays on screen while it is on. The switch: its key (Controls >
--- Keybindings > Fury's Addons), /furystealth, /fury stealth and the Command Center's settings.
--- What you list is kept only in this library's saved settings, on your PC.
--- Off means off: until Stealth is first turned on, nothing here is built and nothing runs.
---------------------------------------------------------------------------------
+-- Stealth mode
 L.MASK = "•••"
 L.MASK_TEXT = "|c8A86B0•••|r"
 L.HIDDEN = GetString(SI_LIBFURY_HIDDEN)
@@ -4620,8 +4243,8 @@ local stealthHooks = {}   -- functions run with (on) each time Stealth mode is t
 local guarded = {}        -- windows of the private addons
 local hiddenAccounts = {} -- "@name" in lower case -> true
 local hiddenWords = {}    -- every hidden name (accounts and characters) in lower case, longest first
--- 2026.12.21.32 (Albert): a hidden account hides its characters too, without typing them in.
--- Each source is fn(account) -> list of character names of that @account (any case), or nil.
+-- A hidden account hides its characters too, without typing them in. Each source is fn(account) ->
+-- list of character names of that @account (any case), or nil.
 local characterSources = {}
 
 local function SavedCharacters(account)
@@ -4673,19 +4296,8 @@ function L:AddCharacterSource(fn)
     if L.sv then ParseHidden(L.sv.hidden) end
 end
 
---------------------------------------------------------------------------------
--- Characters, one list for every Fury addon (2026.12.22.01, one-product review C7).
--- The game only tells an addon about the characters of the account you are on. The library reads
--- that list once at login and keeps it in its saved settings, so every Fury addon reads the same
--- list, and the characters of your other accounts are known from their last login on this PC.
---   LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
---                                 game's order: { { id = "<character id>", name =, gender =,
---                                 level =, classId =, raceId =, alliance = }, ... }. Read only.
---   LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
---   LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
---   LibFury.Chars.Name(id)        its name, or nil
--- Rule for this part: only add.
---------------------------------------------------------------------------------
+-- Characters, one list for every Fury addon. The game only tells an addon about the characters of the
+-- account you are on.
 local Chars = {}
 L.Chars = Chars
 
@@ -4838,16 +4450,14 @@ function L:GuardWindow(win)
     end, "FuryStealth")
 end
 
-------------------------------------------------------------------------------
 -- The badge: "Stealth on" under the compass while Stealth is on. Drag it to move it. It takes no
 -- clicks, so a stray click can't turn Stealth off.
-------------------------------------------------------------------------------
 local BADGE_ICON = "EsoUI/Art/Contacts/tabIcon_ignored_up.dds"
 local BADGE_PAD, BADGE_H = 26, 32
 local badge
 
 local function BuildBadge()
-    -- 2026.12.19.05: in the theme for all Fury addons (ESO theme: the game's tan on black)
+    -- In the theme for all Fury addons (ESO theme: the game's tan on black)
     local eso = L:GetAllTheme() == "eso"
     local violet = eso and ZO_ColorDef:New(ZO_SELECTED_TEXT:UnpackRGBA()) or ZO_ColorDef:New("A08CFF")
     local panel = eso and ZO_ColorDef:New("0A0A08") or ZO_ColorDef:New("0F0E1F")
@@ -4928,7 +4538,7 @@ function L:SetStealth(on)
     end
 end
 
--- 2026.12.11.04: Chat messages levels, saved once per PC in LibFury_Saved.chat:
+-- Chat messages levels, saved once per PC in LibFury_Saved.chat:
 --   all = "all" | "imp" | "none" (nil = "all"), pop = true | nil,
 --   addon[chatName] = level (nil = same as all), feature[chatName][id] = level (nil = same as addon).
 local function ChatSaved()
@@ -4984,13 +4594,8 @@ end
 
 -- (the Stealth mode key name is in lang/en.lua)
 
-------------------------------------------------------------------------------
--- 2026.12.17.07 (Albert): a "Fury's Addons" page in the game menu's Controls, next to Keybindings
--- (and Addon Keybinds, when libAddonKeybinds is installed). It shows every keybinding category whose
--- name starts with "Fury's ", each under its own heading, and those categories leave the other
--- pages. Built the way libAddonKeybinds builds its page: one more Controls panel that shows the
--- game's own keybindings list, filtered.
-------------------------------------------------------------------------------
+-- A "Fury's Addons" page in the game menu's Controls, next to Keybindings (and Addon Keybinds, when
+-- libAddonKeybinds is installed).
 local KEYS_PAGE = "Fury's Addons"
 local KEYS_CATEGORY = 2   -- the game's keybindings list: 1 layer heading, 2 category heading, 3 key
 local keysMine = false    -- true while the Fury's Addons page is the one showing
@@ -5004,7 +4609,7 @@ end
 -- categories on our page, and takes them off every other page.
 local function ByName(a, b) return a.name < b.name end
 
--- Our page: the Fury headings A-Z, and the keys under each heading A-Z (Albert 2026.12.17.08).
+-- Our page: the Fury headings A-Z, and the keys under each heading A-Z.
 local function FuryKeysSorted(list)
     local groups, byCategory, layer, current = {}, {}, nil, nil
     for _, entry in ipairs(list.masterList) do
@@ -5097,14 +4702,9 @@ local function AddKeysPage()
     end)
 end
 
---------------------------------------------------------------------------------
--- One product (2026.12.21)
---
+-- One product
 -- What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
 -- addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
--- The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
--- icons and /fury are its own, as before.
---------------------------------------------------------------------------------
 
 -- The installed Fury addons, A to Z, without the ones hiding in Stealth mode and without `skip`.
 function L:Installed(skip)
@@ -5122,12 +4722,8 @@ function L:Installed(skip)
     return list
 end
 
-------------------------------------------------------------------------------
--- Jump icons: the other Fury addons as small icons between a window's name and its version,
--- built the first time the window shows. Left-click opens the addon, right-click its settings.
---   [glyph] Title  [icons]  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
--- opts as for a host's TitleIcons: skip, label, version, rightOf, reserve, start.
-------------------------------------------------------------------------------
+-- Jump icons: the other Fury addons as small icons between a window's name and its version, built the
+-- first time the window shows. Left-click opens the addon, right-click its settings.
 local JUMP_ICON, JUMP_GAP = 30, 2
 local jumpRows = {}
 
@@ -5191,7 +4787,7 @@ function L:JumpIcons(T, win, opts)
         local room = opts.rightOf:GetLeft() - (opts.reserve or 0) - left:GetRight() - 24
         local count = zo_min(#others, zo_floor(room / (JUMP_ICON + JUMP_GAP)))
         if count < 1 then return end
-        -- 2026.12.21.25 (Albert, Q118): when they don't all fit, the last spot is an arrow that lists the rest
+        -- When they don't all fit, the last spot is an arrow that lists the rest
         local rest = {}
         if count < #others then
             for i = count, #others do rest[#rest + 1] = others[i] end
@@ -5249,11 +4845,9 @@ function L:JumpIcons(T, win, opts)
     if not win:IsHidden() then Build() end
 end
 
-------------------------------------------------------------------------------
 -- /fury without a host: lists the installed Fury addons; "/fury ledger" opens the one with
 -- that word in its name. Set once you are in the world, only with two or more Fury addons and
 -- only when no addon (the Command Center) took the command.
-------------------------------------------------------------------------------
 local function FurySay(text)
     local T = L.themes[1]
     CHAT_ROUTER:AddSystemMessage((T and T.TAG or "|cA08CFF") .. "[Fury]|r " .. text)
@@ -5274,10 +4868,8 @@ local function FurySlash(text)
     for _, entry in ipairs(list) do FurySay("  " .. entry.name) end
 end
 
-------------------------------------------------------------------------------
 -- The welcome line (T.Welcome). One new addon: its own line, as before. Several in one login:
 -- one line that names them, in place of one line each.
-------------------------------------------------------------------------------
 local welcomes, welcomeTurn = {}, 0
 
 function L:QueueWelcome(T, name, text)
@@ -5305,12 +4897,8 @@ function L:QueueWelcome(T, name, text)
     end, 2500)
 end
 
-------------------------------------------------------------------------------
--- The alert stack (T.Alert): the alerts of every Fury addon in one place, the newest on top at
--- full size, up to three lines, each with its addon's icon and name. Older lines sit lower,
--- smaller and fainter; a fourth alert pushes the oldest out; an addon's new alert replaces its
--- own earlier one. One position for all, moved in Move my windows. The mouse goes through it.
-------------------------------------------------------------------------------
+-- The alert stack (T.Alert): the alerts of every Fury addon in one place, the newest on top at full
+-- size, up to three lines, each with its addon's icon and name.
 local ALERT_ID = "LibFuryAlerts"
 local ALERT_W, ALERT_H, ALERT_FADE_MS = 760, 170, 250
 local ALERT_LOOK = {
@@ -5396,7 +4984,7 @@ local function AlertBuild(T)
             sub:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
             sub:SetAnchor(TOP, row, BOTTOM, 0, 2)
         end
-        -- 2026.12.22.04 (T.Note): a note's text, smaller and wrapped, in place of the big line
+        -- A note's text, smaller and wrapped, in place of the big line
         local note = WINDOW_MANAGER:CreateControl(name .. "Note", row, CT_LABEL)
         note:SetAnchor(LEFT, who, RIGHT, 12, 0)
         note:SetWidth(ALERT_NOTE_W)
@@ -5499,7 +5087,7 @@ local function AlertMove(on)
 end
 
 -- who = the addon's short name, glyph = its icon; the rest as T.Alert got it.
--- 2026.12.22.04: small = true makes it a note (T.Note): smaller wrapped text, no screen tint.
+-- Small = true makes it a note (T.Note): smaller wrapped text, no screen tint.
 function L:PushAlert(T, who, glyph, text, level, ms, sub, tint, small)
     AlertBuild(T)
     -- its place joins Move my windows once any addon has alerted on this PC
@@ -5527,14 +5115,9 @@ function L:PushAlert(T, who, glyph, text, level, ms, sub, tint, small)
     AlertTick()
 end
 
-------------------------------------------------------------------------------
--- 2026.12.23.02 (Albert Q266): /fcheck, a self-test of the whole set. Lists LibFury and every Fury
--- addon in the AddOns folder with its version, and says which are turned off, which did not load,
--- and what each of those is missing (a library that is not installed, turned off, or too old).
--- "Loaded, but did not start" = the game loaded it but it never called LibFury:New, which is what
--- a Lua error in its first lines looks like. In Stealth mode the private addons are left out.
--- LibFury:Check() returns the rows and the number of problems for an addon that wants to show them.
-------------------------------------------------------------------------------
+-- /fcheck, a self-test of the whole set. Lists LibFury and every Fury addon in the AddOns folder with
+-- its version, and says which are turned off, which did not load, and what each of those is missing (a
+-- library that is not installed, turned off, or too old).
 local function CheckVersion(n)
     local s = tostring(n or 0)
     if #s == 10 then return s:sub(1, 4) .. "." .. s:sub(5, 6) .. "." .. s:sub(7, 8) .. "." .. s:sub(9, 10) end
@@ -5618,11 +5201,9 @@ local function OneProductReady()
     if L.sv and L.sv.alertSeen then L:AddMover(ALERT_ID, AlertMove) end
 end
 
-------------------------------------------------------------------------------
--- 2026.12.21.27 (Albert: Inventory Ledger is now Fury's Inventory Toolset): settings saved under an
--- addon's old name move to its new name once. LibFury moves its own (theme and one-window choices);
--- Fury's Command Center calls LibFury:MoveRenamed for the addons it hides. Old name = new name.
-------------------------------------------------------------------------------
+-- Settings saved under an addon's old name move to its new name once. LibFury moves its own (theme and
+-- one-window choices); Fury's Command Center calls LibFury:MoveRenamed for the addons it hides. Old
+-- name = new name.
 L.RENAMED = { ["Fury's Inventory Ledger"] = "Fury's Inventory Toolset", ["Fury's Character Tracker"] = "Fury's Character Toolset" }
 
 function L:MoveRenamed(tbl)
@@ -5638,11 +5219,12 @@ end
 local function OnLoaded(_, name)
     if name ~= "LibFury" then return end
     EVENT_MANAGER:UnregisterForEvent("LibFury", EVENT_ADD_ON_LOADED)
-    -- 2026.12.15.02 (Baertram's review): slash commands are set here, at add-on loaded, not at file level.
+    -- Slash commands are set here, at add-on loaded, not at file level.
     SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
-    -- 2026.12.13 (Albert, Z1/G3): f names for every slash command. The f name is only set when no other addon has it; the old name keeps working.
+    -- F names for every slash command. The f name is only set when no other addon has it; the old name
+    -- keeps working.
     if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
-    SLASH_COMMANDS["/furycheck"] = CheckSlash   -- 2026.12.23.02: the self-test of the whole set
+    SLASH_COMMANDS["/furycheck"] = CheckSlash   -- the self-test of the whole set
     if SLASH_COMMANDS["/fcheck"] == nil then SLASH_COMMANDS["/fcheck"] = CheckSlash end
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
     if LibFury_Saved == nil then LibFury_Saved = {} end
@@ -5663,30 +5245,7 @@ local function OnLoaded(_, name)
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
 
-------------------------------------------------------------------------------
--- Auto invite (2026.12.13.04, Albert): invite by code, once, for every Fury addon.
---
--- Anyone who types your code in a chat you listen in (your guilds, officer chats with their
--- guild, and public chat if you tick it), or whispers it to you, gets a group invite while you
--- lead the group or are solo. Fill to says how far it goes. Until now this lived in Fury's Guild
--- Toolset (Events, "Auto group"); it moved here so Fury's Quality of Life can show it too
--- without the Toolset. Both show the same panel and share one setting and one listener.
---
--- An addon that shows it:
---   LibFury.Invite:AddHost({ name = "Guild Toolset", active = function() return on end,
---       chat = function(text, kind) ... end, open = function() ... end })
---     active  true while that addon's Auto invite is turned on (its setting)
---     chat    prints one line as that addon (kind "minor" or nil); the first active host prints
---     open    shows that addon's Auto invite page (the Command Center tile uses the first one)
---   LibFury.Invite:HostChanged()        call after a host's active changes
---   LibFury.Invite:SetEventSource(fn)   fn() -> nil or { title =, size =, minCP = }: a pasted
---                                       event (Guild Toolset); adds "The event's group" to Fill to
---   LibFury.Invite:Seed(t)              first-time settings from an older home (Guild Toolset)
---   LibFury.Invite:Panel(T, parent, name, opts)   builds the panel with that addon's look
---   LibFury.Invite:OnChange(fn)         fn() after any change (tab titles and the like)
--- Settings are kept in LibFury_Saved.invite, once per PC. Being on is never saved: it starts
--- turned off at every login and /reloadui, and turns off when you leave the group.
-------------------------------------------------------------------------------
+-- Auto invite: invite by code, once, for every Fury addon.
 local I = { hosts = {}, panels = {}, watchers = {} }
 L.Invite = I
 
@@ -5697,7 +5256,7 @@ local MAX_GROUP = 12
 local CODE_MAX_CHARS = 30
 local AD_DEFAULT = GetString(SI_LIBFURY_WANT_IN_TYPE_CODE_IN_CHAT)
 local AD_MAX_CHARS = 350   -- a chat line's limit
-local AD_MAX_COUNT = 10    -- 2026.12.18.02: saved code ads
+local AD_MAX_COUNT = 10    -- saved code ads
 local FILL_SIZES = { ia = 2, group = 4, trial = 12 }
 local GUILD_CHANNELS = {
     [CHAT_CHANNEL_GUILD_1] = 1, [CHAT_CHANNEL_GUILD_2] = 2, [CHAT_CHANNEL_GUILD_3] = 3,
@@ -5726,9 +5285,7 @@ end
 -- Runtime only: on, size (a picked size), dynamic, event (The event's group picked), paused, pending, seen, offlineSince.
 local run = {}
 
-------------------------------------------------------------------------------
 -- Hosts, the event and change notes
-------------------------------------------------------------------------------
 function I:AddHost(host)
     self.hosts[#self.hosts + 1] = host
     if not self.groupWait then
@@ -5794,15 +5351,12 @@ function I:Seed(t)
     end
 end
 
-------------------------------------------------------------------------------
 -- Settings
-------------------------------------------------------------------------------
 function I:Code() return S().code or "X" end
 
--- Code ad (2026.12.13.05): the line Copy code ad puts in the chat box. {code} is swapped for the code.
--- 2026.12.18.02 (Albert): more than one. Saved in .ads (a list, in the order made) and .adPick
--- (the one Copy code ad uses). The one older .ad becomes Ad 1; .ad itself is left as it was.
--- Ad(), AdText() and SetAd() work on the picked ad, as before (only added).
+-- Code ad: the line Copy code ad puts in the chat box. {code} is swapped for the code. More than one.
+-- Saved in .ads (a list, in the order made) and .adPick (the one Copy code ad uses). The one older .ad
+-- becomes Ad 1; .ad itself is left as it was.
 local function Ads()
     local s = S()
     if type(s.ads) ~= "table" then s.ads = { s.ad or AD_DEFAULT } end
@@ -5882,10 +5436,9 @@ function I:StateText()
     return "OFF"
 end
 
--- Fill to: saved; with none saved, Dynamic group. "event" with no event counts as Dynamic group.
--- 2026.12.19.01 (Albert: "all non event options should not read anything about the event"):
--- only "The event's group" uses the pasted event (its size and CP); every other pick ignores it,
--- and with nothing saved it starts on Dynamic group even with an event pasted.
+-- Fill to: saved; with none saved, Dynamic group. "event" with no event counts as Dynamic group. Only
+-- "The event's group" uses the pasted event (its size and CP); every other pick ignores it, and with
+-- nothing saved it starts on Dynamic group even with an event pasted.
 function I:Fill()
     local fill = S().fill or "dynamic"
     if fill == "event" and not self:Event() then fill = "dynamic" end
@@ -5955,9 +5508,7 @@ function I:SetListen(value)
     if not hadPublic and self:ListensTo(PUBLIC) then self:PublicNote() end
 end
 
--- The one-time note when public chat is first ticked with a short code (Albert 2026-12-14:
--- people answer an LFG call in zone with a lone "x", which is the point of Dynamic group; the
--- note says so, once, and says it won't show again).
+-- The one-time note when public chat is first ticked with a short code.
 function I:PublicNote()
     local s = S()
     if s.warned or #self:Code() >= 3 or not self.noteT then return end
@@ -5979,9 +5530,7 @@ function I:PublicNote()
         end)
 end
 
-------------------------------------------------------------------------------
 -- On and off
-------------------------------------------------------------------------------
 local function GroupCount()
     local count = GetGroupSize()
     if count < 1 then count = 1 end
@@ -6032,7 +5581,7 @@ function I:TurnOn()
     end
     run.on = true
     run.paused = nil
-    run.seen = nil      -- a fresh start forgets who typed the code before (GT 2026.12.13.16)
+    run.seen = nil      -- a fresh start forgets who typed the code before
     run.pending = {}
     self:Register()
     self:Say(string.format(GetString(SI_LIBFURY_AUTO_INVITE_IS_ON_CODE), self:Code(), self:Status()))
@@ -6075,9 +5624,7 @@ function I:CheckSize()
     end
 end
 
-------------------------------------------------------------------------------
 -- Listening
-------------------------------------------------------------------------------
 local function Low(name) return zo_strlower(tostring(name or "")) end
 
 local function InGroup()
@@ -6131,7 +5678,7 @@ function I:OnMessage(channelType, text, from)
     end
     local group = InGroup()
     if group[Low(from)] then return end
-    -- One answer per person a minute, whatever it is (Albert likes it). A new run starts fresh.
+    -- One answer per person a minute, whatever it is. A new run starts fresh.
     run.seen = run.seen or {}
     local now = GetTimeStamp()
     if run.seen[from] and now - run.seen[from] < 60 then return end
@@ -6141,9 +5688,9 @@ function I:OnMessage(channelType, text, from)
         self:Say(string.format(GetString(SI_LIBFURY_TYPED_THE_INVITE_CODE_BUT_ONLY), link), "minor")
         return
     end
-    -- Invites still waiting for an answer (up to a minute) count too, so a group of 4 doesn't get
-    -- 5 people when several type the code at once. Someone already in the group comes off the
-    -- waiting list (GT 2026.12.13.17).
+    -- Invites still waiting for an answer (up to a minute) count too, so a group of 4 doesn't get 5
+    -- people when several type the code at once. Someone already in the group comes off the waiting
+    -- list.
     local pending = 0
     run.pending = run.pending or {}
     for name, at in pairs(run.pending) do
@@ -6205,8 +5752,8 @@ function I:Register()
     self:RegisterKick()
 end
 
--- Kick offline members (GT 1.25.6): while it's on (or paused) and you lead the group, a member
--- offline for the set minutes is removed from the group. Checked every 30 seconds.
+-- Kick offline members: while it's on (or paused) and you lead the group, a member offline for the set
+-- minutes is removed from the group. Checked every 30 seconds.
 function I:RegisterKick()
     EVENT_MANAGER:UnregisterForUpdate(KICK_EVENT)
     if run.on and self:Kick() then
@@ -6260,12 +5807,8 @@ function I:CopyAd()
     StartChatInput(self:AdText())
 end
 
-------------------------------------------------------------------------------
--- The game's Group page (2026.12.13.06): one button at the top right while Auto invite is turned
--- on in an addon. Click turns Auto invite on or off; the gear opens Auto invite. It is a top-level
--- control of our own, only anchored to the game's list and shown with its fragment: nothing is
--- parented to or changed in the game's window.
-------------------------------------------------------------------------------
+-- The game's Group page: one button at the top right while Auto invite is turned on in an addon. Click
+-- turns Auto invite on or off; the gear opens Auto invite.
 local GEAR = "EsoUI/Art/ChatWindow/chat_options_%s.dds"
 
 local function ListenText()
@@ -6296,8 +5839,8 @@ local function BuildGroupBar()
     bar:SetDrawTier(DT_MEDIUM)
     bar:SetAnchor(BOTTOMRIGHT, ZO_GroupList, TOPRIGHT, 0, -18)
     bar:SetHidden(true)
-    -- 2026.12.17.10 (Albert): the button and the gear share one small box (the game's own
-    -- drop-down backdrop), so the gear reads as part of Auto invite.
+    -- The button and the gear share one small box (the game's own drop-down backdrop), so the gear
+    -- reads as part of Auto invite.
     local box = WINDOW_MANAGER:CreateControlFromVirtual("LibFury_InviteGroupBarBox", bar, "ZO_DefaultBackdrop")
     box:ClearAnchors()
     box:SetAnchorFill(bar)
@@ -6364,9 +5907,7 @@ function I:HookGroupPage()
     end
 end
 
-------------------------------------------------------------------------------
 -- Fury's Command Center: one tile, registered by the first addon that asks.
-------------------------------------------------------------------------------
 function I:Tile(cc, addonName)
     if self.tiled then return end
     self.tiled = true
@@ -6392,11 +5933,9 @@ function I:Tile(cc, addonName)
     })
 end
 
-------------------------------------------------------------------------------
--- Code ad pop-up (2026.12.18.02, Albert): Add and Edit open it. A bigger text box, the letter
--- count, Default, Cancel and Save. Enter saves, Esc cancels. Made the first time it is needed,
--- with the look of the addon whose panel opened it.
-------------------------------------------------------------------------------
+-- Code ad pop-up: Add and Edit open it. A bigger text box, the letter count, Default, Cancel and Save.
+-- Enter saves, Esc cancels. Made the first time it is needed, with the look of the addon whose panel
+-- opened it.
 local ED_W, ED_PAD, ED_BOX_H = 520, 20, 96
 local editor
 
@@ -6497,11 +6036,9 @@ local function AdEditor(T)
     return e
 end
 
-------------------------------------------------------------------------------
--- The panel, the same in every addon. T is that addon's look (LibFury:New); name the first part
--- of its control names. opts.wide puts How it works beside the settings (else under them);
--- opts.buttons adds Turn on at the bottom (2026.12.18.02: Copy code ad moved up into the Code ad row) (a window without a footer of its own).
-------------------------------------------------------------------------------
+-- The panel, the same in every addon. T is that addon's look (LibFury:New); name the first part of its control
+-- names. opts.wide puts How it works beside the settings (else under them); opts.buttons adds Turn on at the
+-- bottom (Copy code ad moved up into the Code ad row) (a window without a footer of its own).
 local LEFT_W, ROW_LABEL = 540, 150
 
 function I:Panel(T, parent, name, opts)
@@ -6577,8 +6114,8 @@ function I:Panel(T, parent, name, opts)
     minutes:SetAnchor(LEFT, p.minutesBack, RIGHT, 8, 0)
 
     local adLabel = Row("AdLabel", GetString(SI_LIBFURY_CODE_AD), kickLabel, 20)
-    -- 2026.12.18.02 (Albert): a drop-down of saved ads, and under it Add, Edit, Copy, Delete.
-    -- Add and Edit open the Code ad pop-up. Copy moved here from the bottom of the window.
+    -- A drop-down of saved ads, and under it Add, Edit, Copy, Delete. Add and Edit open the Code ad
+    -- pop-up. Copy moved here from the bottom of the window.
     p.adPick = T.DropDown("$(parent)AdPick", root)
     p.adPick:SetAnchor(LEFT, adLabel, RIGHT, 0, 0)
     local AD_BUTTON_W = 90
@@ -6666,13 +6203,8 @@ function I:Panel(T, parent, name, opts)
     return p
 end
 
-------------------------------------------------------------------------------
--- 2026.12.21.03 (Albert, Command Center review B1): "Before the pull", one Command Center tile
--- for the role toolsets (Healer, Tank), registered by the first one that asks. It lights only out
--- of combat while you wait in the group finder, or while you are in a group inside a dungeon or
--- trial, and names what is missing: food or drink, a mundus stone, empty skill slots on a bar you
--- use, empty champion slots. Anywhere else it stays dark and costs a combat check.
-------------------------------------------------------------------------------
+-- "Before the pull", one Command Center tile for the role toolsets (Healer, Tank), registered by the
+-- first one that asks.
 local R = {}
 L.Ready = R
 local FOOD_MIN, FOOD_MAX = 20 * 60, 3 * 60 * 60   -- food and drink last 30 min to 2 h
@@ -6689,11 +6221,8 @@ local function Waiting()
     return IsUnitGrouped("player") and (IsUnitInDungeon("player") or IsPlayerInRaid())
 end
 
--- LIB 2026.12.23.04 (full review E6: an experience scroll counted as food, so "No food or drink"
--- stayed quiet). Buffs that raise experience gained last as long as food and some come from a
--- drink, but they are not food. The game's ability ids for: Psijic Ambrosia, experience scroll,
--- anniversary cake, the three Crown experience scrolls, Mythic Aetherial Ambrosia, Aetherial
--- Ambrosia, and the Jester's Festival experience pie.
+-- Buffs that raise experience gained last as long as food and some come from a drink, but they are not
+-- food.
 local XP_BUFFS = {
     [64210] = true, [66776] = true, [77123] = true,
     [85501] = true, [85502] = true, [85503] = true,
@@ -6761,20 +6290,20 @@ function R:Missing()
     if skills > 0 then list[#list + 1] = zo_strformat(GetString(SI_LIBFURY_READY_EMPTY_SKILLS), skills) end
     local stars = EmptyStars()
     if stars > 0 then list[#list + 1] = zo_strformat(GetString(SI_LIBFURY_READY_EMPTY_STARS), stars) end
-    -- 2026.12.21.19: lines from other Fury addons (R:Add), in the order of their ids
+    -- Lines from other Fury addons (R:Add), in the order of their ids
     local ids = {}
     for id in pairs(R.more) do ids[#ids + 1] = id end
     table.sort(ids)
     for _, id in ipairs(ids) do
-        -- 2026.12.21.23: called plainly (no pcall, a code rule)
+        -- Called plainly (no pcall, a code rule)
         local line = R.more[id]()
         if type(line) == "string" and line ~= "" then list[#list + 1] = line end
     end
     return list
 end
 
--- 2026.12.21.19 (one-product review, C5): another Fury addon adds a check of its own. fn() is asked only
--- while you wait for a pull (see Waiting) and returns one short line, or nil when all is well.
+-- Another Fury addon adds a check of its own. fn() is asked only while you wait for a pull (see
+-- Waiting) and returns one short line, or nil when all is well.
 R.more = {}
 function R:Add(id, fn)
     if type(id) == "string" and type(fn) == "function" then R.more[id] = fn end
@@ -6801,21 +6330,8 @@ function R:Tile(cc, addonName)
     })
 end
 
-------------------------------------------------------------------------------
--- Role toolsets (2026.12.21.13): Fury's Tank, Healer and DPS Toolset tell the library that they
--- are here, so two or three of them can act as one.
---   LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
---                                       def = { show = function() end, hide = function() end,
---                                               refresh = function() end }
---   LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
---                                       when two or more toolsets are here: a click on another role
---                                       puts this window away and opens that toolset's window.
---                                       "Follow my group role" sits at its end.
---   LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
---                                       toolsets are here: every toolset then shows its boxes only
---                                       while your group role is its role.
--- Rule for this part: only add.
-------------------------------------------------------------------------------
+-- Role toolsets: Fury's Tank, Healer and DPS Toolset tell the library that they are here, so two or
+-- three of them can act as one.
 local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }
 L.Roles = Roles
 local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
@@ -6896,14 +6412,9 @@ function Roles.Row(T, win, role)
     return row
 end
 
--- One fight, every side (2026.12.21.16). A toolset may give Register a `fight` function:
+-- One fight, every side. A toolset may give Register a `fight` function:
 --   def.fight(from, to)  the lines (texts) of its own saved fight whose END time stamp lies
 --                        between from and to (seconds, GetTimeStamp), or nil when it has none.
---   LibFury.Roles.Pick(fights, from, to, field)   the record in a list whose rec[field] lies in
---                        that window, the closest to its middle; nil when none does.
---   LibFury.Roles.Sides(role, stamp)     for the fight a toolset is showing (the time stamp of
---                        its end): what the OTHER installed toolsets saved about the same
---                        fight, as { { role =, title =, lines = { ... } }, ... }.
 function Roles.Pick(fights, from, to, field)
     if type(fights) ~= "table" then return nil end
     local middle, best, bestGap = (from + to) / 2, nil, nil
@@ -6938,13 +6449,6 @@ end
 
 --   def.open(from, to)   opens that toolset's Fights tab on its saved fight in the window; true
 --                        when it had one.
---   LibFury.Roles.OpenFight(stamp, seconds)   opens the report of the fight that ended at that
---                        time stamp, in the toolset of your role first; true when one toolset
---                        had it. When the caller only has the fight's start, it gives the
---                        length in seconds too and the search widens by it. For another
---                        addon's "open this fight" link.
---   LibFury.Roles.Build()   the name of the Armory Toolset build that is loaded now, or nil
---                        (Armory Toolset is optional).
 function Roles.OpenFight(stamp, seconds)
     if type(stamp) ~= "number" then return false end
     local pad = (seconds or 0) + 30
@@ -6972,12 +6476,6 @@ end
 --   def.card()           this toolset's newest Qualification Card of the account that is logged
 --                        in: { tier = 1..3, time = stamp, code = "...", verify = "/fdps verify" },
 --                        or nil when there is none.
---   LibFury.Roles.CardLines(T)   with two or more toolsets here: a title and one line of text for
---                        each installed role (its level, date and the check command), for the
---                        Test tab of every toolset: { title = "...", lines = { ... } }. Else nil.
--- One check code for all roles (2026.12.21.21): the newest card of each role in one code,
--- "T:code/H:code/D:code". Every role toolset's verify command takes it; a part whose toolset is
--- not installed says so. def.check(code, account) -> the text that toolset shows for one code.
 local ROLE_LETTER = { tank = "T", healer = "H", dps = "D" }
 
 function Roles.AllCode()
@@ -7016,21 +6514,9 @@ function Roles.CheckAll(code, account)
     return table.concat(out, "\n")
 end
 
--- LIB 2026.12.23.07 (full review E4, Albert: "do it"): the plumbing of the qualification tests
--- was written out three times, once in each role toolset. It lives here once now. Each toolset
--- keeps what is its own: its key, what it packs into a code, its checks and its card.
---
---   LibFury.Clock(ms)                      "m:ss"
---   LibFury.Roles.TrimCards(cards, field, keep)
---                        cards = newest first. Cards marked with `field` always stay; of the
---                        rest, the `keep` newest stay.
---   LibFury.Roles.Code(key)                the verify code of one toolset. key is that toolset's
---                        own secret word, so the codes of old cards stay valid. Returns
---     .Minutes(time)       minutes since 2026-01-01 00:00 UTC, 22 bits
---     .Time(minutes)       the other way
---     .Make(a, number, account)   a = the toolset's own packed number (under 2^40). Gives
---                          "XXXXXX-XXXXXX-XXXXXX": a, the card number, the account, a check.
---     .Read(code, account) -> a, number   or   nil, "length" | "letter" | "mismatch"
+-- The plumbing of the qualification tests was written out three times, once in each role toolset. It
+-- lives here once now. Each toolset keeps what is its own: its key, what it packs into a code, its
+-- checks and its card.
 function L.Clock(ms)
     local s = math.floor(math.max(ms or 0, 0) / 1000)
     return string.format("%d:%02d", math.floor(s / 60), s % 60)
@@ -7143,18 +6629,8 @@ function Roles.Build()
     return nil
 end
 
-------------------------------------------------------------------------------
--- Characters (2026.12.21.16): "All characters" or "This character only" for an addon's settings,
--- one piece for every addon that offers the choice.
---   local sv, chars = LibFury.Characters(T, shared, { title = "Fury's DPS Toolset",
---                         keep = { "cards" }, panel = function() return settingsPanel end })
---   shared = what T.SavedVars gave. sv = this character's own copy when it picked "This character
---   only", else shared. keep = tables that stay shared whatever is picked. Call it once, when
---   the settings load, before the defaults are filled in.
---   chars.IsOwn(), chars.Set(true/false) and chars.CopyToAll() ask first; Set reloads the UI.
---   chars.Controls() = the two settings rows (drop-down and "Copy to all characters").
--- Rule for this part: only add.
-------------------------------------------------------------------------------
+-- Characters: "All characters" or "This character only" for an addon's settings, one piece for every
+-- addon that offers the choice.
 local CHAR_SKIP = { charSettings = true, version = true, dataVersion = true, moving = true }
 
 local function CharCopy(value)
@@ -7255,25 +6731,8 @@ function L.Characters(T, shared, opts)
     return own or shared, chars
 end
 
-------------------------------------------------------------------------------
--- Role boxes (2026.12.21.21): the Enemy debuffs box and the Set timers box of Fury's role
--- toolsets, drawn by this one piece, and shown once however many toolsets have them on.
---   local Refresh = LibFury.RoleBox.Debuffs(cfg)     local Refresh = LibFury.RoleBox.Sets(cfg)
---   cfg = { name = control name, role = "tank"/"healer"/"dps", T = the addon's Theme,
---           on = function() -> the box's switch,  when = function() -> its "when it shows" rules,
---           moving = function() -> boxes are being moved,
---           makeBox = function(name) -> { win, box, Place(), Show(shown) },
---           label = function(name, parent, size, color, align) -> label,
---           own = function() -> { [debuff name] = true } your bars give (Debuffs, optional),
---           sets = function() -> { { name =, cd = seconds or nil }, ... } (Sets, optional: read
---                  here from your worn sets when the addon gives none) }
---   Refresh() builds the box the first time its switch is on, and listens only while it is on.
---   LibFury.RoleBox.Claim(kind, role, fn)   an addon with its own box of that kind ("debuffs",
---           "sets", "heavy"): while fn() is true, that box is the one shown.
---   LibFury.RoleBox.Mine(kind, role)        true when this role's box is the one to show: a
---           claimed box first, then the toolset of your group role, then tank, healer, dps.
--- Rule for this part: only add.
-------------------------------------------------------------------------------
+-- Role boxes: the Enemy debuffs box and the Set timers box of Fury's role toolsets, drawn by this one
+-- piece, and shown once however many toolsets have them on.
 local RoleBox = { want = {}, claims = {} }
 L.RoleBox = RoleBox
 local BOX_ROLES = { "tank", "healer", "dps" }
@@ -7388,7 +6847,7 @@ function RoleBox.Debuffs(cfg)
         local T = cfg.T
         local now = GetFrameTimeSeconds()
         local moving = cfg.moving()
-        -- LIB 2026.12.23.05 (full review C7): a box that cannot show does no reading at all.
+        -- A box that cannot show does no reading at all.
         local may = cfg.when() and RoleBox.Mine("debuffs", cfg.role)
         if not may and not moving then
             b.Show(false)
@@ -7551,7 +7010,7 @@ function RoleBox.Sets(cfg)
         end
         local now = GetFrameTimeSeconds()
         local moving = cfg.moving()
-        -- LIB 2026.12.23.05 (full review C7): a box that cannot show writes no rows.
+        -- A box that cannot show writes no rows.
         local show = #worn > 0 and cfg.when() and RoleBox.Mine("sets", cfg.role)
         if not show and not moving then
             b.Show(false)
@@ -7598,8 +7057,8 @@ function RoleBox.Sets(cfg)
 
     -- Through the shared fight reader (one game event for every Fury addon that reads it).
     local FEEDS = {
-        -- LIB 2026.12.23.05 (full review C1): a used weapon charge and armour wear also come as
-        -- a worn-slot update. They change no set, so they no longer start a new scan.
+        -- A used weapon charge and armour wear also come as a worn-slot update. They change no set, so
+        -- they no longer start a new scan.
         worn = function(_, _, _, _, reason)
             if reason ~= INVENTORY_UPDATE_REASON_ITEM_CHARGE and reason ~= INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then
                 dirty = true
@@ -7635,17 +7094,8 @@ function RoleBox.Sets(cfg)
     end
 end
 
-------------------------------------------------------------------------------
--- Compare gear (2026.12.21.21): save your numbers, change gear, see what changed. The same
--- part on the Setup check tab of every role toolset, with the numbers that role looks at.
---   LibFury.Compare.Fill({ T = Theme, L = the tab's line list (Add, and Control for the buttons),
---       role = "healer"/"dps", name = control name, parent = the control the buttons sit in,
---       get = function() -> the saved numbers or nil,  set = function(saved or nil),
---       redraw = function() })
---   LibFury.Compare.Read(role) -> { { key, name, value, pct }, ... }   the numbers now
--- Names come from the game's own character sheet, so they need no translation.
--- Rule for this part: only add.
-------------------------------------------------------------------------------
+-- Compare gear: save your numbers, change gear, see what changed. The same part on the Setup check tab
+-- of every role toolset, with the numbers that role looks at.
 local Compare = { rows = {} }
 L.Compare = Compare
 local COMPARE_PCT = { [STAT_CRITICAL_STRIKE] = true, [STAT_SPELL_CRITICAL] = true }

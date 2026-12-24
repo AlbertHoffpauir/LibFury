@@ -1,34 +1,7 @@
--- LibFury - chart kit (2026.12.21.08, .09: a text with a width stays on one line)
--- One way to draw a chart in every Fury addon: bars, lines, marks and labels on a canvas, in the
--- addon's own theme colors. A canvas keeps the controls it made and uses them again on the next
--- draw, so redrawing costs no new controls. Nothing here runs until an addon makes a canvas.
---
---   local chart = LibFury.Chart.New(name, parent, T)    T = the addon's theme (LibFury:New)
---   chart.control                                        the canvas; anchor and size it yourself
---   chart:Clear()                                        hide everything before a new draw
---   chart:Rect(x, y, w, h, color, alpha, tip)            a filled box; tip = hover text or nil
---   chart:Frame(x, y, w, h, color, alpha, tip)           an empty box (four thin sides)
---   chart:Line(x1, y1, x2, y2, color, thickness, alpha)  a straight line at any angle
---   chart:Text(x, y, text, opts)                         opts = { font, color, align, width, lines, tip }
---                                                        align "left" (default), "center", "right":
---                                                        which part of the text sits on x
---   chart:Mark(shape, x, y, size, color, tip)            centered on x, y. Shapes: "square", "open"
---                                                        (empty square), "up", "down" (triangles),
---                                                        "check"
---   chart:Grid(box, min, max, step, fmt, vertical)       value lines with labels; returns a function
---                                                        value -> pixel (y, or x when vertical)
---   chart:Columns(box, scale, items, opts)               upright bars: items = { { value, tick, label,
---                                                        sub, top, topColor, tip, alpha } }; tick draws a
---                                                        line across the bar at another value
---   chart:Rows(box, scale, items, opts)                  the same lying down, a row per item
---   chart:Path(points, color, thickness, dot, tips)      points = { { x, y }, ... } joined by lines,
---                                                        with a square of `dot` pixels on each
---   LibFury.Chart.Short(n)                               1,234,567 -> "1.23M", 285,004 -> "285k"
---
--- box = { x, y, w, h } inside the canvas. Colors are ZO_ColorDef (T.BLUE, T.GOOD ...).
--- Marks have different shapes on purpose: a chart must read without telling two colors apart.
---
--- Rule for this file: only add. Functions and fields that an addon uses are never changed or removed.
+-- LibFury - chart kit (.09: a text with a width stays on one line). One way to draw a chart in every
+-- Fury addon: bars, lines, marks and labels on a canvas, in the addon's own theme colors. A canvas
+-- keeps the controls it made and uses them again on the next draw, so redrawing costs no new controls.
+-- Nothing here runs until an addon makes a canvas.
 
 local LF = LibFury
 local Chart = {}
@@ -57,7 +30,7 @@ function Chart.Short(n)
     local a = math.abs(n)
     if a >= 1000000 then
         local s = string.format("%.2f", n / 1000000):gsub("0+$", ""):gsub("%.$", "")
-        -- 2026.12.21.24: the decimal mark of the game's language
+        -- The decimal mark of the game's language
         return LibFury.Decimal(s) .. "M"
     end
     if a >= 1000 then return tostring(zo_round(n / 1000)) .. "k" end
@@ -182,7 +155,7 @@ function Canvas:Grid(box, min, max, step, fmt, vertical)
     local T = self.T
     fmt = fmt or Chart.Short
     local span = max - min
-    -- 2026.12.21.23: an empty range or a step of 0 can never divide by zero or loop without end
+    -- An empty range or a step of 0 can never divide by zero or loop without end
     if span <= 0 then span = 1 end
     if not step or step <= 0 then step = span end
     local function Scale(value)

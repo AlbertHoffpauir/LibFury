@@ -1,6 +1,6 @@
--- LibFury: the windows of the gear sets (2026.12.22.03): the side window at the bank, a storage
--- chest or the inventory, the editor of a set, kit or group, and Add to a gear set. They take the
--- look of the addon that shows them (the first host that is on). See Gear.lua.
+-- LibFury: the windows of the gear sets: the side window at the bank, a storage chest or the
+-- inventory, the editor of a set, kit or group, and Add to a gear set. They take the look of the addon
+-- that shows them (the first host that is on). See Gear.lua.
 local L = LibFury
 local G = L.Gear
 
@@ -38,9 +38,7 @@ local function EditBox(name, parent, width)
     return back
 end
 
-------------------------------------------------------------------------------
 -- The side window
-------------------------------------------------------------------------------
 local side = { picked = {} }
 
 local function Shows()
@@ -373,9 +371,7 @@ end
 
 function G.SideShowing() return side.built and not side.win:IsHidden() end
 
-------------------------------------------------------------------------------
 -- Delete
-------------------------------------------------------------------------------
 function G.AskDelete(kind, id)
     local entry = (kind == "groups" and G.Groups() or G.Sets())[id]
     if not entry then return end
@@ -388,9 +384,7 @@ function G.AskDelete(kind, id)
     end, nil, "danger")
 end
 
-------------------------------------------------------------------------------
 -- The editor: every change is saved as you make it
-------------------------------------------------------------------------------
 local ed = {}
 
 local function EditEntry()
@@ -602,9 +596,7 @@ function G.HideEdit()
     ClearMenu()
 end
 
-------------------------------------------------------------------------------
 -- Add to a gear set (right-click a piece > Add to a gear set...)
-------------------------------------------------------------------------------
 local add = {}
 
 local function DrawAdd()
