@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.10
+- Code tidy only: LibFury.lua is split into one file per feature (Invite, Ready, Roles, Characters, RoleBox, Compare). Same code, same names. Needs one full game restart (new files).
+
 ## 2026.12.23.09
 - Nothing changes in game. Twenty-one functions that nested four to six levels deep were untangled into smaller ones, and loops that searched for one entry became direct lookups, so the code is easier to read and check.
 
