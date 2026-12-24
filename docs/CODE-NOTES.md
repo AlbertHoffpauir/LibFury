@@ -775,7 +775,7 @@ it belongs to. Each addon hands over its windows once while it loads (T.AddMover
 "Move my windows" button (T.StartMoving) closes the menus, puts up the game screen with the
 cursor (the game's own "hudui"), unlocks the windows of every addon and shows a banner with
 Done. Done, Esc or the cursor key lock them all where they are, then back() runs, so the
-settings you came from open again. Opening another menu instead (inventory, map...) only locks
+settings you came from open again. An open Tank, Healer or DPS Toolset window closes first (Roles.StepAside) and comes back too. Opening another menu instead (inventory, map...) only locks
 them. An addon can add its own button to the banner (LibFury:AddMoveButton).
 ```
 

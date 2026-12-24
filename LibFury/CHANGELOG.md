@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.14
+- Move my windows: an open Tank, Healer or DPS Toolset window closes while you move things and comes back after Done or Esc.
+
 ## 2026.12.23.13
 - Code tidy: two checks for functions that are always there removed (gear windows). README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
 

@@ -3,7 +3,7 @@
 
 local L = LibFury
 
-local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }
+local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {}, windows = {} }
 L.Roles = Roles
 local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
 
@@ -35,7 +35,24 @@ function Roles.SetFollow(on)
     RefreshRows()
 end
 
+-- Closes the role windows that are open. Returns what opens them again, or nil when none was open.
+function Roles.StepAside()
+    local open = {}
+    for role, win in pairs(Roles.windows) do
+        local def = Roles.list[role]
+        if def and def.hide and def.show and not win:IsHidden() then
+            open[#open + 1] = def
+            def.hide()
+        end
+    end
+    if #open == 0 then return nil end
+    return function()
+        for _, def in ipairs(open) do def.show() end
+    end
+end
+
 function Roles.Row(T, win, role)
+    Roles.windows[role] = win
     if Roles.Count() < 2 or win.furyRoleRow then return win.furyRoleRow end
     local name = win:GetName() .. "Roles"
     local row = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)

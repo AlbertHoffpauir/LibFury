@@ -4246,8 +4246,11 @@ function L:StartMoving(T, back)
     if moving then return end
     MakeMoveBanner(T)
     WatchMoving()
-    moving, moveBack, moveBackNow = true, back, false
+    moving, moveBackNow = true, false
     KeepCursor(true)
+    -- An open Tank, Healer or DPS Toolset window would cover the boxes. It comes back after Done or Esc.
+    local reopen = L.Roles.StepAside()
+    moveBack = back or reopen
     SetMovers(true)
     HUD_UI_SCENE:AddFragment(moveFragment)
     SCENE_MANAGER:Show("hudui")
