@@ -1260,18 +1260,161 @@ text of its own with the same words.
 
 ## Page.lua, Check.lua, Options.lua
 
-Page.lua: `Roles.Page(A, def)` is the window: tabs, Overview, the buttons at the bottom. def = { own(lines,
-line), parts = { { saved field, name id } }, last(lines), card(card), buttons }. The tabs Setup, Fights, Test
+Page.lua: `Roles.Page(A, def)` is the window: tabs, Overview, the buttons at the bottom, the pin. def = { card(card),
+buttons }, both optional. The tabs Setup, Fights, Test
 and Learn are drawn by A.Setup.Fill, A.Fights.Fill, A.Test.Fill and A.Learn.Fill, Trackers by A.Trk.Fill.
 Check.lua: Gear, Compare, Ready, Text and Learn. Options.lua: the settings boxes.
 
-## Trackers.lua, Live.lua
+## Hud.lua and the boxes
 
-`Roles.Trackers(A, o)` makes A.Trk: the box, the tab, what is read in a fight, the settings and the Start here
-step, for every toolset with a "trk" box. The effects seen in the last fight are one list for all roles
-(L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
-`Roles.BattleBox(A, tip, lines, numbers, Read)` is the Battle Box of Healer and DPS Toolset. Tank's (Mini.lua)
-has more lines and its own reader.
+The HUD of Tank, Healer and DPS Toolset. Every box is a piece, written once, and every toolset (a role) can show it.
+`Hud.Add(piece)`, also `Roles.Pieces.Add`, puts a box in the list. A piece:
+
+- key: the start of its saved fields (`key .. "On"`, `"X"`, `"Y"`, `"Scale"`, `"Lines"`, `"CombatOnly"`, ...); title, tip: text ids.
+- first = { x, y }: its first place, from the middle of the screen, the same in every role, so like boxes sit on top of
+  each other and only the one of your role shows. middle = true for a box that grows from its middle.
+- lines: what it can show. A line is { key, name, tip, role = the role it was made for or nil, needs = parts of the
+  fight counter }. What a line does depends on the box: value(T, A, now) gives a text and a color word, Draw adds rows,
+  Find adds alerts. start = { tank = { line keys }, ... }: the lines ticked on a new install.
+- needs: parts of the counter the box itself wants. defaults: more saved fields. walk: its settings that are also in
+  Start here. low, high: the limits of its size.
+- piece.Make(A, piece, o) builds it for one toolset, piece.Settings(A, off) gives { shows, look, groups }.
+
+The settings, the Roles list ("Show it in"), the "Lines for" lists, Start here, the guide and Reset places all walk this
+list, so a new box or line needs nothing else in a toolset. Write the functions after the table (`function box.Make`):
+the code checker reads `Make = function(` in a table as a global.
+
+`Roles.Hud(A, o)` adds the saved fields when a toolset starts, `Roles.HudParts(A, o)` makes the boxes. A box is built the
+first time its switch is on. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role.
+
+The boxes: Alerts.lua (Alerts, Target warning, Combat warning: the same finders, `A.FindAlerts(box, now)`), Boxes.lua (Enemy
+debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list), Keep.lua (What you keep up), Live.lua (Battle
+Box), Trackers.lua (Your trackers). RoleBox.Debuffs and RoleBox.Sets are kept for the toolset versions before the shared boxes.
+
+Target warning: the game does not tell addons who a mob is attacking. "In the fight" means the game says the mob is in
+combat, or it has lost health. A taunt immune mob shows nothing.
+Combat warning: the game sends its tips only when its own setting is on (Settings > Combat > Active Combat Tips). While
+the box shows them, the game's own small tip is not shown.
+Alerts, cleanse: a timed debuff with a status type (poison, disease, magic and the like) on a group member.
+Set timers: the cooldown comes from the set's own text ("once every N seconds"); without that text a line shows how long
+ago the set fired, or the shortest gap seen between two procs.
+
+`Roles.Trackers(A, o)` parts: A.Trk is the box, the tab, what is read in a fight and the settings. The effects seen in the
+last fight are one list for all roles (L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
+
+## Now.lua
+
+The numbers of the fight you are in, counted once for every box of every role. `Now.User(fn)`: fn(Want) says which parts
+a toolset needs (`Want("taunts")`, `"levels"`, `"keep"`, `"healing"`, `"casts"`, ...); with no part wanted, nothing listens. The game's
+overheal number and the synergies you take are read here too. After a fight the last numbers stay until the next one.
+
+## Skills.lua
+
+What your slotted skills and worn sets give, read from the game's own skill and set text, so there is no list of skills
+or sets. Major and Minor effects are found by their names in the game client's language; the other words looked for
+(heal, group, synergy...) are the MATCH_* texts. From both bars: heals over time, buffs for the group, debuffs, synergies
+(up 20 seconds after each cast, the game's own wait for each player), sets that reach the group or the boss, effects of 8
+seconds or longer, the finisher and the health it names, the cost of the most expensive ultimate, weapon enchants with
+their cooldown (4 seconds, shorter by the Infused trait's own number) and poisons (a poison takes the enchant's place).
+An effect counts as up when it is on you or on the boss and you cast it, or, for effects that never land on you, for the
+skill's own duration after your cast.
+
+## Fights.lua
+
+The Fights tab of every toolset: one list of kept fights, the row of buttons (Keep, Name, Post, Delete), and the parts a
+toolset adds with A.Fights.parts. A role can show the parts of another role ("Parts of a fight"): then that toolset reads
+the fight too, by the rules of the toolset that keeps it. Fights are found again by the time they ended.
+
+## Defense.lua
+
+Your mitigation: resistance and the cap, block, the champion stars and the Major and Minor effects, for the Meter, the
+Setup check and the Tank test.
+
+Above `local CP_STARS = {`:
+
+```text
+Champion points: the defensive stars you have points in. The value of each comes from the
+game's own text for that star at your points (the number before the last "%"), never from a
+table here. A slottable star only counts while it is slotted. A star whose text says it works
+against players only is not counted (this page is about PvE).
+  kind physical / spell: that damage type only;  hit: every direct single-target hit from a
+  mob, like the 100,000 hit below;  area / overtime: area or damage-over-time attacks only (not
+  in the 100,000 hit);  stat: already inside your resistance or crit resistance numbers.
+Found by the star's id, which is the same in every game language (ids read from
+the game with GetChampionSkillId, 2026-12-21). By English name none was found on a German,
+French, Spanish, Russian, Japanese or Chinese client, so every number left the stars out.
+```
+
+Above `local CP_WAIT = 10000          -- ms between two safety reads out of combat`:
+
+```text
+Your champion points are read when they can have changed, not every 2 seconds:
+when you commit points or change the champion bar, load an Armory build or arrive somewhere,
+and every 10 seconds out of combat as a safety net. Never during a fight (the game does not
+let you change them in combat).
+```
+
+## Taunts.lua
+
+The taunts of you and the other tanks, for the Taunt list, the Battle Box, Alerts, the Tank report and the Tank test.
+The game sends an event when an effect starts, refreshes or ends on any unit, with that unit's id and name. It listens
+only for the Taunt effect, the Taunt Counter and Taunt Immunity. How long a taunt lasts, the stacks and the immunity come
+from the game each time, so a game change needs no update here.
+Area taunts may put a taunt effect with an id of its own on the mobs. An effect of yours that the game marks as a taunt
+(ability type "set target") with an id not known yet is learned and kept (L.sv.taunts).
+
+Above `local fight = { startMs = 0, endMs = nil, taunts = 0, misses = 0, mobs = {} }`:
+
+```text
+Fight summary for the tank page (Page.lua) and the Battle Box, kept only while "Track fights for
+the page" or the Battle Box is on.
+One entry per mob you taunted in the fight: when you first taunted it, how long your taunt was
+up, how often it dropped early and how often the mob went immune.
+```
+
+Above `local function Recalc(entry, now, from, minDrop)`:
+
+```text
+The clock of a mob is paused while your taunt is down on it and there is a reason it
+is not yours to hold (entry.why): the boss is away, another tank holds it, you are dead, or
+ it is taunt immune.
+Paused time is not counted as taunt time missed (awayMs/awayAt) and is not a drop. Call this
+after anything changes: a reason, or your taunt going up or down.
+from: when the pause really began (may be earlier than now). minDrop: the time your taunt was
+down before the pause is listed as a drop only when it is at least this long.
+```
+
+Above `local AWAY_AFTER_MS = 15000`:
+
+```text
+Some bosses leave the fight for a while (a phase) and come back, and some stay on the
+boss bar while they are gone. The sign that works for all of them: nobody can hurt a boss that
+is away, so its health stands still.
+Once a second, for each boss you taunted: when its health has not changed for
+AWAY_AFTER_MS, it has not hit you since its health last changed, and your taunt is down, it is
+away from the moment its health stopped (or your taunt ended, if that was later). That time is
+not counted as taunt time missed and is not a drop. A shorter stop is a lull in the fight and
+counts as usual. When its health moves again or it hits you, it is back, and its taunt is down
+until you taunt it.
+```
+
+Above `local function OnCounter(_, changeType, _, _, _, _, _, stackCount, _, _, _, _, _, unitName, unitId)`:
+
+```text
+The taunt counter stays on a living mob for a while after a taunt ends, and when another tank
+taunts it, it goes up. When a mob dies, all its effects end at once: the counter ends together
+with the taunt. That is the death signal that works for any mob, also one that is not under
+your crosshair and not a boss.
+```
+
+Above `local entry = fight.mobs[unitId]`:
+
+```text
+For a boss, the fight summary marks it died only when the game says so
+(boss bar or crosshair here, or the death event). The counter guess alone also
+fires when a boss leaves for a phase or the group wipes.
+Other mobs keep the guess, since some vanish with no death event.
+```
 
 ## Places.lua
 
