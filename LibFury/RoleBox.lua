@@ -220,7 +220,7 @@ local function BoxTimer(f, english, word)
     for index = 1, f.bonuses do
         local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
         if text and all >= need then
-            local low = zo_strlower((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x", ""), "|r", "")))
+            local low = zo_strlower(L.Text.Plain(text))
             local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
             if cd or (not english and BoxNamesSeconds(low, word)) then return true, cd end
         end
@@ -262,11 +262,11 @@ function RoleBox.Sets(cfg)
     local b, rows
     local looping = false
     local worn, dirty = {}, true
-    local byName, rawNames, fired = {}, {}, {}
+    local byName, fired = {}, {}
     Want("sets", cfg)
 
     local function Scan()
-        worn, byName, rawNames = {}, {}, {}
+        worn, byName = {}, {}
         for _, set in ipairs(cfg.sets and cfg.sets() or RoleBox.WornTimedSets()) do
             worn[#worn + 1] = set
             byName[set.name] = set
@@ -275,13 +275,8 @@ function RoleBox.Sets(cfg)
 
     local function Seen(raw)
         if not raw or raw == "" then return end
-        local name = rawNames[raw]
-        if name == nil then
-            name = zo_strformat("<<1>>", raw)
-            if not byName[name] then name = false end
-            rawNames[raw] = name
-        end
-        if name then fired[name] = GetFrameTimeSeconds() end
+        local name = L.Text.Clean(raw)
+        if byName[name] then fired[name] = GetFrameTimeSeconds() end
     end
 
     local function SetLine(set, at, now, T)

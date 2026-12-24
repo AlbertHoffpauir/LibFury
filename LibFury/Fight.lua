@@ -209,6 +209,30 @@ function FR.Buffs(tag)
     return list
 end
 
+-- The boss units, and the one enemy every toolset reads.
+local BOSSES = {}
+for i = 1, BOSS_RANK_ITERATION_END do BOSSES[i] = "boss" .. i end
+FR.BOSSES = BOSSES
+
+-- The first living boss, or else a living enemy under the crosshair that you can attack.
+function FR.Target()
+    for i = 1, #BOSSES do
+        local tag = BOSSES[i]
+        if DoesUnitExist(tag) and not IsUnitDead(tag) then return tag end
+    end
+    local tag = "reticleover"
+    local fair = DoesUnitExist(tag) and IsUnitAttackable(tag) and not IsUnitPlayer(tag) and not IsUnitDead(tag)
+    return fair and tag or nil
+end
+
+-- The boss unit with this name (Text.Clean), or nil.
+function FR.BossNamed(name)
+    for i = 1, #BOSSES do
+        local tag = BOSSES[i]
+        if DoesUnitExist(tag) and LF.Text.Clean(GetUnitName(tag)) == name then return tag end
+    end
+end
+
 -- How many feeds are live now (for tests and /script checks).
 function FR.LiveCount()
     local n = 0

@@ -396,14 +396,6 @@ local function InGroup()
     return group
 end
 
--- Chat text without the game's markup (icons, colors, links), for comparing.
-local function PlainChat(text)
-    text = tostring(text or "")
-    text = text:gsub("|t[^|]*|t", ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-    text = text:gsub("|H[^|]*|h(.-)|h", "%1")
-    return zo_strtrim(text)
-end
-
 -- The CP someone shows in a guild you share, or nil when unknown.
 local function GuildCP(name, guildId)
     for i = 1, GetNumGuilds() do
@@ -422,7 +414,7 @@ end
 function I:OnMessage(channelType, text, from)
     if not run.on then return end
     local code = zo_strlower(zo_strtrim(self:Code()))
-    if code == "" or zo_strlower(PlainChat(text)) ~= code then return end
+    if code == "" or zo_strlower(LibFury.Text.Bare(text)) ~= code then return end
     if not from or from == "" or Low(from) == Low(GetDisplayName()) then return end
     local guildId
     local index = GUILD_CHANNELS[channelType]

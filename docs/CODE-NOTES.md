@@ -1119,3 +1119,18 @@ Verify(args); ShowCard(index), ShowLastCard, FillCard, AddHead, AddLevel, AddCod
 HideBox.
 Rule for this part: only add.
 ```
+
+## Text.lua
+
+One set of text helpers for every addon. `Text.Clean(raw)` = a name from the game, formatted and
+remembered (names repeat, so each is formatted once). `Text.Plain(text)` = without color codes.
+`Text.Bare(text)` = without colors, icons and links, on one line (for searches and copied text).
+`Text.Words(id)` = the words of a text id that lists them with commas; `Text.HasWord(low, id)` = one of
+them is in the lower-case text `low`. Gear.lua keeps its own Clean: item names are read once and must
+not fill the memory.
+
+## Fight.lua: the enemy to read
+
+`Fight.Target()` = the first living boss, or else a living enemy under the crosshair that can be
+attacked. Tank, Healer and DPS Toolset all read this one, so they always look at the same enemy.
+`Fight.BossNamed(name)` finds the boss unit by its cleaned name. `Fight.BOSSES` = "boss1" and up.

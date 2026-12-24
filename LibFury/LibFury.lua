@@ -2164,9 +2164,7 @@ function L:New(cfg)
 
     local function PlainName(name)
         if type(name) == "function" then name = name() end
-        name = string.gsub(tostring(name or ""), "|c%x%x%x%x%x%x", "")
-        name = string.gsub(name, "|r", "")
-        return zo_strlower(name)
+        return zo_strlower(L.Text.Plain(name))
     end
 
     local function StateName(name, state)
@@ -2494,10 +2492,7 @@ function L:New(cfg)
         return x
     end
 
-    local function Plain(text)
-        text = string.gsub(tostring(text or ""), "|c%x%x%x%x%x%x", "")
-        return (string.gsub(text, "|r", ""))
-    end
+    local function Plain(text) return L.Text.Plain(text) end
 
     -- The words a search looks through, for one control and everything inside it.
     local function Words(option, out)
@@ -3829,14 +3824,7 @@ function L:New(cfg)
         return back
     end
 
-    -- Text without color codes, icons and links (links become their plain names).
-    function T.PlainText(text)
-        text = tostring(text or "")
-        text = text:gsub("|H[^|]*|h(.-)|h", "%1")
-        text = text:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|t[^|]*|t", "")
-        text = text:gsub("[\r\n\t]+", " ")
-        return zo_strtrim(text)
-    end
+    function T.PlainText(text) return L.Text.Bare(text) end
 
     -- Keeps the rows that hold what was typed. getText(row) gives a row's words; without it a
     -- row's text and cells are read.
