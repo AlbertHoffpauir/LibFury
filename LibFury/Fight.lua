@@ -183,9 +183,9 @@ function FR.Buffs(tag)
         c = { at = -READ_MS, list = {} }
         cache[tag] = c
     end
-    -- "reticleover" is whoever you look at now: never hand out the last target's list.
-    if tag ~= "reticleover" and now - c.at < READ_MS then return c.list end
-    c.at = now
+    -- "reticleover" is whoever you look at now: its list is good for this frame only.
+    if now - c.at < (tag == "reticleover" and 1 or READ_MS) then return c.list end
+    c.at, c.names, c.plain = now, nil, nil
     local list = c.list
     local count = GetNumBuffs(tag)
     for index = 1, count do
@@ -207,6 +207,29 @@ function FR.Buffs(tag)
     end
     for index = #list, count + 1, -1 do list[index] = nil end
     return list
+end
+
+-- The names of a unit's effects: { [name] = true }, a new table with every read, so it may be kept.
+-- plain = written as set names are (the same names in most languages).
+local ONE_FORMAT = GetString(SI_ABILITY_NAME) == "<<1>>"
+function FR.Names(tag, plain)
+    local list, c = FR.Buffs(tag), cache[tag]
+    local key = plain and not ONE_FORMAT and "plain" or "names"
+    if not c[key] then
+        c[key] = {}
+        for _, e in ipairs(list) do c[key][key == "plain" and LF.Text.Clean(e.raw) or e.name] = true end
+    end
+    return c[key]
+end
+
+-- The newest effect on a unit with an id in `ids` ({ [id] = true }), or nil. mine = only your own.
+function FR.Find(tag, ids, mine)
+    local newest
+    for _, e in ipairs(FR.Buffs(tag)) do
+        local fits = ids[e.id] and (e.byMe or not mine)
+        if fits and (not newest or e.started > newest.started) then newest = e end
+    end
+    return newest
 end
 
 -- The boss units, and the one enemy every toolset reads.

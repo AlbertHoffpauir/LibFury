@@ -1161,3 +1161,14 @@ A bonus is { need, text, low, perfected, active, every, lasts }: `active` = you 
 `lasts` = the seconds in "for N seconds, once every M seconds" (English set text only). `timed` = a
 reached bonus runs on a timer; `cd` = its cooldown when the text gives one.
 Food is LibFury.Ready.Food().
+
+## Fight.lua: effects on a unit
+
+One read of a unit's effects serves every reader for 100 ms (the enemy under the crosshair: for that
+frame), so the parts of a toolset don't each walk the game's list.
+
+`Fight.Buffs(tag)` = the list: { name, raw, id, byMe, started, ending, stacks, icon, effectType,
+abilityType, ... }. Its tables are filled again at the next read: read them, don't keep them.
+`Fight.Names(tag, plain)` = { [name] = true }, a new table at each read, so it may be kept. `plain` =
+written as set names are ("<<1>>"); in most languages both are the same.
+`Fight.Find(tag, ids, mine)` = the newest effect with an id in `ids`; `mine` = only your own.
