@@ -44,7 +44,7 @@ end
 
 -- The Major and Minor debuffs the game names, by one ability id each (the name comes from the
 -- game client, so it is in the player's language).
-local DEBUFF_IDS = { 53881, 61742, 106754, 79717, 61725, 61723, 145977, 145975, 147643, 79069, 88606, 26220,
+local DEBUFF_IDS = { 53881, 61742, 106754, 79717, 61725, 61723, 145977, 145975, 147643, 79069, 88606, 88401,
     79907, 79117, 140699 }
 local debuffNames
 function RoleBox.DebuffNames()
