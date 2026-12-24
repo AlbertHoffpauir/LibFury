@@ -167,7 +167,9 @@ end
 function G.PieceText(link)
     local text = Clean(GetItemLinkName(link))
     local trait = GetItemLinkTraitInfo(link)
-    if trait ~= ITEM_TRAIT_TYPE_NONE then text = text .. ", " .. Clean(GetString("SI_ITEMTRAITTYPE", trait)) end
+    if trait ~= ITEM_TRAIT_TYPE_NONE then
+        text = text .. ", " .. Clean(GetString("SI_ITEMTRAITTYPE", trait))
+    end
     return text
 end
 
@@ -236,7 +238,9 @@ local function RememberChest(bag)
     local items = {}
     for slot = 0, GetBagSize(bag) - 1 do
         local link = GetItemLink(bag, slot)
-        if link ~= "" then items[#items + 1] = { u = Id64ToString(GetItemUniqueId(bag, slot)), link = link } end
+        if link ~= "" then
+            items[#items + 1] = { u = Id64ToString(GetItemUniqueId(bag, slot)), link = link }
+        end
     end
     G.Chests()[bag] = { name = ChestName(bag), items = items }
 end
@@ -269,7 +273,8 @@ local function AddClosedChests(items, isOpen)
     for bag, chest in pairs(G.Chests()) do
         if not isOpen[bag] then
             for _, it in ipairs(chest.items) do
-                items[#items + 1] = { kind = "chest", bag = bag, link = it.link, u = it.u, where = chest.name, id = GetItemLinkItemId(it.link) }
+                items[#items + 1] = { kind = "chest", bag = bag, link = it.link, u = it.u, where = chest.name,
+                    id = GetItemLinkItemId(it.link) }
             end
         end
     end
@@ -322,7 +327,9 @@ function G.GearPlan(target, items)
         if not kept[g.e] and (wornU[g.e] == g.u or (link and G.ItemSig(link) == G.ItemSig(g.link))) then
             p.src, kept[g.e] = "worn", true
         else
-            if not target.noNear and not kept[g.e] and link and G.ItemNear(link) == G.ItemNear(g.link) then p.selfNear, kept[g.e] = true, true end
+            if not target.noNear and not kept[g.e] and link and G.ItemNear(link) == G.ItemNear(g.link) then
+                p.selfNear, kept[g.e] = true, true
+            end
             todo[#todo + 1] = p
             wantIds[GetItemLinkItemId(g.link)] = true
         end
@@ -622,15 +629,21 @@ function G.StoreGear(gear, name, exact, quiet)
                     end
                     if not found then stuck[#stuck + 1] = w.name end
                 end
-                if #stuck > 0 then Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_DID_NOT_COME_OFF), table.concat(stuck, ", "))) end
+                if #stuck > 0 then
+                    Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_DID_NOT_COME_OFF), table.concat(stuck, ", ")))
+                end
                 if #moves > 0 then Go() end
             end, 900)
         end)
     end
     if quiet and #worn == 0 then Start() return end
     local text = zo_strformat(GetString(SI_LIBFURY_GEAR_STORE_ASK), total, name)
-    if #names > 0 then text = text .. "\n\n" .. GetString(SI_LIBFURY_GEAR_FROM_YOUR_BAG) .. "\n" .. table.concat(names, "\n") end
-    if #wornNames > 0 then text = text .. "\n\n" .. GetString(SI_LIBFURY_GEAR_YOU_WEAR_THESE) .. "\n" .. table.concat(wornNames, "\n") end
+    if #names > 0 then
+        text = text .. "\n\n" .. GetString(SI_LIBFURY_GEAR_FROM_YOUR_BAG) .. "\n" .. table.concat(names, "\n")
+    end
+    if #wornNames > 0 then
+        text = text .. "\n\n" .. GetString(SI_LIBFURY_GEAR_YOU_WEAR_THESE) .. "\n" .. table.concat(wornNames, "\n")
+    end
     T().Confirm(GetString(SI_LIBFURY_GEAR_STORE), text, zo_strformat(GetString(SI_LIBFURY_GEAR_STORE_N), total), Start)
 end
 
@@ -642,12 +655,16 @@ local function SimpleWear(gear, name)
     local before = {}
     for _, e in ipairs(G.SLOTS) do
         local link = GetItemLink(BAG_WORN, e)
-        if link ~= "" then before[#before + 1] = { u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link } end
+        if link ~= "" then
+            before[#before + 1] = { u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link }
+        end
     end
     local function AddBagMoves(moves, b)
         for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
             local uid = GetItemUniqueId(BAG_BACKPACK, slot)
-            if uid and Id64ToString(uid) == b.u then moves[#moves + 1] = { bag = BAG_BACKPACK, slot = slot, u = b.u, name = G.PieceText(b.link) } end
+            if uid and Id64ToString(uid) == b.u then
+                moves[#moves + 1] = { bag = BAG_BACKPACK, slot = slot, u = b.u, name = G.PieceText(b.link) }
+            end
         end
     end
     local function PutBack()
@@ -675,7 +692,10 @@ local function SimpleWear(gear, name)
                 if not second then Equip(true) return end
                 local missing = {}
                 for _, p in ipairs(PlanOf(gear)) do
-                    if p.src ~= "worn" then missing[#missing + 1] = G.PieceText(p.g.link) .. " (" .. (p.item and p.item.where or GetString(SI_LIBFURY_GEAR_NOT_FOUND)) .. ")" end
+                    if p.src ~= "worn" then
+                        missing[#missing + 1] = G.PieceText(p.g.link) .. " ("
+                            .. (p.item and p.item.where or GetString(SI_LIBFURY_GEAR_NOT_FOUND)) .. ")"
+                    end
                 end
                 if #missing > 0 then
                     Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_NOT_ALL_ON), name, table.concat(missing, ", ")))
@@ -688,7 +708,9 @@ local function SimpleWear(gear, name)
     end
     local out = {}
     for _, p in ipairs(PlanOf(gear)) do
-        if p.src == "open" then out[#out + 1] = { bag = p.item.bag, slot = p.item.slot, u = p.item.u, name = G.PieceText(p.item.link) } end
+        if p.src == "open" then
+            out[#out + 1] = { bag = p.item.bag, slot = p.item.slot, u = p.item.u, name = G.PieceText(p.item.link) }
+        end
     end
     if #out == 0 then Equip(false) return end
     Run(out, G.BagSlot, function() Equip(false) end)
@@ -794,7 +816,10 @@ function G.AddPiece(id, bag, slot)
     local u = Id64ToString(GetItemUniqueId(bag, slot))
     set.gear = set.gear or {}
     for _, g in ipairs(set.gear) do
-        if g.u == u then Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_ALREADY_IN), G.PieceText(link), set.name)) return end
+        if g.u == u then
+            Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_ALREADY_IN), G.PieceText(link), set.name))
+            return
+        end
     end
     local e = (bag == BAG_WORN) and slot or fits[1]
     if set.kit then
@@ -914,7 +939,9 @@ function G.Where(gear, items, carried)
     if on == #gear and not carried then return GetString(SI_LIBFURY_GEAR_ON_NOW), true end
     local hex = T() and T().HEX or { BAD = "FF6B86", GOOD = "5EE6A0" }
     local parts = {}
-    if missing > 0 then parts[#parts + 1] = zo_strformat(GetString(SI_LIBFURY_GEAR_C_NOT_FOUND), hex.BAD, missing) end
+    if missing > 0 then
+        parts[#parts + 1] = zo_strformat(GetString(SI_LIBFURY_GEAR_C_NOT_FOUND), hex.BAD, missing)
+    end
     for _, place in ipairs(order) do
         parts[#parts + 1] = zo_strformat(GetString(SI_LIBFURY_GEAR_C_IN), color[place], count[place], place)
     end
@@ -1045,7 +1072,11 @@ function G.SetOpt(key, on)
     G.Opts()[key] = on or nil
     G:HostChanged()
     if key == "side" then
-        if on and #G.OpenBags() > 0 then G.ShowSide("bank") elseif not on then G.HideSide("bank") end
+        if on and #G.OpenBags() > 0 then
+            G.ShowSide("bank")
+        elseif not on then
+            G.HideSide("bank")
+        end
     end
 end
 

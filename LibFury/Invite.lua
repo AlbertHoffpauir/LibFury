@@ -61,7 +61,9 @@ function I:ActiveHost()
 end
 
 function I:HostChanged()
-    if run.on and not self:ActiveHost() then self:TurnOff(GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF)) end
+    if run.on and not self:ActiveHost() then
+        self:TurnOff(GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF_TURNED_OFF))
+    end
     self:Changed()
 end
 
@@ -310,7 +312,8 @@ function I:Status()
     end
     if fill == "event" and ev then
         if (ev.minCP or 0) > 0 then
-            return string.format(GetString(SI_LIBFURY_IT_INVITES_FOR_EVENT_CP), ev.title or GetString(SI_LIBFURY_THE_EVENT), ev.size or MAX_GROUP, ev.minCP)
+            return string.format(GetString(SI_LIBFURY_IT_INVITES_FOR_EVENT_CP), ev.title or GetString(SI_LIBFURY_THE_EVENT), ev.size
+                or MAX_GROUP, ev.minCP)
         end
         return string.format(GetString(SI_LIBFURY_IT_INVITES_FOR_EVENT), ev.title or GetString(SI_LIBFURY_THE_EVENT), ev.size or MAX_GROUP)
     end
@@ -453,7 +456,10 @@ function I:OnMessage(channelType, text, from)
         if now - at > 60 or group[Low(name)] then run.pending[name] = nil else pending = pending + 1 end
     end
     if run.paused or GroupCount() + pending >= self:Limit() then
-        self:Say(string.format(GetString(pending > 0 and SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING or SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL), link), "minor")
+        self:Say(string.format(GetString(pending > 0 and SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL_PENDING
+                    or SI_LIBFURY_TYPED_THE_INVITE_CODE_GROUP_FULL),
+                link),
+            "minor")
         return
     end
     local ev = run.event and self:Event()   -- CP only for The event's group
@@ -682,7 +688,8 @@ function I:Tile(cc, addonName)
         end,
         line = function()
             if not run.on then return GetString(SI_LIBFURY_AUTO_INVITE_IS_OFF_2) end
-            return string.format(GetString(SI_LIBFURY_AUTO_INVITE_OF_CODE), run.paused and (GetString(SI_LIBFURY_FULL_2)) or GetString(SI_LIBFURY_ON_4), GroupCount(), I:Limit(), I:Code())
+            return string.format(GetString(SI_LIBFURY_AUTO_INVITE_OF_CODE), run.paused and (GetString(SI_LIBFURY_FULL_2))
+                or GetString(SI_LIBFURY_ON_4), GroupCount(), I:Limit(), I:Code())
         end,
         tip = GetString(SI_LIBFURY_LIGHTS_WHILE_AUTO_INVITE_IS_ON),
         open = function()
@@ -889,7 +896,8 @@ function I:Panel(T, parent, name, opts)
     p.adCopy:SetWidth(AD_BUTTON_W)
     p.adDelete = T.Button("$(parent)AdDelete", root, GetString(SI_MAIL_READ_DELETE), function()
         local index = I:AdPick()
-        T.Confirm(GetString(SI_LIBFURY_DELETE_THIS_CODE_AD), I:AdLabel(index), GetString(SI_MAIL_READ_DELETE), function() I:DeleteAd(index) end, nil, "danger")
+        T.Confirm(GetString(SI_LIBFURY_DELETE_THIS_CODE_AD), I:AdLabel(index), GetString(SI_MAIL_READ_DELETE),
+            function() I:DeleteAd(index) end, nil, "danger")
     end, GetString(SI_LIBFURY_DELETES_THE_PICKED_CODE_AD_ASKS))
     p.adDelete:SetWidth(AD_BUTTON_W)
     p.adBar = WINDOW_MANAGER:CreateControl("$(parent)AdBar", root, CT_CONTROL)
@@ -908,7 +916,8 @@ function I:Panel(T, parent, name, opts)
     end
 
     if opts.buttons then
-        p.turn = T.Button("$(parent)Turn", root, GetString(SI_LIBFURY_TURN_ON), function() I:Toggle() end, GetString(SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2), "main")
+        p.turn = T.Button("$(parent)Turn", root, GetString(SI_LIBFURY_TURN_ON), function() I:Toggle() end,
+            GetString(SI_LIBFURY_TURNS_AUTO_INVITE_ON_AS_FILL_2), "main")
         p.turn:SetAnchor(BOTTOMLEFT, root, BOTTOMLEFT, 0, 0)
     end
 
@@ -918,12 +927,15 @@ function I:Panel(T, parent, name, opts)
         self.state:SetText(string.format("|c%s%s|r", color, state))
         self.status:SetText(run.on and I:Status() or string.format(GetString(SI_LIBFURY_OFF_TURN_ON_STATUS), I:Status()))
         self.onOff:SetText(run.on and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON))
-        if self.turn then self.turn:SetText(run.on and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON)) end
+        if self.turn then
+            self.turn:SetText(run.on and (GetString(SI_LIBFURY_TURN_OFF)) or GetString(SI_LIBFURY_TURN_ON))
+        end
         if not self.codeBox:HasFocus() then self.codeBox:SetText(I:Code()) end
         local choices = {}
         local ev = I:Event()
         if ev then
-            choices[#choices + 1] = { id = "event", label = string.format(GetString(SI_LIBFURY_THE_EVENT_S_GROUP_THEN_OFF), ev.size or MAX_GROUP),
+            choices[#choices + 1] = { id = "event",
+                label = string.format(GetString(SI_LIBFURY_THE_EVENT_S_GROUP_THEN_OFF), ev.size or MAX_GROUP),
                 tip = string.format(GetString(SI_LIBFURY_FILLS_EVENT_S_GROUP), tostring(ev.title)) }
         end
         choices[#choices + 1] = { id = "dynamic", label = GetString(SI_LIBFURY_DYNAMIC_GROUP_KEEP_IT_FULL) }
@@ -939,7 +951,8 @@ function I:Panel(T, parent, name, opts)
             guilds[#guilds + 1] = { id = id, label = GetGuildName(id) }
         end
         T.SortChoices(guilds)
-        local listen = { { id = ALL, label = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED) }, { id = PUBLIC, label = GetString(SI_LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE) } }
+        local listen = { { id = ALL, label = GetString(SI_BUFFS_OPTIONS_ALL_ENABLED) },
+            { id = PUBLIC, label = GetString(SI_LIBFURY_PUBLIC_CHAT_SAY_YELL_ZONE) } }
         for _, c in ipairs(guilds) do listen[#listen + 1] = c end
         T.SetDrop(self.listen, { value = I:Listen(), choices = listen, allId = ALL, multi = true, min = 240,
             tip = GetString(SI_LIBFURY_THE_CHATS_WHERE_TYPING_THE_CODE),

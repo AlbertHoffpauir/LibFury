@@ -580,7 +580,8 @@ function L:New(cfg)
     -- Settings for the levels. T.ChatOptions() gives the "Chat messages" box (a header that T.Boxes
     -- turns into a box); T.ChatLines(feature) gives one feature's "Chat lines" drop-down, for that
     -- feature's own box. Both save in LibFury_Saved, once per PC.
-    local LEVEL_NAMES = { GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) }
+    local LEVEL_NAMES = { GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY),
+        GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) }
     local LEVEL_IDS = { "all", "imp", "none" }
 
     function T.ChatOptions()
@@ -590,7 +591,9 @@ function L:New(cfg)
               getFunc = function() return L:GetChatLevel() end,
               setFunc = function(v) L:SetChatLevel(nil, nil, v) end,
               tooltip = GetString(SI_LIBFURY_FOR_EVERY_FURY_ADDON_AT_ONCE) },
-            { type = "dropdown", name = CHAT, choices = { GetString(SI_LIBFURY_SAME_AS_ALL_ADDONS), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
+            { type = "dropdown", name = CHAT,
+                choices = { GetString(SI_LIBFURY_SAME_AS_ALL_ADDONS), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED),
+                    GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
               choicesValues = { "same", "all", "imp", "none" },
               getFunc = function() return L:GetChatLevel(CHAT) or "same" end,
               setFunc = function(v) L:SetChatLevel(CHAT, nil, v) end,
@@ -654,7 +657,8 @@ function L:New(cfg)
 
     function T.ChatLines(feature, tip)
         return { type = "dropdown", name = GetString(SI_LIBFURY_CHAT_LINES),
-            choices = { string.format(GetString(SI_LIBFURY_SAME_AS_ADDON), CHAT), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED), GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
+            choices = { string.format(GetString(SI_LIBFURY_SAME_AS_ADDON), CHAT), GetString(SI_BUFFS_OPTIONS_ALL_ENABLED),
+                GetString(SI_LIBFURY_IMPORTANT_ONLY), GetString(SI_GUILDFOCUSATTRIBUTEVALUE0) },
             choicesValues = { "same", "all", "imp", "none" },
             getFunc = function() return L:GetChatLevel(CHAT, feature) or "same" end,
             setFunc = function(v) L:SetChatLevel(CHAT, feature, v) end,
@@ -778,7 +782,11 @@ function L:New(cfg)
         confirm.win:SetHidden(true)
         T.HideTip()
         if not job then return end
-        if isYes then job.onYes() elseif job.onNo then job.onNo() end
+        if isYes then
+            job.onYes()
+        elseif job.onNo then
+            job.onNo()
+        end
         -- T.Confirm turns the cursor on itself, so it puts it away again, unless a window or a menu
         -- screen is open.
         T.BackToGame()
@@ -1298,10 +1306,18 @@ function L:New(cfg)
             local mx, my = GetUIMousePosition()
             local maxW, maxH = Max()
             local left, top, right, bottom = g.left, g.top, g.right, g.bottom
-            if g.sx == -1 then left = zo_clamp(g.left + mx - g.mx, zo_max(0, right - maxW), right - handle.minW) end
-            if g.sx == 1 then right = zo_clamp(g.right + mx - g.mx, left + handle.minW, zo_min(GuiRoot:GetWidth(), left + maxW)) end
-            if g.sy == -1 then top = zo_clamp(g.top + my - g.my, zo_max(0, bottom - maxH), bottom - handle.minH) end
-            if g.sy == 1 then bottom = zo_clamp(g.bottom + my - g.my, top + handle.minH, zo_min(GuiRoot:GetHeight(), top + maxH)) end
+            if g.sx == -1 then
+                left = zo_clamp(g.left + mx - g.mx, zo_max(0, right - maxW), right - handle.minW)
+            end
+            if g.sx == 1 then
+                right = zo_clamp(g.right + mx - g.mx, left + handle.minW, zo_min(GuiRoot:GetWidth(), left + maxW))
+            end
+            if g.sy == -1 then
+                top = zo_clamp(g.top + my - g.my, zo_max(0, bottom - maxH), bottom - handle.minH)
+            end
+            if g.sy == 1 then
+                bottom = zo_clamp(g.bottom + my - g.my, top + handle.minH, zo_min(GuiRoot:GetHeight(), top + maxH))
+            end
             win:ClearAnchors()
             win:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
             win:SetDimensions(right - left, bottom - top)
@@ -1854,7 +1870,9 @@ function L:New(cfg)
     end
     function T.Tip(control, tip)
         control.libFuryTip = tip
-        if control:GetHandler("OnMouseEnter") == TipEnter and control:GetHandler("OnMouseExit") == HideTip then return end
+        if control:GetHandler("OnMouseEnter") == TipEnter and control:GetHandler("OnMouseExit") == HideTip then
+            return
+        end
         control:SetHandler("OnMouseEnter", TipEnter)
         control:SetHandler("OnMouseExit", HideTip)
     end
@@ -2003,8 +2021,12 @@ function L:New(cfg)
         if L.LANG == "en" then return os.date(format, ts) end
         local t = os.date("*t", ts)
         return (format:gsub("%%(.)", function(code)
-            if code == "A" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARWEEKDAYS", t.wday)) end
-            if code == "B" then return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARMONTHS", t.month)) end
+            if code == "A" then
+                return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARWEEKDAYS", t.wday))
+            end
+            if code == "B" then
+                return zo_strformat("<<1>>", GetString("SI_GREGORIANCALENDARMONTHS", t.month))
+            end
             if code == "a" then return DateWords().a[t.wday] or os.date("%a", ts) end
             if code == "b" then return DateWords().b[t.month] or os.date("%b", ts) end
             if code == "p" then return DateWords().p[t.hour < 12 and 1 or 2] end
@@ -2026,8 +2048,12 @@ function L:New(cfg)
     function T.Ago(ts)
         local seconds = os.time() - (ts or 0)
         if seconds < 60 then return GetString(SI_LIBFURY_JUST_NOW) end
-        if seconds < 3600 then return string.format(GetString(SI_LIBFURY_N_MIN_AGO), math.floor(seconds / 60)) end
-        if seconds < 86400 then return string.format(GetString(SI_LIBFURY_N_H_AGO), math.floor(seconds / 3600)) end
+        if seconds < 3600 then
+            return string.format(GetString(SI_LIBFURY_N_MIN_AGO), math.floor(seconds / 60))
+        end
+        if seconds < 86400 then
+            return string.format(GetString(SI_LIBFURY_N_H_AGO), math.floor(seconds / 3600))
+        end
         local days = math.floor(seconds / 86400)
         if days == 1 then return GetString(SI_LIBFURY_N1_DAY_AGO) end
         if days < 7 then return string.format(GetString(SI_LIBFURY_N_DAYS_AGO), days) end
@@ -2093,7 +2119,8 @@ function L:New(cfg)
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
                         furyPlain = option.name, state = option.state,   -- for the settings window
-                        tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name) .. (option.tip and (" " .. option.tip) or "") }
+                        tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name)
+                            .. (option.tip and (" " .. option.tip) or "") }
                 if option.state then box.name = StateName(option.name, option.state) end
                 boxed[#boxed + 1] = box
             elseif option.type == "submenu" then
@@ -2275,7 +2302,11 @@ function L:New(cfg)
                 .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(SI_LIBFURY_BT_NONE) .. "|r")) }
         end
         for _, pair in ipairs(TOGETHER) do
-            if pair[1] == MENU_NAME then Row(pair[2], pair[3]) elseif pair[2] == MENU_NAME then Row(pair[1], pair[3]) end
+            if pair[1] == MENU_NAME then
+                Row(pair[2], pair[3])
+            elseif pair[2] == MENU_NAME then
+                Row(pair[1], pair[3])
+            end
         end
         if MENU_NAME == HOST_NAME then
             for _, entry in ipairs(MORE) do
@@ -2440,7 +2471,9 @@ function L:New(cfg)
             extra[#extra + 1] = GetString(SI_LIBFURY_SUGGESTED_FOR_A_FIRST_SETUP_IT)
         end
         local warning = Value(option.warning)
-        if warning and warning ~= "" then extra[#extra + 1] = string.format(GetString(SI_LIBFURY_NOTE_WARNING), warning) end
+        if warning and warning ~= "" then
+            extra[#extra + 1] = string.format(GetString(SI_LIBFURY_NOTE_WARNING), warning)
+        end
         if option.requiresReload then extra[#extra + 1] = GetString(SI_LIBFURY_NEEDS_A_UI_RELOAD_TO_TAKE) end
         if #extra == 0 then return nil end
         if name == "" then return table.concat(extra, "\n") end
@@ -3151,7 +3184,8 @@ function L:New(cfg)
             nextButton:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -SW_PAD, -SW_PAD)
             -- SI_GAME_MENU_BACK and SI_PROMPT_SKIP_TUTORIAL_BUTTON exist only before login (pregame
             -- strings), so Back and Skip showed no words. Back = an in-game string, Skip = our own.
-            back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end, GetString(SI_LIBFURY_THE_STEP_BEFORE))
+            back = T.Button(name .. "Back", win, GetString(SI_GAMEPAD_BACK_OPTION), function() GoTo(sw.index - 1) end,
+                GetString(SI_LIBFURY_THE_STEP_BEFORE))
             back:SetDimensions(110, 30)
             back:SetAnchor(RIGHT, nextButton, LEFT, -10, 0)
             skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), Finish,
@@ -3229,7 +3263,9 @@ function L:New(cfg)
                 end
                 start = T.StartButton(win, onStart, opts.startTip or GetString(SI_LIBFURY_WHAT_EACH_FEATURE_DOES_IN_PLAIN))
             end
-            if opts.gear then gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS)) end
+            if opts.gear then
+                gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS))
+            end
             -- The other Fury addons, one click each, in the title bar.
             L:NotMain(win)   -- a settings or Start here window is a helper window
             if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
@@ -3369,7 +3405,11 @@ function L:New(cfg)
                 return
             end
             if sw.noteOpen then sw.noteOpen() end   -- notes the opening (L.Prebuild)
-            if not win then Build() elseif win:IsHidden() then sw.resize:Fit() end
+            if not win then
+                Build()
+            elseif win:IsHidden() then
+                sw.resize:Fit()
+            end
             if not sw.current then SelectSaved() end   -- made ahead without its page (sw:Prebuild)
             SCENE_MANAGER:ShowTopLevel(win)
             T.OnTop(win)
@@ -3733,7 +3773,9 @@ function L:New(cfg)
             return 1, ((tonumber(month) > tonumber(os.date("%m")) + 1) and "0" or "1") .. text
         end
         local number, suffix = L.English(text):gsub(",", ""):match("^[#]?(%-?%d+%.?%d*)([kM]?)")
-        if number then return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1) end
+        if number then
+            return 0, tonumber(number) * (suffix == "M" and 1000000 or suffix == "k" and 1000 or 1)
+        end
         return 1, zo_strlower(text)
     end
 
@@ -5250,7 +5292,9 @@ local function OnLoaded(_, name)
     SLASH_COMMANDS["/furystealth"] = function() L:ToggleStealth() end
     -- F names for every slash command. The f name is only set when no other addon has it; the old name
     -- keeps working.
-    if SLASH_COMMANDS["/fstealth"] == nil then SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"] end
+    if SLASH_COMMANDS["/fstealth"] == nil then
+        SLASH_COMMANDS["/fstealth"] = SLASH_COMMANDS["/furystealth"]
+    end
     SLASH_COMMANDS["/furycheck"] = CheckSlash   -- the self-test of the whole set
     if SLASH_COMMANDS["/fcheck"] == nil then SLASH_COMMANDS["/fcheck"] = CheckSlash end
     -- nil only on a first install (no saved file yet); read here, after the add-on loaded
@@ -5271,3 +5315,49 @@ local function OnLoaded(_, name)
     EVENT_MANAGER:RegisterForEvent("LibFury_OneProduct", EVENT_PLAYER_ACTIVATED, OneProductReady)
 end
 EVENT_MANAGER:RegisterForEvent("LibFury", EVENT_ADD_ON_LOADED, OnLoaded)
+
+-- Travel: who you could jump to and what a wayshrine costs, for the addons that take you to a trader.
+-- What wayshrine travel costs right now (the game charges the same for any wayshrine).
+function L.TravelCost()
+    for nodeIndex = 1, GetNumFastTravelNodes() do
+        local known, _, _, _, _, _, poiType = GetFastTravelNodeInfo(nodeIndex)
+        if known and poiType == POI_TYPE_WAYSHRINE then return GetRecallCost(nodeIndex) end
+    end
+    return nil
+end
+
+-- Everyone online you could jump to, with the zone they stand in: group members, then
+-- guildmates, then friends. Each person once.
+function L.OnlinePeople()
+    local me, people, seen = GetDisplayName(), {}, {}
+    local function Add(kind, name, key, zoneId)
+        if key and key ~= "" and key ~= me and not seen[key] then
+            seen[key] = true
+            people[#people + 1] = { kind = kind, name = name, key = key, zoneId = zoneId }
+        end
+    end
+    for i = 1, GetGroupSize() do
+        local tag = GetGroupUnitTagByIndex(i)
+        if tag and IsUnitOnline(tag) and not AreUnitsEqual(tag, "player") then
+            Add("group", GetUnitName(tag), GetUnitDisplayName(tag), GetZoneId(GetUnitZoneIndex(tag)))
+        end
+    end
+    for g = 1, GetNumGuilds() do
+        local guildId = GetGuildId(g)
+        for i = 1, GetNumGuildMembers(guildId) do
+            local name, _, _, status = GetGuildMemberInfo(guildId, i)
+            if status ~= PLAYER_STATUS_OFFLINE then
+                local _, _, _, _, _, _, _, zoneId = GetGuildMemberCharacterInfo(guildId, i)
+                Add("guild", name, name, zoneId)
+            end
+        end
+    end
+    for i = 1, GetNumFriends() do
+        local name, _, status = GetFriendInfo(i)
+        if status ~= PLAYER_STATUS_OFFLINE then
+            local _, _, _, _, _, _, _, zoneId = GetFriendCharacterInfo(i)
+            Add("friend", name, name, zoneId)
+        end
+    end
+    return people
+end

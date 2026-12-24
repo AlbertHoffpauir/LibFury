@@ -82,7 +82,8 @@ function Compare.Fill(cfg)
             else
                 change, kind = "-" .. Text(entry, -diff), "bad"
             end
-            Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change), kind)
+            Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change),
+                kind)
         end
     end
 end

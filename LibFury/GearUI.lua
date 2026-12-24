@@ -8,7 +8,8 @@ local ROW_TYPE, HEAD_TYPE, ROW_H = 1, 2, 26
 local CHECK_ON = "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
 local CHECK_OFF = "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t "
 local ICON_ON = "|t16:16:EsoUI/Art/Inventory/inventory_icon_equipped.dds|t "
-local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(SI_LIBFURY_GEAR_HEAL) }, { key = "tank", text = GetString(SI_LIBFURY_W_TANK) } }
+local TAGS = { { key = "dps", text = "DPS" }, { key = "heal", text = GetString(SI_LIBFURY_GEAR_HEAL) },
+    { key = "tank", text = GetString(SI_LIBFURY_W_TANK) } }
 
 local function Host()
     for _, h in ipairs(G.hosts) do
@@ -118,7 +119,8 @@ local function DrawDetail(items)
     if show.detail then
         lines[#lines + 1] = show.detail(id)
     elseif show.id == "sets" then
-        lines[#lines + 1] = carried and zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_N), #gear) or zo_strformat(GetString(SI_LIBFURY_GEAR_SET_N), #gear)
+        lines[#lines + 1] = carried and zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_N), #gear)
+            or zo_strformat(GetString(SI_LIBFURY_GEAR_SET_N), #gear)
     else
         local names = {}
         for _, setId in ipairs(G.Groups()[id].list or {}) do
@@ -155,10 +157,12 @@ function G.RefreshSide()
         for id, entry in pairs(show.id == "groups" and G.Groups() or G.Sets()) do
             local gear, carried = G.GearOf(show.id, id)
             local where, on = G.Where(gear, items, carried)
-            rows[#rows + 1] = { id = id, name = entry.name, where = where, on = on, tags = entry.tags or {}, carried = carried, picked = IsPicked(id) }
+            rows[#rows + 1] = { id = id, name = entry.name, where = where, on = on, tags = entry.tags or {}, carried = carried,
+                picked = IsPicked(id) }
         end
     end
-    rows = T().SearchRows(rows, side.search:GetSearch(), function(r) return r.name .. " " .. (r.heading or "") .. " " .. T().PlainText(r.where or "") end)
+    rows = T().SearchRows(rows, side.search:GetSearch(),
+        function(r) return r.name .. " " .. (r.heading or "") .. " " .. T().PlainText(r.where or "") end)
     table.sort(rows, SortByName)
     local list = side.list
     ZO_ScrollList_Clear(list)
@@ -179,11 +183,13 @@ function G.RefreshSide()
             ListAdd(list, rows, h.text, function(r) return (r.heading or "") == h.text end)
         end
     else
-        ListAdd(list, rows, show.id == "groups" and GetString(SI_LIBFURY_GEAR_CARRY_ONLY) or GetString(SI_LIBFURY_GEAR_KITS), function(r) return r.carried end)
+        ListAdd(list, rows, show.id == "groups" and GetString(SI_LIBFURY_GEAR_CARRY_ONLY) or GetString(SI_LIBFURY_GEAR_KITS),
+            function(r) return r.carried end)
         for _, tag in ipairs(TAGS) do
             ListAdd(list, rows, tag.text, function(r) return not r.carried and r.tags[tag.key] == true end)
         end
-        ListAdd(list, rows, GetString(SI_LIBFURY_GEAR_NO_TAG), function(r) return not r.carried and not r.tags.dps and not r.tags.heal and not r.tags.tank end)
+        ListAdd(list, rows, GetString(SI_LIBFURY_GEAR_NO_TAG),
+            function(r) return not r.carried and not r.tags.dps and not r.tags.heal and not r.tags.tank end)
     end
     ZO_ScrollList_Commit(list)
     local pShow, _, _, _, carried = Picked()
@@ -243,7 +249,8 @@ local function NewMenu()
         else
             local groupId = G.NewGroupId()
             local groups = G.Groups()
-            groups[groupId] = { id = groupId, name = G.FreeName(groups, GetString(SI_LIBFURY_GEAR_GROUP)), list = {}, tags = {}, at = os.time() }
+            groups[groupId] = { id = groupId, name = G.FreeName(groups, GetString(SI_LIBFURY_GEAR_GROUP)), list = {}, tags = {},
+                at = os.time() }
             side.picked.groups = groupId
             G.Opts().show = "groups"
             G.Changed()
@@ -293,7 +300,9 @@ function G.RowDoubleClick(row)
 end
 
 function G.SideMoved()
-    if side.built then G.Opts()[side.at == "bag" and "bagSpot" or "spot"] = { x = zo_round(side.win:GetLeft()), y = zo_round(side.win:GetTop()) } end
+    if side.built then
+        G.Opts()[side.at == "bag" and "bagSpot" or "spot"] = { x = zo_round(side.win:GetLeft()), y = zo_round(side.win:GetTop()) }
+    end
 end
 
 local function BuildSide()
@@ -308,7 +317,8 @@ local function BuildSide()
     side.showDrop = T().DropDown("LibFuryGearSideShow", win)
     side.showDrop:SetHeight(30)
     side.showDrop:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 52)
-    side.new = T().Button("LibFuryGearSideNew", win, GetString(SI_LIBFURY_GEAR_NEW) .. T().ARROW, NewMenu, GetString(SI_LIBFURY_GEAR_NEW_TIP))
+    side.new = T().Button("LibFuryGearSideNew", win, GetString(SI_LIBFURY_GEAR_NEW) .. T().ARROW, NewMenu,
+        GetString(SI_LIBFURY_GEAR_NEW_TIP))
     side.new:SetDimensions(110, 30)
     side.new:SetAnchor(TOPRIGHT, win, TOPRIGHT, -16, 52)
     side.search = T().SearchBox("LibFuryGearSideSearch", win, 318, GetString(SI_LIBFURY_W_SEARCH), function() G.RefreshSide() end,
@@ -320,8 +330,10 @@ local function BuildSide()
     ZO_ScrollList_AddDataType(side.list, HEAD_TYPE, "LibFuryGearHead", ROW_H, SetupHead)
     ZO_ScrollList_EnableHighlight(side.list, "ZO_ThinListHighlight")
     ZO_ScrollList_AddCommitOnHeightChange(side.list)
-    side.wear = T().Button("LibFuryGearSideWear", win, GetString(SI_LIBFURY_GEAR_WEAR), WearPicked, GetString(SI_LIBFURY_GEAR_WEAR_TIP), "main")
-    side.take = T().Button("LibFuryGearSideTake", win, GetString(SI_LIBFURY_GEAR_TAKE_OUT), TakePicked, GetString(SI_LIBFURY_GEAR_TAKE_OUT_TIP))
+    side.wear = T().Button("LibFuryGearSideWear", win, GetString(SI_LIBFURY_GEAR_WEAR), WearPicked, GetString(SI_LIBFURY_GEAR_WEAR_TIP),
+        "main")
+    side.take = T().Button("LibFuryGearSideTake", win, GetString(SI_LIBFURY_GEAR_TAKE_OUT), TakePicked,
+        GetString(SI_LIBFURY_GEAR_TAKE_OUT_TIP))
     side.store = T().Button("LibFuryGearSideStore", win, GetString(SI_LIBFURY_GEAR_STORE), StorePicked, GetString(SI_LIBFURY_GEAR_STORE_TIP))
     for _, b in ipairs({ side.wear, side.take, side.store }) do b:SetDimensions(126, 30) end
     side.wear:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, 16, -14)
@@ -396,10 +408,14 @@ local function DrawEdit()
     if not entry then G.HideEdit() return end
     local isGroup = ed.kind == "groups"
     local carried = isGroup and entry.carry == true or entry.kit == true
-    ed.win:GetNamedChild("Title"):SetText(isGroup and GetString(SI_LIBFURY_GEAR_EDIT_GROUP) or (carried and GetString(SI_LIBFURY_GEAR_EDIT_KIT) or GetString(SI_LIBFURY_GEAR_EDIT_SET)))
+    ed.win:GetNamedChild("Title"):SetText(isGroup and GetString(SI_LIBFURY_GEAR_EDIT_GROUP)
+        or (carried and GetString(SI_LIBFURY_GEAR_EDIT_KIT) or GetString(SI_LIBFURY_GEAR_EDIT_SET)))
     T().SetDrop(ed.typeDrop, { prefix = GetString(SI_LIBFURY_W_TYPE), min = 200, value = carried and "carry" or "wear",
-        choices = isGroup and { { id = "wear", label = GetString(SI_LIBFURY_GEAR_WORN_TOGETHER) }, { id = "carry", label = GetString(SI_LIBFURY_GEAR_CARRY_ONLY) } }
-            or { { id = "wear", label = GetString(SI_LIBFURY_GEAR_GEAR_SET) }, { id = "carry", label = GetString(SI_LIBFURY_GEAR_CARRY_KIT) } },
+        choices = isGroup
+            and { { id = "wear", label = GetString(SI_LIBFURY_GEAR_WORN_TOGETHER) },
+                { id = "carry", label = GetString(SI_LIBFURY_GEAR_CARRY_ONLY) } }
+            or { { id = "wear", label = GetString(SI_LIBFURY_GEAR_GEAR_SET) },
+                { id = "carry", label = GetString(SI_LIBFURY_GEAR_CARRY_KIT) } },
         tip = isGroup and GetString(SI_LIBFURY_GEAR_TYPE_GROUP_TIP) or GetString(SI_LIBFURY_GEAR_TYPE_SET_TIP),
         onPick = function(id)
             local e = EditEntry()
@@ -418,7 +434,9 @@ local function DrawEdit()
                         slots[#slots + 1] = g.e
                     end
                 end
-                if #keep < #(e.gear or {}) then Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_TO_SET), #(e.gear or {}) - #keep)) end
+                if #keep < #(e.gear or {}) then
+                    Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_KIT_TO_SET), #(e.gear or {}) - #keep))
+                end
                 e.gear, e.slots, e.kit = keep, slots, nil
                 e.kind = G.KindOf(slots)
             end
@@ -461,7 +479,8 @@ local function DrawEdit()
         for i, setId in ipairs(entry.list or {}) do
             local set = all[setId]
             if set then
-                rows[#rows + 1] = { name = zo_strformat(GetString(SI_LIBFURY_GEAR_SET_I), i, set.name), where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
+                rows[#rows + 1] = { name = zo_strformat(GetString(SI_LIBFURY_GEAR_SET_I), i, set.name),
+                    where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
                     tip = GetString(SI_LIBFURY_GEAR_CLICK_TO_REMOVE),
                     onClick = function()
                         table.remove(entry.list, i)
@@ -475,7 +494,9 @@ local function DrawEdit()
         table.sort(setChoices, SortByName)
         table.insert(setChoices, 1, { id = "none", label = GetString(SI_LIBFURY_GEAR_NONE) })
         for _, setId in ipairs(entry.list or {}) do picked[setId] = true end
-        T().SetDrop(ed.setsDrop, { prefix = GetString(SI_LIBFURY_GEAR_GEAR_SETS) .. ": ", min = 200, value = next(picked) and picked or "none", multi = true, allId = "none",
+        T().SetDrop(ed.setsDrop,
+            { prefix = GetString(SI_LIBFURY_GEAR_GEAR_SETS) .. ": ", min = 200, value = next(picked) and picked or "none", multi = true,
+                allId = "none",
             choices = setChoices, tip = GetString(SI_LIBFURY_GEAR_SETS_TIP),
             onPick = function(v)
                 local e = EditEntry()
@@ -497,7 +518,8 @@ local function DrawEdit()
         ed.count:SetText(zo_strformat(GetString(SI_LIBFURY_GEAR_GROUP_COUNT), #rows))
     else
         for i, g in ipairs(entry.gear or {}) do
-            rows[#rows + 1] = { name = (carried and "" or (G.SlotName(g.e) .. ": ")) .. G.PieceText(g.link), where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
+            rows[#rows + 1] = { name = (carried and "" or (G.SlotName(g.e) .. ": ")) .. G.PieceText(g.link),
+                where = GetString(SI_LIBFURY_GEAR_REMOVE_X),
                 tip = GetString(SI_LIBFURY_GEAR_CLICK_TO_REMOVE),
                 onClick = function()
                     local e = EditEntry()
@@ -603,7 +625,8 @@ local function DrawAdd()
     local o = G.Opts()
     local choices = {}
     for id, set in pairs(G.Sets()) do
-        choices[#choices + 1] = { id = id, name = set.name, label = set.name .. "  |c" .. T().HEX.MUTED .. (set.kit and GetString(SI_LIBFURY_GEAR_CARRY_KIT) or GetString(SI_LIBFURY_GEAR_GEAR_SET)) .. "|r" }
+        choices[#choices + 1] = { id = id, name = set.name, label = set.name .. "  |c" .. T().HEX.MUTED
+            .. (set.kit and GetString(SI_LIBFURY_GEAR_CARRY_KIT) or GetString(SI_LIBFURY_GEAR_GEAR_SET)) .. "|r" }
     end
     table.sort(choices, SortByName)
     -- the set you added to last comes first

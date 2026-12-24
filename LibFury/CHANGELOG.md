@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.11
+- Long lines wrapped (line breaks only). New shared pieces for the addons: LibFury.RoleBox.Label / Frame / Window (the box and window makers Healer and DPS Toolset each had a copy of), LibFury.TravelCost and LibFury.OnlinePeople (Guild Toolset and Trader Toolset each had a copy). Nothing changes in game.
+
 ## 2026.12.23.10
 - Code tidy only: LibFury.lua is split into one file per feature (Invite, Ready, Roles, Characters, RoleBox, Compare). Same code, same names. Needs one full game restart (new files).
 

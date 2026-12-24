@@ -288,7 +288,9 @@ function Roles.CardLines(T, verify)
         end
     end
     local all = verify and Roles.AllCode()
-    if all then lines[#lines + 1] = string.format(GetString(SI_LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName()) end
+    if all then
+        lines[#lines + 1] = string.format(GetString(SI_LIBFURY_CARD_ONE_CODE), verify, all, GetDisplayName())
+    end
     return { title = GetString(SI_LIBFURY_CARDS_ALL), lines = lines }
 end
 

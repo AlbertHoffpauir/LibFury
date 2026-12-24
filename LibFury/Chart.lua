@@ -92,8 +92,12 @@ end
 
 function Canvas:Line(x1, y1, x2, y2, color, thickness, alpha)
     -- Level and upright lines as boxes: sharper than a drawn line.
-    if y1 == y2 then return self:Rect(zo_min(x1, x2), y1 - (thickness or 2) / 2, math.abs(x2 - x1), thickness or 2, color, alpha) end
-    if x1 == x2 then return self:Rect(x1 - (thickness or 2) / 2, zo_min(y1, y2), thickness or 2, math.abs(y2 - y1), color, alpha) end
+    if y1 == y2 then
+        return self:Rect(zo_min(x1, x2), y1 - (thickness or 2) / 2, math.abs(x2 - x1), thickness or 2, color, alpha)
+    end
+    if x1 == x2 then
+        return self:Rect(x1 - (thickness or 2) / 2, zo_min(y1, y2), thickness or 2, math.abs(y2 - y1), color, alpha)
+    end
     local line = self:Take("line", CT_LINE)
     line:SetThickness(thickness or 2)
     line:SetColor(color:UnpackRGB())
@@ -190,16 +194,23 @@ function Canvas:Columns(box, scale, items, opts)
         local top = base
         if item.value then
             top = zo_round(scale(item.value))
-            self:Rect(cx - barWidth / 2, top, barWidth, base - top, item.color or opts.color or T.BLUE, item.alpha or opts.alpha or 0.85, item.tip)
+            self:Rect(cx - barWidth / 2, top, barWidth, base - top, item.color or opts.color or T.BLUE, item.alpha or opts.alpha or 0.85,
+                item.tip)
         end
         if item.tick then
             local at = zo_round(scale(item.tick))
             self:Rect(cx - barWidth / 2 - 9, at - 1, barWidth + 18, 3, opts.tickColor or T.WARN, 1)
             top = zo_min(top, at)
         end
-        if item.top then self:Text(cx, top - 22, item.top, { color = item.topColor, align = "center", font = LF.FONT_16 }) end
-        if item.label then self:Text(cx, base + 6, item.label, { align = "center", font = LF.FONT_16, width = slot }) end
-        if item.sub then self:Text(cx, base + 26, item.sub, { color = T.BLUE, align = "center", font = LF.FONT_14, width = slot }) end
+        if item.top then
+            self:Text(cx, top - 22, item.top, { color = item.topColor, align = "center", font = LF.FONT_16 })
+        end
+        if item.label then
+            self:Text(cx, base + 6, item.label, { align = "center", font = LF.FONT_16, width = slot })
+        end
+        if item.sub then
+            self:Text(cx, base + 26, item.sub, { color = T.BLUE, align = "center", font = LF.FONT_14, width = slot })
+        end
     end
 end
 
@@ -223,8 +234,12 @@ function Canvas:Rows(box, scale, items, opts)
             self:Rect(at - 1, y - 7, 3, barHeight + 14, opts.tickColor or T.WARN, 1)
             right = zo_max(right, at)
         end
-        if item.label then self:Text(left - 12, y - 4, item.label, { color = T.TEXT, align = "right", font = LF.FONT_17, width = opts.labelWidth or 200 }) end
-        if item.sub then self:Text(left - 12, y + 16, item.sub, { color = T.MUTED, align = "right", font = LF.FONT_13, width = opts.labelWidth or 200 }) end
+        if item.label then
+            self:Text(left - 12, y - 4, item.label, { color = T.TEXT, align = "right", font = LF.FONT_17, width = opts.labelWidth or 200 })
+        end
+        if item.sub then
+            self:Text(left - 12, y + 16, item.sub, { color = T.MUTED, align = "right", font = LF.FONT_13, width = opts.labelWidth or 200 })
+        end
         if item.top then self:Text(right + 14, y, item.top, { color = item.topColor, font = LF.FONT_17 }) end
     end
 end
