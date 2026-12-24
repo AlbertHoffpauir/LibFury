@@ -902,7 +902,7 @@ end
 function Roles.Trackers(A, o)
     local TR = { MAX = MAX, SIDES = SIDES, SideName = SideName }
     A.Trk = TR
-    Roles.BoxDefaults(A, "trk", { trackers = {}, trkLook = "rows", trkX = 740, trkY = 350 })
+    Roles.BoxDefaults(A, "trk", { trackers = {}, trkLook = "rows" })
     AddReading(A, TR)
     AddBox(A, TR, o)
     AddTab(A, TR, o)

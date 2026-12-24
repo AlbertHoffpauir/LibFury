@@ -11,6 +11,12 @@ Roles.Places = Places
 -- says so in its o.spots.
 local SAME = { alerts = "alerts", keep = "keep", grid = "grid", deb = "deb", sets = "sets", live = "live", trk = "trk" }
 
+-- Where a new install and Reset places put such a box, from the middle of the screen to its own middle: the same in
+-- every role, because only the boxes of your role show.
+local FIRST = { alerts = { 0, -400 }, grid = { 740, -290 }, keep = { 740, 40 }, trk = { 740, 350 },
+    deb = { -510, -200 }, sets = { -510, 0 }, live = { -510, 200 } }
+local HALF_W, HALF_H = 130, 50   -- half of the usual size of a box, for one placed by its top left corner
+
 -- Does the toolset "tank", "healer" or "dps" share its places.
 function Places.On(key)
     local places = L.sv and L.sv.places
@@ -32,6 +38,16 @@ function Places.Leave(A) L.sv.places.roles[A.about.key] = nil end
 -- The places of toolset A: A.PlaceOf(key) and what the settings page needs.
 function Places.Add(A, o)
     local made = {}
+
+    for _, key in ipairs(o.places) do
+        local rule = o.spots and o.spots[key]
+        local first = FIRST[rule and rule.name or SAME[key]]
+        if first then
+            local corner = rule and rule.corner
+            A.defaults[key .. "X"] = first[1] - (corner and HALF_W or 0)
+            A.defaults[key .. "Y"] = first[2] - (corner and HALF_H or 0)
+        end
+    end
 
     -- A character on "This character only" keeps its own places too.
     local function Linked() return Places.On(o.key) and not A.chars.IsOwn() end

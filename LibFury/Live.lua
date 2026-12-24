@@ -14,7 +14,7 @@ function Roles.BattleBox(A, tip, lines, numbers, Read)
     local name = A.name .. "_Live"
     local b
     local rows = {}
-    local start = { liveLook = "column", liveX = -510, liveY = 200 }
+    local start = { liveLook = "column" }
     for _, line in ipairs(lines) do start[line[1]] = true end
     Roles.BoxDefaults(A, "live", start)
 

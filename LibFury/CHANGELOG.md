@@ -5,6 +5,7 @@
 - **Follow my group role** is now on by default: with two or more role toolsets installed, each one shows its boxes only while you play its role. Turn it off above a toolset's window or in its settings. If you turned it off yourself, it stays off.
 - **All role toolsets**: a new first box on the settings page of every role toolset. Each shared box and switch has a list there with Tank, Healer and DPS: tick the roles you want it in. The same lists replace the switches in the boxes further down. With one role toolset nothing changes.
 - **Same places in these roles**: boxes that show the same kind of thing (Battle Box, alerts, what you keep up, enemy debuffs, set timers, trackers) share one place and size in the roles you tick. Off by default.
+- **Reset places** (and a new install) puts the boxes that every role has in the same spot in all three toolsets, because only the boxes of your role show. Boxes you placed stay where they are.
 - New shared pieces for the role toolsets: trackers, the Battle Box, the window with its tabs, the Overview, the Setup check, Learn, and the settings boxes every role has. Each of them had its own copy. Shared names now live here once, so they read the same in all three.
 - More from Fury now lists Fury's DPS Toolset.
 - Settings window: a list with ticks can show the names you ticked instead of how many (`multiSelectNames`).
