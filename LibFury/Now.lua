@@ -202,7 +202,7 @@ end
 
 -- Bars or gear changed: a new scan that keeps the timers of what is still there.
 local function Rescan()
-    local key = L.Loadout.Key()
+    local key = L.Loadout.Key(true)
     if key == C.skKey then return end
     local old = C.sk
     C.sk, C.skKey = S.Scan(), key

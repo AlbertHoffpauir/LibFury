@@ -39,10 +39,14 @@ function Loadout.EachSkill(fn)
     end
 end
 
--- A text that is new when your bars, worn gear, weapon enchants or skill points changed.
-local parts = {}
-function Loadout.Key()
-    local n = 0
+-- A text that is new when your bars, worn gear, weapon enchants or skill points changed. It takes some 60 game
+-- calls and the boxes ask for it with every redraw, so in combat one answer is good for a second
+-- (fresh = read it now).
+local FIGHT_MS = 1000
+local parts, lastKey, lastAt = {}, nil, 0
+function Loadout.Key(fresh)
+    local n, now = 0, GetFrameTimeMilliseconds()
+    if lastKey and not fresh and now - lastAt < FIGHT_MS and IsUnitInCombat("player") then return lastKey end
     local function Add(value)
         n = n + 1
         parts[n] = value
@@ -54,7 +58,8 @@ function Loadout.Key()
     end
     for _, slot in ipairs(WORN) do Add(GetItemId(BAG_WORN, slot)) end
     Add(GetAvailableSkillPoints())
-    return table.concat(parts, ",", 1, n)
+    lastKey, lastAt = table.concat(parts, ",", 1, n), now
+    return lastKey
 end
 
 -- A function that gives what read() returned, and reads again only when Key() is new.

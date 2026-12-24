@@ -27,10 +27,10 @@ end
 local function Level(key)
     return function(c)
         if c.samples == 0 then return "-", "MUTED" end
-        local average, low = c.level[key] / c.samples, c.low[key] / c.samples
+        local average = c.level[key] / c.samples
         local _, color = Share(average, 0.6, 0.35)
-        if low > 0 then
-            return string.format(GetString(SI_LIBFURY_PCT_LOW_TIME), zo_round(average * 100), zo_round(low * 100)), color
+        if c.low[key] > 0 then
+            return zo_strformat(SI_LIBFURY_PCT_LOW_TIME, Pct(average), L.Clock(c.low[key] * N.TICK)), color
         end
         return Pct(average), color
     end

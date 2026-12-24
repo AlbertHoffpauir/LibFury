@@ -214,7 +214,8 @@ function Roles.OpenFight(stamp, seconds)
     end
     for _, key in ipairs(order) do
         local def = Roles.list[key]
-        if def and def.open and def.open(stamp - SAME_FIGHT, stamp + SAME_FIGHT) then return true end
+        local same = Roles.SAME_FIGHT
+        if def and def.open and def.open(stamp - same, stamp + same) then return true end
     end
     if seconds and seconds > 0 then
         for _, key in ipairs(order) do

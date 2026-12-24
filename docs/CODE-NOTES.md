@@ -1147,7 +1147,8 @@ don't change them.
 ```text
   Slot(slot, bar)   the ability on a slot, 0 when empty; a scribed skill gives its real ability
   EachSkill(fn)     fn(id, slot, bar) for each slotted ability, front bar first
-  Key()             a text that is new when bars, worn gear, weapon enchants or skill points changed
+  Key(fresh)        a text that is new when bars, worn gear, weapon enchants or skill points changed; in combat
+                    it is read once a second, or now with fresh = true
   Cached(read)      a function that keeps what read() gave until Key() is new
   Sets()            your worn sets: { id, name, names, worn, least, max, all, perfected, bonuses, active,
                     timed, cd }

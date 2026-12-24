@@ -254,14 +254,21 @@ function RoleBox.Frame(T, name, Saved, place)
             place.SetSize(size)
             b.Place()
         end })
+    local wasMoving, wasBack   -- the boxes ask with every redraw: the game is told only what is new
+    -- Returns true when another role's box has the place.
     function b.Show(shown)
-        local yields = place.Yields()
-        local moving = Saved().moving == true and not yields
-        grip:SetHidden(not moving)
-        win:SetMouseEnabled(moving)
-        win:SetMovable(moving)
-        b.hud.Set(not b.plain and Saved().boxBg ~= false, moving)
+        local yields, saved = place.Yields(), Saved()
+        local moving = saved.moving == true and not yields
+        local back = not b.plain and saved.boxBg ~= false
+        if moving ~= wasMoving then
+            grip:SetHidden(not moving)
+            win:SetMouseEnabled(moving)
+            win:SetMovable(moving)
+        end
+        if moving ~= wasMoving or back ~= wasBack then b.hud.Set(back, moving) end
+        wasMoving, wasBack = moving, back
         box:SetHidden(yields or not (shown or moving))
+        return yields
     end
     b.Place()
     return b

@@ -194,8 +194,8 @@ local function AddRule(A, o)
         local b = RoleBox.Frame(A.Theme, name, A.SV, place)
         local Show, ShowX, Glow = b.Show, A.HeldX(key, name, b.box), RoleBox.Glow(A.Theme, name, b.box)
         function b.Show(shown)
-            Show(shown)
-            ShowX(shown and not place.Yields())
+            local yields = Show(shown)
+            ShowX(shown and not yields)
             Glow(not b.plain and Roles.Pieces.GlowOn(o.key) and o.key or nil)
         end
         return b
