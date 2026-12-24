@@ -86,7 +86,6 @@ end
 function RoleBox.Debuffs(cfg)
     local MAX, LOW = 16, 3
     local b, rows
-    local looping = false
     Want("debuffs", cfg)
 
     local function Read(tag, own, now)
@@ -167,6 +166,7 @@ function RoleBox.Debuffs(cfg)
         b.Show(show == true)
     end
 
+    local Loop = L.Fight.Every(BOX_TICK, Update)
     return function()
         local want = cfg.on() == true
         if want and not b then
@@ -174,13 +174,7 @@ function RoleBox.Debuffs(cfg)
             rows = BoxRows(cfg, b, MAX, 44)
         end
         if b then b.Place() end
-        if want and not looping then
-            looping = true
-            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
-        elseif not want and looping then
-            looping = false
-            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
-        end
+        Loop(want)
         if b then
             if want then Update() else b.Show(false) end
         end
@@ -287,6 +281,7 @@ function RoleBox.Sets(cfg)
         end,
     }
 
+    local Loop = L.Fight.Every(BOX_TICK, Update)
     return function()
         local want = cfg.on() == true
         if want and not b then
@@ -297,11 +292,11 @@ function RoleBox.Sets(cfg)
         if want and not looping then
             looping = true
             dirty = true
-            EVENT_MANAGER:RegisterForUpdate(cfg.name, BOX_TICK, Update)
+            Loop(true)
             for feed, fn in pairs(FEEDS) do L.Fight.On(cfg.name, feed, fn) end
         elseif not want and looping then
             looping = false
-            EVENT_MANAGER:UnregisterForUpdate(cfg.name)
+            Loop(false)
             for feed in pairs(FEEDS) do L.Fight.Off(cfg.name, feed) end
         end
         if b then

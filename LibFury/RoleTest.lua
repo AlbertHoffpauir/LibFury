@@ -204,6 +204,8 @@ local function AddRun(Q, A, o)
         end
     end
 
+    local Loop = L.Fight.Every(TICK, Tick)
+
     function Q.Start()
         if run then return end
         if Unmet() then return A.RefreshPage("test") end
@@ -213,7 +215,7 @@ local function AddRun(Q, A, o)
         end
         run = { armedAt = GetFrameTimeMilliseconds() }
         A.Fight.Refresh()
-        EVENT_MANAGER:RegisterForUpdate(o.name, TICK, Tick)
+        Loop(true)
         L.Fight.On(o.name, "death", OnDeath)
         A.Msg(GetString(o.texts.started))
         Q.ShowBox(GetString(o.texts.waiting))
@@ -223,7 +225,7 @@ local function AddRun(Q, A, o)
     function Q.Stop()
         if not run then return end
         run = nil
-        EVENT_MANAGER:UnregisterForUpdate(o.name)
+        Loop(false)
         L.Fight.Off(o.name, "death")
         Q.HideBox()
         A.Fight.Refresh()
