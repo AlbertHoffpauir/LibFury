@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122407  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122408  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -2292,13 +2292,48 @@ function L:New(cfg)
         end
     end
 
-    -- option.roleList: a list of the three roles is short enough to show its names on LibAddonMenu's page too.
-    local function NameRoles(panel)
+    -- A list of ticks already shows the saved picks.
+    local function ShowsSaved(option, drop)
+        local saved = {}
+        for _, value in ipairs(option.getFunc() or {}) do saved[value] = true end
+        for _, item in ipairs(drop:GetSelectedItemData()) do
+            local value = item.value or item.name
+            if not saved[value] then return false end
+            saved[value] = nil
+        end
+        return next(saved) == nil
+    end
+
+    -- LibAddonMenu sets every list again after each change, and the game closes an open list then: you had to open
+    -- it for every tick. Nothing is set again while it is right already.
+    local function KeepOpen(control)
+        local option, drop = control.data, control.dropdown
+        local Update, Enable = control.UpdateValue, drop.SetEnabled
+        local off = option.disabled
+        if type(off) == "function" then off = off() end
+        local enabled = not off
+        function control.UpdateValue(list, toDefault, value)
+            if not toDefault and value == nil and ShowsSaved(option, drop) then return end
+            Update(list, toDefault, value)
+        end
+        function drop.SetEnabled(list, on)
+            if on == enabled then return end
+            enabled = on
+            Enable(list, on)
+        end
+    end
+
+    -- The lists of ticks on LibAddonMenu's page. option.roleList: a list of the three roles is short enough to
+    -- show its names there too.
+    local function StyleLists(panel)
         for _, control in ipairs(panel.controlsToRefresh or {}) do
             local option, drop = control.data, control.dropdown
-            if option and option.roleList and drop and drop.m_selectedItemText then
-                NamePicks(option, drop.m_selectedItemText, drop)
-                drop:RefreshSelectedItemText()
+            if option and option.multiSelect == true and drop then
+                KeepOpen(control)
+                if option.roleList and drop.m_selectedItemText then
+                    NamePicks(option, drop.m_selectedItemText, drop)
+                    drop:RefreshSelectedItemText()
+                end
             end
         end
     end
@@ -2307,7 +2342,7 @@ function L:New(cfg)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
-            NameRoles(panel)
+            StyleLists(panel)
             -- The other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             -- It sits on the Author / Version line under the title, which is short.
@@ -2825,18 +2860,8 @@ function L:New(cfg)
                 drop:UpdateItems()
                 local enabled   -- what SetEnabled was last given
                 local function Refresh()
-                    -- Leave the list alone when it already shows the saved picks, so an open list
-                    -- stays open while you tick (resetting it after each tick closed it)
-                    local saved, shown, same = {}, {}, true
-                    for _, v in ipairs(option.getFunc() or {}) do saved[v] = true end
-                    for _, item in ipairs(drop:GetSelectedItemData()) do
-                        shown[item.value] = true
-                        if not saved[item.value] then same = false end
-                    end
-                    for v in pairs(saved) do
-                        if not shown[v] then same = false end
-                    end
-                    if not same then
+                    -- Setting it again after each tick closed an open list.
+                    if not ShowsSaved(option, drop) then
                         -- SetSelectedItemByEval picks only the first match, so one call per saved
                         -- value (as LibAddonMenu does)
                         drop:ClearAllSelections()
