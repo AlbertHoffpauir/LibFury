@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "スキルでグループに与える Major と Mino
 SI_LIBFURY_KEEP_DEBUFFS = "ボスへのデバフ",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "スキルで敵に与える Major と Minor のデバフ。",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "あなたが出すシナジー。使用後20秒間有効とみなします。",
+SI_LIBFURY_KIND_SYNERGY = "シナジー",
 SI_LIBFURY_KEEP_SETS = "セット効果",
 SI_LIBFURY_KEEP_SETS_TIP = "装備中のセットのうち、グループに届くかボスにかかる効果。",
 SI_LIBFURY_KEEP_NOTHING_YET = "まだありません: 何かと戦ってください。",

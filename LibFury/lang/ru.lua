@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "Положительные эффекты Major и 
 SI_LIBFURY_KEEP_DEBUFFS = "Отрицательные эффекты на боссе",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "Отрицательные эффекты Major и Minor, которые ваши навыки накладывают на врагов.",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "Синергии, которые вы даёте. Каждая считается активной 20 секунд после применения.",
+SI_LIBFURY_KIND_SYNERGY = "синергия",
 SI_LIBFURY_KEEP_SETS = "Эффекты комплектов",
 SI_LIBFURY_KEEP_SETS_TIP = "Эффекты надетых комплектов, которые достаются группе или ложатся на босса.",
 SI_LIBFURY_KEEP_NOTHING_YET = "Пока ничего: вступите в бой.",

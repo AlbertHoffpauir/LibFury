@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "Major- und Minor-Verbesserungen, die deine Fertigke
 SI_LIBFURY_KEEP_DEBUFFS = "Beeinträchtigungen auf dem Boss",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "Major- und Minor-Beeinträchtigungen, die deine Fertigkeiten auf Feinde legen.",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "Synergien, die du gibst. Jede zählt nach dem Wirken 20 Sekunden lang als aktiv.",
+SI_LIBFURY_KIND_SYNERGY = "Synergie",
 SI_LIBFURY_KEEP_SETS = "Set-Effekte",
 SI_LIBFURY_KEEP_SETS_TIP = "Effekte deiner getragenen Sets, die die Gruppe erreichen oder auf dem Boss landen.",
 SI_LIBFURY_KEEP_NOTHING_YET = "Noch nichts: kämpfe gegen etwas.",

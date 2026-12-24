@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "Les bonus Major et Minor que vos compétences donne
 SI_LIBFURY_KEEP_DEBUFFS = "Malus sur le boss",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "Les malus Major et Minor que vos compétences mettent sur les ennemis.",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "Les synergies que vous donnez. Chacune compte comme active pendant 20 secondes après son lancement.",
+SI_LIBFURY_KIND_SYNERGY = "synergie",
 SI_LIBFURY_KEEP_SETS = "Effets d'ensemble",
 SI_LIBFURY_KEEP_SETS_TIP = "Les effets des ensembles que vous portez qui atteignent le groupe ou tombent sur le boss.",
 SI_LIBFURY_KEEP_NOTHING_YET = "Rien pour l'instant : combattez quelque chose.",

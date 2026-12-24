@@ -607,3 +607,4 @@ SI_LIBFURY_BIG_HIT	settings slider label | ~40-45 chars, wraps | missed blocks, 
 SI_LIBFURY_BIG_HIT_TIP	settings slider tooltip | long, wraps | missed blocks, big hit threshold
 SI_LIBFURY_GUIDE_BOXES	What each part does, The same in every role | long, wraps | how the boxes work
 SI_LIBFURY_GUIDE_AFTER	What each part does, The same in every role | long, wraps | After a fight
+SI_LIBFURY_KIND_SYNERGY	kind of an effect in a list of the Fights tab, in brackets or after its name, lower case | ~12 chars | healer fights

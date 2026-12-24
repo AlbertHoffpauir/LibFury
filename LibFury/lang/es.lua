@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "Ventajas Major y Minor que tus habilidades dan al g
 SI_LIBFURY_KEEP_DEBUFFS = "Desventajas en el jefe",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "Desventajas Major y Minor que tus habilidades ponen en los enemigos.",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "Sinergias que das. Cada una cuenta como activa durante 20 segundos tras lanzarla.",
+SI_LIBFURY_KIND_SYNERGY = "sinergia",
 SI_LIBFURY_KEEP_SETS = "Efectos de conjunto",
 SI_LIBFURY_KEEP_SETS_TIP = "Efectos de los conjuntos que llevas que llegan al grupo o caen sobre el jefe.",
 SI_LIBFURY_KEEP_NOTHING_YET = "Nada aún: lucha contra algo.",

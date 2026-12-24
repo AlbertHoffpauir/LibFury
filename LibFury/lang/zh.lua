@@ -890,6 +890,7 @@ SI_LIBFURY_KEEP_BUFFS_TIP = "你的技能给队伍的 Major 和 Minor 增益。"
 SI_LIBFURY_KEEP_DEBUFFS = "首领身上的减益",
 SI_LIBFURY_KEEP_DEBUFFS_TIP = "你的技能施加在敌人身上的 Major 和 Minor 减益。",
 SI_LIBFURY_KEEP_SYNERGIES_TIP = "你给出的协同技。每个在施放后算作生效 20 秒。",
+SI_LIBFURY_KIND_SYNERGY = "协同技",
 SI_LIBFURY_KEEP_SETS = "套装效果",
 SI_LIBFURY_KEEP_SETS_TIP = "你所穿套装中作用于队伍或落在首领身上的效果。",
 SI_LIBFURY_KEEP_NOTHING_YET = "暂时没有：去打点什么吧。",
