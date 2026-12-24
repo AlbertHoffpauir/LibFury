@@ -1287,6 +1287,13 @@ the code checker reads `Make = function(` in a table as a global.
 `Roles.Hud(A, o)` adds the saved fields when a toolset starts, `Roles.HudParts(A, o)` makes the boxes. A box is built the
 first time its switch is on. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role.
 
+Whose settings: every option of a box belongs to the toolset whose page it is on. Until 24.07 `Share()` wrote each
+change to the other two toolsets as well (a tank's "Only in boss fights" went with the healer's). A switch that makes
+sense for all of them becomes a list of roles instead (`SwitchToList` in AllRoles.lua, once two toolsets are there),
+so the page shows which roles it touches. The defaults of such a list, and of what the first box sets for every role,
+keep the other roles as they are: the game's Defaults key is about one toolset. `roleList` marks a list whose closed
+drop-down names its roles on LibAddonMenu's page too (T.StylePanel).
+
 The boxes: Alerts.lua (Alerts, Target warning, Combat warning: the same finders, `A.FindAlerts(box, now)`), Boxes.lua (Enemy
 debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list), Keep.lua (What you keep up), Live.lua (Battle
 Box), Trackers.lua (Your trackers). RoleBox.Debuffs and RoleBox.Sets are kept for the toolset versions before the shared boxes.

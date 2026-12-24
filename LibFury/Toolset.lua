@@ -196,7 +196,7 @@ local function AddRule(A, o)
         function b.Show(shown)
             Show(shown)
             ShowX(shown and not place.Yields())
-            Glow(not b.plain and Roles.Pieces.GlowOn() and o.key or nil)
+            Glow(not b.plain and Roles.Pieces.GlowOn(o.key) and o.key or nil)
         end
         return b
     end
@@ -489,16 +489,7 @@ local function AddOptions(A, o)
 
     function A.Off(field) return function() return not A.SV()[field] end end
 
-    -- The box is off in every role: its options, the same ones in every role, have nothing to change then.
-    function A.BoxOff(key)
-        return function()
-            local off = true
-            Roles.Each(function(other)
-                if other.SV()[key .. "On"] then off = false end
-            end)
-            return off
-        end
-    end
+    function A.BoxOff(key) return A.Off(key .. "On") end
 
     function A.StayChoice(key)
         local field = key .. "Stay"
@@ -756,6 +747,6 @@ function Roles.Toolset(A, o)
     Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
-    Roles.HudSettings(A)
+    Roles.HudSettings(A, o)
     Roles.HudParts(A, o)
 end

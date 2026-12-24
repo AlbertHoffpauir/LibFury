@@ -1062,7 +1062,7 @@ SI_LIBFURY_FIX_DRY_DETAIL = "Tu recurso principal llegó al 2% o menos. Un segun
 SI_LIBFURY_DEATHS = "Muertes",
 SI_LIBFURY_BIG_HIT = "Golpe grande: más del (% de salud máx.)",
 SI_LIBFURY_BIG_HIT_TIP = "Un golpe cuenta cuando el daño que te hizo (después de tus resistencias) supera esta parte de tu salud máxima. Con 40,000 de salud, 30% son 12,000. Se fija al empezar cada combate, así que las ventajas a mitad de combate no lo cambian. Un cambio durante un combate se aplica desde el siguiente.",
-SI_LIBFURY_GUIDE_BOXES = "Cada cuadro funciona en todos los roles. En sus ajustes, \"Mostrar en\" elige los roles en los que está activo, y la lista \"Líneas para\" de cada rol elige lo que muestra ahí. Coloca los cuadros con Mover mis cuadros; arrastra una esquina para cambiar el tamaño.",
+SI_LIBFURY_GUIDE_BOXES = "Cada cuadro funciona en todos los roles. En sus ajustes, \"Mostrar en\" elige los roles en los que está activo, y la lista \"Líneas para\" de cada rol elige lo que muestra ahí. Un ajuste sin lista de roles vale solo para el rol de ese toolset. Coloca los cuadros con Mover mis cuadros; arrastra una esquina para cambiar el tamaño.",
 SI_LIBFURY_GUIDE_AFTER = "Cuando un cuadro se muestra solo en combate, \"Después de un combate\" en sus ajustes puede dejarlo visible de 1 a 10 minutos, o hasta que lo cierres con la X pequeña que tiene encima (pulsa la tecla del cursor del ratón para hacer clic), con el comando close o con su tecla. Un combate nuevo siempre lo vuelve a mostrar.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122406  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122407  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -2280,10 +2280,34 @@ function L:New(cfg)
         return button
     end
 
+    -- A list of ticks shows the names of the picks instead of how many there are.
+    local function NamePicks(option, text, drop)
+        function drop:RefreshSelectedItemText()
+            local picked, names = {}, {}
+            for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+            for _, choice in ipairs(option.choices) do
+                if picked[choice] then names[#names + 1] = choice end
+            end
+            text:SetText(#names > 0 and table.concat(names, ", ") or option.multiSelectNoSelectionText)
+        end
+    end
+
+    -- option.roleList: a list of the three roles is short enough to show its names on LibAddonMenu's page too.
+    local function NameRoles(panel)
+        for _, control in ipairs(panel.controlsToRefresh or {}) do
+            local option, drop = control.data, control.dropdown
+            if option and option.roleList and drop and drop.m_selectedItemText then
+                NamePicks(option, drop.m_selectedItemText, drop)
+                drop:RefreshSelectedItemText()
+            end
+        end
+    end
+
     function T.StylePanel(panel)
         CALLBACK_MANAGER:RegisterCallback("LAM-PanelControlsCreated", function(created)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
+            NameRoles(panel)
             -- The other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             -- It sits on the Author / Version line under the title, which is short.
@@ -2776,22 +2800,11 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = Refresh
             end
 
-            -- option.multiSelectNames: a list of ticks shows the names of the picks instead of how many there are.
-            local function NamePicks(option, combo, drop)
-                local text = combo:GetNamedChild("SelectedItemText")
-                function drop:RefreshSelectedItemText()
-                    local picked, names = {}, {}
-                    for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
-                    for _, choice in ipairs(Value(option.choices)) do
-                        if picked[choice] then names[#names + 1] = choice end
-                    end
-                    text:SetText(#names > 0 and table.concat(names, ", ") or option.multiSelectNoSelectionText)
-                end
-            end
-
             -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
-                if option.multiSelectNames then NamePicks(option, combo, drop) end
+                if option.multiSelectNames then
+                    NamePicks(option, combo:GetNamedChild("SelectedItemText"), drop)
+                end
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
                 local function Save()

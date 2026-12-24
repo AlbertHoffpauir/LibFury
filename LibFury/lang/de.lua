@@ -1062,7 +1062,7 @@ SI_LIBFURY_FIX_DRY_DETAIL = "Deine Hauptressource fiel auf 2% oder weniger. Eine
 SI_LIBFURY_DEATHS = "Tode",
 SI_LIBFURY_BIG_HIT = "Großer Treffer: mehr als (% des max. Lebens)",
 SI_LIBFURY_BIG_HIT_TIP = "Ein Treffer zählt, wenn der Schaden, den du davon erlitten hast (nach deinen Resistenzen), mehr als dieser Anteil deines maximalen Lebens ist. Mit 40.000 Leben bedeuten 30% 12.000. Festgelegt beim Start jedes Kampfes, sodass Verbesserungen mitten im Kampf ihn nicht ändern. Eine Änderung während eines Kampfes gilt ab dem nächsten.",
-SI_LIBFURY_GUIDE_BOXES = "Jede Box funktioniert in jeder Rolle. In ihren Einstellungen legt \"Anzeigen bei\" fest, in welchen Rollen sie an ist, und die Liste \"Zeilen für\" jeder Rolle, was sie dort zeigt. Platziere die Boxen mit Meine Boxen verschieben; ziehe an einer Ecke, um die Größe zu ändern.",
+SI_LIBFURY_GUIDE_BOXES = "Jede Box funktioniert in jeder Rolle. In ihren Einstellungen legt \"Anzeigen bei\" fest, in welchen Rollen sie an ist, und die Liste \"Zeilen für\" jeder Rolle, was sie dort zeigt. Eine Einstellung ohne Rollenliste gilt nur für die Rolle dieses Toolsets. Platziere die Boxen mit Meine Boxen verschieben; ziehe an einer Ecke, um die Größe zu ändern.",
 SI_LIBFURY_GUIDE_AFTER = "Wenn eine Box nur im Kampf erscheint, kann \"Nach einem Kampf\" in ihren Einstellungen sie 1 bis 10 Minuten offen halten, oder bis du sie mit dem kleinen X darüber schließt (drücke die Mauszeiger-Taste, um es anzuklicken), mit dem Befehl close oder dessen Taste. Ein neuer Kampf bringt sie immer zurück.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
