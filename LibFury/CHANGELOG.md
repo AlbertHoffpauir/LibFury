@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.24.12
+- The boxes of the role toolsets do less than half the work in a fight. With all 13 boxes on in a group of 12, the work fell by 48% for a tank, 54% for a healer and 62% for a damage dealer. Your bars and gear are read once a second in combat instead of with every redraw, and the game is only told what changed in a box. The boxes look and act the same.
+- Battle Box: Stamina and Magicka show how long they were low again. They showed "<<1>>, low <<2>>".
+- Opening a fight's report from another addon works again. It gave a Lua error.
+
 ## 2026.12.24.11
 - **Search box on every Fury addon's settings page.** It sits under the title and looks through that page: names, tips and the choices in lists. Boxes that hold a match open and show only what fits. Emptying the box (or Esc) brings the whole page back, and boxes you had open stay open. The search box on the left is still the one for the list of addons.
 

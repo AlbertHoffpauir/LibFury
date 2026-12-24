@@ -97,12 +97,15 @@ local function DebuffDrawer(T)
     end
 end
 
+local barDebuffs, barsRead
 local function BarDebuffs()
-    local own = {}
-    for _, row in ipairs(S.Cached().rows) do
-        if row.kind == "debuff" then own[row.name] = true end
+    local bars = S.Cached()
+    if bars == barsRead then return barDebuffs end
+    barDebuffs, barsRead = {}, bars
+    for _, row in ipairs(bars.rows) do
+        if row.kind == "debuff" then barDebuffs[row.name] = true end
     end
-    return own
+    return barDebuffs
 end
 
 local debBox = {
@@ -293,6 +296,18 @@ local function GridBox(A)
         cell:SetMaxLineCount(1)
         return cell
     end
+    -- Shows a cell; the game is told only what is new.
+    local function Put(cell, text, color)
+        if cell.furyText ~= text then
+            cell.furyText = text
+            cell:SetText(text)
+        end
+        if cell.furyColor ~= color then
+            cell.furyColor = color
+            A.Theme.Paint(cell, color)
+        end
+        cell:SetHidden(false)
+    end
     local function Column(i) return G.pad + G.name + (i - 1) * G.col end
     local function Head(i)
         if heads[i] then return heads[i] end
@@ -317,12 +332,10 @@ local function GridBox(A)
     -- Green = from you, blue = from someone else, red x = missing, a dash = dead or out of heal range.
     local function DrawMember(r, member, columns)
         local T, now = A.Theme, GetFrameTimeSeconds()
-        local who = Row(r).who
-        who:SetHidden(false)
-        who:SetText(member.dead and Say(SI_LIBFURY_GRID_DEAD, A.Who(member.tag)) or A.Who(member.tag))
-        T.Paint(who, member.has and T.SUB or T.MUTED)
-        for i, line in ipairs(columns) do
-            local cell, buff = RowCell(r, i), member.has and member.has[Hud.Text(line.name)]
+        local who = A.Who(member.tag)
+        Put(Row(r).who, member.dead and Say(SI_LIBFURY_GRID_DEAD, who) or who, member.has and T.SUB or T.MUTED)
+        for i in ipairs(columns) do
+            local buff = member.has and member.has[columns.names[i]]
             local text, color = "x", T.BAD
             if not member.has then
                 text, color = "-", T.MUTED
@@ -330,9 +343,7 @@ local function GridBox(A)
                 local left = buff.ends - now
                 text, color = left > 0 and left <= 99 and tostring(math.floor(left)) or "+", buff.mine and T.GOOD or T.BLUE
             end
-            cell:SetHidden(false)
-            cell:SetText(text)
-            T.Paint(cell, color)
+            Put(RowCell(r, i), text, color)
         end
     end
 
@@ -346,8 +357,8 @@ local function GridBox(A)
 
     local function MissesOne(member, columns)
         if not member.has then return true end
-        for _, line in ipairs(columns) do
-            if not member.has[Hud.Text(line.name)] then return true end
+        for i in ipairs(columns) do
+            if not member.has[columns.names[i]] then return true end
         end
         return false
     end
@@ -376,16 +387,18 @@ local function GridBox(A)
         return b
     end, function()
         if not A.BoxShows("grid") then return b.Show(false) end
-        local columns = {}
+        local columns = { names = {} }
         for _, line in ipairs(GRID_LINES) do
-            if A.LineOn("grid", line.key) then columns[#columns + 1] = line end
+            if A.LineOn("grid", line.key) then
+                columns[#columns + 1] = line
+                columns.names[#columns] = Hud.Text(line.name)
+            end
         end
         local members = Members(columns)
         for i, line in ipairs(columns) do
             local head = Head(i)
             head.furyLine = line
-            head:SetHidden(false)
-            head:SetText(GetString(line.short))
+            Put(head, GetString(line.short), A.Theme.BLUE)
         end
         for r, member in ipairs(members) do DrawMember(r, member, columns) end
         HidePast(#members, #columns)
