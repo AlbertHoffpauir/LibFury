@@ -48,3 +48,7 @@ Die Fenstertextur ist Worn.dds im selben Ordner wie das Symbol. Jeder Aufruf bek
 Tarnmodus für dein Addon: `MyAddon.Theme.Stealth()` sagt, ob er an ist, `Theme.Secret(text)` gibt ••• statt eines Goldbetrags, `Theme.Scrub(text)` schreibt versteckte Namen als „Hidden“, und `Theme.OnStealth(fn)` ruft dich auf, wenn sich der Schalter ändert. Füge `private = true` zur Tabelle oben hinzu für ein Addon, das im Tarnmodus geschlossen und still bleiben soll.
 
 Lizenz: PolyForm Noncommercial 1.0.0.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

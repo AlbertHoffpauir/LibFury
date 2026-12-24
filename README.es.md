@@ -48,3 +48,7 @@ La textura de la ventana es Worn.dds, en la misma carpeta que el icono. Cada lla
 Modo sigilo para tu addon: `MyAddon.Theme.Stealth()` dice si está activado, `Theme.Secret(text)` da ••• en lugar de una cantidad de oro, `Theme.Scrub(text)` escribe los nombres ocultos como «Hidden», y `Theme.OnStealth(fn)` te llama cuando cambia el interruptor. Añade `private = true` a la tabla de arriba para un addon que deba quedarse cerrado y en silencio con el modo sigilo activado.
 
 Licencia: PolyForm Noncommercial 1.0.0.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

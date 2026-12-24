@@ -124,8 +124,8 @@ local function Changed()
     for _, h in ipairs(G.hosts) do
         if h.changed then h.changed() end
     end
-    if G.RefreshSide then G.RefreshSide() end
-    if G.RefreshEdit then G.RefreshEdit() end
+    G.RefreshSide()
+    G.RefreshEdit()
 end
 G.Changed = Changed
 

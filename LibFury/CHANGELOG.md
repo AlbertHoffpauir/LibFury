@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.13
+- Code tidy: two checks for functions that are always there removed (gear windows). README: the ZeniMax disclaimer the Add-On Terms ask for. Nothing changes in game.
+
 ## 2026.12.23.12
 - New for addons: LibFury.RoleBox.SizeGrip, a corner you drag to size a box while it is being moved. The boxes of Healer Toolset and DPS Toolset have it through RoleBox.Frame.
 

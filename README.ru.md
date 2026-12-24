@@ -48,3 +48,7 @@ LibFury:New({
 Режим скрытности для вашего аддона: `MyAddon.Theme.Stealth()` говорит, включён ли он, `Theme.Secret(text)` даёт ••• вместо суммы золота, `Theme.Scrub(text)` пишет скрытые имена как «Скрыто», а `Theme.OnStealth(fn)` вызывает вас при смене переключателя. Добавьте `private = true` в таблицу выше для аддона, который должен оставаться закрытым и молчать в режиме скрытности.
 
 Лицензия: PolyForm Noncommercial 1.0.0.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

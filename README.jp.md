@@ -48,3 +48,7 @@ LibFury:New({
 あなたのアドオンでのステルスモード: `MyAddon.Theme.Stealth()` はオンかどうかを返し、`Theme.Secret(text)` はゴールド額の代わりに•••を返し、`Theme.Scrub(text)` は隠す名前を「Hidden」と書き、`Theme.OnStealth(fn)` はスイッチが変わると呼び出します。ステルスモード中は閉じたまま静かにしておきたいアドオンでは、上の表に `private = true` を追加してください。
 
 ライセンス: PolyForm Noncommercial 1.0.0。
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

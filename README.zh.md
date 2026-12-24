@@ -48,3 +48,7 @@ LibFury:New({
 为你的插件使用隐身模式：`MyAddon.Theme.Stealth()` 返回是否开启，`Theme.Secret(text)` 用 ••• 代替金币数额，`Theme.Scrub(text)` 把隐藏的名字写成“Hidden”，`Theme.OnStealth(fn)` 在开关改变时调用你。若插件在隐身模式下应保持关闭和安静，请在上表中加入 `private = true`。
 
 许可证：PolyForm Noncommercial 1.0.0。
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.

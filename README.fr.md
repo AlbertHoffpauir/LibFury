@@ -48,3 +48,7 @@ La texture de fenêtre est Worn.dds, dans le même dossier que l'icône. Chaque 
 Mode furtif pour votre addon : `MyAddon.Theme.Stealth()` dit s'il est activé, `Theme.Secret(text)` donne ••• à la place d'un montant d'or, `Theme.Scrub(text)` écrit les noms cachés comme « Hidden », et `Theme.OnStealth(fn)` vous appelle quand l'interrupteur change. Ajoutez `private = true` au tableau ci-dessus pour un addon qui doit rester fermé et silencieux en mode furtif.
 
 Licence : PolyForm Noncommercial 1.0.0.
+
+## Disclaimer
+
+This Add-on is not created by, affiliated with or sponsored by ZeniMax Media Inc. or its affiliates. The Elder Scrolls® and related logos are registered trademarks or trademarks of ZeniMax Media Inc. in the United States and/or other countries. All rights reserved.
