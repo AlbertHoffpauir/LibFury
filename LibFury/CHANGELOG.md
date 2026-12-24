@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.02
+- Added T.KeepSize: a window can be resized and its size is remembered without a setting of its own. The gear set editor can be made taller.
+
 ## 2026.12.24.01
 - Resize grips of every resizable window come from one shared template that already has their four mouse handlers (32 fewer handler calls per window when it is built). Nothing looks or works differently.
 

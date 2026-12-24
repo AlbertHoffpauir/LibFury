@@ -599,6 +599,8 @@ local function BuildEdit()
     ed.done:SetDimensions(100, 30)
     ed.done:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -16, -16)
     T().SkinAll(win)
+    -- Taller only: the boxes above the list have fixed places.
+    T().KeepSize(win, { sides = "height", onSize = function() ZO_ScrollList_Commit(ed.list) end })
 end
 
 -- kind "sets" or "groups".

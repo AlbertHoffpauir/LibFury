@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122401  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122402  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -1405,6 +1405,27 @@ function L:New(cfg)
             end
         end
         handle.gripStart, handle.gripStop = Start, Stop
+        return handle
+    end
+
+    -- T.KeepSize(win, opts) is T.Resizable for a window with no size setting of its own: the size is
+    -- remembered per window name in LibFury's saved data. Never smaller than the window was built.
+    -- opts (all optional): sides, minW, minH, onSize, moved.
+    function T.KeepSize(win, opts)
+        opts = opts or {}
+        local name = win:GetName()
+        local function Sizes()
+            local sv = L.sv or LibFury_Saved
+            if not sv then return {} end
+            if sv.sizes == nil then sv.sizes = {} end
+            return sv.sizes
+        end
+        local handle = T.Resizable(win, {
+            sides = opts.sides, minW = opts.minW, minH = opts.minH, onSize = opts.onSize, moved = opts.moved,
+            get = function() return Sizes()[name] end,
+            save = function(w, h) Sizes()[name] = { w = w, h = h } end,
+        })
+        handle:Fit()
         return handle
     end
 
