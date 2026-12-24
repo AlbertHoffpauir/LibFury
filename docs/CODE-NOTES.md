@@ -181,6 +181,8 @@ alive() says whether the run is still wanted.
 
 ## LibFury.lua
 
+The last parts of this file now live in files of their own, loaded right after it: Invite.lua (Auto invite), Ready.lua (Before the pull), Roles.lua (role toolsets, test cards, clock), Characters.lua (All characters / This character only), RoleBox.lua (Enemy debuffs and Set timers boxes) and Compare.lua (Compare gear). Their notes below still apply.
+
 Above `LibFury = {}`:
 
 ```text

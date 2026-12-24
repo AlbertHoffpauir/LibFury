@@ -12,6 +12,12 @@
 lang/strings.lua
 lang/$(language).lua
 LibFury.lua
+Invite.lua
+Ready.lua
+Roles.lua
+Characters.lua
+RoleBox.lua
+Compare.lua
 Fight.lua
 Chart.lua
 Gear.lua
