@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122308  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122309  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -335,6 +335,13 @@ end
 
 L.mains = {}
 
+-- Only a Fury scene is left: back to the base scene. A Fury window over a game screen (the bank) stays.
+local function LeaveFuryScene()
+    local scene = SCENE_MANAGER:GetCurrentScene()
+    local sceneName = scene and scene:GetName() or ""
+    if string.sub(sceneName, 1, 4) == "Fury" then SCENE_MANAGER:ShowBaseScene() end
+end
+
 -- Closes the main windows of the other Fury addons. `win` is the main window that just opened.
 -- A window in its own Fury scene (Inventory Toolset, Account Sync, Armory Toolset...) closes by
 -- going back to the game; one the game shows as a free window closes with HideTopLevel.
@@ -348,10 +355,7 @@ function L:CloseOthers(win)
             if SCENE_MANAGER.topLevelWindows[other] == true then
                 SCENE_MANAGER:HideTopLevel(other)
             elseif winIsTop then
-                -- only a Fury scene is left; a Fury window over a game screen (the bank) stays
-                local scene = SCENE_MANAGER:GetCurrentScene()
-                local sceneName = scene and scene:GetName() or ""
-                if string.sub(sceneName, 1, 4) == "Fury" then SCENE_MANAGER:ShowBaseScene() end
+                LeaveFuryScene()
             end
         end
     end
@@ -700,12 +704,10 @@ function L:New(cfg)
         local old = _G[svName]
         local newInstall = old == nil or next(old) == nil
         local saved = ZO_SavedVars:NewAccountWide(svName, 1, nil, nil, nil, "$AllAccounts")
-        if old then
-            for key, value in pairs(old) do
-                if key ~= "Default" then
-                    if key == "version" then saved.dataVersion = value else saved[key] = value end
-                    old[key] = nil
-                end
+        for key, value in pairs(old or {}) do
+            if key ~= "Default" then
+                if key == "version" then saved.dataVersion = value else saved[key] = value end
+                old[key] = nil
             end
         end
         T.saved = saved
@@ -1449,6 +1451,15 @@ function L:New(cfg)
     -- A whole window at once: every text button under `control` gets the Fury Night look and every
     -- text box its dark field, for windows whose buttons are made in XML. Buttons with no text (close,
     -- gear, check boxes) and tabs are left alone.
+    local function EditIn(backdrop)
+        local edit
+        for j = 1, backdrop:GetNumChildren() do
+            local inner = backdrop:GetChild(j)
+            if inner:GetType() == CT_EDITBOX then edit = inner end
+        end
+        return edit
+    end
+
     function T.SkinAll(control, kinds)
         for i = 1, control:GetNumChildren() do
             local child = control:GetChild(i)
@@ -1459,11 +1470,7 @@ function L:New(cfg)
                     T.SkinButton(child, kinds and kinds[child])
                 end
             elseif kind == CT_BACKDROP then
-                local edit
-                for j = 1, child:GetNumChildren() do
-                    local inner = child:GetChild(j)
-                    if inner:GetType() == CT_EDITBOX then edit = inner end
-                end
+                local edit = EditIn(child)
                 if edit then T.SkinEdit(child, edit) else T.SkinAll(child, kinds) end
             elseif kind == CT_CONTROL or kind == CT_SCROLL then
                 T.SkinAll(child, kinds)
@@ -2047,25 +2054,25 @@ function L:New(cfg)
     end
 
     -- Sorts each run of boxes that sit next to each other, A to Z. Same names keep their order.
+    local function SortRun(list, i, j)
+        local run = {}
+        for k = i, j do run[#run + 1] = { option = list[k], key = PlainName(list[k].name), at = k } end
+        table.sort(run, function(a, b)
+            if a.key == b.key then return a.at < b.at end
+            return a.key < b.key
+        end)
+        for k = i, j do list[k] = run[k - i + 1].option end
+    end
+
     local function SortRuns(list)
         local i = 1
         while i <= #list do
+            local j = i
             if list[i].type == "submenu" and not list[i].fixed then
-                local j = i
                 while list[j + 1] and list[j + 1].type == "submenu" and not list[j + 1].fixed do j = j + 1 end
-                if j > i then
-                    local run = {}
-                    for k = i, j do run[#run + 1] = { option = list[k], key = PlainName(list[k].name), at = k } end
-                    table.sort(run, function(a, b)
-                        if a.key == b.key then return a.at < b.at end
-                        return a.key < b.key
-                    end)
-                    for k = i, j do list[k] = run[k - i + 1].option end
-                end
-                i = j + 1
-            else
-                i = i + 1
+                if j > i then SortRun(list, i, j) end
             end
+            i = j + 1
         end
     end
 
@@ -3272,16 +3279,17 @@ function L:New(cfg)
                 label:SetText(GetString(SI_LIBFURY_JUMP_TO))
                 label:SetAnchor(TOPLEFT, jump, TOPLEFT, 6, 0)
                 local x, y, gap, h = 6 + label:GetTextWidth() + 10, 0, 14, label:GetTextHeight()
+                local function Place(entry)
+                    local link = JumpLink(jump, entry.title, T.FONT_BODY, T.VIOLET,
+                        string.format(GetString(SI_LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP), entry.title), function() JumpTo(entry) end)
+                    local w, lh = link:GetDimensions()
+                    h = zo_max(h, lh)
+                    if x + w > SW_MENU and x > 6 then x, y = 6, y + h + 2 end
+                    link:SetAnchor(TOPLEFT, jump, TOPLEFT, x, y)
+                    x = x + w + gap
+                end
                 for _, entry in ipairs(sw.entries) do
-                    if entry.group then
-                        local link = JumpLink(jump, entry.title, T.FONT_BODY, T.VIOLET,
-                            string.format(GetString(SI_LIBFURY_SCROLLS_THE_LIST_TO_THE_GROUP), entry.title), function() JumpTo(entry) end)
-                        local w, lh = link:GetDimensions()
-                        h = zo_max(h, lh)
-                        if x + w > SW_MENU and x > 6 then x, y = 6, y + h + 2 end
-                        link:SetAnchor(TOPLEFT, jump, TOPLEFT, x, y)
-                        x = x + w + gap
-                    end
+                    if entry.group then Place(entry) end
                 end
                 jump:SetDimensions(SW_MENU, y + h)
                 menuTop = jump
@@ -4337,7 +4345,7 @@ end
 function Chars.Find(id)
     id = tostring(id)
     for account, list in pairs(L.sv and L.sv.roster or {}) do
-        for _, entry in ipairs(list) do
+        for _, entry in ipairs(list) do   -- lean-ok: the roster is small and no index of it is kept
             if tostring(entry.id) == id then return entry, account end
         end
     end
@@ -4612,21 +4620,22 @@ local function ByName(a, b) return a.name < b.name end
 -- Our page: the Fury headings A-Z, and the keys under each heading A-Z.
 local function FuryKeysSorted(list)
     local groups, byCategory, layer, current = {}, {}, nil, nil
+    local function Group(entry)
+        local name = entry.data.categoryName
+        local group = byCategory[name]
+        if not group then
+            group = { name = name, entry = entry, keys = {} }
+            byCategory[name] = group
+            groups[#groups + 1] = group
+        end
+        return group
+    end
     for _, entry in ipairs(list.masterList) do
         if entry.typeId == 1 then
             current = nil
             if not layer then layer = entry end
         elseif entry.typeId == KEYS_CATEGORY then
-            current = nil
-            if IsFuryCategory(entry) then
-                local name = entry.data.categoryName
-                current = byCategory[name]
-                if not current then
-                    current = { name = name, entry = entry, keys = {} }
-                    byCategory[name] = current
-                    groups[#groups + 1] = current
-                end
-            end
+            current = IsFuryCategory(entry) and Group(entry) or nil
         elseif current then
             local key = entry.data and (entry.data.localizedActionName or entry.data.actionName) or ""
             current.keys[#current.keys + 1] = { name = zo_strlower(tostring(key)), entry = entry }
@@ -4649,18 +4658,24 @@ local function FilterFuryKeys(list)
     if keysMine then source = {} end
     local keep, layer, category, inFury = {}, nil, nil, false
     if keysMine then keep = FuryKeysSorted(list) end
+    local function KeepLayer()
+        if layer then
+            keep[#keep + 1] = layer
+            layer = nil
+        end
+    end
     for _, entry in ipairs(source) do
         if entry.typeId == 1 then
             layer, category, inFury = entry, nil, false
         elseif entry.typeId == KEYS_CATEGORY then
             category, inFury = entry, IsFuryCategory(entry)
             if inFury == keysMine then
-                if layer then keep[#keep + 1] = layer; layer = nil end
+                KeepLayer()
                 keep[#keep + 1] = entry
                 category = nil
             end
         elseif inFury == keysMine then
-            if layer then keep[#keep + 1] = layer; layer = nil end
+            KeepLayer()
             if category then keep[#keep + 1] = category; category = nil end
             keep[#keep + 1] = entry
         end
@@ -5026,15 +5041,13 @@ local function AlertRender()
             r.row:ClearAnchors()
             r.row:SetAnchor(TOP, alertBox, TOP, 0, y)
             y = y + high
-            if r.sub then
-                local has = type(entry.sub) == "string" and entry.sub ~= ""
-                r.sub:SetHidden(not has)
-                if has then
-                    r.sub:SetFont(T.FONT_FLOAT)
-                    T.Paint(r.sub, T.SUB)
-                    r.sub:SetText(entry.sub)
-                    y = y + r.sub:GetTextHeight() + 6
-                end
+            local has = r.sub and type(entry.sub) == "string" and entry.sub ~= ""
+            if r.sub then r.sub:SetHidden(not has) end
+            if has then
+                r.sub:SetFont(T.FONT_FLOAT)
+                T.Paint(r.sub, T.SUB)
+                r.sub:SetText(entry.sub)
+                y = y + r.sub:GetTextHeight() + 6
             end
         end
     end
@@ -5124,6 +5137,45 @@ local function CheckVersion(n)
     return s
 end
 
+local function CheckName(title)
+    local plain = title:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("v?%d%d%d%d%.%d%d%.%d%d%.%d%d", "")
+    return zo_strtrim(plain)
+end
+
+-- One note per library the addon needs that is missing, off or too old. Returns true when the addon
+-- is built on LibFury: only such an addon reports in through LibFury:New.
+local function CheckNeeds(AM, i, notes)
+    local usesLib = false
+    for j = 1, AM:GetAddOnNumDependencies(i) do
+        local dep, exists, active, minVersion, version = AM:GetAddOnDependencyInfo(i, j)
+        if dep == "LibFury" then usesLib = true end
+        if not exists then
+            notes[#notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_MISSING), dep)
+        elseif not active then
+            notes[#notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_OFF), dep)
+        elseif (version or 0) < (minVersion or 0) then
+            notes[#notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_NEWER),
+                dep, CheckVersion(minVersion), CheckVersion(version))
+        end
+    end
+    return usesLib
+end
+
+local function CheckRow(AM, i, plain, enabled, state, reports)
+    local row = { name = plain, version = CheckVersion(AM:GetAddOnVersion(i)), state = "ok", notes = {} }
+    if not enabled then
+        row.state = "off"
+        return row
+    end
+    local usesLib = CheckNeeds(AM, i, row.notes)
+    if state ~= ADDON_STATE_ENABLED or #row.notes > 0 then
+        row.state = "failed"
+    elseif usesLib and not reports then
+        row.state = "silent"
+    end
+    return row
+end
+
 function L:Check()
     local AM = GetAddOnManager()
     local stealth = L:IsStealth()
@@ -5133,37 +5185,12 @@ function L:Check()
     for i = 1, AM:GetNumAddOns() do
         local name, title, _, _, enabled, state = AM:GetAddOnInfo(i)
         local isLib = name == "LibFury"
-        if isLib or name:sub(1, 5) == "Furys" then
-            local plain = title:gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("v?%d%d%d%d%.%d%d%.%d%d%.%d%d", "")
-            plain = zo_strtrim(plain)
-            local hidden = stealth and (L.private[plain] or not (isLib or reported[plain]))
-            if not hidden then
-                local row = { name = plain, version = CheckVersion(AM:GetAddOnVersion(i)), state = "ok", notes = {} }
-                if not enabled then
-                    row.state = "off"
-                else
-                    local usesLib = false   -- only an addon built on LibFury reports in through LibFury:New
-                    for j = 1, AM:GetAddOnNumDependencies(i) do
-                        local dep, exists, active, minVersion, version = AM:GetAddOnDependencyInfo(i, j)
-                        if dep == "LibFury" then usesLib = true end
-                        if not exists then
-                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_MISSING), dep)
-                        elseif not active then
-                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_OFF), dep)
-                        elseif (version or 0) < (minVersion or 0) then
-                            row.notes[#row.notes + 1] = string.format(GetString(SI_LIBFURY_CHECK_NEED_NEWER),
-                                dep, CheckVersion(minVersion), CheckVersion(version))
-                        end
-                    end
-                    if state ~= ADDON_STATE_ENABLED or #row.notes > 0 then
-                        row.state = "failed"
-                    elseif usesLib and not reported[plain] then
-                        row.state = "silent"
-                    end
-                end
-                if row.state == "failed" or row.state == "silent" then problems = problems + 1 end
-                rows[#rows + 1] = row
-            end
+        local plain = (isLib or name:sub(1, 5) == "Furys") and CheckName(title)
+        local hidden = plain and stealth and (L.private[plain] or not (isLib or reported[plain]))
+        if plain and not hidden then
+            local row = CheckRow(AM, i, plain, enabled, state, reported[plain])
+            if row.state == "failed" or row.state == "silent" then problems = problems + 1 end
+            rows[#rows + 1] = row
         end
     end
     table.sort(rows, function(a, b) return a.name < b.name end)
@@ -5765,6 +5792,23 @@ function I:RegisterKick()
     end
 end
 
+-- One group member: being online clears their clock; offline starts it, and past the limit removes them.
+local function TrackOffline(self, tag, name, now, limit)
+    if IsUnitOnline(tag) then
+        run.offlineSince[name] = nil
+        return
+    end
+    local since = run.offlineSince[name]
+    if not since then
+        run.offlineSince[name] = now
+    elseif now - since >= limit then
+        run.offlineSince[name] = nil
+        GroupKick(tag)
+        self:Say(string.format(GetString(SI_LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR),
+            ZO_LinkHandler_CreateDisplayNameLink(name), math.floor((now - since) / 60)), "minor")
+    end
+end
+
 function I:CheckOffline()
     if not (run.on and self:Kick() and run.offlineSince) then return end
     if not IsUnitGroupLeader("player") then return end
@@ -5773,24 +5817,10 @@ function I:CheckOffline()
     local seen = {}
     for i = 1, GetGroupSize() do
         local tag = GetGroupUnitTagByIndex(i)
-        if tag and not AreUnitsEqual(tag, "player") then
-            local name = GetUnitDisplayName(tag)
-            if name and name ~= "" then
-                seen[name] = true
-                if IsUnitOnline(tag) then
-                    run.offlineSince[name] = nil
-                else
-                    local since = run.offlineSince[name]
-                    if not since then
-                        run.offlineSince[name] = now
-                    elseif now - since >= limit then
-                        run.offlineSince[name] = nil
-                        GroupKick(tag)
-                        self:Say(string.format(GetString(SI_LIBFURY_REMOVED_FROM_THE_GROUP_OFFLINE_FOR),
-                            ZO_LinkHandler_CreateDisplayNameLink(name), math.floor((now - since) / 60)), "minor")
-                    end
-                end
-            end
+        local name = tag and not AreUnitsEqual(tag, "player") and GetUnitDisplayName(tag)
+        if name and name ~= "" then
+            seen[name] = true
+            TrackOffline(self, tag, name, now, limit)
         end
     end
     for name in pairs(run.offlineSince) do
@@ -6255,7 +6285,7 @@ local function EmptySkillSlots()
     local empty = 0
     for _, bar in ipairs({ HOTBAR_CATEGORY_PRIMARY, HOTBAR_CATEGORY_BACKUP }) do
         local n = 0
-        for slot = 3, 8 do
+        for slot = 3, 8 do   -- lean-ok: counts the empty slots, searches for nothing
             if GetSlotBoundId(slot, bar) == 0 then n = n + 1 end
         end
         if n < 6 then empty = empty + n end
@@ -6493,21 +6523,22 @@ function Roles.IsAllCode(code)
     return type(code) == "string" and string.match(code, "^[THD]:") ~= nil
 end
 
+local LETTER_ROLE = { T = "tank", H = "healer", D = "dps" }
+
 function Roles.CheckAll(code, account)
     local out = {}
     for part in string.gmatch(code, "[^/]+") do
         local letter, one = string.match(part, "^([THD]):(.+)$")
-        for _, key in ipairs(Roles.order) do
-            if ROLE_LETTER[key] == letter then
-                local def = Roles.list[key]
-                local role = GetString("SI_LFGROLE", ROLE_LFG[key])
-                if #out > 0 then out[#out + 1] = "" end
-                out[#out + 1] = "== " .. role .. " =="
-                if def and def.check then
-                    out[#out + 1] = def.check(one, account)
-                else
-                    out[#out + 1] = string.format(GetString(SI_LIBFURY_CARD_NEEDS), role)
-                end
+        local key = letter and LETTER_ROLE[letter]
+        if key then
+            local def = Roles.list[key]
+            local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+            if #out > 0 then out[#out + 1] = "" end
+            out[#out + 1] = "== " .. role .. " =="
+            if def and def.check then
+                out[#out + 1] = def.check(one, account)
+            else
+                out[#out + 1] = string.format(GetString(SI_LIBFURY_CARD_NEEDS), role)
             end
         end
     end
@@ -6830,10 +6861,9 @@ function RoleBox.Debuffs(cfg)
                     entry = { name = e.name, left = left, mine = e.byMe }
                     seen[e.name] = entry
                     list[#list + 1] = entry
-                else
-                    if e.byMe then entry.mine = true end
-                    if left > entry.left then entry.left = left end
                 end
+                if e.byMe then entry.mine = true end
+                if left > entry.left then entry.left = left end
             end
         end
         for name in pairs(own) do
@@ -6927,49 +6957,60 @@ local BOX_SLOTS = {
 local BOX_FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
 local BOX_BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
 
+-- The set of a worn piece, a perfected set counted as its plain one: key, name, number of bonuses.
+local function BoxSetOf(link)
+    local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
+    if not hasSet then return end
+    local base = GetItemSetUnperfectedSetId(setId)
+    if base > 0 then return base, GetItemSetName(base), numBonuses end
+    return setId, setName, numBonuses
+end
+
+local function BoxNamesSeconds(low, word)
+    for piece in string.gmatch(word, "[^,]+") do
+        if string.find(low, "%d%s*" .. piece) then return true end
+    end
+    return false
+end
+
+-- True, and the cooldown where the text gives one, when a bonus you wear enough pieces for runs on a timer.
+local function BoxTimer(f, english, word)
+    local all = f.body + math.max(f.front, f.back)
+    for index = 1, f.bonuses do
+        local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
+        if text and all >= need then
+            local low = zo_strlower((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x", ""), "|r", "")))
+            local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
+            if cd or (not english and BoxNamesSeconds(low, word)) then return true, cd end
+        end
+    end
+end
+
 function RoleBox.WornTimedSets()
     local english = L.LANG == "en"
     local found, order, list = {}, {}, {}
     for _, slot in ipairs(BOX_SLOTS) do
         local link = GetItemLink(BAG_WORN, slot)
-        if link ~= "" then
-            local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
-            if hasSet then
-                local base = GetItemSetUnperfectedSetId(setId)
-                local key = base > 0 and base or setId
-                local f = found[key]
-                if not f then
-                    local name = setName
-                    if base > 0 then name = GetItemSetName(base) end
-                    f = { link = link, bonuses = numBonuses, name = zo_strformat("<<1>>", name), body = 0, front = 0, back = 0 }
-                    found[key] = f
-                    order[#order + 1] = f
-                end
-                local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
-                local part = BOX_FRONT[slot] and "front" or BOX_BACK[slot] and "back" or "body"
-                f[part] = f[part] + weight
-            end
+        local key, name, numBonuses
+        if link ~= "" then key, name, numBonuses = BoxSetOf(link) end
+        local f = key and found[key]
+        if key and not f then
+            f = { link = link, bonuses = numBonuses, name = zo_strformat("<<1>>", name), body = 0, front = 0, back = 0 }
+            found[key] = f
+            order[#order + 1] = f
+        end
+        if f then
+            local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
+            local part = BOX_FRONT[slot] and "front" or BOX_BACK[slot] and "back" or "body"
+            f[part] = f[part] + weight
         end
     end
     local word = GetString(SI_LIBFURY_BOX_MATCH_SECONDS)
     for _, f in ipairs(order) do
-        local all = f.body + math.max(f.front, f.back)
-        for index = 1, f.bonuses do
-            local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
-            if text and not f.timed and all >= need then
-                local low = zo_strlower((string.gsub(string.gsub(text, "|c%x%x%x%x%x%x", ""), "|r", "")))
-                local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
-                local names = false
-                if not english then
-                    for piece in string.gmatch(word, "[^,]+") do
-                        if string.find(low, "%d%s*" .. piece) then names = true end
-                    end
-                end
-                if cd or names then
-                    f.timed = true
-                    list[#list + 1] = { name = f.name, cd = cd }
-                end
-            end
+        local timed, cd = BoxTimer(f, english, word)
+        if timed then
+            f.timed = true
+            list[#list + 1] = { name = f.name, cd = cd }
         end
     end
     return list
@@ -7002,6 +7043,17 @@ function RoleBox.Sets(cfg)
         if name then fired[name] = GetFrameTimeSeconds() end
     end
 
+    local function SetLine(set, at, now, T)
+        if set.cd and at then
+            local left = at + set.cd - now
+            if left <= 0 then return GetString(SI_LIBFURY_BOX_SET_READY), T.GOOD end
+            return string.format(GetString(SI_LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
+        elseif at then
+            return string.format(GetString(SI_LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
+        end
+        return GetString(SI_LIBFURY_BOX_SET_NOT_SEEN), T.SUB
+    end
+
     local function Update()
         local T = cfg.T
         if dirty then
@@ -7020,20 +7072,7 @@ function RoleBox.Sets(cfg)
         for _, set in ipairs(worn) do
             if n < MAX then
                 n = n + 1
-                local at = fired[set.name]
-                local text, color
-                if set.cd and at then
-                    local left = at + set.cd - now
-                    if left > 0 then
-                        text, color = string.format(GetString(SI_LIBFURY_BOX_SET_IN), math.ceil(left)), T.SUB
-                    else
-                        text, color = GetString(SI_LIBFURY_BOX_SET_READY), T.GOOD
-                    end
-                elseif at then
-                    text, color = string.format(GetString(SI_LIBFURY_BOX_SET_AGO), math.floor(now - at)), T.TEXT
-                else
-                    text, color = GetString(SI_LIBFURY_BOX_SET_NOT_SEEN), T.SUB
-                end
+                local text, color = SetLine(set, fired[set.name], now, T)
                 rows[n].name:SetText(set.name)
                 rows[n].time:SetText(text)
                 T.Paint(rows[n].name, T.TEXT)

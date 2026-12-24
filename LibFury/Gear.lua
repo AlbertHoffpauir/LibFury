@@ -23,6 +23,19 @@ local function Saved()
     return g
 end
 
+local function RemoveValue(list, value)
+    for i = #(list or {}), 1, -1 do
+        if list[i] == value then table.remove(list, i) end
+    end
+end
+
+local function HasValue(list, value)
+    for _, v in ipairs(list or {}) do
+        if v == value then return true end
+    end
+    return false
+end
+
 local function Copy(t)
     if type(t) ~= "table" then return t end
     local out = {}
@@ -252,6 +265,16 @@ end
 -- Everything in your bag and, with withBank, your bank and the chests you opened:
 -- { kind, bag, slot, link, u, where, id }. kind "bag", "open" (the bank or chest open now),
 -- "bank" (your bank, closed) or "chest" (a chest opened earlier, closed now).
+local function AddClosedChests(items, isOpen)
+    for bag, chest in pairs(G.Chests()) do
+        if not isOpen[bag] then
+            for _, it in ipairs(chest.items) do
+                items[#items + 1] = { kind = "chest", bag = bag, link = it.link, u = it.u, where = chest.name, id = GetItemLinkItemId(it.link) }
+            end
+        end
+    end
+end
+
 function G.OwnedItems(withBank)
     local items = {}
     local function Read(bag, kind, where)
@@ -274,13 +297,7 @@ function G.OwnedItems(withBank)
         for _, bag in ipairs({ BAG_BANK, BAG_SUBSCRIBER_BANK }) do
             if not isOpen[bag] then Read(bag, "bank", GetString(SI_LIBFURY_W_BANK)) end
         end
-        for bag, chest in pairs(G.Chests()) do
-            if not isOpen[bag] then
-                for _, it in ipairs(chest.items) do
-                    items[#items + 1] = { kind = "chest", bag = bag, link = it.link, u = it.u, where = chest.name, id = GetItemLinkItemId(it.link) }
-                end
-            end
-        end
+        AddClosedChests(items, isOpen)
     end
     return items
 end
@@ -336,17 +353,18 @@ function G.GearPlan(target, items)
         return it.sig == G.ItemSig(g.link)
     end
     local function ByNear(g, it) return G.ItemNear(it.link) == G.ItemNear(g.link) end
+    local function Take(p, kinds, test, near)
+        for _, it in ipairs(pool) do
+            if not it.used and kinds[it.kind] and test(p.g, it) then
+                it.used = true
+                p.src, p.item, p.near = it.kind, it, near
+                return
+            end
+        end
+    end
     local function Pass(kinds, test, near)
         for _, p in ipairs(todo) do
-            if not p.src then
-                for _, it in ipairs(pool) do
-                    if not it.used and kinds[it.kind] and test(p.g, it) then
-                        it.used = true
-                        p.src, p.item, p.near = it.kind, it, near
-                        break
-                    end
-                end
-            end
+            if not p.src then Take(p, kinds, test, near) end
         end
     end
     Pass(REACH, ById)
@@ -626,17 +644,18 @@ local function SimpleWear(gear, name)
         local link = GetItemLink(BAG_WORN, e)
         if link ~= "" then before[#before + 1] = { u = Id64ToString(GetItemUniqueId(BAG_WORN, e)), link = link } end
     end
+    local function AddBagMoves(moves, b)
+        for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
+            local uid = GetItemUniqueId(BAG_BACKPACK, slot)
+            if uid and Id64ToString(uid) == b.u then moves[#moves + 1] = { bag = BAG_BACKPACK, slot = slot, u = b.u, name = G.PieceText(b.link) } end
+        end
+    end
     local function PutBack()
         if #G.OpenBags() == 0 then Changed() return end
         local wanted, moves = {}, {}
         for _, g in ipairs(gear) do wanted[g.u] = true end
         for _, b in ipairs(before) do
-            if not wanted[b.u] and G.InSets(b.u, b.link) then
-                for slot = 0, GetBagSize(BAG_BACKPACK) - 1 do
-                    local uid = GetItemUniqueId(BAG_BACKPACK, slot)
-                    if uid and Id64ToString(uid) == b.u then moves[#moves + 1] = { bag = BAG_BACKPACK, slot = slot, u = b.u, name = G.PieceText(b.link) } end
-                end
-            end
+            if not wanted[b.u] and G.InSets(b.u, b.link) then AddBagMoves(moves, b) end
         end
         if #moves == 0 then Changed() return end
         Run(moves, G.DepositSlot, function() G.RememberOpenChest() Changed() end)
@@ -738,6 +757,33 @@ function G.NewSet(name, kit, tags)
     return id
 end
 
+-- The slot of a gear set a bag piece goes in: one of the set's own slots that is still empty, else
+-- any empty slot it fits, else the first it fits.
+local function PickSlot(fits, set)
+    local have, slots = {}, {}
+    for _, g in ipairs(set.gear) do have[g.e] = g end
+    for _, s in ipairs(set.slots or {}) do slots[s] = true end
+    for _, s in ipairs(fits) do
+        if slots[s] and not have[s] then return s end
+    end
+    for _, s in ipairs(fits) do
+        if not have[s] then return s end
+    end
+    return fits[1]
+end
+
+-- Puts a piece in slot e of a gear set: it replaces what the set had there, and the set gains the slot.
+local function SetPiece(set, e, u, link)
+    for i = #set.gear, 1, -1 do
+        if set.gear[i].e == e then table.remove(set.gear, i) end
+    end
+    set.gear[#set.gear + 1] = { e = e, u = u, link = link }
+    if not HasValue(set.slots, e) then
+        set.slots = set.slots or {}
+        set.slots[#set.slots + 1] = e
+    end
+end
+
 -- Adds the piece in bag/slot to a set. A kit takes it as one more piece; a gear set puts it in
 -- the slot it fits (an empty one first), adding that slot when the set has none for it.
 function G.AddPiece(id, bag, slot)
@@ -754,27 +800,8 @@ function G.AddPiece(id, bag, slot)
     if set.kit then
         set.gear[#set.gear + 1] = { e = e, u = u, link = link }
     else
-        local have, slots = {}, {}
-        for _, g in ipairs(set.gear) do have[g.e] = g end
-        for _, s in ipairs(set.slots or {}) do slots[s] = true end
-        if bag ~= BAG_WORN then
-            e = nil
-            for _, s in ipairs(fits) do
-                if not e and slots[s] and not have[s] then e = s end
-            end
-            for _, s in ipairs(fits) do
-                if not e and not have[s] then e = s end
-            end
-            e = e or fits[1]
-        end
-        for i = #set.gear, 1, -1 do
-            if set.gear[i].e == e then table.remove(set.gear, i) end
-        end
-        set.gear[#set.gear + 1] = { e = e, u = u, link = link }
-        if not slots[e] then
-            set.slots = set.slots or {}
-            set.slots[#set.slots + 1] = e
-        end
+        if bag ~= BAG_WORN then e = PickSlot(fits, set) end
+        SetPiece(set, e, u, link)
         set.kind = G.KindOf(set.slots)
     end
     G.Opts().last = id
@@ -790,9 +817,7 @@ function G.RemovePiece(id, u)
         if g.u == u then
             table.remove(set.gear, i)
             if not set.kit then
-                for j = #(set.slots or {}), 1, -1 do
-                    if set.slots[j] == g.e then table.remove(set.slots, j) end
-                end
+                RemoveValue(set.slots, g.e)
                 set.kind = G.KindOf(set.slots)
             end
             Msg(zo_strformat(GetString(SI_LIBFURY_GEAR_REMOVED), G.PieceText(g.link), set.name))
@@ -810,27 +835,14 @@ function G.AddWorn(id)
     for _, g in ipairs(set.gear) do have[g.u] = true end
     for _, e in ipairs(G.SLOTS) do
         local link = GetItemLink(BAG_WORN, e)
-        if link ~= "" then
-            local u = Id64ToString(GetItemUniqueId(BAG_WORN, e))
-            if not have[u] then
-                if set.kit then
-                    set.gear[#set.gear + 1] = { e = e, u = u, link = link }
-                else
-                    for i = #set.gear, 1, -1 do
-                        if set.gear[i].e == e then table.remove(set.gear, i) end
-                    end
-                    set.gear[#set.gear + 1] = { e = e, u = u, link = link }
-                    local inSlots = false
-                    for _, s in ipairs(set.slots or {}) do
-                        if s == e then inSlots = true end
-                    end
-                    if not inSlots then
-                        set.slots = set.slots or {}
-                        set.slots[#set.slots + 1] = e
-                    end
-                end
-                added = added + 1
+        local u = link ~= "" and Id64ToString(GetItemUniqueId(BAG_WORN, e))
+        if u and not have[u] then
+            if set.kit then
+                set.gear[#set.gear + 1] = { e = e, u = u, link = link }
+            else
+                SetPiece(set, e, u, link)
             end
+            added = added + 1
         end
     end
     if not set.kit then set.kind = G.KindOf(set.slots) end
@@ -840,11 +852,7 @@ end
 
 -- Deletes a set: groups that hold it let go of it. drop(id): the host lets go too (variations).
 function G.DeleteSet(id)
-    for _, group in pairs(G.Groups()) do
-        for i = #(group.list or {}), 1, -1 do
-            if group.list[i] == id then table.remove(group.list, i) end
-        end
-    end
+    for _, group in pairs(G.Groups()) do RemoveValue(group.list, id) end
     for _, h in ipairs(G.hosts) do
         if h.dropSet then h.dropSet(id) end
     end
@@ -960,7 +968,7 @@ local function OnItemMenu(inventorySlot)
     AddCustomMenuItem(GetString(SI_LIBFURY_GEAR_ADD_TO_A_SET), function() G.ShowAdd(bag, slot) end)
     local mine = {}
     for id, set in pairs(G.Sets()) do
-        for _, g in ipairs(set.gear or {}) do
+        for _, g in ipairs(set.gear or {}) do   -- lean-ok: every set is searched for this one piece
             if g.u == u then mine[#mine + 1] = { id = id, name = set.name } end
         end
     end
@@ -1018,17 +1026,15 @@ function G:HostChanged()
         end
     end
     local bagOn = on and G.Opts().bagSide == true
-    if bagOn ~= bagListening then
-        local scene = SCENE_MANAGER:GetScene("inventory")
-        if scene then
-            bagListening = bagOn
-            if bagOn then
-                scene:RegisterCallback("StateChange", OnInventory)
-                if scene:IsShowing() then G.ShowSide("bag") end
-            else
-                scene:UnregisterCallback("StateChange", OnInventory)
-                G.HideSide("bag")
-            end
+    local scene = bagOn ~= bagListening and SCENE_MANAGER:GetScene("inventory")
+    if scene then
+        bagListening = bagOn
+        if bagOn then
+            scene:RegisterCallback("StateChange", OnInventory)
+            if scene:IsShowing() then G.ShowSide("bag") end
+        else
+            scene:UnregisterCallback("StateChange", OnInventory)
+            G.HideSide("bag")
         end
     end
     MenuListen()
