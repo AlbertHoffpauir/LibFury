@@ -386,6 +386,40 @@ function RoleBox.Label(T, name, parent, size, color, align)
     return label
 end
 
+-- A bar: a dim back and a fill. bar.Set(share, color, aim); aim = a thin mark at that share.
+function RoleBox.Bar(T, name, parent, w, h)
+    local bar = { w = w }
+    bar.back = T.Rect(name .. "Back", parent, T.STRIPE, DL_CONTROLS, 1)
+    bar.back:SetDimensions(w, h)
+    bar.fill = T.Rect(name .. "Fill", parent, T.GOOD, DL_CONTROLS, 2)
+    bar.fill:SetHeight(h)
+    bar.fill:SetAnchor(TOPLEFT, bar.back, TOPLEFT, 0, 0)
+    local function SetAim(aim)
+        if not bar.tick then
+            if not aim then return end
+            bar.tick = T.Rect(name .. "Tick", parent, T.TEXT, DL_CONTROLS, 3)
+            bar.tick:SetDimensions(2, h + 6)
+        end
+        bar.tick:SetHidden(aim == nil)
+        if not aim then return end
+        bar.tick:ClearAnchors()
+        bar.tick:SetAnchor(LEFT, bar.back, LEFT, zo_round(bar.w * aim), 0)
+    end
+    function bar.Set(share, color, aim)
+        share = zo_clamp(share or 0, 0, 1)
+        bar.fill:SetWidth(math.max(1, zo_round(bar.w * share)))
+        bar.fill:SetHidden(share <= 0)
+        if color then T.Paint(bar.fill, color) end
+        SetAim(aim)
+    end
+    function bar.SetHidden(hidden)
+        bar.back:SetHidden(hidden)
+        bar.fill:SetHidden(hidden)
+        if hidden then SetAim(nil) end
+    end
+    return bar
+end
+
 -- The corner you drag to size a box while it is being moved. o: low, high and step of the size,
 -- get() and set(size); topLeft = true when the box keeps its top left corner (else its middle).
 -- The caller shows it while moving (grip:SetHidden).
@@ -506,4 +540,104 @@ function RoleBox.Window(T, name, w, h, title, scroll)
         win.lineCount = 0
     end
     return win
+end
+
+-- Shows a window in front of the other Fury windows.
+function RoleBox.Show(T, win)
+    if win:IsHidden() then SCENE_MANAGER:ShowTopLevel(win) end
+    T.OnTop(win)
+end
+
+local LINE_COLOR = { title = "BLUE", sub = "SUB", good = "GOOD", bad = "BAD", warn = "WARN", link = "BLUE" }
+
+local function OpenLink(label, button, upInside)
+    if not (upInside and button == MOUSE_BUTTON_INDEX_LEFT and label.furyUrl) then return end
+    RequestOpenUnsafeURL(label.furyUrl)
+end
+
+-- Fills a RoleBox.Window's scrolling body from the top: lines.Add(text, kind, gap, url) for a text
+-- (kind = a name in LINE_COLOR or nil, url = the line opens a page), lines.Control(control, gap) for a
+-- control of your own, and lines.Done() to hide what an earlier fill left over.
+function RoleBox.Lines(T, win)
+    local prefix = win:GetName() .. "Line"
+    local index, previous = 0, nil
+    local lines = { win = win }
+    win.extras = win.extras or {}
+    win.lineRun = (win.lineRun or 0) + 1
+
+    local function Place(control, gap)
+        control:SetHidden(false)
+        control:ClearAnchors()
+        if previous then
+            control:SetAnchor(TOPLEFT, previous, BOTTOMLEFT, 0, gap)
+        else
+            control:SetAnchor(TOPLEFT, win.child, TOPLEFT, 0, 0)
+        end
+        previous = control
+    end
+
+    function lines.Control(control, gap)
+        Place(control, gap or 8)
+        win.extras[control] = index
+        control.furyLineRun = win.lineRun
+    end
+
+    function lines.Add(text, kind, gap, url)
+        index = index + 1
+        local label = WINDOW_MANAGER:GetControlByName(prefix .. index)
+            or WINDOW_MANAGER:CreateControl(prefix .. index, win.child, CT_LABEL)
+        label:SetWidth(win.lineWidth)
+        label:SetFont(T.Font(kind == "title" and T.FONT_SECTION or L.FONT_18))
+        T.Paint(label, T[LINE_COLOR[url and "link" or kind] or "TEXT"])
+        label:SetText(text)
+        if url and not label.furyUrl then label:SetHandler("OnMouseUp", OpenLink, "FuryOpenLink") end
+        label.furyUrl = url
+        label:SetMouseEnabled(url ~= nil)
+        Place(label, gap or (kind == "title" and 16 or 4))
+    end
+
+    function lines.Done()
+        for control in pairs(win.extras) do
+            if control.furyLineRun ~= win.lineRun then control:SetHidden(true) end
+        end
+        for i = index + 1, win.lineCount do
+            WINDOW_MANAGER:GetControlByName(prefix .. i):SetHidden(true)
+        end
+        win.lineCount = math.max(win.lineCount, index)
+    end
+    return lines
+end
+
+-- A window with a text to copy or to read. Returns its Show(title, hint, text, selectable): with
+-- selectable the text is marked, ready for Ctrl+C.
+function RoleBox.TextWindow(T, name)
+    local win = RoleBox.Window(T, name, 640, 520, "")
+    local hintLabel = RoleBox.Label(T, name .. "Hint", win, 16, T.SUB)
+    hintLabel:SetDimensions(600, 0)
+    hintLabel:SetAnchor(TOPLEFT, win, TOPLEFT, 20, 60)
+    local back = WINDOW_MANAGER:CreateControlFromVirtual(name .. "BoxBg", win, "ZO_MultiLineEditBackdrop_Keyboard")
+    back:SetAnchor(TOPLEFT, hintLabel, BOTTOMLEFT, 0, 8)
+    back:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -60)
+    local box = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Box", back, "ZO_DefaultEditMultiLineForBackdrop")
+    box:SetFont(T.Font(T.FONT_BODY))
+    box:SetMultiLine(true)
+    box:SetNewLineEnabled(true)
+    box:SetMaxInputChars(20000)
+    T.SkinEdit(back, box)
+    local function SelectAll()
+        box:TakeFocus()
+        box:SelectAll()
+    end
+    local select = T.Button(name .. "Select", win, GetString(SI_LIBFURY_W_SELECT_ALL), SelectAll,
+        GetString(SI_LIBFURY_W_SELECTS_ALL_THE_TEXT_THEN_PRESS))
+    select:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -20, -18)
+    T.KeepSize(win)
+    return function(title, hint, text, selectable)
+        win:GetNamedChild("Title"):SetText(title)
+        hintLabel:SetText(hint)
+        box:SetText(text)
+        select:SetHidden(not selectable)
+        RoleBox.Show(T, win)
+        if selectable then SelectAll() end
+    end
 end

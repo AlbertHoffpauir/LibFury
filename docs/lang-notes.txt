@@ -192,3 +192,37 @@ SI_LIBFURY_READY_EMPTY_STARS	status line part; <<1>> count | short, label form |
 SI_LIBFURY_READY_ALL_SET	Command Center card line | one line | everything ready
 SI_LIBFURY_READY_NOT_NOW	Command Center card line | one line | when the check runs
 SI_LIBFURY_READY_TIP	Command Center tile hover text | wraps | when the tile lights
+SI_LIBFURY_TEST_LAST_RESULT	heading on the Test tab | one line | the last Qualification test
+SI_LIBFURY_TEST_THE_LEVELS	heading on the Test tab | one line | Basic, Advanced, Expert
+SI_LIBFURY_TEST_LEAVE_COMBAT	chat line | one line | Start pressed while in combat
+SI_LIBFURY_TEST_STOP_TIP	button hover text | wraps | Stop on the small box while a test runs
+SI_LIBFURY_TEST_IN_HOUSE	check line, true | one line | before the test starts
+SI_LIBFURY_TEST_LEFT_HOUSE	reason a test failed | one line | also shown on screen
+SI_LIBFURY_TEST_ALONE	check line, true | one line | before the test starts
+SI_LIBFURY_TEST_NOT_ALONE	check line, false: what to do | one line | before the test starts
+SI_LIBFURY_TEST_JOINED	reason a test failed | one line | also shown on screen
+SI_LIBFURY_TEST_LOG_ON	check line, true | one line | the game's encounter log
+SI_LIBFURY_TEST_LOG_WENT_OFF	reason a test failed | one line | also shown on screen
+SI_LIBFURY_TEST_FIGHT_ENDED	reason a test failed; %s = 4:32 | one line | also shown on screen
+SI_LIBFURY_TEST_DIED_AT	reason a test failed; %s = 4:32 | one line | also shown on screen
+SI_LIBFURY_CARD_OLDER	button | ~10 chars | the card before this one
+SI_LIBFURY_CARD_OLDER_TIP	button hover text | wraps | card window
+SI_LIBFURY_CARD_NEWER	button | ~10 chars | the card after this one
+SI_LIBFURY_CARD_NEWER_TIP	button hover text | wraps | card window
+SI_LIBFURY_CARD_KEEP	button | ~14 chars | the card stays
+SI_LIBFURY_CARD_UNKEEP	button | ~14 chars | lets a kept card go
+SI_LIBFURY_CARD_KEEP_TIP	button hover text | wraps | card window
+SI_LIBFURY_CARD_KEPT	line on a card | one line | a kept card
+SI_LIBFURY_CARD_KEPT_FULL	chat line; %d = 5 | one line | Keep pressed with no room
+SI_LIBFURY_CARD_LEVEL	line on a card; %s = Basic/Advanced/Expert, %d number | one line | card window
+SI_LIBFURY_CARD_CODE	line on a card; %s = the code | one line | card window
+SI_LIBFURY_CARD_COPY_TIP	button hover text | wraps | Copy for Discord
+SI_LIBFURY_CARD_COPY_HINT	line over the copy box | one line | copy window
+SI_LIBFURY_CARD_VERIFY	line of the Discord post; %s = slash command, code, @account | one line | read by others
+SI_LIBFURY_CODE_LENGTH	answer to a typed code | one line | verify a card
+SI_LIBFURY_CODE_LETTER	answer to a typed code | one line | verify a card
+SI_LIBFURY_CODE_MISMATCH	answer to a typed code; %s = @account | wraps, blank line kept | verify a card
+SI_LIBFURY_CODE_MATCHES	answer to a typed code; %s = @account | one line | verify a card
+SI_LIBFURY_CODE_WHEN	line of that answer; %s = date and time | one line | verify a card
+SI_LIBFURY_CODE_SAYS	line over the answer | one line | verify window
+SI_LIBFURY_CODE_HOW	chat line; %s = slash command, CODE stays | one line | command typed without a code

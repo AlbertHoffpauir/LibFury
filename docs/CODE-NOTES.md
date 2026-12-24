@@ -1085,3 +1085,37 @@ part on the Setup check tab of every role toolset, with the numbers that role lo
 Names come from the game's own character sheet, so they need no translation.
 Rule for this part: only add.
 ```
+
+## RoleTest.lua
+
+The Qualification test, its cards and their codes, once for Tank, Healer and DPS Toolset:
+
+```text
+  local Q = LibFury.RoleTest.New(A, o)
+A = the toolset's own table: A.Theme, A.SV(), A.Msg(text), and with o.tick also A.Fight.Refresh(),
+    A.ShowPage(tab), A.HidePage(), A.RefreshPage(tab).
+o = what differs per toolset:
+  name       start of every control name and of the timer's name
+  command    slash command for the texts ("/fheal")
+  key        key of the card codes (LibFury.Roles.Code); never change it, old codes would stop matching
+  cards, count, kept, boxPos   names in the saved data: the list, the counter, the mark on a kept
+             card, the place of the small box
+  sizes, pack(card)    how many values each packed number can have, and the numbers of a card in that
+             order. The second one is always the level (1 Basic, 2 Advanced, 3 Expert).
+  says(...)  the lines a code stands for, from those numbers
+  checks     { { ok(), yes, no, fail }, ... } what must be true before and during a test
+             (RoleTest.House(no), RoleTest.ALONE, RoleTest.Log(no))
+  tick(run)  looked at twice a second while a test runs; run = { armedAt } plus whatever the toolset adds
+  elapsed(run)   seconds since the fight began
+  texts      { started, waiting, stopped, failed, failedShort, notPassed, title, noCards } text ids
+  width, buttons { { key, text, width, tip, click(card) }, ... }   the card window
+  fill(lines, card, win)    writes the card
+  discord(out, card)        adds the toolset's lines to the Discord post
+Without o.tick only the cards and codes are set up (Tank Toolset runs its own test).
+What comes back: Start, Stop, Cancel, Fail(why), NotPassed(lines, rec), Passed(card, text), CanStart,
+Running, Run, LastRecord; AddChecks(lines), AddResult(lines, more) for the Test tab; Cards, KeptCount,
+ToggleKept(card) -> false when there is no room, TrimCards, AddCard(card), CheckText(code, account),
+Verify(args); ShowCard(index), ShowLastCard, FillCard, AddHead, AddLevel, AddCode, ShowText, ShowBox,
+HideBox.
+Rule for this part: only add.
+```
