@@ -85,6 +85,8 @@ local function AddBox(Q, A, o)
     end
 end
 
+local tests = {}             -- the test of every role toolset that is installed
+
 -- The saved cards, newest first, and their codes.
 local function AddCards(Q, A, o)
     local Code = Roles.Code(o.key)
@@ -144,11 +146,10 @@ local function AddCards(Q, A, o)
         return values, Code.Time(packed), number
     end
 
-    -- A code for all roles ("T:.../H:.../D:...") asks each role's toolset for its part.
-    function Q.CheckText(code, account)
-        if Roles.IsAllCode(code) then return Roles.CheckAll(code, account) end
+    -- What a code of this toolset says, or nil and why it is none.
+    function Q.Says(code, account)
         local values, time, number = Read(code, account)
-        if not values then return time end
+        if not values then return nil, time end
         return table.concat({
             string.format(GetString(SI_LIBFURY_CODE_MATCHES), account),
             "",
@@ -156,6 +157,16 @@ local function AddCards(Q, A, o)
             string.format(GetString(SI_LIBFURY_CODE_WHEN), A.Theme.DateTime(time)),
             o.says(unpack(values)),
         }, "\n")
+    end
+    tests[#tests + 1] = Q
+
+    -- A code for all roles ("T:.../H:.../D:...") asks each role's toolset for its part. A code of one role
+    -- fits only that role's test, so any of the toolsets can check it.
+    function Q.CheckText(code, account)
+        if Roles.IsAllCode(code) then return Roles.CheckAll(code, account) end
+        local text, why = Q.Says(code, account)
+        for _, test in ipairs(tests) do text = text or test.Says(code, account) end
+        return text or why
     end
 
     local show

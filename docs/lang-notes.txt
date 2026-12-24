@@ -258,3 +258,91 @@ SI_LIBFURY_TOOL_ALPHA_TITLE	pop-up title | ~30 chars | addon still being tested
 SI_LIBFURY_TOOL_ALPHA_OPEN	pop-up button | ~22 chars | opens the ESOUI comments
 SI_LIBFURY_TOOL_HELP_GUIDE	chat line in the help list; %s = slash command, guide stays | one line | slash commands
 SI_LIBFURY_TOOL_HELP_CLOSE	chat line in the help list; %s = slash command, close stays | one line | slash commands
+SI_LIBFURY_ALERTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_COMBAT_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_PART_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_MIXED	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_RESET_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_PLACES_BACK	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_AT_ACCOUNT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_BOSS_ONLY	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_BOSS_ONLY_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_CHARACTER	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FIGHTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_TITLE	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_FIGHTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_FIGHTS_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LAYOUT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_TIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_COLUMN	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_STRIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TIME	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TIME_TIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TITLE	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_SHOW	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_SHOW_TIP	Battle Box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES	settings switch | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES_SAME	settings switch | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES_SAME_TIP	settings switch | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLE_MISSING	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX_TEXT	All role toolsets settings box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SECONDS_SHORT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHOW_PLAYERS_AS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHOW_PLAYERS_AS_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_TRACKERS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TOOL_HELP_TABS	chat help line | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TOOL_HELP_ROLE	chat help line | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TITLE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SHOW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SHOW_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_PICK	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_INTRO	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_OFF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TURN_ON	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TURN_OFF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COUNT	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_NONE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_ROW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_SELF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_GROUP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_ENEMY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MISSING	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MISSING_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MINE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MINE_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SOUND	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COMBAT_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER_NONE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_ROWS	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_NARROW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REMOVE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_TITLE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_NONE	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_EMPTY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_ALL	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_YOU	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_OTHERS	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_BOTH	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_TRACK	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_EFFECT	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_FROM	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_UP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_GAP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FULL	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REPORT_LINE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REPORT_NOTE	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FIGHT_HEAD	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_PICK_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SOUND_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_EMPTY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COPY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COPY_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_WHAT_IT_SHOWS	role toolsets | one line | shared by Tank, Healer and DPS Toolset

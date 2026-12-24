@@ -49,12 +49,16 @@ local function AddParts(A, o)
         if A.Theme.IsMoving() then A.Theme.StopMoving() else A.Theme.StartMoving() end
     end
 
-    local function PutBack()
+    function A.FirstPlaces()
         local sv = A.SV()
         for _, key in ipairs(o.places) do
             sv[key .. "X"], sv[key .. "Y"] = A.defaults[key .. "X"], A.defaults[key .. "Y"]
         end
-        A.RefreshAll()
+        A.TakeSpots()
+    end
+    local function PutBack()
+        A.FirstPlaces()
+        Roles.Refresh()
         A.Msg(string.format(GetString(SI_LIBFURY_TOOL_PLACES_BACK), o.short))
     end
     A.resetTip = string.format(GetString(SI_LIBFURY_TOOL_RESET_PLACES_TIP), o.short)
@@ -83,7 +87,7 @@ local function AddRole(A, o)
         show = function() A.ShowPage() end,
         hide = function() A.HidePage() end,
         refresh = function() A.RefreshAll() end,
-        fight = o.fight, open = o.open, check = o.check,
+        fight = o.fight, open = o.open, check = o.check, slash = o.slash, toolset = A,
         -- The newest card of the account that is logged in, for "Your cards in every role".
         card = function()
             local me = GetDisplayName()
@@ -184,11 +188,12 @@ local function AddRule(A, o)
 
     -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X.
     function A.MakeBox(name, key)
-        local b = RoleBox.Frame(A.Theme, name, A.SV, key .. "X", key .. "Y", key .. "Scale")
+        local place = A.PlaceOf(key)
+        local b = RoleBox.Frame(A.Theme, name, A.SV, key .. "X", key .. "Y", key .. "Scale", place)
         local Show, ShowX = b.Show, A.HeldX(key, name, b.box)
         function b.Show(shown)
             Show(shown)
-            ShowX(shown)
+            ShowX(shown and not place.Yields())
         end
         return b
     end
@@ -299,26 +304,35 @@ end
 -- The slash command: o.commands[word](rest) runs a word of this toolset, "" is the command alone.
 local function AddSlash(A, o)
     local shared = {
+        [""] = function() A.TogglePage() end,
         start = function() A.ShowWalkthrough() end,
         guide = function() A.ToggleGuide() end,
         settings = function() A.OpenSettings() end,
         move = function() A.ToggleMove() end,
         close = function() A.CloseBoxes() end,
     }
+    shared.page = shared[""]
+    for _, tab in ipairs({ "overview", "setup", "fights", "trackers", "learn" }) do
+        shared[tab] = function() A.ShowPage(tab) end
+    end
+    shared.fight = shared.fights
+    local function Run(word) return o.commands[word] or shared[word] end
 
     local function Help()
         A.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), A.title, A.version))
-        A.Msg(GetString(o.help[1]))
-        A.Theme.SlashHelp(o.slash, "start", "settings", "move")
-        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_HELP_GUIDE), o.slash))
-        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_HELP_CLOSE), o.slash))
-        for i = 2, #o.help do A.Msg(GetString(o.help[i])) end
+        A.Theme.SlashHelp(o.slash, "open", "start", "settings", "move")
+        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE, SI_LIBFURY_TOOL_HELP_TABS }) do
+            A.Msg(string.format(GetString(id), o.slash))
+        end
+        for _, id in ipairs(o.help) do A.Msg(GetString(id)) end
+        A.Msg(GetString(SI_LIBFURY_TOOL_HELP_ROLE))
     end
 
-    return function(args)
+    function A.KnowsCommand(word) return Run(word) ~= nil or word == "options" or word == "config" or word == "help" end
+    function A.RunCommand(args)
         local word, rest = string.match(args or "", "^%s*(%S*)%s*(.-)%s*$")
         word = zo_strlower(word)
-        local run = o.commands[word] or shared[word]
+        local run = Run(word)
         if run then
             run(rest)
         elseif not A.Theme.SlashWord(word) then
@@ -332,10 +346,11 @@ end
 local function AddLoad(A, o)
     local sv
     function A.SV() return sv end
-    local Slash = AddSlash(A, o)
+    AddSlash(A, o)
 
     local function OnActivated()
         EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_PLAYER_ACTIVATED)
+        A.DropRolesBox()
         local first = A.Theme.Welcome(sv, "welcomed", GetString(o.welcome))
         if o.activated then o.activated(first) end
     end
@@ -359,10 +374,43 @@ local function AddLoad(A, o)
         if o.loaded then o.loaded() end
         A.InitSettings()
         A.RefreshInSteps()
-        A.Theme.Slash(Slash, o.longSlash, o.slash)
+        A.Theme.Slash(A.RunCommand, o.longSlash, o.slash)
+        Roles.Command(A.Theme)
         EVENT_MANAGER:RegisterForEvent(A.name, EVENT_PLAYER_ACTIVATED, OnActivated)
     end
     EVENT_MANAGER:RegisterForEvent(A.name, EVENT_ADD_ON_LOADED, OnLoaded)
+end
+
+-- "After a fight": hide, stay up 1 to 10 minutes, or stay up until it is closed. Get() returns what is
+-- saved (false, the minutes or true), Set(stay) saves it.
+function Roles.StayOption(slash, Get, Set)
+    local names, values = { GetString(SI_LIBFURY_TOOL_AFTER_HIDE) }, { 0 }
+    for minutes = 1, 10 do
+        names[#names + 1] = string.format(GetString(SI_LIBFURY_TOOL_AFTER_MINUTES), minutes)
+        values[#values + 1] = minutes
+    end
+    names[#names + 1], values[#values + 1] = GetString(SI_LIBFURY_TOOL_AFTER_CLOSED), STAY_CLOSED
+    return { type = "dropdown", name = GetString(SI_LIBFURY_TOOL_AFTER), choices = names, choicesValues = values, default = 0,
+        tooltip = string.format(GetString(SI_LIBFURY_TOOL_AFTER_TIP), slash),
+        getFunc = function()
+            local stay = Get()
+            return stay == true and STAY_CLOSED or stay or 0
+        end,
+        setFunc = function(value)
+            local stay = value ~= 0 and value
+            Set(stay == STAY_CLOSED or stay)
+        end }
+end
+
+-- What a new install starts with for a box that every role toolset has. `more` adds its own fields; what
+-- the toolset itself set stays.
+function Roles.BoxDefaults(A, key, more)
+    local start = { [key .. "On"] = false, [key .. "CombatOnly"] = false, [key .. "Stay"] = false,
+        [key .. A.about.only] = false, [key .. "Scale"] = 100 }
+    for field, value in pairs(more) do start[field] = value end
+    for field, value in pairs(start) do
+        if A.defaults[field] == nil then A.defaults[field] = value end
+    end
 end
 
 -- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
@@ -397,27 +445,14 @@ local function AddOptions(A, o)
 
     function A.Off(field) return function() return not A.SV()[field] end end
 
-    -- "After a fight": hide, stay up 1 to 10 minutes, or stay up until it is closed.
     function A.StayChoice(key)
-        local names, values = { GetString(SI_LIBFURY_TOOL_AFTER_HIDE) }, { 0 }
-        for minutes = 1, 10 do
-            names[#names + 1] = string.format(GetString(SI_LIBFURY_TOOL_AFTER_MINUTES), minutes)
-            values[#values + 1] = minutes
-        end
-        names[#names + 1], values[#values + 1] = GetString(SI_LIBFURY_TOOL_AFTER_CLOSED), STAY_CLOSED
         local field = key .. "Stay"
-        return A.Option(field, { type = "dropdown", name = GetString(SI_LIBFURY_TOOL_AFTER),
-            tooltip = string.format(GetString(SI_LIBFURY_TOOL_AFTER_TIP), o.slash), choices = names, choicesValues = values, default = 0,
-            getFunc = function()
-                local stay = A.SV()[field]
-                return stay == true and STAY_CLOSED or stay or 0
-            end,
-            setFunc = function(value)
-                local stay = value ~= 0 and value
-                A.SV()[field] = stay == STAY_CLOSED or stay
-                A.RefreshAll()
-            end,
-            disabled = function() return not A.SV()[key .. "On"] or not A.SV()[key .. "CombatOnly"] end })
+        local option = Roles.StayOption(o.slash, function() return A.SV()[field] end, function(stay)
+            A.SV()[field] = stay
+            A.RefreshAll()
+        end)
+        option.disabled = function() return not A.SV()[key .. "On"] or not A.SV()[key .. "CombatOnly"] end
+        return A.Option(field, option)
     end
 
     -- The "When it shows" group of every box.
@@ -429,10 +464,21 @@ local function AddOptions(A, o)
             A.Switch(key .. o.only, GetString(o.onlyText), GetString(o.onlyTip), off) }
     end
 
+    -- The size of a box, the one of its spot when the roles share their places.
+    function A.SizeSlider(key, tip, disabled)
+        local place = A.PlaceOf(key)
+        local size = A.Slider(key .. "Scale", GetString(SI_LIBFURY_W_SIZE), tip, place.low, place.high, 5, disabled)
+        size.getFunc = place.Size
+        size.setFunc = function(value)
+            place.SetSize(value)
+            A.RefreshAll()
+        end
+        return size
+    end
+
     -- Its "Look" group: `first`, an option of its own, and the size.
     function A.Look(key, first)
-        local size = A.Slider(key .. "Scale", GetString(SI_LIBFURY_W_SIZE), GetString(SI_LIBFURY_TOOL_SIZE_TIP), 50, 150, 5,
-            A.Off(key .. "On"))
+        local size = A.SizeSlider(key, GetString(SI_LIBFURY_TOOL_SIZE_TIP), A.Off(key .. "On"))
         return { heading = GetString(SI_LIBFURY_W_LOOK), first or size, first and size }
     end
 
@@ -476,12 +522,20 @@ local function AddOptions(A, o)
         A.settingsPanel = LAM:RegisterAddonPanel(id, { type = "panel", name = A.title, author = "Furyous", version = A.version,
             displayName = "|c" .. T.HEX.VIOLET .. A.title .. "|r", registerForRefresh = true, registerForDefaults = true })
         local page = A.SettingsPage()
+        for i, option in ipairs(page) do
+            -- The first box: what changes every role toolset at once.
+            if option.type == "submenu" or option.group then
+                table.insert(page, i, A.RolesBox())
+                break
+            end
+        end
         for _, option in ipairs(T.ChatOptions()) do page[#page + 1] = option end
         for _, option in ipairs(T.ThemeOptions()) do page[#page + 1] = option end
         page = T.Boxes(page)
         T.MoreOptions(page)
         LAM:RegisterOptionControls(id, page)
         T.StylePanel(A.settingsPanel)
+        A.settingsOptions = page
     end
 
     function A.OpenSettings()
@@ -574,6 +628,7 @@ local function AddWalk(A, o)
             { type = "button", name = GetString(SI_LIBFURY_TOOL_RESET_PLACES), width = "half", func = A.ResetPlaces,
               tooltip = A.resetTip },
         }
+        if Roles.Count() > 1 then controls[#controls + 1] = A.SamePlaces() end
         return W.Step(SI_LIBFURY_TOOL_WALK_MOVE_TITLE, SI_LIBFURY_TOOL_WALK_MOVE_INTRO, W.Add(controls,
             W.Lines(SI_LIBFURY_TOOL_WALK_MOVE_1, SI_LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK, SI_LIBFURY_TOOL_WALK_MOVE_3)))
     end
@@ -612,7 +667,9 @@ local function AddWalk(A, o)
 end
 
 function Roles.Toolset(A, o)
+    A.about = o
     AddLook(A)
+    Roles.Places.Add(A, o)
     AddParts(A, o)
     AddRole(A, o)
     AddRule(A, o)
@@ -621,5 +678,7 @@ function Roles.Toolset(A, o)
     AddFirstOpen(A, o)
     AddLoad(A, o)
     AddOptions(A, o)
+    Roles.AllBox(A, o)
     AddWalk(A, o)
+    Roles.Trackers(A, o)
 end

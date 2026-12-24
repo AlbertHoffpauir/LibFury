@@ -17,8 +17,25 @@ function Roles.Count()
     return count
 end
 
+-- The game's own word for a role: "tank", "healer" or "dps".
+function Roles.Name(key) return GetString("SI_LFGROLE", ROLE_LFG[key]) end
+
+-- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it).
+function Roles.Each(fn)
+    for _, key in ipairs(Roles.order) do
+        local def = Roles.list[key]
+        if def and def.toolset then fn(def.toolset, def.toolset.about) end
+    end
+end
+
+-- The role you have selected in the game: your role in the group, else the one in the group finder.
+function Roles.Selected()
+    return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+end
+
+-- On until you turn it off: with two or more toolsets, each shows its boxes only in its own role.
 function Roles.Follow()
-    return L.sv ~= nil and L.sv.followRole == true and Roles.Count() >= 2
+    return L.sv ~= nil and L.sv.followRole ~= false and Roles.Count() >= 2
 end
 
 local function RefreshRows()
@@ -29,10 +46,48 @@ end
 function Roles.SetFollow(on)
     if not L.sv then return end
     L.sv.followRole = on == true
-    for _, def in pairs(Roles.list) do
-        if def.refresh then def.refresh() end
-    end
+    Roles.Refresh()
     RefreshRows()
+end
+
+-- Draws the boxes of every role toolset again, but not those of `skip` ("tank", "healer", "dps").
+function Roles.Refresh(skip)
+    for key, def in pairs(Roles.list) do
+        if key ~= skip and def.refresh then def.refresh() end
+    end
+end
+
+-- /frole: every word goes to the toolset of the role you have selected. A word that only another
+-- toolset has goes there.
+local function Runner(word, mine, installed)
+    local own = Roles.list[mine]
+    -- No toolset for that role: the only one that is installed will do.
+    if not own or not own.toolset then return #installed == 1 and installed[1] or nil end
+    if own.toolset.KnowsCommand(word) then return own end
+    for _, def in ipairs(installed) do
+        if def.toolset.KnowsCommand(word) then return def end
+    end
+    return own
+end
+
+local function Missing(T, role, installed)
+    local slashes = {}
+    for i, def in ipairs(installed) do slashes[i] = def.slash end
+    T.Chat(string.format(GetString(SI_LIBFURY_ROLE_MISSING), GetString("SI_LFGROLE", role), table.concat(slashes, ", ")))
+end
+
+function Roles.Command(T)
+    if SLASH_COMMANDS["/furyrole"] then return end
+    T.Slash(function(args)
+        local role, mine, installed = Roles.Selected(), nil, {}
+        for _, key in ipairs(Roles.order) do
+            local def = Roles.list[key]
+            if ROLE_LFG[key] == role then mine = key end
+            if def and def.toolset then installed[#installed + 1] = def end
+        end
+        local def = Runner(zo_strlower(string.match(args or "", "^%s*(%S*)")), mine, installed)
+        if def then def.toolset.RunCommand(args) else Missing(T, role, installed) end
+    end, "/furyrole", "/frole")
 end
 
 -- Closes the role windows that are open. Returns what opens them again, or nil when none was open.
@@ -65,7 +120,7 @@ function Roles.Row(T, win, role)
     for _, key in ipairs(Roles.order) do
         if Roles.list[key] then
             local tab = T.Tab(name .. key, row)
-            tab:SetText(GetString("SI_LFGROLE", ROLE_LFG[key]))
+            tab:SetText(Roles.Name(key))
             local width = tab:GetLabelControl():GetTextWidth() + 24
             tab:SetDimensions(width, 30)
             tab:SetAnchor(LEFT, row, LEFT, x, 0)
@@ -128,7 +183,7 @@ function Roles.Sides(role, stamp)
             local lines = def.fight(stamp - pad, stamp + pad)
             if lines and #lines > 0 then
                 sides[#sides + 1] = { role = key, lines = lines,
-                    title = string.format(GetString(SI_LIBFURY_SAME_FIGHT), GetString("SI_LFGROLE", ROLE_LFG[key])) }
+                    title = string.format(GetString(SI_LIBFURY_SAME_FIGHT), Roles.Name(key)) }
             end
         end
     end
@@ -140,7 +195,7 @@ end
 function Roles.OpenFight(stamp, seconds)
     if type(stamp) ~= "number" then return false end
     local pad = (seconds or 0) + 30
-    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    local mine = Roles.Selected()
     local order = {}
     for _, key in ipairs(Roles.order) do
         if ROLE_LFG[key] == mine then order[#order + 1] = key end
@@ -190,7 +245,7 @@ function Roles.CheckAll(code, account)
         local key = letter and LETTER_ROLE[letter]
         if key then
             local def = Roles.list[key]
-            local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+            local role = Roles.Name(key)
             if #out > 0 then out[#out + 1] = "" end
             out[#out + 1] = "== " .. role .. " =="
             if def and def.check then
@@ -294,7 +349,7 @@ function Roles.CardLines(T, verify)
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
         if def then
-            local role = GetString("SI_LFGROLE", ROLE_LFG[key])
+            local role = Roles.Name(key)
             local card = def.card and def.card()
             if card then
                 lines[#lines + 1] = string.format("%s: %s · %s · %s %s %s", role, levels[card.tier] or "",
