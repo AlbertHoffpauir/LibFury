@@ -326,19 +326,48 @@ function RoleBox.Show(T, win)
     T.OnTop(win)
 end
 
-local LINE_COLOR = { title = "BLUE", sub = "SUB", good = "GOOD", bad = "BAD", warn = "WARN", link = "BLUE" }
+local LINE_COLOR = { title = "BLUE", head = "VIOLET", sub = "SUB", good = "GOOD", bad = "BAD", warn = "WARN", low = "ORANGE",
+    muted = "MUTED", blue = "BLUE", link = "BLUE" }
+local ROW_H = 24
+-- A row of numbers: its name, then up to three columns. Each is { its right edge, its width } in shares of the line.
+local ROW_NAME, ROW_COLUMNS = 0.38, { { 0.54, 0.15 }, { 0.70, 0.15 }, { 0.99, 0.28 } }
 
 local function OpenLink(label, button, upInside)
     if not (upInside and button == MOUSE_BUTTON_INDEX_LEFT and label.furyUrl) then return end
     RequestOpenUnsafeURL(label.furyUrl)
 end
 
+-- A name and up to three values to its right; each stays on its one line.
+local function NewRow(T, name, win)
+    local row = WINDOW_MANAGER:CreateControl(name, win.child, CT_CONTROL)
+    row:SetDimensions(win.lineWidth, ROW_H)
+    local function Cell(suffix, width, align)
+        local label = RoleBox.Label(T, name .. suffix, row, 18, T.TEXT, align)
+        label:SetFont(T.Font(L.FONT_18))
+        label:SetDimensions(width * win.lineWidth, ROW_H)
+        label:SetMaxLineCount(1)
+        label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        return label
+    end
+    row.name = Cell("Name", ROW_NAME)
+    row.name:SetAnchor(LEFT, row, LEFT, 0, 0)
+    for i, column in ipairs(ROW_COLUMNS) do
+        row[i] = Cell(i, column[2], TEXT_ALIGN_RIGHT)
+        row[i]:SetAnchor(RIGHT, row, LEFT, column[1] * win.lineWidth, 0)
+    end
+    T.Tip(row, function() return row.furyTip end)
+    row:SetHandler("OnMouseUp", function(_, button, upInside)
+        if row.furyClick and upInside and button == MOUSE_BUTTON_INDEX_LEFT then row.furyClick() end
+    end)
+    return row
+end
+
 -- Fills a RoleBox.Window's scrolling body from the top: lines.Add(text, kind, gap, url) for a text
--- (kind = a name in LINE_COLOR or nil, url = the line opens a page), lines.Control(control, gap) for a
--- control of your own, and lines.Done() to hide what an earlier fill left over.
+-- (kind = a name in LINE_COLOR or nil, url = the line opens a page), lines.Row and lines.Heads for numbers in
+-- columns, lines.Control(control, gap) for your own control, and lines.Done() to hide what an earlier fill left over.
 function RoleBox.Lines(T, win)
     local prefix = win:GetName() .. "Line"
-    local index, previous = 0, nil
+    local index, rows, previous = 0, 0, nil
     local lines, placed = { win = win }, {}
     win.extras = win.extras or {}
     win.lineRun = (win.lineRun or 0) + 1
@@ -366,13 +395,38 @@ function RoleBox.Lines(T, win)
         local label = WINDOW_MANAGER:GetControlByName(prefix .. index)
             or WINDOW_MANAGER:CreateControl(prefix .. index, win.child, CT_LABEL)
         label:SetWidth(win.lineWidth)
-        label:SetFont(T.Font(kind == "title" and T.FONT_SECTION or L.FONT_18))
+        label:SetFont(T.Font(kind == "title" and T.FONT_SECTION or kind == "head" and T.FONT_HEADER or L.FONT_18))
         T.Paint(label, T[LINE_COLOR[url and "link" or kind] or "TEXT"])
         label:SetText(text)
         if url and not label.furyUrl then label:SetHandler("OnMouseUp", OpenLink, "FuryOpenLink") end
         label.furyUrl = url
         label:SetMouseEnabled(url ~= nil)
-        Place(label, gap or (kind == "title" and 16 or 4))
+        Place(label, gap or (kind == "title" and 16 or kind == "head" and 10 or 4))
+    end
+
+    -- values = up to three, each a text, { text, kind } or false for none; tip = what the name means; onClick = the
+    -- row can be clicked.
+    function lines.Row(name, values, tip, onClick)
+        rows = rows + 1
+        local row = WINDOW_MANAGER:GetControlByName(prefix .. "Row" .. rows) or NewRow(T, prefix .. "Row" .. rows, win)
+        row.name:SetText(name)
+        for i = 1, #ROW_COLUMNS do
+            local value = values[i] or ""
+            local text, kind = value, nil
+            if type(value) == "table" then text, kind = value[1], value[2] end
+            row[i]:SetText(text)
+            T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
+        end
+        row.furyTip, row.furyClick = tip, onClick
+        T.Paint(row.name, onClick and T.BLUE or T.TEXT)
+        row:SetMouseEnabled(tip ~= nil)
+        Place(row, 0)
+    end
+    -- What the columns of the rows under it are.
+    function lines.Heads(...)
+        local values = { ... }
+        for i, text in ipairs(values) do values[i] = { text, "head" } end
+        lines.Row("", values)
     end
 
     -- From the top of the first line to the bottom of the last one. Added up: the game places the controls
@@ -394,6 +448,10 @@ function RoleBox.Lines(T, win)
             WINDOW_MANAGER:GetControlByName(prefix .. i):SetHidden(true)
         end
         win.lineCount = math.max(win.lineCount, index)
+        for i = rows + 1, win.rowCount or 0 do
+            WINDOW_MANAGER:GetControlByName(prefix .. "Row" .. i):SetHidden(true)
+        end
+        win.rowCount = math.max(win.rowCount or 0, rows)
     end
     return lines
 end

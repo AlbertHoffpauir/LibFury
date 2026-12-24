@@ -1,5 +1,5 @@
--- The window of a role toolset, the same in Fury's Healer and DPS Toolset: the tabs, the Overview, the buttons at
--- the bottom. What a toolset brings to it: docs/CODE-NOTES.md, "Toolset".
+-- The window of a role toolset, the same in Fury's Tank, Healer and DPS Toolset: the tabs, the Overview, the
+-- buttons at the bottom, the pin. What a toolset brings to it: docs/CODE-NOTES.md, "Toolset".
 
 local L = LibFury
 local Roles = L.Roles
@@ -47,7 +47,7 @@ local function RoleName()
     return GetString("SI_LFGROLE", role)
 end
 
--- You, what the toolset adds (def.own), the parts that are on, your last fight and your newest card.
+-- You, the parts that are on, your last fight and your newest card.
 local function Overview(A, o, def, lines, line)
     local sv = A.SV()
     lines.Add(GetString(SI_LIBFURY_PAGE_YOU), "title")
@@ -58,7 +58,6 @@ local function Overview(A, o, def, lines, line)
     else
         lines.Add(GetString(SI_LIBFURY_PAGE_NO_STEP), "sub")
     end
-    def.own(lines, line)
 
     lines.Add(GetString(SI_LIBFURY_PARTS), "title")
     for _, part in ipairs(Roles.Parts()) do
@@ -68,7 +67,13 @@ local function Overview(A, o, def, lines, line)
     end
 
     lines.Add(GetString(SI_LIBFURY_LAST_FIGHT), "title")
-    if not def.last(lines) then A.NoFights(lines) end
+    local rec = A.Fights.Newest()
+    if rec then
+        A.Fights.Head(lines, rec)
+        A.Fights.Brief(lines, rec)
+    else
+        A.NoFights(lines)
+    end
 
     lines.Add(GetString(o.test), "title")
     local card = sv.cards and sv.cards[1]
@@ -77,12 +82,12 @@ local function Overview(A, o, def, lines, line)
         return
     end
     A.Test.AddLevel(lines, card)
-    lines.Add((def.card and def.card(card) .. " · " or "") .. A.Theme.DateTime(card.time), "sub")
+    lines.Add((def.card and def.card(card) .. " · " or "") .. A.Theme.DateTime(card.time or card.when), "sub")
 end
 
 -- The buttons every role window has, by tab: { tab, key, text, tip, width, onClick, whether it can be clicked }.
 local function SharedButtons(A, o, Fill)
-    local function Cards() A.Test.ShowLastCard() end
+    local function Cards() A.Test.ShowList() end
     local function Step(by)
         return function()
             A.Fights.Step(by)
@@ -128,13 +133,64 @@ local function MakeButtons(A, win, rows)
     return buttons, TrackerText
 end
 
--- def = { own(lines, line), last(lines) = the lines of your last fight or
--- nil without one, card(card) = a short text about a test card, buttons = more rows for the bottom }.
+-- Pinned, the window stays on the game screen while you play, without the cursor, and is gone in menus. Otherwise
+-- it is a window the game shows and Esc closes. Returns Show, Hide, Toggle (the button) and whether it is open.
+local function Pinning(A)
+    local win, button, shown
+    A.defaults.pagePinned = false
+
+    local function Place()
+        local scene = SCENE_MANAGER:GetCurrentScene()
+        win:SetHidden(not (shown and (scene == HUD_SCENE or scene == HUD_UI_SCENE)))
+    end
+
+    local function Show()
+        shown = A.SV().pagePinned
+        button:SetText(GetString(shown and SI_LIBFURY_UNPIN or SI_LIBFURY_PIN))
+        if not shown then
+            SCENE_MANAGER:RegisterTopLevel(win, false)
+            return A.ShowWindow(win)
+        end
+        SCENE_MANAGER.topLevelWindows[win] = nil      -- so Esc leaves it alone
+        Place()
+        A.Theme.OnTop(win)
+    end
+
+    local function Hide()
+        if shown then
+            shown = false
+            Place()
+        elseif win and not win:IsHidden() then
+            SCENE_MANAGER:HideTopLevel(win)
+        end
+    end
+
+    local function Toggle()
+        Hide()
+        A.SV().pagePinned = not A.SV().pagePinned
+        Show()
+    end
+
+    local function Init(window, gear)
+        win = window
+        button = A.Theme.Button(win:GetName() .. "Pin", win, GetString(SI_LIBFURY_PIN), Toggle, GetString(SI_LIBFURY_PIN_TIP))
+        button:SetDimensions(90, 28)
+        button:SetAnchor(RIGHT, gear, LEFT, -8, 0)
+        SCENE_MANAGER:RegisterCallback("SceneStateChanged", function(_, _, newState)
+            if shown and newState == SCENE_SHOWN then Place() end
+        end)
+        return button
+    end
+    return { Init = Init, Show = Show, Hide = Hide, IsOpen = function() return shown or win ~= nil and not win:IsHidden() end }
+end
+
+-- def = { card(card) = a short text about a test card, or nothing, buttons = more rows for the bottom }.
 -- Makes A.ShowPage(tab), A.PageTab(tab), A.HidePage(), A.TogglePage(), A.RefreshPage(tab).
 function Roles.Page(A, def)
     local o, name = A.about, A.name .. "_Page"
+    local pin = Pinning(A)
     local win, tabs, buttons, count, TrackerText
-    local tab = "overview"
+    local tab, top = "overview", nil         -- top: the tab that is not to be scrolled up again
 
     local function Fill()
         if not win or win:IsHidden() then return end
@@ -149,9 +205,9 @@ function Roles.Page(A, def)
         count:SetText(fights > 0 and string.format(GetString(SI_LIBFURY_FIGHT_N_OF), A.Fights.Index(), fights) or "")
     end
 
-    -- Overview and Test are drawn once a second; the other tabs when you open them.
+    -- Overview, Test and a fight that goes on are drawn once a second; the other tabs when you open them.
     local Loop = L.Fight.Every(TICK, function()
-        if tab == "overview" or tab == "test" then Fill() end
+        if tab == "overview" or tab == "test" or (tab == "fights" and A.Fights.Live()) then Fill() end
     end)
 
     local function Build()
@@ -160,7 +216,10 @@ function Roles.Page(A, def)
         T.SetTitle(win, A.title, A.version)
         local startTip = string.format(GetString(SI_LIBFURY_START_HERE_TIP), A.title)
         local start = T.StartButton(win, function() A.ShowWalkthrough() end, startTip, win:GetNamedChild("Title"))
-        T.TitleIcons(win, T.Gear(win, win:GetNamedChild("Close"), A.OpenSettings, GetString(SI_LIBFURY_TOOL_SETTINGS_TIP)), start)
+        local close = win:GetNamedChild("Close")
+        close:SetHandler("OnClicked", pin.Hide)
+        local gear = T.Gear(win, close, A.OpenSettings, GetString(SI_LIBFURY_TOOL_SETTINGS_TIP))
+        T.TitleIcons(win, pin.Init(win, gear), start)
         tabs = Roles.Tabs(T, win, A.PageTab)
         local body = win:GetNamedChild("Body")
         body:ClearAnchors()
@@ -193,7 +252,8 @@ function Roles.Page(A, def)
         for k, button in pairs(tabs) do A.Theme.TabActive(button, k == tab) end
         for _, b in ipairs(buttons) do b[1]:SetHidden(b[2] ~= tab) end
         Fill()
-        ZO_Scroll_ResetToTop(win:GetNamedChild("Body"))
+        if top ~= tab then ZO_Scroll_ResetToTop(win:GetNamedChild("Body")) end
+        top = tab
     end
 
     -- Made ahead of time, once you stand idle after login; it stays hidden until you open it.
@@ -203,21 +263,18 @@ function Roles.Page(A, def)
     function A.ShowPage(key)
         NoteOpen()
         if not win then Build() end
-        tab = key or tab
+        tab, top = key or tab, nil
         if win:IsHidden() then
-            A.ShowWindow(win)      -- its OnEffectivelyShown goes to the tab
+            pin.Show()             -- its OnEffectivelyShown goes to the tab
         else
             A.PageTab(tab)
             A.Theme.OnTop(win)
         end
     end
 
-    function A.HidePage()
-        if win and not win:IsHidden() then SCENE_MANAGER:HideTopLevel(win) end
-    end
-
+    function A.HidePage() pin.Hide() end
     function A.TogglePage()
-        if win and not win:IsHidden() then A.HidePage() else A.ShowStart() end
+        if pin.IsOpen() then A.HidePage() else A.ShowStart() end
     end
 
     -- Draws the window again when it is open; with a tab, only when it is on that one.

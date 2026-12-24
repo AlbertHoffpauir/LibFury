@@ -180,12 +180,12 @@ function Roles.Pick(fights, from, to, field)
     return best
 end
 
-local SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
+Roles.SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
 
 function Roles.Sides(role, stamp)
     local sides = {}
     if type(stamp) ~= "number" then return sides end
-    local pad = SAME_FIGHT
+    local pad = Roles.SAME_FIGHT
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
         if key ~= role and def and def.fight then

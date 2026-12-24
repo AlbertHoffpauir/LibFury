@@ -86,7 +86,10 @@ local function AddRole(A, o)
         show = function() A.ShowPage() end,
         hide = function() A.HidePage() end,
         refresh = function() A.RefreshAll() end,
-        fight = o.fight, open = o.open, check = o.check, slash = o.slash, toolset = A,
+        fight = function(from, to) return A.Fights.Side(from, to) end,
+        open = function(from, to) return A.Fights.Open(from, to) end,
+        check = function(code, account) return A.Test.CheckText(code, account) end,
+        slash = o.slash, toolset = A,
         -- The newest card of the account that is logged in, for "Your cards in every role".
         card = function()
             local me = GetDisplayName()
@@ -340,6 +343,10 @@ local function AddSlash(A, o)
         settings = function() A.OpenSettings() end,
         move = function() A.ToggleMove() end,
         close = function() A.CloseBoxes() end,
+        test = function() A.ShowPage("test") end,
+        card = function() A.Test.ShowLastCard() end,
+        cards = function() A.Test.ShowList() end,
+        verify = function(rest) A.Test.Verify(rest) end,
     }
     shared.page = shared[""]
     for _, tab in ipairs({ "overview", "setup", "fights", "trackers", "learn" }) do

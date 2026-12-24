@@ -201,6 +201,7 @@ function Roles.AllBox(A, o)
 
     -- Called when every addon is loaded: which roles there are to tick. With one toolset the box has nothing to add.
     function A.RolesReady()
+        Roles.Each(function(other) other.Fights.Ready() end)
         if Roles.Count() > 1 then
             for _, list in ipairs(lists) do list.Fill() end
             for _, key in ipairs(o.boxes) do SwitchToList(A, key .. "On", GetString(SI_LIBFURY_SHOW_IN)) end

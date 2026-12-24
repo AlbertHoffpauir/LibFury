@@ -101,6 +101,15 @@ function Roles.Checks(A, o)
     function C.Text(Fill)
         local out, lines = {}, { copying = true }
         function lines.Add(text) out[#out + 1] = L.Text.Plain((string.gsub(text, "|t[^|]*|t%s?", ""))) end
+        function lines.Row(name, values)
+            local cells = { name }
+            for i = 1, table.maxn(values) do
+                local value = values[i] or ""
+                cells[i + 1] = type(value) == "table" and value[1] or value
+            end
+            lines.Add(table.concat(cells, "\t"))
+        end
+        function lines.Heads(...) lines.Row("", { ... }) end
         Fill(lines, "%s\t%s")
         return table.concat(out, "\n")
     end

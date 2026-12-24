@@ -587,3 +587,21 @@ SI_LIBFURY_GLOW_COLOR	Tank/Healer/DPS Toolset settings | short | %s = the role i
 SI_LIBFURY_GLOW_COLOR_TIP	Tank/Healer/DPS Toolset settings | tooltip | %s = the role
 SI_LIBFURY_BOX_BG_TIP	Tank/Healer/DPS Toolset settings | tooltip
 SI_LIBFURY_AREA_SOUND_TIP	Tank/Healer/DPS Toolset settings > Taunt list | tooltip
+SI_LIBFURY_PIN	button on the page window (Fury button) | tight, ~8 chars, font shrinks | pin page
+SI_LIBFURY_UNPIN	button on the page window (Fury button) | tight, ~8 chars, font shrinks | pin page
+SI_LIBFURY_CARD_OPENS	tooltip on a row in the card list | short | Qualification Cards
+SI_LIBFURY_CARDS_HINT	hint text at the top of the card list, %d keep limit, %d newest | wraps | Qualification Cards
+SI_LIBFURY_CARDS_KEPT_OF	group header in the card list, %d of %d | one line, ~30 chars | Qualification Cards
+SI_LIBFURY_CARDS_NEWEST	group header in the card list | one line, ~30 chars | Qualification Cards
+SI_LIBFURY_MOST_FIGHTS	settings slider label | ~40 chars | saved fights count
+SI_LIBFURY_MOST_FIGHTS_TIP	settings slider tooltip | long, wraps | saved fights count
+SI_LIBFURY_FIGHT_PICK	drop-down prefix before the chosen fight | short, ~8 chars | fight picker
+SI_LIBFURY_PIN_TIP	tip | any | Hover text of the Pin / Unpin button in a role window. \n is a line break.
+SI_LIBFURY_FIGHT_NOT_KEPT	line | short | Under the head of a fight that the rules did not keep. "Keep" is the button next to it.
+SI_LIBFURY_FIGHT_NOW	list | short | After the name of the fight that is going on, in place of its date.
+SI_LIBFURY_FIGHT_NO_PART	line | any | %s = an addon, such as Fury's DPS Toolset.
+SI_LIBFURY_FIGHT_PARTS	setting | short | Name of a list to tick: the parts of the Fights tab.
+SI_LIBFURY_FIGHT_PARTS_TIP	tip | any | Hover text of Parts of a fight.
+SI_LIBFURY_FIGHT_PICK_TIP	tip | any | Hover text of the drop-down that picks a fight.
+SI_LIBFURY_TEST_LOG_OFF	line | any | One of the checks before a test. The game's encounter log; the addon turns it on when you press Start.
+SI_LIBFURY_DEATHS	list | short | A part of the Fights tab: who died, and when.

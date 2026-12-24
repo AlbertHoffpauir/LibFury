@@ -276,52 +276,66 @@ local function AddLines(A, o)
     end
     function A.LineOn(key, line) return A.SV()[key .. "Lines"][line] == true end
 
-    -- "Lines for Tank": a list to tick, with a heading over each role's lines.
-    function A.LinesOption(key, disabled)
-        local field = key .. "Lines"
-        local lines, heads = InOrder(Hud.byKey[key].lines, o.key)
-        local names, values, headAt = {}, {}, {}
-        local many = #heads > 1
-        for i, line in ipairs(lines) do
-            if many and heads[1] and heads[1].at == i then
-                local head = table.remove(heads, 1)
-                headAt[#names + 1] = true
-                names[#names + 1], values[#values + 1] = GetString(HEADS[head.role] or SI_LIBFURY_LINES_ALL), "#" .. tostring(head.role)
-            end
-            names[#names + 1], values[#values + 1] = Hud.Text(line.name), line.key
-        end
+    -- A list to tick, with a heading over each role's lines. lines = { { key, role, name }, ... }; option.Fill()
+    -- after they changed.
+    function A.TickList(field, lines, name, tip, disabled)
+        local ordered = {}
         local function Ticked(saved)
             local list = {}
-            for _, line in ipairs(lines) do
+            for _, line in ipairs(ordered) do
                 if saved[line.key] == true then list[#list + 1] = line.key end
             end
             return list
         end
-        local role = Roles.Name(o.key)
-        return A.Option(field, { type = "dropdown", name = string.format(GetString(SI_LIBFURY_LINES_FOR), role),
-            tooltip = string.format(GetString(SI_LIBFURY_LINES_FOR_TIP), role), choices = names, choicesValues = values, choicesHeads = headAt,
-            multiSelect = true, multiSelectNames = true, multiSelectNoSelectionText = GetString(SI_LIBFURY_GEAR_NONE), disabled = disabled,
+        local option = A.Option(field, { type = "dropdown", name = name, tooltip = tip, disabled = disabled,
+            multiSelect = true, multiSelectNames = true, multiSelectNoSelectionText = GetString(SI_LIBFURY_GEAR_NONE),
             default = function() return Ticked(A.defaults[field]) end,
             getFunc = function() return Ticked(A.SV()[field]) end,
             setFunc = function(list)
                 local saved = A.SV()[field]
-                for _, line in ipairs(lines) do saved[line.key] = false end
+                for _, line in ipairs(ordered) do saved[line.key] = false end
                 for _, line in ipairs(list) do
                     if saved[line] ~= nil then saved[line] = true end
                 end
                 A.RefreshAll()
             end })
+        function option.Fill()
+            local heads
+            ordered, heads = InOrder(lines, o.key)
+            local names, values, headAt = {}, {}, {}
+            local many = #heads > 1
+            for i, line in ipairs(ordered) do
+                if many and heads[1] and heads[1].at == i then
+                    local head = table.remove(heads, 1)
+                    headAt[#names + 1] = true
+                    names[#names + 1], values[#values + 1] = GetString(HEADS[head.role] or SI_LIBFURY_LINES_ALL), "#" .. tostring(head.role)
+                end
+                names[#names + 1], values[#values + 1] = Hud.Text(line.name), line.key
+            end
+            option.choices, option.choicesValues, option.choicesHeads = names, values, headAt
+        end
+        option.Fill()
+        return option
+    end
+
+    -- "Lines for Tank": what a box shows in this role.
+    function A.LinesOption(key, disabled)
+        local role = Roles.Name(o.key)
+        return A.TickList(key .. "Lines", Hud.byKey[key].lines, string.format(GetString(SI_LIBFURY_LINES_FOR), role),
+            string.format(GetString(SI_LIBFURY_LINES_FOR_TIP), role), disabled)
     end
 
     -- Once every addon is loaded: the lists of the other roles go under this one, so each settings page
     -- has them all.
     function A.OtherLines()
-        for _, piece in ipairs(Hud.pieces) do
-            local mine = piece.lines and A.WalkOption(piece.key .. "Lines")
+        local fields = { "fightsLines" }
+        for _, piece in ipairs(Hud.pieces) do fields[#fields + 1] = piece.lines and piece.key .. "Lines" end
+        for _, field in ipairs(fields) do
+            local mine = A.WalkOption(field)
             for _, box in ipairs(mine and A.settingsOptions or {}) do
                 local controls = box.controls or {}
                 for i = #controls, 1, -1 do
-                    if controls[i] == mine then Hud.AddOthers(A, controls, i, piece.key .. "Lines") end
+                    if controls[i] == mine then Hud.AddOthers(A, controls, i, field) end
                 end
             end
         end

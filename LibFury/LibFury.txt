@@ -36,6 +36,7 @@ Boxes.lua
 Trackers.lua
 AllRoles.lua
 Check.lua
+Fights.lua
 Options.lua
 Page.lua
 Chart.lua
