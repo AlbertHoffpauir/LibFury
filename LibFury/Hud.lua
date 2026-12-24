@@ -26,8 +26,8 @@ function Hud.Text(text)
     return text
 end
 
--- The outline: a soft glow around a box in the color of its role, off until the player turns it on. Saved for
--- every role at once in L.sv.glow = { on, tank, healer, dps } (colors as { r, g, b }).
+-- The outline: a soft glow around a box in the color of its role, off until the player turns it on. Saved in
+-- L.sv.glow = { roles = { tank = true }, tank, healer, dps } (colors as { r, g, b }; on = every role, before 24.07).
 local GLOW = { tank = { 0.24, 0.55, 1 }, healer = { 0.21, 0.79, 0.42 }, dps = { 0.94, 0.27, 0.31 } }
 local GLOW_OUT, GLOW_ALPHA, GLOW_LINE = 16, 0.5, 2
 Hud.GLOW = GLOW
@@ -37,8 +37,19 @@ function Hud.GlowColor(role)
     local saved = L.sv.glow and L.sv.glow[role]
     return unpack(saved or GLOW[role])
 end
-function Hud.GlowOn() return L.sv.glow ~= nil and L.sv.glow.on == true end
--- key: "on", or a role with its color.
+function Hud.GlowOn(role)
+    local saved = L.sv.glow
+    if not saved then return false end
+    if saved.roles then return saved.roles[role] == true end
+    return saved.on == true
+end
+function Hud.SetGlowOn(role, on)
+    local roles = {}
+    for _, key in ipairs(ROLE_KEYS) do roles[key] = Hud.GlowOn(key) or nil end
+    roles[role] = on or nil
+    Hud.SetGlow("roles", roles)
+end
+-- key: "roles", or a role with its color.
 function Hud.SetGlow(key, value)
     L.sv.glow = L.sv.glow or {}
     L.sv.glow[key] = value
@@ -468,25 +479,9 @@ function Roles.HudParts(A, o)
     for _, piece in ipairs(Hud.pieces) do piece.Make(A, piece, o) end
 end
 
--- One HUD: a change of a box's own options goes to the same box in the other roles.
-local function Share(A, field)
-    local option = A.WalkOption(field)
-    if not option then return end
-    local Set = option.setFunc
-    option.setFunc = function(...)
-        Set(...)
-        local value = A.SV()[field]
-        Roles.Each(function(other)
-            if other == A then return end
-            other.SV()[field] = type(value) == "table" and ZO_DeepTableCopy(value) or value
-            other.RefreshAll()
-        end)
-    end
-end
-
 -- Settings and Start here
 -- The settings box of a piece: its switch, the lists of lines, its own options, when it shows, its look.
-function Roles.HudSettings(A)
+function Roles.HudSettings(A, o)
     function A.HudBox(key)
         local piece = Hud.byKey[key]
         local off = A.BoxOff(key)
@@ -503,26 +498,29 @@ function Roles.HudSettings(A)
         local look = A.Look(key)
         for _, option in ipairs(own.look or {}) do look[#look + 1] = option end
         groups[#groups + 1] = look
-        for field in pairs(piece.defaults or {}) do Share(A, field) end
-        Share(A, key .. "CombatOnly")
-        Share(A, key .. "Stay")
-        return A.OptionBox(Hud.Text(piece.title), Hud.Text(piece.tip), groups, function() return not off() end)
+        return A.OptionBox(Hud.Text(piece.title), Hud.Text(piece.tip), groups, key .. "On")
     end
 
-    -- The look of every box: the outline, in the colors of the given roles, and the background.
-    function A.BoxLook(roles)
-        local group = { heading = GetString(SI_LIBFURY_W_LOOK),
-            { type = "checkbox", name = GetString(SI_LIBFURY_GLOW), tooltip = GetString(SI_LIBFURY_GLOW_TIP), default = false,
-              getFunc = Hud.GlowOn, setFunc = function(on) Hud.SetGlow("on", on) end } }
+    -- The look of every box: the outline, its color in each of the given roles, and the background. outline and
+    -- background = the options for these two, when it is not about this toolset alone.
+    function A.BoxLook(roles, outline, background)
+        local group = { heading = GetString(SI_LIBFURY_W_LOOK), outline or A.Option("glow", { type = "checkbox",
+            name = GetString(SI_LIBFURY_GLOW), tooltip = GetString(SI_LIBFURY_GLOW_TIP), default = false,
+            getFunc = function() return Hud.GlowOn(o.key) end, setFunc = function(on) Hud.SetGlowOn(o.key, on) end }) }
         for _, key in ipairs(roles) do
-            local role, color = Roles.Name(key), GLOW[key]
+            local role = Roles.Name(key)
+            -- "Defaults" on this page is about this toolset: the colors of the other roles stay.
+            local function First()
+                if key == o.key then return ZO_ColorDef:New(unpack(GLOW[key])) end
+                return ZO_ColorDef:New(Hud.GlowColor(key))
+            end
             group[#group + 1] = { type = "colorpicker", name = string.format(GetString(SI_LIBFURY_GLOW_COLOR), role),
-                tooltip = string.format(GetString(SI_LIBFURY_GLOW_COLOR_TIP), role), disabled = function() return not Hud.GlowOn() end,
-                default = { r = color[1], g = color[2], b = color[3] }, getFunc = function() return Hud.GlowColor(key) end,
+                tooltip = string.format(GetString(SI_LIBFURY_GLOW_COLOR_TIP), role), disabled = function() return not Hud.GlowOn(key) end,
+                default = First, getFunc = function() return Hud.GlowColor(key) end,
                 setFunc = function(r, g, b) Hud.SetGlow(key, { r, g, b }) end }
         end
-        group[#group + 1] = A.Switch("boxBg", GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
-        Share(A, "boxBg")
+        group[#group + 1] = background
+            or A.Switch("boxBg", GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
         return group
     end
 

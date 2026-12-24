@@ -44,6 +44,11 @@ local PLACES = {
     end,
 }
 
+local OUTLINE = {
+    Get = function(_, o) return Roles.Pieces.GlowOn(o.key) end,
+    Set = function(_, o, on) Roles.Pieces.SetGlowOn(o.key, on) end,
+}
+
 -- A list of the installed roles to tick, in place of a switch. The rule says for one toolset: Has (it has the
 -- thing; left out = yes), Get and Set (on or off there), Start (what a new install has; left out = off).
 local function RolesToTick(own, rule, name, tip)
@@ -61,7 +66,7 @@ local function RolesToTick(own, rule, name, tip)
     end
 
     local option = { type = "dropdown", name = name, tooltip = tip, choices = {}, choicesValues = {},
-        multiSelect = true, multiSelectNames = true, multiSelectNoSelectionText = GetString(SI_LIBFURY_GEAR_NONE),
+        multiSelect = true, multiSelectNames = true, roleList = true, multiSelectNoSelectionText = GetString(SI_LIBFURY_GEAR_NONE),
         getFunc = function() return Ticked(rule.Get) end,
         -- "Defaults" on this settings page is about this toolset: the other roles stay as they are.
         default = function()
@@ -101,20 +106,38 @@ end
 
 local function PartTip(name) return string.format(GetString(SI_LIBFURY_ALL_PART_TIP), name) end
 
+-- Nothing to change in any role: the switch of each one is greyed out.
+local function OffInAll(field)
+    return function()
+        local off = true
+        Roles.Each(function(other)
+            local switch = other.WalkOption(field)
+            if switch and not (switch.disabled and switch.disabled()) then off = false end
+        end)
+        return off
+    end
+end
+
 -- A switch in the toolset's own box becomes the same list when two or more roles are installed. Start here keeps
--- the switch: it is about this toolset.
-local function SwitchToList(A, field, name)
+-- the switch: it is about this toolset. rule = where it is saved, when that is not the field.
+local function SwitchToList(A, field, name, rule)
     local switch = A.WalkOption(field)
     if not switch or switch.type ~= "checkbox" then return end
     local title = switch.name
     if name then title = GetString(SI_LIBFURY_SHOW_IN) end
     local tip = switch.tooltip .. "\n\n" .. PartTip(title)
-    local list = RolesToTick(A, FieldRule(field), name or switch.name, tip).Fill()
+    local list = RolesToTick(A, rule or FieldRule(field), name or switch.name, tip).Fill()
     if #list.choices < 2 then return end
-    list.disabled = switch.disabled
+    list.disabled = OffInAll(field)
     A.Option(field, ZO_ShallowTableCopy(switch))
     ZO_ClearTable(switch)
     for key, value in pairs(list) do switch[key] = value end
+end
+
+-- "Defaults" on a settings page is about one toolset: what sets every role at once stays as it is.
+local function NoDefault(option)
+    option.default = option.getFunc
+    return option
 end
 
 local function AfterFight(o)
@@ -134,13 +157,13 @@ local function AfterFight(o)
     end)
     table.insert(option.choices, GetString(SI_LIBFURY_ALL_MIXED))
     table.insert(option.choicesValues, MIXED)
-    return option
+    return NoDefault(option)
 end
 
 local function PlayerNames()
     local names = { GetString(SI_LIBFURY_AT_ACCOUNT), GetString(SI_LIBFURY_CHARACTER), GetString(SI_LIBFURY_ALL_MIXED) }
-    return { type = "dropdown", name = GetString(SI_LIBFURY_SHOW_PLAYERS_AS), tooltip = GetString(SI_LIBFURY_SHOW_PLAYERS_AS_TIP),
-        choices = names, choicesValues = { "account", "character", "mixed" }, default = "account",
+    return NoDefault({ type = "dropdown", name = GetString(SI_LIBFURY_SHOW_PLAYERS_AS), tooltip = GetString(SI_LIBFURY_SHOW_PLAYERS_AS_TIP),
+        choices = names, choicesValues = { "account", "character", "mixed" },
         getFunc = function()
             local first, same = nil, true
             Roles.Each(function(A)
@@ -156,7 +179,7 @@ local function PlayerNames()
                 if A.defaults.namesAs then A.SV().namesAs = value end
             end)
             Refresh()
-        end }
+        end })
 end
 
 local function FirstPlaces(A)
@@ -190,13 +213,15 @@ function Roles.AllBox(A, o)
         local fights = { heading = GetString(SI_LIBFURY_FIGHTS) }
         for _, part in ipairs(MORE) do fights[#fights + 1] = PartList(part[1], GetString(part[2])) end
         fights[#fights + 1] = PlayerNames()
+        local outline = List(OUTLINE, GetString(SI_LIBFURY_GLOW), GetString(SI_LIBFURY_GLOW_TIP))
+        local dark = List(FieldRule("boxBg"), GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
         box = A.OptionBox(GetString(SI_LIBFURY_ROLES_BOX), GetString(SI_LIBFURY_ROLES_BOX_TIP), {
             { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) } },
             { heading = GetString(SI_LIBFURY_TOOL_WHEN),
               { type = "checkbox", name = GetString(SI_LIBFURY_FOLLOW_ROLE), tooltip = GetString(SI_LIBFURY_FOLLOW_ROLE_TIP),
                 default = true, getFunc = Roles.Follow, setFunc = Roles.SetFollow },
               List(COMBAT, GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_ALL_COMBAT_TIP)), AfterFight(o) },
-            shows, A.BoxLook({ "tank", "healer", "dps" }), fights,
+            shows, A.BoxLook({ "tank", "healer", "dps" }, outline, dark), fights,
             { heading = GetString(SI_LIBFURY_PLACES), A.SamePlaces(), PlaceButtons(A) },
         }, nil, true)
         return box
@@ -207,7 +232,13 @@ function Roles.AllBox(A, o)
         Roles.Each(function(other) other.Fights.Ready() end)
         if Roles.Count() > 1 then
             for _, list in ipairs(lists) do list.Fill() end
-            for _, key in ipairs(o.boxes) do SwitchToList(A, key .. "On", GetString(SI_LIBFURY_SHOW_IN)) end
+            for _, piece in ipairs(Roles.Pieces.pieces) do
+                SwitchToList(A, piece.key .. "On", GetString(SI_LIBFURY_SHOW_IN))
+                SwitchToList(A, piece.key .. "CombatOnly")
+                for field in pairs(piece.defaults or {}) do SwitchToList(A, field) end
+            end
+            SwitchToList(A, "glow", nil, OUTLINE)
+            SwitchToList(A, "boxBg")
             for _, part in ipairs(MORE) do SwitchToList(A, part[1]) end
             A.OtherLines()
             return

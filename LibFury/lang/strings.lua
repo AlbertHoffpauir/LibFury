@@ -1068,7 +1068,7 @@ SI_LIBFURY_FIX_DRY_DETAIL = "Your main resource hit 2% or less. A dry second is 
 SI_LIBFURY_DEATHS = "Deaths",
 SI_LIBFURY_BIG_HIT = "Big hit: more than (% of max health)",
 SI_LIBFURY_BIG_HIT_TIP = "A hit counts when the damage you took from it (after your resistances) is more than this share of your max health. With 40,000 health, 30% means 12,000. Set when each fight starts, so buffs mid-fight don't change it. A change during a fight applies from the next one.",
-SI_LIBFURY_GUIDE_BOXES = "Every box works in every role. In its settings, \"Show it in\" picks the roles it is on in, and the \"Lines for\" list of each role picks what it shows there. Place the boxes with Move my boxes; drag a corner to change the size.",
+SI_LIBFURY_GUIDE_BOXES = "Every box works in every role. In its settings, \"Show it in\" picks the roles it is on in, and the \"Lines for\" list of each role picks what it shows there. A setting without a list of roles is for that toolset's role only. Place the boxes with Move my boxes; drag a corner to change the size.",
 SI_LIBFURY_GUIDE_AFTER = "When a box shows only in combat, \"After a fight\" in its settings can keep it up for 1 to 10 minutes, or until you close it with the small X above it (press the mouse-cursor key to click it), the close command or its key. A new fight always brings it back.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

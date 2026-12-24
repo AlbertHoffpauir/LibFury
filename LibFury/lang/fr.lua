@@ -1062,7 +1062,7 @@ SI_LIBFURY_FIX_DRY_DETAIL = "Votre ressource principale est tombée à 2% ou moi
 SI_LIBFURY_DEATHS = "Morts",
 SI_LIBFURY_BIG_HIT = "Gros coup : plus de (% de la santé max)",
 SI_LIBFURY_BIG_HIT_TIP = "Un coup compte quand les dégâts qu'il vous a infligés (après vos résistances) dépassent cette part de votre santé max. Avec 40 000 de santé, 30% fait 12 000. Fixé au début de chaque combat : les bonus en cours de combat ne le changent donc pas. Un changement pendant un combat s'applique à partir du suivant.",
-SI_LIBFURY_GUIDE_BOXES = "Chaque cadre fonctionne dans chaque rôle. Dans ses paramètres, « Afficher pour » choisit les rôles où il est actif, et la liste « Lignes pour » de chaque rôle choisit ce qu'il y montre. Placez les cadres avec Déplacer mes cadres ; tirez un coin pour changer la taille.",
+SI_LIBFURY_GUIDE_BOXES = "Chaque cadre fonctionne dans chaque rôle. Dans ses paramètres, « Afficher pour » choisit les rôles où il est actif, et la liste « Lignes pour » de chaque rôle choisit ce qu'il y montre. Un réglage sans liste de rôles ne vaut que pour le rôle de ce toolset. Placez les cadres avec Déplacer mes cadres ; tirez un coin pour changer la taille.",
 SI_LIBFURY_GUIDE_AFTER = "Quand un cadre ne s'affiche qu'en combat, « Après un combat » dans ses paramètres peut le garder à l'écran 1 à 10 minutes, ou jusqu'à ce que vous le fermiez avec le petit X au-dessus de lui (appuyez sur la touche du curseur de la souris pour cliquer dessus), la commande close ou sa touche. Un nouveau combat le ramène toujours.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

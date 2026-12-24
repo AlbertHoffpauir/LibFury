@@ -1,5 +1,12 @@
 # LibFury changelog
 
+## 2026.12.24.07
+- **Each role keeps its own box settings.** In Tank, Healer and DPS Toolset, a change to a box in one toolset's settings also changed the same box in the other two: when it shows, its limits, sounds, layout and background. Now it stays in the role whose settings you are in.
+- On/off settings of a box (Only in combat, Only in boss fights and so on) have the same list of roles as **Show it in**, so you can still set them for every role from one page. With one role toolset installed they stay plain switches.
+- The outline and the dark background can be on in the roles you pick.
+- A closed list of roles names the roles, on the game's settings page too, instead of "3 Entries Selected".
+- **Defaults** on a settings page leaves the other roles alone. It reset some of their settings too.
+
 ## 2026.12.24.06
 - **One HUD for Tank, Healer and DPS Toolset**: every box works in every role now. There are 13: Battle Box, Alerts, Target warning, Combat warning, What you keep up, Enemy debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list and Your trackers. All of them live here once instead of in each toolset.
 - In the settings of a box, **Show it in** picks the roles it is on in, and **Lines for Tank / Healer / DPS** picks what it shows in each of them. A tank can have the healing lines, a healer the damage lines, a damage dealer the taunt list. Lines made for the role come first in its list.
