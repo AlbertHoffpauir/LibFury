@@ -68,8 +68,10 @@ local subs = {}       -- feed -> { owner -> fn }
 local order = {}      -- feed -> list of owners in subscribe order (calls go in this order)
 local live = {}       -- feed -> true while its game event is registered
 
+local NOBODY = {}
+
 local function Dispatch(feed, ...)
-    local list = order[feed]
+    local list = order[feed] or NOBODY
     local fns = subs[feed]
     -- A reader may unsubscribe (or subscribe) inside its own callback. FR.On and FR.Off now put a NEW
     -- list in order[feed] instead of changing this one, so the list fetched above never shifts under
@@ -98,7 +100,9 @@ local function Unregister(feed)
     live[feed] = nil
 end
 
--- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat.
+-- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
+-- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms).
+local OWN_FEEDS = { fight = true, fightBreak = true }
 local fightStart, outToken = nil, 0
 
 function FR.InFight() return fightStart ~= nil end
@@ -106,14 +110,15 @@ function FR.StartMs() return fightStart end
 
 local function OnCombat(inCombat)
     outToken = outToken + 1
-    if inCombat then
-        if not fightStart then
-            fightStart = GetFrameTimeMilliseconds()
-            Dispatch("fight", "start", fightStart)
-        end
+    local now = GetFrameTimeMilliseconds()
+    if inCombat and not fightStart then
+        fightStart = now
+        Dispatch("fight", "start", now)
         return
     end
-    local token, leftAt = outToken, GetFrameTimeMilliseconds()
+    if fightStart then Dispatch("fightBreak", not inCombat, now) end
+    if inCombat then return end
+    local token, leftAt = outToken, now
     zo_callLater(function()
         if token ~= outToken or IsUnitInCombat("player") or not fightStart then return end
         local start = fightStart
@@ -124,7 +129,7 @@ end
 
 -- Subscribe and unsubscribe
 function FR.On(owner, feed, fn)
-    if feed ~= "fight" and not FEEDS[feed] then return false end
+    if not OWN_FEEDS[feed] and not FEEDS[feed] then return false end
     if type(fn) ~= "function" then return false end
     subs[feed] = subs[feed] or {}
     order[feed] = order[feed] or {}
@@ -147,7 +152,7 @@ function FR.On(owner, feed, fn)
             -- fight's own start time (it missed the first one)
             fn("start", fightStart)
         end
-    elseif not live[feed] then
+    elseif FEEDS[feed] and not live[feed] then
         Register(feed)
     end
     return true
@@ -253,6 +258,88 @@ function FR.BossNamed(name)
     for i = 1, #BOSSES do
         local tag = BOSSES[i]
         if DoesUnitExist(tag) and LF.Text.Clean(GetUnitName(tag)) == name then return tag end
+    end
+end
+
+-- The name of the boss in front of you (the first boss unit), or nil.
+function FR.BossName()
+    for i = 1, #BOSSES do
+        if DoesUnitExist(BOSSES[i]) then return LF.Text.Clean(GetUnitName(BOSSES[i])) end
+    end
+end
+
+-- Fights that are kept: what each one starts with, the same in every toolset. Fills and returns rec.
+function FR.Record(rec, ms, zone, boss)
+    rec.ended, rec.ms, rec.zone, rec.boss = GetTimeStamp(), ms, zone, boss
+    rec.build = LF.Roles.Build()
+    return rec
+end
+
+-- Drops the oldest fights past `most`. One with pinned(rec) true is never dropped and not counted.
+function FR.Trim(list, most, pinned)
+    local at, loose = 1, 0
+    while at <= #list do
+        if not (pinned and pinned(list[at])) then loose = loose + 1 end
+        if loose > most then
+            table.remove(list, at)
+            loose = most
+        else
+            at = at + 1
+        end
+    end
+end
+
+-- Puts a fight on top of a list, then Trim.
+function FR.Keep(list, rec, most, pinned)
+    table.insert(list, 1, rec)
+    FR.Trim(list, most, pinned)
+end
+
+-- Loops: one game timer runs every loop that is on, and stops when none is.
+local TIMER = NAME .. "Loops"
+local running = {}         -- the loops that are on: a new list with every change
+local period               -- ms of the game timer, the shortest loop that is on
+local current              -- the loop whose function runs now
+local Step
+
+local function Switch(loop, on)
+    local list, least = {}, nil
+    for _, other in ipairs(running) do
+        if other ~= loop then list[#list + 1] = other end
+    end
+    if on then list[#list + 1] = loop end
+    for _, each in ipairs(list) do least = math.min(least or each.ms, each.ms) end
+    running = list
+    if least == period then return end
+    if period then EVENT_MANAGER:UnregisterForUpdate(TIMER) end
+    period = least
+    if period then EVENT_MANAGER:RegisterForUpdate(TIMER, period, Step) end
+end
+
+Step = function()
+    -- A loop that stopped with an error last time goes to the end, so the others still get their turn.
+    if current then Switch(current, current.on) end
+    local now, list = GetFrameTimeMilliseconds(), running
+    for i = 1, #list do
+        local loop = list[i]
+        if loop.on and now >= loop.due then
+            loop.due = loop.due + loop.ms
+            if loop.due <= now then loop.due = now + loop.ms end
+            current = loop
+            loop.fn()
+        end
+    end
+    current = nil
+end
+
+-- A switch for a loop: switch(true) runs fn every ms milliseconds from now on, switch(false) stops it.
+function FR.Every(ms, fn)
+    local loop = { ms = ms, fn = fn, on = false }
+    return function(on)
+        on = on and true or false
+        if on == loop.on then return end
+        loop.on, loop.due = on, GetFrameTimeMilliseconds() + ms
+        Switch(loop, on)
     end
 end
 

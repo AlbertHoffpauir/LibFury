@@ -1172,3 +1172,19 @@ abilityType, ... }. Its tables are filled again at the next read: read them, don
 `Fight.Names(tag, plain)` = { [name] = true }, a new table at each read, so it may be kept. `plain` =
 written as set names are ("<<1>>"); in most languages both are the same.
 `Fight.Find(tag, ids, mine)` = the newest effect with an id in `ids`; `mine` = only your own.
+
+## Fight.lua: one fight, kept fights, loops
+
+`fightBreak` feed: `fn(out, ms)`. `true` = you left combat, `false` = you were back within 3 s and the
+same fight goes on. For parts that stop counting during a break. Subscribe to `fight` as well: the
+break is only told while someone reads the fight. The order is start, (true, false) ..., true, end.
+
+`Fight.BossName()` = the first boss unit's name, or nil. `Fight.Record(rec, ms, zone, boss)` puts what
+every kept fight starts with into rec: ended (GetTimeStamp), ms, zone, boss, build (the name of the
+build you play). `Fight.Keep(list, rec, most, pinned)` puts it on top of a saved list and drops the
+oldest past `most`; `Fight.Trim` does only the dropping. `pinned(rec)` true = never dropped, not counted.
+
+`Fight.Every(ms, fn)` = a switch: `switch(true)` runs fn every ms, `switch(false)` stops it; switching it
+to what it already is does nothing. All loops of all toolsets share one game timer that runs at the
+pace of the shortest loop that is on, and there is no timer while none is on. A loop may switch itself
+or others from inside its own function. A loop that stops with an error does not stop the others.
