@@ -650,7 +650,8 @@ function I:ShowGroupButton(show)
 end
 
 function I:HookGroupPage()
-    if self.groupHooked then return end  -- GROUP_LIST_FRAGMENT is the game's own, always there by player activated
+    -- GROUP_LIST_FRAGMENT is the game's own, always there by player activated
+    if self.groupHooked then return end
     self.groupHooked = true
     GROUP_LIST_FRAGMENT:RegisterCallback("StateChange", function(_, newState)
         if newState == SCENE_FRAGMENT_SHOWING then
@@ -764,7 +765,8 @@ local function AdEditor(T)
     e.save = T.Button(name .. "Save", win, GetString(SI_SAVE), Save, GetString(SI_LIBFURY_SAVES_THIS_CODE_AD_ENTER), "main")
     e.save:SetDimensions(150, 30)
     e.save:SetAnchor(TOPRIGHT, e.default, BOTTOMRIGHT, 0, 16)
-    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close, GetString(SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
+    e.cancel = T.Button(name .. "Cancel", win, GetString(SI_DIALOG_CANCEL), Close,
+        GetString(SI_LIBFURY_CLOSES_THIS_AND_CHANGES_NOTHING_ESC))
     e.cancel:SetDimensions(120, 30)
     e.cancel:SetAnchor(RIGHT, e.save, LEFT, -10, 0)
     win:SetHeight(16 + 30 + 12 + ED_BOX_H + 6 + 30 + 16 + 30 + 16)

@@ -8,6 +8,11 @@ function Text.Plain(text)
     return (tostring(text or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
+-- Any value as text without spaces at either end; nil gives "".
+function Text.Trimmed(value)
+    return zo_strtrim(tostring(value or ""))
+end
+
 -- Without color codes, icons and links (a link becomes its name), on one line.
 function Text.Bare(text)
     text = tostring(text or ""):gsub("|H[^|]*|h(.-)|h", "%1")

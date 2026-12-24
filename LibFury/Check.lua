@@ -131,7 +131,11 @@ function Roles.Checks(A, o)
         local now = A.Step()
         for _, step in ipairs(A.STEPS) do
             local here = step == now
-            lines.Add(step.name .. (here and "  " .. GetString(SI_LIBFURY_YOU_ARE_HERE) or ""), here and "good" or nil, 10)
+            if here then
+                lines.Add(step.name .. "  " .. GetString(SI_LIBFURY_YOU_ARE_HERE), "good", 10)
+            else
+                lines.Add(step.name, nil, 10)
+            end
             lines.Add(GetString(def.growth[step.key]), "sub", 2)
         end
         if not now then lines.Add(GetString(SI_LIBFURY_PAGE_NO_STEP), "sub") end

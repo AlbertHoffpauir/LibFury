@@ -146,7 +146,8 @@ local function AddRule(A, o)
     end
 
     local function OnCombat(inCombat)
-        local at = not inCombat and GetFrameTimeMilliseconds() or nil
+        local at
+        if not inCombat then at = GetFrameTimeMilliseconds() end
         over = at
         A.RefreshAll()
         if not at then return end

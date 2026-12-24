@@ -28,20 +28,24 @@ local function EachBox(ending, fn)
     Roles.Each(function(A, o) EachField(A, o, ending, fn) end)
 end
 
+local function CombatOnly(A, o)
+    local on = true
+    EachField(A, o, "CombatOnly", function(sv, field) on = on and sv[field] == true end)
+    return on
+end
+
 local COMBAT = {
-    Get = function(A, o)
-        local on = true
-        EachField(A, o, "CombatOnly", function(sv, field) on = on and sv[field] == true end)
-        return on
-    end,
+    Get = CombatOnly,
     Set = function(A, o, on) EachField(A, o, "CombatOnly", function(sv, field) sv[field] = on end) end,
 }
 
+local function PlacesSet(A, _, on)
+    if on then Roles.Places.Join(A) else Roles.Places.Leave(A) end
+end
+
 local PLACES = {
     Get = function(_, o) return Roles.Places.On(o.key) end,
-    Set = function(A, _, on)
-        if on then Roles.Places.Join(A) else Roles.Places.Leave(A) end
-    end,
+    Set = PlacesSet,
 }
 
 local OUTLINE = {

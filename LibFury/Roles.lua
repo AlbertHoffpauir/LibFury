@@ -128,20 +128,17 @@ function Roles.Row(T, win, role)
     local x = 12
     for _, key in ipairs(Roles.order) do
         if Roles.list[key] then
-            local tab = T.Tab(name .. key, row)
+            local tab = T.Tab(name .. key, row, { OnClicked = function()
+                local own, other = Roles.list[role], Roles.list[key]
+                if own and own.hide then own.hide() end
+                if other and other.show then other.show() end
+            end })
             tab:SetText(Roles.Name(key))
             local width = tab:GetLabelControl():GetTextWidth() + 24
             tab:SetDimensions(width, 30)
             tab:SetAnchor(LEFT, row, LEFT, x, 0)
             x = x + width + 6
             T.TabActive(tab, key == role)
-            if key ~= role then
-                tab:SetHandler("OnClicked", function()
-                    local own, other = Roles.list[role], Roles.list[key]
-                    if own and own.hide then own.hide() end
-                    if other and other.show then other.show() end
-                end)
-            end
         end
     end
     -- "Follow my group role": the game's own check box and its words.

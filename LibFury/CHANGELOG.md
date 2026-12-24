@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.24.13
+- Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, a few crammed lines, a home-made copy helper, three functions written inside tables).
+- The title bar icons and the role tabs get their click from a template, so opening a window makes fewer slow game calls. The hover tip checks whether its control went away ten times a second instead of every frame.
+- For addon authors: `LibFury.Make(name, parent, kind, own)` makes a control from a template whose mouse handlers call the functions in `control.furyOn` (no SetHandler call per control). `T.Tab` takes the same `own` table as a third argument. `LibFury.Text.Trimmed(value)` trims any value to a string.
+
 ## 2026.12.24.12
 - The boxes of the role toolsets do about half the work in a fight. With all 13 boxes on in a group of 12, the work fell by 46% for a tank, 52% for a healer and 60% for a damage dealer (measured outside the game). Your bars and gear are read once a second in combat instead of with every redraw, and the game is only told what changed in a box. The boxes look and act the same.
 - Battle Box: Stamina and Magicka show how long they were low again. They showed "<<1>>, low <<2>>".

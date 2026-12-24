@@ -55,14 +55,15 @@ function Places.Add(A, o)
     local function New(key)
         local piece = Roles.Pieces.byKey[key]
         RoleBox.Want(Kind(key), o.key, function() return Wants(key) end)
+        local function Spot(place)
+            if not Linked() then return nil end
+            local spots = L.sv.places.spots
+            spots[key] = spots[key] or place.Own()
+            return spots[key]
+        end
         return RoleBox.Place(A.SV, { key .. "X", key .. "Y", key .. "Scale", key .. "Corner" }, {
             low = piece.low, high = piece.high, middle = piece.middle,
-            Spot = function(place)
-                if not Linked() then return nil end
-                local spots = L.sv.places.spots
-                spots[key] = spots[key] or place.Own()
-                return spots[key]
-            end,
+            Spot = Spot,
             Moved = function() Roles.Refresh(o.key) end,
             Yields = function() return not A.BoxShows(key) end,
         })

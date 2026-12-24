@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122412  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122413  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -145,6 +145,40 @@ end
 function L.Btn.GetHandler(button, event, name)
     if name == nil and BTN_OWN[event] then return button.furyOwn[event] end
     return button.furyGameGet(button, event, name)
+end
+
+-- Controls made from the LibFuryOn templates (L.Make): their mouse handlers come with the template and call
+-- the functions in control.furyOn, so giving a control in a list its handlers is no game call.
+L.OWN_EVENTS = { OnClicked = true, OnMouseEnter = true, OnMouseExit = true, OnMouseUp = true, OnMouseWheel = true,
+    OnEffectivelyShown = true, OnEffectivelyHidden = true }
+
+function L.Own(control, event, ...)
+    local fn = control.furyOn[event]
+    if fn then return fn(control, ...) end
+end
+
+function L.OwnSetHandler(control, event, fn, name, ...)
+    if name == nil and L.OWN_EVENTS[event] then
+        control.furyOn[event] = fn
+        return
+    end
+    return control.furyGameSet(control, event, fn, name, ...)
+end
+
+function L.OwnGetHandler(control, event, name)
+    if name == nil and L.OWN_EVENTS[event] then return control.furyOn[event] end
+    return control.furyGameGet(control, event, name)
+end
+
+-- A new control from a LibFuryOn template. kind: "Button", "DefaultButton" (the game's button), "Label",
+-- "Texture" or "Control", with "Wheel" in front of Label or Control when the mouse wheel goes to it too.
+-- own: its handlers, { OnClicked = fn, ... }.
+function L.Make(name, parent, kind, own)
+    local control = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "LibFuryOn" .. kind)
+    control.furyOn = own or {}
+    control.furyGameSet, control.furyGameGet = control.SetHandler, control.GetHandler
+    control.SetHandler, control.GetHandler = L.OwnSetHandler, L.OwnGetHandler
+    return control
 end
 
 -- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
@@ -1860,6 +1894,7 @@ function L:New(cfg)
     -- place of the game's. Shown above the control, or below it when there is no room. `text` is a
     -- text, or { title = "...", text = "..." } for a tip with a heading.
     local TIP_MAX, TIP_PAD = 340, 10
+    local TIP_WATCH_MS = 100
     local tip, tipOwner
 
     local function TipBox()
@@ -1896,7 +1931,11 @@ function L:New(cfg)
         tip = { win = win, title = title, body = body }
         -- A tip never outlives what it belongs to: when that control goes away (its window closed,
         -- the menu shut), the tip goes with it.
+        local watchAt = 0
         win:SetHandler("OnUpdate", function()
+            local now = GetFrameTimeMilliseconds()
+            if now < watchAt then return end
+            watchAt = now + TIP_WATCH_MS
             if tip.watch and tip.watch:IsHidden() then T.HideTip() end
         end)
         return tip
@@ -2030,8 +2069,9 @@ function L:New(cfg)
     -- call T.TabActive to mark the one you are on.
     T.FONT_TAB = T.Font(L.FONT_18_THICK)
 
-    function T.Tab(name, parent)
-        local tab = WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
+    -- own: the tab's handlers ({ OnClicked = fn }), kept without a game call (L.Make).
+    function T.Tab(name, parent, own)
+        local tab = own and L.Make(name, parent, "Button", own) or WINDOW_MANAGER:CreateControl(name, parent, CT_BUTTON)
         tab:SetFont(T.FONT_TAB)
         tab:SetNormalFontColor(T.SUB:UnpackRGBA())
         tab:SetMouseOverFontColor(T.TEXT:UnpackRGBA())
@@ -3429,7 +3469,7 @@ function L:New(cfg)
             end
             -- The other Fury addons, one click each, in the title bar.
             L:NotMain(win)   -- a settings or Start here window is a helper window
-            if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
+            T.TitleIcons(win, gear or close, start)
 
             -- Left: the search box and the menu.
             local top = 46 + 14
@@ -5012,17 +5052,16 @@ function L:JumpIcons(T, win, opts)
         for i = 1, count do
             local entry = others[i]
             local glyph = entry.glyph or "EsoUI/Art/MainMenu/menuBar_collections_up.dds"
-            local icon = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryIcon" .. i, win, CT_BUTTON)
-            icon:SetNormalTexture(glyph)
-            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
-            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
-            icon:SetHandler("OnClicked", function(_, button)
+            local icon = L.Make(win:GetName() .. "FuryIcon" .. i, win, "Button", { OnClicked = function(_, button)
                 if button == MOUSE_BUTTON_INDEX_RIGHT then
                     if entry.settings then entry.settings() end
                 else
                     entry.open()
                 end
-            end)
+            end })
+            icon:SetNormalTexture(glyph)
+            icon:SetMouseOverTexture((string.gsub(glyph, "_up%.dds$", "_over.dds")))
+            icon:EnableMouseButton(MOUSE_BUTTON_INDEX_RIGHT, true)
             T.Tip(icon, entry.name .. "\n" .. GetString(SI_LIBFURY_JUMP_TIP))
             icon:SetDimensions(JUMP_ICON, JUMP_ICON)
             icon:SetDrawLayer(DL_CONTROLS)

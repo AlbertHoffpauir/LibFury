@@ -25,7 +25,7 @@ Loadout.BARS, Loadout.WORN = BARS, WORN
 -- The ability on a slot, or 0 (a scribed skill gives its real ability).
 function Loadout.Slot(slot, bar)
     local kind, id = GetSlotType(slot, bar), GetSlotBoundId(slot, bar)
-    if kind == ACTION_TYPE_CRAFTED_ABILITY then return GetAbilityIdForCraftedAbilityId(id) or 0 end
+    if kind == ACTION_TYPE_CRAFTED_ABILITY then return GetAbilityIdForCraftedAbilityId(id) end
     return kind == ACTION_TYPE_ABILITY and id or 0
 end
 
@@ -83,7 +83,8 @@ local function AddPiece(found, list, slot)
     local id = perfected and plainId or setId
     local set = found[id]
     if not set then
-        local name = perfected and GetItemSetName(plainId) or setName
+        local name = setName
+        if perfected then name = GetItemSetName(plainId) end
         set = { id = id, name = Text.Clean(name), names = {}, link = link, max = max, bonusCount = bonuses, bonuses = {},
             all = { body = 0, front = 0, back = 0 }, perfected = { body = 0, front = 0, back = 0 } }
         set.names[set.name] = true
@@ -176,7 +177,7 @@ function Loadout.Stars()
     local stars, trees, byId = {}, {}, {}
     local first, last = GetAssignableChampionBarStartAndEndSlots()
     for slot = first, last do
-        local treeId = GetRequiredChampionDisciplineIdForSlot(slot, HOTBAR_CATEGORY_CHAMPION) or 0
+        local treeId = GetRequiredChampionDisciplineIdForSlot(slot, HOTBAR_CATEGORY_CHAMPION)
         local tree = byId[treeId]
         if not tree then
             tree = { name = "?", world = false, slots = 0, filled = 0, stars = {} }
@@ -187,7 +188,7 @@ function Loadout.Stars()
             byId[treeId] = tree
             trees[#trees + 1] = tree
         end
-        local star = { id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION) or 0, tree = tree }
+        local star = { id = GetSlotBoundId(slot, HOTBAR_CATEGORY_CHAMPION), tree = tree }
         tree.slots = tree.slots + 1
         if star.id > 0 then
             star.name = zo_strformat(SI_CHAMPION_STAR_NAME, GetChampionSkillName(star.id))
