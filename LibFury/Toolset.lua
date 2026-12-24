@@ -262,15 +262,42 @@ local function AddSteps(A, o)
     end
 end
 
+local function SameInEveryRole()
+    local lines = {}
+    local function Add(name, text) lines[#lines + 1] = GetString(name) .. ": " .. GetString(text) end
+    Add(SI_LIBFURY_LIVE_TITLE, SI_LIBFURY_LIVE_SHOW_TIP)
+    Add(SI_LIBFURY_TRK_TITLE, SI_LIBFURY_TRK_TIP)
+    if Roles.Count() > 1 then
+        Add(SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP)
+        Add(SI_LIBFURY_ROLES_BOX, SI_LIBFURY_ROLES_BOX_TEXT)
+        lines[#lines + 1] = GetString(SI_LIBFURY_TOOL_HELP_ROLE)
+    end
+    return lines
+end
+
+-- A toolset's own sections, numbered here. Before its last one (the commands): what every role has.
+local function Sections(own)
+    local list = {}
+    local function Add(title, lines)
+        list[#list + 1] = { title = string.format("%d. %s", #list + 1, (title:gsub("^%d+%.%s*", ""))), lines = lines }
+    end
+    for i, section in ipairs(own) do
+        if i == #own then Add(GetString(SI_LIBFURY_GUIDE_SAME), SameInEveryRole()) end
+        Add(section.title, section.lines)
+    end
+    return list
+end
+
 -- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add a
 -- button after the title.
 local function AddGuide(A, o)
-    local ready = false
+    local ready, sections = false, nil
     local function Window() return _G[A.name .. "_StartHere"] end
 
     function A.ShowGuide()
         local win, T = Window(), A.Theme
-        T.StartPage(win, o.guide.intro, o.guide.sections)
+        sections = sections or Sections(o.guide.sections)
+        T.StartPage(win, o.guide.intro, sections)
         if ready then return end
         ready = true
         T.SetTitle(win, A.title, A.version)
@@ -356,7 +383,7 @@ local function AddLoad(A, o)
 
     local function OnActivated()
         EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_PLAYER_ACTIVATED)
-        A.DropRolesBox()
+        A.RolesReady()
         local first = A.Theme.Welcome(sv, "welcomed", string.format(GetString(SI_LIBFURY_TOOL_INSTALLED), A.title, o.slash))
         if o.activated then o.activated(first) end
     end

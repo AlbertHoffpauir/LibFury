@@ -1,5 +1,16 @@
 # LibFury changelog
 
+## 2026.12.24.05
+- **/frole**: opens the toolset of the role you have selected (Tank, Healer or DPS). Every word of `/ftank`, `/fheal` and `/fdps` works after it: `/frole fights`, `/frole setup` and so on. `/ftank`, `/fheal` and `/fdps` always stay with their own toolset.
+- **Follow my group role** is now on by default: with two or more role toolsets installed, each one shows its boxes only while you play its role. Turn it off above a toolset's window or in its settings. If you turned it off yourself, it stays off.
+- **All role toolsets**: a new first box on the settings page of every role toolset. Each shared box and switch has a list there with Tank, Healer and DPS: tick the roles you want it in. The same lists replace the switches in the boxes further down. With one role toolset nothing changes.
+- **Same places in these roles**: boxes that show the same kind of thing (Battle Box, alerts, what you keep up, enemy debuffs, set timers, trackers) share one place and size in the roles you tick. Off by default.
+- New shared pieces for the role toolsets: trackers, the Battle Box, the window with its tabs, the Overview, the Setup check, Learn, and the settings boxes every role has. Each of them had its own copy. Shared names now live here once, so they read the same in all three.
+- More from Fury now lists Fury's DPS Toolset.
+- Settings window: a list with ticks can show the names you ticked instead of how many (`multiSelectNames`).
+- Needs one full game restart (new files).
+- Size: the trackers, the window, the Setup check and the settings boxes moved here from the three role toolsets, which got smaller by more.
+
 ## 2026.12.24.04
 - New shared pieces for the role toolsets: LibFury.RoleTest (the Qualification test, its cards and their codes) and RoleBox.Bar / Lines / Show / TextWindow, which Tank, Healer and DPS Toolset each had a copy of. Nothing changes in game. Needs one full game restart (new file).
 - New shared pieces: LibFury.Text (names and texts without colors, icons or links) and LibFury.Fight.Target / BossNamed / BOSSES (the enemy to read: the first living boss, or else what you aim at).

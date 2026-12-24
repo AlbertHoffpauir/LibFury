@@ -1,5 +1,5 @@
--- Places: "Same places in every role". With it on, the boxes that show the same thing in Fury's Tank, Healer
--- and DPS Toolset share one place and size (a spot), so moving one moves the others. Off by default.
+-- Places: in the roles you tick, the boxes that show the same thing in Fury's Tank, Healer and DPS Toolset share one
+-- place and size (a spot), so moving one moves the others. No role is ticked by default.
 
 local L = LibFury
 local Roles, RoleBox = L.Roles, L.RoleBox
@@ -11,30 +11,30 @@ Roles.Places = Places
 -- says so in its o.spots.
 local SAME = { alerts = "alerts", keep = "keep", grid = "grid", deb = "deb", sets = "sets", live = "live", trk = "trk" }
 
-function Places.On() return L.sv ~= nil and L.sv.places ~= nil and L.sv.places.on == true end
-
--- The shared spots start where the boxes of toolset A are now; a box only the others have brings its own.
-function Places.Start(A)
-    L.sv.places = { on = true, spots = {} }
-    A.TakeSpots()
-    Roles.Refresh()
+-- Does the toolset "tank", "healer" or "dps" share its places.
+function Places.On(key)
+    local places = L.sv and L.sv.places
+    return places ~= nil and places.roles[key] == true
 end
 
-function Places.Set(on, A)
-    if on then
-        Places.Start(A)
-    elseif L.sv.places then
-        L.sv.places.on = false
-        Roles.Refresh()
+-- The first toolset to join brings its places, the next ones take them. A box only one of them has brings its own.
+function Places.Join(A)
+    local places = L.sv.places
+    if places and next(places.roles) then
+        places.roles[A.about.key] = true
+        return
     end
+    L.sv.places = { roles = { [A.about.key] = true }, spots = {} }
+    A.TakeSpots()
 end
+function Places.Leave(A) L.sv.places.roles[A.about.key] = nil end
 
 -- The places of toolset A: A.PlaceOf(key) and what the settings page needs.
 function Places.Add(A, o)
     local made = {}
 
     -- A character on "This character only" keeps its own places too.
-    local function Linked() return Places.On() and not A.chars.IsOwn() end
+    local function Linked() return Places.On(o.key) and not A.chars.IsOwn() end
 
     local function New(key)
         local rule = o.spots and o.spots[key] or { name = SAME[key] }
@@ -42,7 +42,7 @@ function Places.Add(A, o)
         if name then
             RoleBox.Want(kind, o.key, function()
                 local sv = A.SV()
-                return sv[key .. "On"] == true and (sv.moving == true or A.WhenOk(key))
+                return Linked() and sv[key .. "On"] == true and (sv.moving == true or A.WhenOk(key))
             end)
         end
         return RoleBox.Place(A.SV, { key .. "X", key .. "Y", key .. "Scale" }, {

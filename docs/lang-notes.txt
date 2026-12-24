@@ -259,8 +259,8 @@ SI_LIBFURY_TOOL_ALPHA_OPEN	pop-up button | ~22 chars | opens the ESOUI comments
 SI_LIBFURY_TOOL_HELP_GUIDE	chat line in the help list; %s = slash command, guide stays | one line | slash commands
 SI_LIBFURY_TOOL_HELP_CLOSE	chat line in the help list; %s = slash command, close stays | one line | slash commands
 SI_LIBFURY_ALERTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_ALL_COMBAT_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_ALL_PART_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_COMBAT_TIP	tip on such a list | 1-2 lines |
+SI_LIBFURY_ALL_PART_TIP	tip on a list where you tick Tank, Healer, DPS | 1 line | %s = the name of a box or switch, e.g. Battle Box
 SI_LIBFURY_ALL_MIXED	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_ALL_RESET_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_ALL_PLACES_BACK	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
@@ -282,12 +282,12 @@ SI_LIBFURY_LIVE_TITLE	Battle Box | one line | shared by Tank, Healer and DPS Too
 SI_LIBFURY_LIVE_SHOW	Battle Box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_LIVE_SHOW_TIP	Battle Box | a tip, any length | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_PLACES	settings switch | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_PLACES_SAME	settings switch | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_PLACES_SAME_TIP	settings switch | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES_SAME	name of a list where you tick roles | ~40 chars | its value reads "Tank, Healer"
+SI_LIBFURY_PLACES_SAME_TIP	its tip; also a line in "What each part does" | 3-5 lines |
 SI_LIBFURY_ROLE_MISSING	role toolsets | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_ROLES_BOX	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_ROLES_BOX_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
-SI_LIBFURY_ROLES_BOX_TEXT	All role toolsets settings box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX_TIP	tip on the settings box "All role toolsets" | 1-2 lines |
+SI_LIBFURY_ROLES_BOX_TEXT	first lines in that box; also a line in "What each part does" | 2-3 lines |
 SI_LIBFURY_SECONDS_SHORT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_SHOW_PLAYERS_AS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_SHOW_PLAYERS_AS_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
@@ -445,3 +445,4 @@ SI_LIBFURY_TOOL_HELP_CARD	chat, list of commands | one line | %s = /ftank, /fhea
 SI_LIBFURY_TOOL_HELP_VERIFY	chat, list of commands | one line | %s = /ftank, /fheal or /fdps; keep "verify CODE @account"
 SI_LIBFURY_NAME_THIS_FIGHT_TEXT	pop-up for naming a kept fight | 1-2 lines |
 SI_LIBFURY_SYNERGIES_YOU_TOOK	heading / row on the Fights tab | short | shared by Tank and Healer Toolset
+SI_LIBFURY_GUIDE_SAME	heading in "What each part does" of Tank, Healer and DPS Toolset | short | what works the same way in all three

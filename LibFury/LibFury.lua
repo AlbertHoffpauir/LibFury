@@ -2763,8 +2763,22 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = Refresh
             end
 
+            -- option.multiSelectNames: a list of ticks shows the names of the picks instead of how many there are.
+            local function NamePicks(option, combo, drop)
+                local text = combo:GetNamedChild("SelectedItemText")
+                function drop:RefreshSelectedItemText()
+                    local picked, names = {}, {}
+                    for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+                    for _, choice in ipairs(Value(option.choices)) do
+                        if picked[choice] then names[#names + 1] = choice end
+                    end
+                    text:SetText(#names > 0 and table.concat(names, ", ") or option.multiSelectNoSelectionText)
+                end
+            end
+
             -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
+                if option.multiSelectNames then NamePicks(option, combo, drop) end
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
                 local function Save()
