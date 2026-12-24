@@ -60,6 +60,11 @@ local FEEDS = {
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
+    ownEffect = { event = EVENT_EFFECT_CHANGED, filters = {
+        { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+        { REGISTER_FILTER_UNIT_TAG_PREFIX, "group", REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER },
+    } },
+    absorbed = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_DAMAGE_SHIELDED } } },
     ultimate = { event = EVENT_POWER_UPDATE,
         filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE } } },
 }
@@ -102,7 +107,7 @@ end
 
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms).
-local OWN_FEEDS = { fight = true, fightBreak = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true }
 local fightStart, outToken = nil, 0
 
 function FR.InFight() return fightStart ~= nil end
@@ -126,6 +131,44 @@ local function OnCombat(inCombat)
         Dispatch("fight", "end", start, leftAt)
     end, OUT_GRACE)
 end
+
+-- The "shieldGiven" feed: damage a shield of yours absorbed, on you or a group member. The game names the attacker
+-- as its source, so whose shield it was comes from the effects you put on that player.
+local LATE = 0.5            -- seconds: the last hit on a shield can come just after its effect ended
+local given = {}            -- skill id -> { unit id -> when your effect ends (seconds) }
+
+local function OnOwnEffect(change, _, _, _, begins, ends, _, _, _, _, _, _, _, unitId, id)
+    local units = given[id]
+    if not units then
+        units = {}
+        given[id] = units
+    end
+    if change == EFFECT_RESULT_FADED then
+        units[unitId] = GetFrameTimeSeconds() + LATE
+    else
+        units[unitId] = ends > begins and ends + LATE or math.huge
+    end
+end
+
+local function OnAbsorbed(_, isError, _, _, _, _, _, targetName, _, amount, _, _, _, _, unitId, id)
+    local units = given[id]
+    if isError or not units or (units[unitId] or 0) < GetFrameTimeSeconds() then return end
+    Dispatch("shieldGiven", amount, id, targetName)
+end
+
+-- Ended effects are dropped once a fight is over, so the list stays small.
+local function DropEnded(what)
+    if what ~= "end" then return end
+    local now = GetFrameTimeSeconds()
+    for _, units in pairs(given) do
+        for unitId, ends in pairs(units) do
+            if ends < now then units[unitId] = nil end
+        end
+    end
+end
+
+local SHIELD_FEEDS = { ownEffect = OnOwnEffect, absorbed = OnAbsorbed, fight = DropEnded }
+local SHIELDS = NAME .. "Shields"
 
 -- Subscribe and unsubscribe
 function FR.On(owner, feed, fn)
@@ -152,6 +195,8 @@ function FR.On(owner, feed, fn)
             -- fight's own start time (it missed the first one)
             fn("start", fightStart)
         end
+    elseif feed == "shieldGiven" and new then
+        for name, handler in pairs(SHIELD_FEEDS) do FR.On(SHIELDS, name, handler) end
     elseif FEEDS[feed] and not live[feed] then
         Register(feed)
     end
@@ -172,6 +217,9 @@ function FR.Off(owner, feed)
         FR.Off(NAME, "combat")
         fightStart = nil
         outToken = outToken + 1
+    elseif feed == "shieldGiven" then
+        for name in pairs(SHIELD_FEEDS) do FR.Off(SHIELDS, name) end
+        given = {}
     elseif live[feed] then
         Unregister(feed)
     end

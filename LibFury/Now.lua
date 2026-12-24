@@ -69,7 +69,7 @@ local function NewFight(startMs)
     return {
         startMs = startMs, endMs = nil, over = false, zone = zo_strformat("<<1>>", GetUnitZone("player")), boss = nil,
         all = { dmg = 0 }, onBoss = { dmg = 0 },
-        healing = 0, overheal = 0, oh = N.NewOverheal(),
+        healing = 0, overheal = 0, shielded = 0, oh = N.NewOverheal(),
         taken = 0, healed = 0, shield = 0, base = 0, hits = 0, blocks = 0, biggest = 0,
         recentTaken = NewRecent(), recentHealed = NewRecent(),
         miss = { count = 0, biggest = 0, last = 0, lastMs = 0, recent = {} }, missOver = 0,
@@ -117,6 +117,10 @@ local function OnHeal(result, isError, _, _, _, _, _, targetName, _, hitValue, _
     overflow = overflow or 0
     C.healing, C.overheal = C.healing + hitValue, C.overheal + overflow
     N.Overheal(C.oh, GetFrameTimeMilliseconds(), Clean(targetName), overflow, DIRECT[result] == true, hitValue + overflow)
+end
+
+local function OnShield(amount)
+    if not C.over and not C.endMs then C.shielded = C.shielded + amount end
 end
 
 -- Hits and heals on you
@@ -357,6 +361,8 @@ local function Attach()
     if (need.slotUsed or wants.keep) and not C.over then Rescan() end
     for feed, fn in pairs(HANDLERS) do Listen(feed, need[feed], fn) end
     WatchSynergies(wants.took == true)
+    -- Also between fights: a shield can be up before the first hit
+    Listen("shieldGiven", wants.healing, OnShield)
     Run(not C.over and not C.endMs)
     for _, fn in ipairs(wantFns) do fn() end
 end
@@ -414,6 +420,9 @@ end
 function N.Hps(c, now, withOverheal)
     return (c.healing + (withOverheal and c.overheal or 0)) * 1000 / math.max(N.Ms(c, now), 1000)
 end
+
+-- Damage per second that your shields absorbed, on you and your group.
+function N.Shielded(c, now) return c.shielded * 1000 / math.max(N.Ms(c, now), 1000) end
 
 -- Damage or healing you take per second: the last 5 seconds in a fight, the whole fight after it.
 function N.InPerSecond(c, now, healed)

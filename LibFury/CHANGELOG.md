@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.24.09
+- **Battle Box**: two new healer lines. **Shields you gave** is the damage per second your shields absorbed, on you and your group. **Healing and shields** adds that to the healing that landed. Turn them on in Lines for Healer.
+- For addon authors: new feeds `shieldGiven` (amount, skill id, player), `ownEffect` and `absorbed`.
+
 ## 2026.12.24.08
 - On the game's settings page, a list with ticks stays open while you tick (roles, lines, parts of a fight). It closed after every pick, so you had to open it again for the next one.
 

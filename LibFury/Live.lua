@@ -97,6 +97,10 @@ local LINES = {
             local total = c.healing + c.overheal
             return Pct(total > 0 and c.overheal / total or 0), "TEXT"
         end },
+    { key = "gaveShield", role = "healer", name = SI_LIBFURY_LINE_GAVE_SHIELD, tip = SI_LIBFURY_LINE_GAVE_SHIELD_TIP,
+        needs = { "healing" }, value = function(c, now, T) return T.Short(N.Shielded(c, now)) end },
+    { key = "hpsShield", role = "healer", name = SI_LIBFURY_LINE_HPS_SHIELD, tip = SI_LIBFURY_LINE_HPS_SHIELD_TIP,
+        needs = { "healing" }, value = function(c, now, T) return T.Short(N.Hps(c, now) + N.Shielded(c, now)) end },
     { key = "dps", role = "dps", name = SI_LIBFURY_LINE_DPS, tip = SI_LIBFURY_LINE_DPS_TIP, needs = { "damage" },
         value = function(c, now, T) return T.Short(N.Dps(c, now)) end },
     { key = "boss", role = "dps", name = SI_LIBFURY_LINE_BOSS, tip = SI_LIBFURY_LINE_BOSS_TIP, needs = { "damage" },
@@ -109,7 +113,7 @@ local LINES = {
 local liveBox = {
     key = "live", title = SI_LIBFURY_LIVE_TITLE, tip = SI_LIBFURY_LIVE_SHOW_TIP, lines = LINES, first = { -640, 170 },
     start = { tank = { "time", "taunt", "block", "taken", "biggest", "healed", "blocked", "missed", "health", "stamina", "magicka",
-        "base", "shield" }, healer = { "time", "hps", "raw", "over" }, dps = { "time", "dps", "boss" } },
+        "base", "shield" }, healer = { "time", "hps", "raw", "over", "gaveShield", "hpsShield" }, dps = { "time", "dps", "boss" } },
     defaults = { liveLook = "column", liveBossOnly = false, missPercent = 30 }, walk = { "liveLook" },
 }
 

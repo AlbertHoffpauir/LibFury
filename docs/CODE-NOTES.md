@@ -72,6 +72,10 @@ Feeds (a feed's arguments are the game event's, after the event code):
   castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
   playerEffect  EVENT_EFFECT_CHANGED on you
   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
+  ownEffect     EVENT_EFFECT_CHANGED on you and your group, only effects that you gave
+  absorbed      EVENT_COMBAT_EVENT: damage any shield absorbed. The skill id is the shield's, the source is the attacker
+  shieldGiven   damage one of your shields absorbed: fn(amount, skill id, target name). The owner is found by your
+                effect with that skill id on that unit (ownEffect)
   ultimate      EVENT_POWER_UPDATE: your ultimate
   stamina       EVENT_POWER_UPDATE: your stamina          (with all below)
   magicka       EVENT_POWER_UPDATE: your magicka
