@@ -14,7 +14,9 @@ local function AddLook(A)
     -- A group member by @name or character name, as the player picked.
     function A.Who(tag)
         local account = GetUnitDisplayName(tag)
-        if A.SV().namesAs == "character" or account == "" then return zo_strformat("<<1>>", GetUnitName(tag)) end
+        if A.SV().namesAs == "character" or account == "" then
+            return zo_strformat("<<1>>", GetUnitName(tag))
+        end
         return account
     end
     function A.Label(...) return RoleBox.Label(A.Theme, ...) end
@@ -518,8 +520,9 @@ local function AddOptions(A, o)
 
     -- The "When it shows" group of every box.
     function A.When(key)
+        local name, tip = GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP)
         return { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), A.BoxOff(key)),
+            A.Switch(key .. "CombatOnly", name, tip, A.BoxOff(key)),
             A.StayChoice(key),
             A.RoleSwitch(key, A.Off(key .. "On")) }
     end

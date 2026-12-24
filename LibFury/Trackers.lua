@@ -893,26 +893,28 @@ end
 -- A.Trk, the trackers of a toolset. o.trkSound(), if it is there, is the sound of a tracker that drops.
 -- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat, trig, trigIcon = the
 -- trigger: a skill, or with trigSide an effect of yours } }.
-Roles.Pieces.Add({
+local trkBox = {
     key = "trk", title = SI_LIBFURY_TRK_TITLE, tip = SI_LIBFURY_TRK_TIP, first = { 610, 260 },
     defaults = { trackers = {}, trkLook = "rows" }, walk = { "trkLook" },
+}
 
-    Make = function(A, _, o)
-        local TR = { MAX = MAX, SIDES = SIDES, SideName = SideName }
-        A.Trk = TR
-        AddReading(A, TR)
-        AddBox(A, TR, o)
-        AddTab(A, TR, o)
-        AddWatch(A, TR, o)
-    end,
+function trkBox.Make(A, _, o)
+    local TR = { MAX = MAX, SIDES = SIDES, SideName = SideName }
+    A.Trk = TR
+    AddReading(A, TR)
+    AddBox(A, TR, o)
+    AddTab(A, TR, o)
+    AddWatch(A, TR, o)
+end
 
-    Settings = function(A, off)
-        return {
-            shows = { { type = "button", name = GetString(SI_LIBFURY_TRK_PICK), width = "half",
-                func = function() A.ShowPage("trackers") end,
-                tooltip = string.format(GetString(SI_LIBFURY_TRK_PICK_TIP), A.about.slash) } },
-            look = { A.Choice("trkLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_TRK_LOOK_TIP),
-                { GetString(SI_LIBFURY_TRK_LOOK_ROWS), GetString(SI_LIBFURY_TRK_LOOK_NARROW) }, { "rows", "narrow" }, off) },
-        }
-    end,
-})
+function trkBox.Settings(A, off)
+    return {
+        shows = { { type = "button", name = GetString(SI_LIBFURY_TRK_PICK), width = "half",
+            func = function() A.ShowPage("trackers") end,
+            tooltip = string.format(GetString(SI_LIBFURY_TRK_PICK_TIP), A.about.slash) } },
+        look = { A.Choice("trkLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_TRK_LOOK_TIP),
+            { GetString(SI_LIBFURY_TRK_LOOK_ROWS), GetString(SI_LIBFURY_TRK_LOOK_NARROW) }, { "rows", "narrow" }, off) },
+    }
+end
+
+Roles.Pieces.Add(trkBox)

@@ -129,7 +129,8 @@ end
 
 local function BossTick(entry, now)
     local tag = FR.BossNamed(entry.name)
-    local hp = tag and GetUnitPower(tag, POWERTYPE_HEALTH) or -1   -- off the bar: stands still
+    local hp = -1   -- off the bar: stands still
+    if tag then hp = GetUnitPower(tag, POWERTYPE_HEALTH) end
     local hitSince = entry.hitAt and entry.hitAt > entry.hpAt
     if hp ~= entry.hp then
         entry.hp, entry.hpAt = hp, now
@@ -175,7 +176,9 @@ end
 -- How big a mob is, read while it is under the crosshair or in the boss bar. Unknown is 0.
 local function Difficulty(name)
     if FR.BossNamed(name) then return MONSTER_DIFFICULTY_DEADLY end
-    if DoesUnitExist("reticleover") and Clean(GetUnitName("reticleover")) == name then return GetUnitDifficulty("reticleover") end
+    if DoesUnitExist("reticleover") and Clean(GetUnitName("reticleover")) == name then
+        return GetUnitDifficulty("reticleover")
+    end
     return 0
 end
 
@@ -526,11 +529,15 @@ end
 local PLAYER_TAGS = { player = true, group = true, companion = true }
 local function OnFind(event, changeType, slot, effectName, unitTag, beginTime, endTime, stacks, icon, buffType,
         effectType, abilityType, statusType, unitName, unitId, abilityId, sourceType)
-    if abilityType ~= ABILITY_TYPE_SETTARGET or known[abilityId] or abilityId == COUNTER_ID or abilityId == IMMUNE_ID then return end
+    if abilityType ~= ABILITY_TYPE_SETTARGET or known[abilityId] or abilityId == COUNTER_ID or abilityId == IMMUNE_ID then
+        return
+    end
     if PLAYER_TAGS[string.match(unitTag, "^%a+") or ""] then return end
     known[abilityId], learned[#learned + 1], Saved().ids[abilityId] = true, abilityId, true
     ListenTaunt(abilityId)
-    if debug then debug(string.format("New taunt effect learned: %s (id %d) on %s", Clean(effectName), abilityId, Clean(unitName))) end
+    if debug then
+        debug(string.format("New taunt effect learned: %s (id %d) on %s", Clean(effectName), abilityId, Clean(unitName)))
+    end
     OnTaunt(event, changeType, slot, effectName, unitTag, beginTime, endTime, stacks, icon, buffType, effectType, abilityType,
         statusType, unitName, unitId, abilityId, sourceType)
 end

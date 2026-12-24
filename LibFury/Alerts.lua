@@ -22,14 +22,14 @@ local function EachNear(fn)
     local away, dead = 0, {}
     for _, tag in ipairs(FR.GroupTags()) do
         local you = tag == "player" or AreUnitsEqual(tag, "player")
-        if DoesUnitExist(tag) and IsUnitOnline(tag) then
-            if IsUnitDead(tag) then
-                if not you then dead[#dead + 1] = tag end
-            elseif you or IsUnitInGroupSupportRange(tag) then
-                fn(tag, you)
-            else
-                away = away + 1
-            end
+        local here = DoesUnitExist(tag) and IsUnitOnline(tag)
+        local fallen = here and IsUnitDead(tag)
+        if fallen and not you then
+            dead[#dead + 1] = tag
+        elseif here and not fallen and (you or IsUnitInGroupSupportRange(tag)) then
+            fn(tag, you)
+        elseif here and not fallen then
+            away = away + 1
         end
     end
     return away, dead
@@ -139,6 +139,28 @@ local POWERS = { { POWERTYPE_MAGICKA, SI_LIBFURY_MAGICKA_AT }, { POWERTYPE_STAMI
 
 -- Find(A, now, Add): Add(id, text, level, order) for each thing that is so now; the lowest order is the most
 -- urgent.
+local function NotTaunted(_, _, Add)
+    if not Roles.Taunts.TargetFree() then return end
+    Add("free", Say(SI_LIBFURY_ALERT_NOT_TAUNTED_NOW, zo_strformat("<<1>>", GetUnitName("reticleover"))), "warn", 1.5)
+end
+
+local function TauntEnds(A, now, Add)
+    for _, mob in ipairs(Roles.Taunts.Mobs(A.SV().listPriority)) do
+        local left = mob.endMs - now
+        if not mob.lostAt and not mob.fadedAt and mob.immuneEnd <= now and left > 0 and left <= Roles.Taunts.WARN_AT then
+            Add(mob, Say(SI_LIBFURY_ALERT_TAUNT_NOW, mob.name, Seconds(left)), "warn", 1.2)
+        end
+    end
+end
+
+local function Cleanse(A, now, Add)
+    if A.SV().cleanseNeedSkill and not S.Cached().hasCleanse then return end
+    for _, one in ipairs(Harmful(now)) do
+        local text = one.you and Say(SI_LIBFURY_YOU_HAVE, one.name) or Say(SI_LIBFURY_WHO_HAS, A.Who(one.tag), one.name)
+        Add(one.tag, GetString(SI_LIBFURY_ALERT_CLEANSE) .. ": " .. text, "info", 3)
+    end
+end
+
 local LINES = {
     { key = "low", name = SI_LIBFURY_ALERT_LOW, tip = SI_LIBFURY_ALERT_LOW_TIP, Find = function(A, _, Add)
         if not Fighting() then return end
@@ -203,27 +225,11 @@ local LINES = {
     end },
     { key = "heavySelf", name = SI_LIBFURY_HEAVY_SELF, tip = SI_LIBFURY_HEAVY_SELF_TIP, Find = HeavyFor(true) },
     { key = "nottaunted", role = "tank", name = SI_LIBFURY_ALERT_NOT_TAUNTED, tip = SI_LIBFURY_ALERT_NOT_TAUNTED_TIP,
-        Find = function(_, _, Add)
-            if not Roles.Taunts.TargetFree() then return end
-            Add("free", Say(SI_LIBFURY_ALERT_NOT_TAUNTED_NOW, zo_strformat("<<1>>", GetUnitName("reticleover"))), "warn", 1.5)
-        end },
+        Find = NotTaunted },
     { key = "taunt", role = "tank", name = SI_LIBFURY_ALERT_TAUNT, tip = SI_LIBFURY_ALERT_TAUNT_TIP, needs = { "taunts" },
-        Find = function(A, now, Add)
-            for _, mob in ipairs(Roles.Taunts.Mobs(A.SV().listPriority)) do
-                local left = mob.endMs - now
-                if not mob.lostAt and not mob.fadedAt and mob.immuneEnd <= now and left > 0 and left <= Roles.Taunts.WARN_AT then
-                    Add(mob, Say(SI_LIBFURY_ALERT_TAUNT_NOW, mob.name, Seconds(left)), "warn", 1.2)
-                end
-            end
-        end },
+        Find = TauntEnds },
     { key = "cleanse", role = "healer", name = SI_LIBFURY_ALERT_CLEANSE, tip = SI_LIBFURY_ALERT_CLEANSE_TIP,
-        Find = function(A, now, Add)
-            if A.SV().cleanseNeedSkill and not S.Cached().hasCleanse then return end
-            for _, one in ipairs(Harmful(now)) do
-                local text = one.you and Say(SI_LIBFURY_YOU_HAVE, one.name) or Say(SI_LIBFURY_WHO_HAS, A.Who(one.tag), one.name)
-                Add(one.tag, GetString(SI_LIBFURY_ALERT_CLEANSE) .. ": " .. text, "info", 3)
-            end
-        end },
+        Find = Cleanse },
     { key = "range", role = "healer", name = SI_LIBFURY_ALERT_RANGE, tip = SI_LIBFURY_ALERT_RANGE_TIP, Find = function(_, _, Add)
         local away = Fighting() and EachNear(Nothing) or 0
         if away > 0 then Add("range", Say(SI_LIBFURY_OUT_OF_RANGE, away), "note", 7) end
@@ -288,112 +294,119 @@ end
 
 -- The Alerts box: lines of text, in the middle of the box, with no title.
 local ROWS, ROW_H, WIDTH, PAD = 8, 24, 420, 6
-Hud.Add({
+local alertsBox = {
     key = "alerts", title = SI_LIBFURY_ALERTS, tip = SI_LIBFURY_ALERTS_TIP, lines = LINES, first = { -210, -430 },
     start = { tank = { "taunt", "low" }, healer = { "low", "cleanse", "dead", "drop", "range" }, dps = { "finisher", "off", "ult" } },
     walk = { "lowSelf", "lowOther" },
     defaults = { lowSelf = 35, lowTank = 50, lowOther = 40, cleanseNeedSkill = true, dryPct = 20, heavyMinMs = 1000, heavySound = false,
         heavySoundKey = Hud.SOUND },
+}
 
-    Make = function(A)
-        AddFinder(A)
-        local name = A.name .. "_Hud_alerts"
-        local b
-        local rows = {}
-        A.LiveBox("alerts", TICK, function()
-            b = A.MakeBox(name, "alerts")
-            for i = 1, ROWS do
-                local label = A.Label(name .. i, b.box, 18, A.Theme.WARN, TEXT_ALIGN_CENTER)
-                label:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD + (i - 1) * ROW_H)
-                label:SetDimensions(WIDTH - 2 * PAD, ROW_H)
-                label:SetMaxLineCount(1)
-                rows[i] = label
-            end
-            return b
-        end, function()
-            if not A.BoxShows("alerts") then return b.Show(false) end
-            local T = A.Theme
-            local list = A.FindAlerts("alerts", GetFrameTimeMilliseconds())
-            local empty = #list == 0
-            if empty and A.SV().moving then list = { { text = GetString(SI_LIBFURY_ALERTS), level = "note" } } end
-            for i, label in ipairs(rows) do
-                local entry = list[i]
-                label:SetHidden(entry == nil)
-                if entry then
-                    label:SetText(entry.text)
-                    T.Paint(label, T[LEVEL_COLOR[entry.level]])
-                end
-            end
-            b.Size(WIDTH, 2 * PAD + zo_clamp(#list, 1, ROWS) * ROW_H)
-            b.Show(not empty)
-        end)
-    end,
-
-    -- The limits and the sound are about the lines, so the other two warnings use them too.
-    Settings = function(A, off)
-        local names, keys = Hud.Sounds()
-        local function Percent(field, name, tip) return A.Slider(field, GetString(name), GetString(tip), 5, 95, 5, off) end
-        local sound = A.Choice("heavySoundKey", GetString(SI_LIBFURY_W_WHICH_SOUND), GetString(SI_LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
-            names, keys, A.Off("heavySound"))
-        sound.setFunc = function(key)
-            A.SV().heavySoundKey = key
-            Hud.Play(key)
+function alertsBox.Make(A)
+    AddFinder(A)
+    local name = A.name .. "_Hud_alerts"
+    local b
+    local rows = {}
+    A.LiveBox("alerts", TICK, function()
+        b = A.MakeBox(name, "alerts")
+        for i = 1, ROWS do
+            local label = A.Label(name .. i, b.box, 18, A.Theme.WARN, TEXT_ALIGN_CENTER)
+            label:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD + (i - 1) * ROW_H)
+            label:SetDimensions(WIDTH - 2 * PAD, ROW_H)
+            label:SetMaxLineCount(1)
+            rows[i] = label
         end
-        return { groups = {
-            { heading = GetString(SI_LIBFURY_ALERT_LIMITS), tip = GetString(SI_LIBFURY_ALERT_LIMITS_TIP),
-              Percent("lowSelf", SI_LIBFURY_LOW_SELF, SI_LIBFURY_LOW_SELF_TIP), Percent("lowTank", SI_LIBFURY_LOW_TANK, SI_LIBFURY_LOW_TANK_TIP),
-              Percent("lowOther", SI_LIBFURY_LOW_OTHER, SI_LIBFURY_LOW_OTHER_TIP),
-              Percent("dryPct", SI_LIBFURY_DRY_PCT, SI_LIBFURY_DRY_PCT_TIP),
-              A.Switch("cleanseNeedSkill", GetString(SI_LIBFURY_CLEANSE_NEED_SKILL), GetString(SI_LIBFURY_CLEANSE_NEED_SKILL_TIP)) },
-            { heading = GetString(SI_LIBFURY_HEAVY_HITS), tip = GetString(SI_LIBFURY_HEAVY_INTRO),
-              A.Slider("heavyMinMs", GetString(SI_LIBFURY_HEAVY_MIN), GetString(SI_LIBFURY_HEAVY_MIN_TIP), 500, 3000, 100),
-              A.Switch("heavySound", GetString(SI_LIBFURY_HEAVY_SOUND), GetString(SI_LIBFURY_HEAVY_SOUND_TIP)), sound },
-        } }
-    end,
-})
+        return b
+    end, function()
+        if not A.BoxShows("alerts") then return b.Show(false) end
+        local T = A.Theme
+        local list = A.FindAlerts("alerts", GetFrameTimeMilliseconds())
+        local empty = #list == 0
+        if empty and A.SV().moving then
+            list = { { text = GetString(SI_LIBFURY_ALERTS), level = "note" } }
+        end
+        for i, label in ipairs(rows) do
+            local entry = list[i]
+            label:SetHidden(entry == nil)
+            if entry then
+                label:SetText(entry.text)
+                T.Paint(label, T[LEVEL_COLOR[entry.level]])
+            end
+        end
+        b.Size(WIDTH, 2 * PAD + zo_clamp(#list, 1, ROWS) * ROW_H)
+        b.Show(not empty)
+    end)
+end
+
+-- The limits and the sound are about the lines, so the other two warnings use them too.
+function alertsBox.Settings(A, off)
+    local names, keys = Hud.Sounds()
+    local function Percent(field, name, tip) return A.Slider(field, GetString(name), GetString(tip), 5, 95, 5, off) end
+    local sound = A.Choice("heavySoundKey", GetString(SI_LIBFURY_W_WHICH_SOUND),
+        GetString(SI_LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE), names, keys, A.Off("heavySound"))
+    sound.setFunc = function(key)
+        A.SV().heavySoundKey = key
+        Hud.Play(key)
+    end
+    return { groups = {
+        { heading = GetString(SI_LIBFURY_ALERT_LIMITS), tip = GetString(SI_LIBFURY_ALERT_LIMITS_TIP),
+          Percent("lowSelf", SI_LIBFURY_LOW_SELF, SI_LIBFURY_LOW_SELF_TIP),
+          Percent("lowTank", SI_LIBFURY_LOW_TANK, SI_LIBFURY_LOW_TANK_TIP),
+          Percent("lowOther", SI_LIBFURY_LOW_OTHER, SI_LIBFURY_LOW_OTHER_TIP),
+          Percent("dryPct", SI_LIBFURY_DRY_PCT, SI_LIBFURY_DRY_PCT_TIP),
+          A.Switch("cleanseNeedSkill", GetString(SI_LIBFURY_CLEANSE_NEED_SKILL), GetString(SI_LIBFURY_CLEANSE_NEED_SKILL_TIP)) },
+        { heading = GetString(SI_LIBFURY_HEAVY_HITS), tip = GetString(SI_LIBFURY_HEAVY_INTRO),
+          A.Slider("heavyMinMs", GetString(SI_LIBFURY_HEAVY_MIN), GetString(SI_LIBFURY_HEAVY_MIN_TIP), 500, 3000, 100),
+          A.Switch("heavySound", GetString(SI_LIBFURY_HEAVY_SOUND), GetString(SI_LIBFURY_HEAVY_SOUND_TIP)), sound },
+    } }
+end
+
+Hud.Add(alertsBox)
 
 -- The target warning: an icon by the crosshair
 local SHAPES = { shield = "EsoUI/Art/LFG/LFG_tank_up.dds", warning = "EsoUI/Art/Miscellaneous/ESO_Icon_Warning.dds", square = "" }
 local ICON = 40
-Hud.Add({
+local crossBox = {
     key = "cross", title = SI_LIBFURY_CROSS_TITLE, tip = SI_LIBFURY_CROSS_TIP, lines = LINES, first = { 0, -70 }, middle = true,
     low = 40, high = 320, start = { tank = { "nottaunted" }, healer = { "low" }, dps = { "finisher" } },
     defaults = { crossShape = "shield", crossColor = { 1, 0.25, 0.3, 1 } }, walk = { "crossShape" },
+}
 
-    Make = function(A)
-        AddFinder(A)
-        local b, icon
-        A.LiveBox("cross", TICK, function()
-            b = A.MakeBox(A.name .. "_Hud_cross", "cross")
-            b.plain = true
-            b.Size(ICON, ICON)
-            icon = WINDOW_MANAGER:CreateControl(A.name .. "_Hud_crossIcon", b.box, CT_TEXTURE)
-            icon:SetAnchorFill(b.box)
-            return b
-        end, function()
-            if not A.BoxShows("cross") then return b.Show(false) end
-            local sv = A.SV()
-            icon:SetTexture(SHAPES[sv.crossShape] or SHAPES.shield)
-            icon:SetColor(unpack(sv.crossColor))
-            b.Show(#A.FindAlerts("cross", GetFrameTimeMilliseconds()) > 0)
-        end)
-    end,
+function crossBox.Make(A)
+    AddFinder(A)
+    local b, icon
+    A.LiveBox("cross", TICK, function()
+        b = A.MakeBox(A.name .. "_Hud_cross", "cross")
+        b.plain = true
+        b.Size(ICON, ICON)
+        icon = WINDOW_MANAGER:CreateControl(A.name .. "_Hud_crossIcon", b.box, CT_TEXTURE)
+        icon:SetAnchorFill(b.box)
+        return b
+    end, function()
+        if not A.BoxShows("cross") then return b.Show(false) end
+        local sv = A.SV()
+        icon:SetTexture(SHAPES[sv.crossShape] or SHAPES.shield)
+        icon:SetColor(unpack(sv.crossColor))
+        b.Show(#A.FindAlerts("cross", GetFrameTimeMilliseconds()) > 0)
+    end)
+end
 
-    Settings = function(A, off)
-        return { look = {
-            A.Choice("crossShape", GetString(SI_LIBFURY_SHAPE), GetString(SI_LIBFURY_SHAPE_TIP),
-                { GetString(SI_LIBFURY_W_TANK_SHIELD), GetString(SI_LIBFURY_WARNING_SIGN), GetString(SI_LIBFURY_PLAIN_SQUARE) },
-                { "shield", "warning", "square" }, off),
-            A.Option("crossColor", { type = "colorpicker", name = GetString(SI_LIBFURY_W_COLOR), tooltip = GetString(SI_LIBFURY_ICON_COLOR_TIP),
-                disabled = off, default = { r = 1, g = 0.25, b = 0.3, a = 1 },
-                getFunc = function() return unpack(A.SV().crossColor) end,
-                setFunc = function(...)
-                    A.SV().crossColor = { ... }
-                    A.RefreshAll()
-                end }),
-        } }
-    end,
-})
+function crossBox.Settings(A, off)
+    return { look = {
+        A.Choice("crossShape", GetString(SI_LIBFURY_SHAPE), GetString(SI_LIBFURY_SHAPE_TIP),
+            { GetString(SI_LIBFURY_W_TANK_SHIELD), GetString(SI_LIBFURY_WARNING_SIGN), GetString(SI_LIBFURY_PLAIN_SQUARE) },
+            { "shield", "warning", "square" }, off),
+        A.Option("crossColor", { type = "colorpicker", name = GetString(SI_LIBFURY_W_COLOR),
+            tooltip = GetString(SI_LIBFURY_ICON_COLOR_TIP), disabled = off, default = { r = 1, g = 0.25, b = 0.3, a = 1 },
+            getFunc = function() return unpack(A.SV().crossColor) end,
+            setFunc = function(...)
+                A.SV().crossColor = { ... }
+                A.RefreshAll()
+            end }),
+    } }
+end
+
+Hud.Add(crossBox)
 
 -- The combat warning: a big word. It says the game's own combat tips (Block, Dodge...) or what the alerts find.
 local MAX_SHOW, FADE_SHOW, TEST_SHOW = 4000, 600, 2500   -- ms a word stays: at most, after its tip ends, a test
@@ -425,102 +438,107 @@ local function ListenTips(key, fns)
     end)
 end
 
-Hud.Add({
+local warnBox = {
     key = "warn", title = SI_LIBFURY_WARN_TITLE, tip = SI_LIBFURY_WARN_TIP, lines = WARN_LINES, first = { 0, 120 }, middle = true,
     low = 50, high = 300, start = { tank = { "tips" }, healer = { "tips" }, dps = { "tips" } },
     defaults = { warnSound = Hud.GAME_SOUND, warnTimes = 1 }, walk = { "warnSound", "warnTimes" },
+}
 
-    Make = function(A, _, o)
-        AddFinder(A)
-        local name = A.name .. "_Hud_warn"
-        local b, word, line
-        local shown = { untilMs = 0 }    -- { id, untilMs }: the word on the screen
-        local seen = {}                  -- the alerts that were there the last time
+function warnBox.Make(A, _, o)
+    AddFinder(A)
+    local name = A.name .. "_Hud_warn"
+    local b, word, line
+    local shown = { untilMs = 0 }    -- { id, untilMs }: the word on the screen
+    local seen = {}                  -- the alerts that were there the last time
 
-        local function Build()
-            b = A.MakeBox(name, "warn")
-            b.plain = true
-            b.Size(WARN_W, WARN_H)
-            word = A.Label(name .. "Word", b.box, 54, nil, TEXT_ALIGN_CENTER)
-            word:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|54|soft-shadow-thick"))
-            word:SetColor(1, 0.82, 0.48, 1)
-            word:SetAnchor(TOP, b.box, TOP, 0, 0)
-            line = A.Label(name .. "Line", b.box, 18, A.Theme.SUB, TEXT_ALIGN_CENTER)
-            line:SetAnchor(TOP, word, BOTTOM, 0, 0)
-            return b
+    local function Build()
+        b = A.MakeBox(name, "warn")
+        b.plain = true
+        b.Size(WARN_W, WARN_H)
+        word = A.Label(name .. "Word", b.box, 54, A.Theme.WARN, TEXT_ALIGN_CENTER)
+        word:SetFont(A.Theme.Font("$(ANTIQUE_FONT)|54|soft-shadow-thick"))
+        word:SetAnchor(TOP, b.box, TOP, 0, 0)
+        line = A.Label(name .. "Line", b.box, 18, A.Theme.SUB, TEXT_ALIGN_CENTER)
+        line:SetAnchor(TOP, word, BOTTOM, 0, 0)
+        return b
+    end
+    local function SetWord(id, text, under, ms)
+        word:SetText(text)
+        line:SetText(under or "")
+        shown.id, shown.untilMs = id, GetFrameTimeMilliseconds() + ms
+        Hud.Play(A.SV().warnSound, A.SV().warnTimes)
+    end
+
+    local function NewAlert(now)
+        local there, first = {}, nil
+        for _, entry in ipairs(A.FindAlerts("warn", now)) do
+            there[entry.id] = true
+            if not seen[entry.id] then first = first or entry end
         end
-        local function SetWord(id, text, under, ms)
-            word:SetText(text)
-            line:SetText(under or "")
-            shown.id, shown.untilMs = id, GetFrameTimeMilliseconds() + ms
-            Hud.Play(A.SV().warnSound, A.SV().warnTimes)
-        end
+        seen = there
+        if first then SetWord(first.id, first.text, nil, MAX_SHOW) end
+    end
 
-        local function NewAlert(now)
-            local there, first = {}, nil
-            for _, entry in ipairs(A.FindAlerts("warn", now)) do
-                there[entry.id] = true
-                if not seen[entry.id] then first = first or entry end
-            end
-            seen = there
-            if first then SetWord(first.id, first.text, nil, MAX_SHOW) end
-        end
+    local tips = { Shows = function() return A.BoxShows("warn") end }
 
-        A.LiveBox("warn", TICK, Build, function()
-            local now = GetFrameTimeMilliseconds()
-            if shown.id == "test" then
-                b.box:SetHidden(now >= shown.untilMs)
-                if now >= shown.untilMs then shown.id = nil end
-                return
-            end
-            if not A.BoxShows("warn") then return b.Show(false) end
-            if A.SV().moving then
-                word:SetText(GetString(SI_LIBFURY_WARN_BLOCK))
-                line:SetText(GetString(SI_LIBFURY_WARN_DRAG))
-            else
-                NewAlert(now)
-            end
-            b.Show(now < shown.untilMs)
-        end, function(on)
-            ListenTips(o.key, on and A.LineOn("warn", "tips") and {
-                Shows = function() return A.BoxShows("warn") end,
-                Show = function(id)
-                    local text, under = GetActiveCombatTipInfo(id)
-                    SetWord(id, zo_strformat("<<1>>", text), under ~= text and zo_strformat("<<1>>", under) or nil, MAX_SHOW)
-                    b.Show(true)
-                end,
-                Remove = function(id)
-                    if id == shown.id then shown.untilMs = GetFrameTimeMilliseconds() + FADE_SHOW end
-                end,
-            } or nil)
-        end)
+    function tips.Show(id)
+        local text, under = GetActiveCombatTipInfo(id)
+        SetWord(id, zo_strformat("<<1>>", text), under ~= text and zo_strformat("<<1>>", under) or nil, MAX_SHOW)
+        b.Show(true)
+    end
 
-        -- The settings' Test button. The settings show no game screen, so they close first.
-        function A.TestWarn()
-            if not b then Build() end
-            SCENE_MANAGER:ShowBaseScene()
-            b.Place()
-            SetWord("test", GetString(SI_LIBFURY_WARN_BLOCK), GetString(SI_LIBFURY_WARN_TESTING), TEST_SHOW)
-            b.box:SetHidden(false)
-            zo_callLater(function()
-                if shown.id == "test" then b.box:SetHidden(true) end
-            end, TEST_SHOW)
-        end
-    end,
+    function tips.Remove(id)
+        if id == shown.id then shown.untilMs = GetFrameTimeMilliseconds() + FADE_SHOW end
+    end
 
-    Settings = function(A, off)
-        local names, keys = Hud.Sounds(true)
-        local sound = A.Choice("warnSound", GetString(SI_LIBFURY_W_WHICH_SOUND), GetString(SI_LIBFURY_WARN_SOUND_TIP), names, keys, off)
-        sound.setFunc = function(key)
-            A.SV().warnSound = key
-            Hud.Play(key, A.SV().warnTimes)
+    A.LiveBox("warn", TICK, Build, function()
+        local now = GetFrameTimeMilliseconds()
+        if shown.id == "test" then
+            b.box:SetHidden(now >= shown.untilMs)
+            if now >= shown.untilMs then shown.id = nil end
+            return
         end
-        return {
-            shows = { { type = "description", text = function() return GetString(Hud.GameTipsOn() and SI_LIBFURY_TIPS_ON or SI_LIBFURY_TIPS_OFF) end } },
-            groups = { { heading = GetString(SI_LIBFURY_W_SOUND), sound,
-                A.Slider("warnTimes", GetString(SI_LIBFURY_SOUND_TIMES), GetString(SI_LIBFURY_SOUND_TIMES_TIP), 1, 3, 1, off),
-                { type = "button", name = GetString(SI_LIBFURY_W_TEST), tooltip = GetString(SI_LIBFURY_WARN_TEST_TIP), width = "half",
-                    func = function() A.TestWarn() end } } },
-        }
-    end,
-})
+        if not A.BoxShows("warn") then return b.Show(false) end
+        if A.SV().moving then
+            word:SetText(GetString(SI_LIBFURY_WARN_BLOCK))
+            line:SetText(GetString(SI_LIBFURY_WARN_DRAG))
+        else
+            NewAlert(now)
+        end
+        b.Show(now < shown.untilMs)
+    end, function(on)
+        ListenTips(o.key, on and A.LineOn("warn", "tips") and tips or nil)
+    end)
+
+    -- The settings' Test button. The settings show no game screen, so they close first.
+    function A.TestWarn()
+        if not b then Build() end
+        SCENE_MANAGER:ShowBaseScene()
+        b.Place()
+        SetWord("test", GetString(SI_LIBFURY_WARN_BLOCK), GetString(SI_LIBFURY_WARN_TESTING), TEST_SHOW)
+        b.box:SetHidden(false)
+        zo_callLater(function()
+            if shown.id == "test" then b.box:SetHidden(true) end
+        end, TEST_SHOW)
+    end
+end
+
+local function TipsText() return GetString(Hud.GameTipsOn() and SI_LIBFURY_TIPS_ON or SI_LIBFURY_TIPS_OFF) end
+
+function warnBox.Settings(A, off)
+    local names, keys = Hud.Sounds(true)
+    local sound = A.Choice("warnSound", GetString(SI_LIBFURY_W_WHICH_SOUND), GetString(SI_LIBFURY_WARN_SOUND_TIP), names, keys, off)
+    sound.setFunc = function(key)
+        A.SV().warnSound = key
+        Hud.Play(key, A.SV().warnTimes)
+    end
+    return {
+        shows = { { type = "description", text = TipsText } },
+        groups = { { heading = GetString(SI_LIBFURY_W_SOUND), sound,
+            A.Slider("warnTimes", GetString(SI_LIBFURY_SOUND_TIMES), GetString(SI_LIBFURY_SOUND_TIMES_TIP), 1, 3, 1, off),
+            { type = "button", name = GetString(SI_LIBFURY_W_TEST), tooltip = GetString(SI_LIBFURY_WARN_TEST_TIP), width = "half",
+                func = function() A.TestWarn() end } } },
+    }
+end
+
+Hud.Add(warnBox)

@@ -21,7 +21,8 @@ local function Row(R, T, c, row, now)
     end
     local left, percent = row.untilMs - now, share and "  " .. Pct(share) or ""
     if left > 0 then
-        return R.Add(row.name, Say(SI_LIBFURY_SECONDS_SHORT, math.ceil(left / 1000)) .. percent, { color = left <= LATE_MS and T.WARN or T.GOOD })
+        local info = Say(SI_LIBFURY_SECONDS_SHORT, math.ceil(left / 1000)) .. percent
+        return R.Add(row.name, info, { color = left <= LATE_MS and T.WARN or T.GOOD })
     end
     if c.nowUp and c.nowUp[row.key] then return R.Add(row.name, GetString(SI_LIBFURY_IS_ON) .. percent) end
     R.Add(row.name, GetString(SI_LIBFURY_OFF) .. percent, { color = T.BAD })
@@ -62,6 +63,8 @@ local function SetRow(setId, Text)
     end
 end
 
+local function Overflow(R, _, c) R.Add(GetString(SI_LIBFURY_OVERFLOW), Say(SI_LIBFURY_GIVEN_COUNT, c.oh.flow)) end
+
 local LINES = {
     { key = "own", name = SI_LIBFURY_KEEP_OWN, tip = SI_LIBFURY_KEEP_OWN_TIP, needs = { "keep" }, Draw = Kind("own") },
     { key = "debuffs", name = SI_LIBFURY_KEEP_DEBUFFS, tip = SI_LIBFURY_KEEP_DEBUFFS_TIP, needs = { "keep" }, Draw = Kind("debuff") },
@@ -84,22 +87,24 @@ local LINES = {
             return Say(SI_LIBFURY_READY_COUNT, oh.mael)
         end) },
     { key = "overflow", role = "healer", name = SI_LIBFURY_OVERFLOW, tip = SI_LIBFURY_OVERFLOW_TIP, needs = { "healing" },
-        Draw = function(R, _, c) R.Add(GetString(SI_LIBFURY_OVERFLOW), Say(SI_LIBFURY_GIVEN_COUNT, c.oh.flow)) end },
+        Draw = Overflow },
 }
 
-Hud.Add({
+local keepBox = {
     key = "keep", title = SI_LIBFURY_KEEP_TITLE, tip = SI_LIBFURY_KEEP_BOX_TIP, lines = LINES, first = { 610, -20 },
     start = { tank = { "own", "debuffs" }, healer = { "hots", "buffs", "debuffs", "synergies", "sets" }, dps = { "own" } },
+}
 
-    Make = function(A, piece)
-        A.RowBox(piece, TICK, function(R, now)
-            local T, c = A.Theme, N.Fight()
-            local sk, shown = c.sk or S.Cached(), {}
-            for _, line in ipairs(A.HudLines("keep")) do
-                if A.LineOn("keep", line.key) then line.Draw(R, T, c, now, sk, shown) end
-            end
-            if R.Count() == 0 then R.Add(GetString(SI_LIBFURY_KEEP_NOTHING_YET)) end
-            return true
-        end)
-    end,
-})
+function keepBox.Make(A, piece)
+    A.RowBox(piece, TICK, function(R, now)
+        local T, c = A.Theme, N.Fight()
+        local sk, shown = c.sk or S.Cached(), {}
+        for _, line in ipairs(A.HudLines("keep")) do
+            if A.LineOn("keep", line.key) then line.Draw(R, T, c, now, sk, shown) end
+        end
+        if R.Count() == 0 then R.Add(GetString(SI_LIBFURY_KEEP_NOTHING_YET)) end
+        return true
+    end)
+end
+
+Hud.Add(keepBox)

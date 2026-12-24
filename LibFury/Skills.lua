@@ -283,7 +283,9 @@ local function ReadPassives(sk)
     for line = 1, GetNumSkillLines(SKILL_TYPE_CLASS) do
         local _, _, isActive, _, _, _, isClassMastery = GetSkillLineDynamicInfo(SKILL_TYPE_CLASS, line)
         local mine = isActive or (isClassMastery and GetSkillLineClassId(SKILL_TYPE_CLASS, line) == classId)
-        for index = 1, mine and GetNumSkillAbilities(SKILL_TYPE_CLASS, line) or 0 do
+        local count = 0
+        if mine then count = GetNumSkillAbilities(SKILL_TYPE_CLASS, line) end
+        for index = 1, count do
             local _, icon, _, passive, _, purchased = GetSkillAbilityInfo(SKILL_TYPE_CLASS, line, index)
             if passive and purchased then
                 ReadPassive(sk, GetSkillAbilityId(SKILL_TYPE_CLASS, line, index, false), icon)
@@ -405,7 +407,9 @@ function S.Up(sk, now, target)
     Mine("player", seen)
     if target then Mine(target, seen) end
     for name in pairs(seen) do
-        if sk.setNames[zo_strformat("<<1>>", name)] and not sk.byKey[name] then NewRow(sk, name, name, "set", 0, nil) end
+        if sk.setNames[zo_strformat("<<1>>", name)] and not sk.byKey[name] then
+            NewRow(sk, name, name, "set", 0, nil)
+        end
     end
     local up = {}
     for _, row in ipairs(sk.rows) do

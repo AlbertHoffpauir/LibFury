@@ -106,7 +106,10 @@ local function PartTip(name) return string.format(GetString(SI_LIBFURY_ALL_PART_
 local function SwitchToList(A, field, name)
     local switch = A.WalkOption(field)
     if not switch or switch.type ~= "checkbox" then return end
-    local list = RolesToTick(A, FieldRule(field), name or switch.name, switch.tooltip .. "\n\n" .. PartTip(name and GetString(SI_LIBFURY_SHOW_IN) or switch.name)).Fill()
+    local title = switch.name
+    if name then title = GetString(SI_LIBFURY_SHOW_IN) end
+    local tip = switch.tooltip .. "\n\n" .. PartTip(title)
+    local list = RolesToTick(A, FieldRule(field), name or switch.name, tip).Fill()
     if #list.choices < 2 then return end
     list.disabled = switch.disabled
     A.Option(field, ZO_ShallowTableCopy(switch))

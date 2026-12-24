@@ -18,7 +18,8 @@ end
 
 -- "123.4k, 5,200/s"; after a fight the second number is its average.
 local function Total(c, now, T, sum, healed)
-    local format = c.endMs and GetString(SI_LIBFURY_TOTAL_AVG) or "%s, %s/s"
+    local format = "%s, %s/s"
+    if c.endMs then format = GetString(SI_LIBFURY_TOTAL_AVG) end
     return string.format(format, T.Short(sum), T.Short(N.InPerSecond(c, now, healed)))
 end
 
@@ -28,7 +29,9 @@ local function Level(key)
         if c.samples == 0 then return "-", "MUTED" end
         local average, low = c.level[key] / c.samples, c.low[key] / c.samples
         local _, color = Share(average, 0.6, 0.35)
-        if low > 0 then return string.format(GetString(SI_LIBFURY_PCT_LOW_TIME), zo_round(average * 100), zo_round(low * 100)), color end
+        if low > 0 then
+            return string.format(GetString(SI_LIBFURY_PCT_LOW_TIME), zo_round(average * 100), zo_round(low * 100)), color
+        end
         return Pct(average), color
     end
 end
@@ -63,7 +66,8 @@ local LINES = {
             local color = now - miss.lastMs < MISS_RED and "BAD" or "WARN"
             return string.format(GetString(SI_LIBFURY_MISSED_LAST), miss.count, T.Short(miss.last)), color
         end },
-    { key = "health", role = "tank", name = SI_ATTRIBUTES1, tip = SI_LIBFURY_LINE_HEALTH_TIP, needs = { "levels" }, value = Level("health") },
+    { key = "health", role = "tank", name = SI_ATTRIBUTES1, tip = SI_LIBFURY_LINE_HEALTH_TIP, needs = { "levels" },
+        value = Level("health") },
     { key = "stamina", role = "tank", name = SI_ATTRIBUTES3, tip = SI_LIBFURY_LINE_STAMINA_TIP, needs = { "levels" },
         value = Level("stamina") },
     { key = "magicka", role = "tank", name = SI_ATTRIBUTES2, tip = SI_LIBFURY_LINE_MAGICKA_TIP, needs = { "levels" },
@@ -102,34 +106,36 @@ local LINES = {
         end },
 }
 
-Hud.Add({
+local liveBox = {
     key = "live", title = SI_LIBFURY_LIVE_TITLE, tip = SI_LIBFURY_LIVE_SHOW_TIP, lines = LINES, first = { -640, 170 },
     start = { tank = { "time", "taunt", "block", "taken", "biggest", "healed", "blocked", "missed", "health", "stamina", "magicka",
         "base", "shield" }, healer = { "time", "hps", "raw", "over" }, dps = { "time", "dps", "boss" } },
     defaults = { liveLook = "column", liveBossOnly = false, missPercent = 30 }, walk = { "liveLook" },
+}
 
-    Make = function(A, piece)
-        A.RowBox(piece, TICK, function(R, now)
-            local sv, T, c = A.SV(), A.Theme, N.Fight()
-            R.Strip(sv.liveLook == "strip")
-            for _, line in ipairs(A.HudLines("live")) do
-                if sv.liveLines[line.key] then
-                    local text, color = "-", "MUTED"
-                    if c.startMs > 0 then text, color = line.value(c, now, T) end
-                    R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })
-                end
+function liveBox.Make(A, piece)
+    A.RowBox(piece, TICK, function(R, now)
+        local sv, T, c = A.SV(), A.Theme, N.Fight()
+        R.Strip(sv.liveLook == "strip")
+        for _, line in ipairs(A.HudLines("live")) do
+            if sv.liveLines[line.key] then
+                local text, color = "-", "MUTED"
+                if c.startMs > 0 then text, color = line.value(c, now, T) end
+                R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })
             end
-            return R.Count() > 0
-        end)
-    end,
+        end
+        return R.Count() > 0
+    end)
+end
 
-    Settings = function(A, off)
-        return {
-            shows = { A.Slider("missPercent", GetString(SI_LIBFURY_BIG_HIT), GetString(SI_LIBFURY_BIG_HIT_TIP), 5, 100, 1, off) },
-            when = { A.Switch("liveBossOnly", GetString(SI_LIBFURY_LIVE_BOSS_ONLY), GetString(SI_LIBFURY_LIVE_BOSS_ONLY_TIP),
-                function() return off() or not A.SV().liveCombatOnly end) },
-            look = { A.Choice("liveLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_LIVE_LOOK_TIP),
-                { GetString(SI_LIBFURY_LIVE_LOOK_COLUMN), GetString(SI_LIBFURY_LIVE_LOOK_STRIP) }, { "column", "strip" }, off) },
-        }
-    end,
-})
+function liveBox.Settings(A, off)
+    return {
+        shows = { A.Slider("missPercent", GetString(SI_LIBFURY_BIG_HIT), GetString(SI_LIBFURY_BIG_HIT_TIP), 5, 100, 1, off) },
+        when = { A.Switch("liveBossOnly", GetString(SI_LIBFURY_LIVE_BOSS_ONLY), GetString(SI_LIBFURY_LIVE_BOSS_ONLY_TIP),
+            function() return off() or not A.SV().liveCombatOnly end) },
+        look = { A.Choice("liveLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_LIVE_LOOK_TIP),
+            { GetString(SI_LIBFURY_LIVE_LOOK_COLUMN), GetString(SI_LIBFURY_LIVE_LOOK_STRIP) }, { "column", "strip" }, off) },
+    }
+end
+
+Hud.Add(liveBox)

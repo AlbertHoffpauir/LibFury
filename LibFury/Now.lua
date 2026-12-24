@@ -170,7 +170,9 @@ local function OnHitOnYou(result, isError, abilityName, _, _, _, sourceType, _, 
     C.taken = C.taken + hitValue
     C.base = C.base + hitValue / math.max(left * (kind == "blocked" and active.block or 1), 0.05)
     AddRecent(C.recentTaken, now, hitValue)
-    if kind == "dot" or sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then return end
+    if kind == "dot" or sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then
+        return
+    end
     C.hits, C.biggest = C.hits + 1, math.max(C.biggest, hitValue)
     if kind == "blocked" then
         C.blocks = C.blocks + 1

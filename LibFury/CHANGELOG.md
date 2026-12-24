@@ -1,5 +1,18 @@
 # LibFury changelog
 
+## 2026.12.24.06
+- **One HUD for Tank, Healer and DPS Toolset**: every box works in every role now. There are 13: Battle Box, Alerts, Target warning, Combat warning, What you keep up, Enemy debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list and Your trackers. All of them live here once instead of in each toolset.
+- In the settings of a box, **Show it in** picks the roles it is on in, and **Lines for Tank / Healer / DPS** picks what it shows in each of them. A tank can have the healing lines, a healer the damage lines, a damage dealer the taunt list. Lines made for the role come first in its list.
+- With one role toolset installed, all 13 boxes and all their lines still work.
+- **Outline in the role's color**: a soft glow around your boxes, blue for Tank, green for Healer, red for DPS. Each color can be changed. Off until you turn it on.
+- **Fights tab**: each role can show the parts of the other roles too, such as the DPS sheets on a healer (Parts of a fight).
+- The Test tab, the card list and the card work the same way in all three toolsets.
+- What each part does (`/ftank guide`, `/fheal guide`, `/fdps guide`) lists every box with what it does.
+- Compare gear works for tanks here too: a resistance past the cap no longer counts as better.
+- Major and Minor buffs and debuffs are found in every game language. Protection was counted only in the English game.
+- Needs one full game restart (new files).
+- Size: the 13 boxes, the fight counter, the taunt tracker and the Fights tab moved here from the three role toolsets, which got smaller by more.
+
 ## 2026.12.24.05
 - **/frole**: opens the toolset of the role you have selected (Tank, Healer or DPS). Every word of `/ftank`, `/fheal` and `/fdps` works after it: `/frole fights`, `/frole setup` and so on. `/ftank`, `/fheal` and `/fdps` always stay with their own toolset.
 - **Follow my group role** is now on by default: with two or more role toolsets installed, each one shows its boxes only while you play its role. Turn it off above a toolset's window or in its settings. If you turned it off yourself, it stays off.

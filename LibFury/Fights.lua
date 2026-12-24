@@ -58,7 +58,9 @@ local function AddLog(A)
 
     local function OnZone()
         -- A group dungeon (it has a difficulty) or a trial; not delves or public dungeons.
-        if GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_NONE and not IsPlayerInRaid() then return LogOff() end
+        if GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_NONE and not IsPlayerInRaid() then
+            return LogOff()
+        end
         local zone = GetZoneId(GetUnitZoneIndex("player"))
         if zone == zoneOn then return end
         zoneOn = zone
@@ -140,7 +142,9 @@ function Roles.Fights(A, def)
         if A.SV().fightsOn and A.RoleOk(only) then return A end
         local keeper
         Roles.Each(function(other)
-            if not keeper and AskedBy(other) and other.RoleOk("fights" .. other.about.only) then keeper = other end
+            if not keeper and AskedBy(other) and other.RoleOk("fights" .. other.about.only) then
+                keeper = other
+            end
         end)
         return keeper
     end
@@ -244,7 +248,8 @@ function Roles.Fights(A, def)
     FG.Post = Post
 
     local function Delete(rec)
-        A.Theme.Confirm(GetString(SI_LIBFURY_DELETE_FIGHT), GetString(SI_LIBFURY_DELETE_FIGHT_TEXT), GetString(SI_MAIL_READ_DELETE), function()
+        local title, text = GetString(SI_LIBFURY_DELETE_FIGHT), GetString(SI_LIBFURY_DELETE_FIGHT_TEXT)
+        A.Theme.Confirm(title, text, GetString(SI_MAIL_READ_DELETE), function()
             local fights = A.SV().fights
             local index = IndexOf(fights, rec)
             if index then table.remove(fights, index) end
@@ -272,7 +277,8 @@ function Roles.Fights(A, def)
         local previous = row.pick
         for _, b in ipairs({ { "keep", SI_LIBFURY_CARD_KEEP, SI_LIBFURY_FIGHT_KEEP_TIP, ToggleKeep },
             { "title", SI_LIBFURY_NAME, SI_LIBFURY_FIGHT_NAME_TIP, function(rec) NameDialog(A, rec) end },
-            { "post", SI_LIBFURY_W_POST, SI_LIBFURY_POST_TIP, Post }, { "delete", SI_MAIL_READ_DELETE, SI_LIBFURY_DELETE_FIGHT_TIP, Delete } }) do
+            { "post", SI_LIBFURY_W_POST, SI_LIBFURY_POST_TIP, Post },
+            { "delete", SI_MAIL_READ_DELETE, SI_LIBFURY_DELETE_FIGHT_TIP, Delete } }) do
             local key, Do = b[1], b[4]
             local button = T.Button(name .. key, row, GetString(b[2]), function() Do(row.rec) end, GetString(b[3]))
             button:SetDimensions(100, ROW_H)
@@ -284,8 +290,8 @@ function Roles.Fights(A, def)
     local function AddRow(lines, rec)
         if not row then MakeRow(lines.win) end
         row.rec = rec
-        A.Theme.SetDrop(row.pick, { prefix = GetString(SI_LIBFURY_FIGHT_PICK), choices = Choices(), value = FG.Index(), min = 260, max = 300,
-            tip = GetString(SI_LIBFURY_FIGHT_PICK_TIP), onPick = function(index)
+        A.Theme.SetDrop(row.pick, { prefix = GetString(SI_LIBFURY_FIGHT_PICK), choices = Choices(), value = FG.Index(),
+            min = 260, max = 300, tip = GetString(SI_LIBFURY_FIGHT_PICK_TIP), onPick = function(index)
                 at = index
                 Redraw()
             end })
@@ -326,7 +332,9 @@ function Roles.Fights(A, def)
         local same = FO and FO.At(rec.ended)
         if not same and not asked then return end
         lines.Add(string.format(GetString(SI_LIBFURY_SAME_FIGHT), name), "title")
-        if not same then return lines.Add(string.format(GetString(SI_LIBFURY_FIGHT_NO_PART), other.title), "sub") end
+        if not same then
+            return lines.Add(string.format(GetString(SI_LIBFURY_FIGHT_NO_PART), other.title), "sub")
+        end
         if not FO.Draw(lines, same, shows) then FO.Brief(lines, same) end
     end
 
@@ -350,7 +358,8 @@ function Roles.Fights(A, def)
     -- "Parts of a fight": every part of every installed role, filled once all toolsets are loaded.
     function FG.PartsOption()
         local lines = {}
-        local option = A.TickList("fightsLines", lines, GetString(SI_LIBFURY_FIGHT_PARTS), GetString(SI_LIBFURY_FIGHT_PARTS_TIP), A.Off("fightsOn"))
+        local name, tip = GetString(SI_LIBFURY_FIGHT_PARTS), GetString(SI_LIBFURY_FIGHT_PARTS_TIP)
+        local option = A.TickList("fightsLines", lines, name, tip, A.Off("fightsOn"))
         function FG.Ready()
             for i = #lines, 1, -1 do lines[i] = nil end
             Roles.Each(function(other, about)

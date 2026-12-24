@@ -55,6 +55,16 @@ local function DebuffDrawer(T)
         return mine[name]
     end
 
+    -- The effects in names that are not on the enemy now: listed as off.
+    local function AddGone(list, byName, names)
+        for gone in pairs(names) do
+            if not byName[gone] then
+                byName[gone] = true
+                list[#list + 1] = { name = gone, off = true }
+            end
+        end
+    end
+
     return function(R, own)
         local enemies = Enemies()
         for _, enemy in ipairs(enemies) do
@@ -65,11 +75,8 @@ local function DebuffDrawer(T)
             for _, entry in ipairs(list) do
                 if entry.mine then seen[entry.name] = true end
             end
-            for _, names in ipairs({ own, seen }) do
-                for gone in pairs(names) do
-                    if not byName[gone] then byName[gone], list[#list + 1] = true, { name = gone, off = true } end
-                end
-            end
+            AddGone(list, byName, own)
+            AddGone(list, byName, seen)
             table.sort(list, function(a, b) return a.name < b.name end)
             for _, entry in ipairs(list) do
                 if R.Count() >= DEBUFF_ROWS then return true end
@@ -81,7 +88,9 @@ local function DebuffDrawer(T)
                     R.Add(entry.name, timed and Seconds(entry.left) or "+", { color = color })
                 end
             end
-            if immune and immune > 0 then R.Add(Say(SI_LIBFURY_EFFECT_IMMUNE, OFF_BALANCE), Seconds(immune), { color = T.MUTED }) end
+            if immune and immune > 0 then
+                R.Add(Say(SI_LIBFURY_EFFECT_IMMUNE, OFF_BALANCE), Seconds(immune), { color = T.MUTED })
+            end
             if #list == 0 and not immune then R.Add(GetString(SI_LIBFURY_BOX_NO_DEBUFFS)) end
         end
         return #enemies > 0
@@ -96,16 +105,19 @@ local function BarDebuffs()
     return own
 end
 
-Hud.Add({
+local debBox = {
     key = "deb", title = SI_LIBFURY_BOX_DEBUFFS, tip = SI_LIBFURY_DEB_TIP, first = { -640, -330 },
-    Make = function(A, piece)
-        local Draw
-        A.RowBox(piece, TICK, function(R)
-            Draw = Draw or DebuffDrawer(A.Theme)
-            return Draw(R, BarDebuffs())
-        end)
-    end,
-})
+}
+
+function debBox.Make(A, piece)
+    local Draw
+    A.RowBox(piece, TICK, function(R)
+        Draw = Draw or DebuffDrawer(A.Theme)
+        return Draw(R, BarDebuffs())
+    end)
+end
+
+Hud.Add(debBox)
 
 -- Set timers: the sets you wear whose bonus has a cooldown
 local SET_ROWS, SAME_PROC, SHORTEST = 8, 1, 3    -- seconds: hits of one proc count once; a learned cooldown is at least 3
@@ -131,7 +143,9 @@ local function SetTimers(name, T)
     local FEEDS = {
         playerHit = function(_, _, abilityName) Seen(abilityName) end,
         playerEffect = function(changeType, _, effectName, _, _, _, _, _, _, _, _, _, _, _, _, sourceType)
-            if changeType == EFFECT_RESULT_GAINED and sourceType == COMBAT_UNIT_TYPE_PLAYER then Seen(effectName) end
+            if changeType == EFFECT_RESULT_GAINED and sourceType == COMBAT_UNIT_TYPE_PLAYER then
+                Seen(effectName)
+            end
         end,
     }
 
@@ -143,7 +157,9 @@ local function SetTimers(name, T)
             if left <= 0 then return GetString(SI_LIBFURY_BOX_SET_READY), T.GOOD end
             return Seconds(left), T.WARN
         end
-        if seen.at then return Say(SI_LIBFURY_BOX_SET_AGO, math.floor(GetFrameTimeSeconds() - seen.at)), T.TEXT end
+        if seen.at then
+            return Say(SI_LIBFURY_BOX_SET_AGO, math.floor(GetFrameTimeSeconds() - seen.at)), T.TEXT
+        end
         return GetString(SI_LIBFURY_BOX_SET_NOT_SEEN), T.MUTED
     end
 
@@ -180,16 +196,19 @@ local function WornSets()
     return list
 end
 
-Hud.Add({
+local setsBox = {
     key = "sets", title = SI_LIBFURY_BOX_SETS, tip = SI_LIBFURY_SETS_TIP, first = { -640, -30 },
-    Make = function(A, piece)
-        local timers
-        A.RowBox(piece, TICK, function(R) return timers.Draw(R, WornSets()) end, function(on)
-            timers = timers or SetTimers(A.name .. "_Hud_sets", A.Theme)
-            timers.Watch(on)
-        end)
-    end,
-})
+}
+
+function setsBox.Make(A, piece)
+    local timers
+    A.RowBox(piece, TICK, function(R) return timers.Draw(R, WornSets()) end, function(on)
+        timers = timers or SetTimers(A.name .. "_Hud_sets", A.Theme)
+        timers.Watch(on)
+    end)
+end
+
+Hud.Add(setsBox)
 
 -- The same two boxes for a role toolset from before the one HUD, which brings its own box: cfg = { name, role, T, on(),
 -- when(), moving(), makeBox(name), own(), sets() }. Each returns the function that applies a change of its settings.
@@ -212,7 +231,11 @@ local function Compat(kind, cfg, title, Draw, Also)
         if b then b.Place() end
         if Also then Also(on) end
         Loop(on)
-        if on then Fill() elseif b then b.Show(false) end
+        if on then
+            Fill()
+        elseif b then
+            b.Show(false)
+        end
     end
 end
 function RoleBox.Debuffs(cfg)
@@ -221,7 +244,8 @@ function RoleBox.Debuffs(cfg)
 end
 function RoleBox.Sets(cfg)
     local timers = SetTimers(cfg.name, cfg.T)
-    return Compat("sets", cfg, SI_LIBFURY_BOX_SETS, function(R) return timers.Draw(R, cfg.sets and cfg.sets() or WornSets()) end, timers.Watch)
+    local function Draw(R) return timers.Draw(R, cfg.sets and cfg.sets() or WornSets()) end
+    return Compat("sets", cfg, SI_LIBFURY_BOX_SETS, Draw, timers.Watch)
 end
 
 -- Group buffs: one row per member, one column per buff you pick
@@ -333,8 +357,12 @@ local function GridBox(A)
         for i = 1, math.min(GetGroupSize(), MEMBERS) do
             local tag = GetGroupUnitTagByIndex(i)
             local member = { tag = tag, dead = IsUnitDead(tag) }
-            if not member.dead and (AreUnitsEqual(tag, "player") or IsUnitInGroupSupportRange(tag)) then member.has = Has(tag) end
-            if A.SV().moving or not A.SV().gridOnlyMissing or MissesOne(member, columns) then list[#list + 1] = member end
+            if not member.dead and (AreUnitsEqual(tag, "player") or IsUnitInGroupSupportRange(tag)) then
+                member.has = Has(tag)
+            end
+            if A.SV().moving or not A.SV().gridOnlyMissing or MissesOne(member, columns) then
+                list[#list + 1] = member
+            end
         end
         if #list == 0 and A.SV().moving then list[1] = { tag = "player", has = Has("player") } end
         return list
@@ -366,15 +394,19 @@ local function GridBox(A)
     end
 end
 
-Hud.Add({
+local gridBox = {
     key = "grid", title = SI_LIBFURY_GRID_TITLE, tip = SI_LIBFURY_GRID_TIP, lines = GRID_LINES, first = { 610, -360 },
     start = { tank = GRID_START, healer = GRID_START, dps = GRID_START }, defaults = { gridOnlyMissing = false },
     walk = { "gridOnlyMissing" },
     Make = function(A) A.LiveBox("grid", GRID_TICK, GridBox(A)) end,
-    Settings = function(A, off)
-        return { shows = { A.Switch("gridOnlyMissing", GetString(SI_LIBFURY_GRID_ONLY_MISSING), GetString(SI_LIBFURY_GRID_ONLY_MISSING_TIP), off) } }
-    end,
-})
+}
+
+function gridBox.Settings(A, off)
+    local name, tip = GetString(SI_LIBFURY_GRID_ONLY_MISSING), GetString(SI_LIBFURY_GRID_ONLY_MISSING_TIP)
+    return { shows = { A.Switch("gridOnlyMissing", name, tip, off) } }
+end
+
+Hud.Add(gridBox)
 
 -- Meter: how much you stop
 local BAR_WAIT = 2200            -- ms a bar may go without rising before its regen counts as stopped
@@ -418,7 +450,9 @@ end
 local function Regen(stat, power)
     return function(T, A)
         local value = GetPlayerStat(stat)
-        if value <= 0 or (A.SV().meterWatchBar and not Rises(power)) then return GetString(SI_LIBFURY_STOPPED), "BAD" end
+        if value <= 0 or (A.SV().meterWatchBar and not Rises(power)) then
+            return GetString(SI_LIBFURY_STOPPED), "BAD"
+        end
         return T.Num(value), "TEXT"
     end
 end
@@ -438,7 +472,8 @@ local METER = {
     { key = "cost", name = SI_LIBFURY_BLOCK_COST, tip = SI_LIBFURY_BLOCK_COST_TIP, value = function(T)
         return T.Num(select(2, GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_BLOCK_COST))), "TEXT"
     end },
-    { key = "physStop", name = SI_LIBFURY_PHYSICAL_STOPPED, tip = SI_LIBFURY_PHYSICAL_STOPPED_TIP, value = Stopped("physOpen", "physBlock") },
+    { key = "physStop", name = SI_LIBFURY_PHYSICAL_STOPPED, tip = SI_LIBFURY_PHYSICAL_STOPPED_TIP,
+        value = Stopped("physOpen", "physBlock") },
     { key = "spellStop", name = SI_LIBFURY_SPELL_STOPPED, tip = SI_LIBFURY_SPELL_STOPPED_TIP, value = Stopped("spellOpen", "spellBlock") },
     { key = "physHit", name = SI_LIBFURY_PHYSICAL_HIT, tip = SI_LIBFURY_PHYSICAL_HIT_TIP, value = HitLeft("physOpen", "physBlock") },
     { key = "spellHit", name = SI_LIBFURY_SPELL_HIT, tip = SI_LIBFURY_SPELL_HIT_TIP, value = HitLeft("spellOpen", "spellBlock") },
@@ -455,7 +490,9 @@ local function ValueBox(A, piece, Also)
         for _, line in ipairs(piece.lines) do
             if A.LineOn(piece.key, line.key) then
                 local text, color = line.value(T, A, now)
-                if text then R.Add(Hud.Text(line.label or line.name), text, { color = T[color or "GOOD"], tip = line.tip }) end
+                if text then
+                    R.Add(Hud.Text(line.label or line.name), text, { color = T[color or "GOOD"], tip = line.tip })
+                end
             end
         end
         return R.Count() > 0
@@ -463,27 +500,31 @@ local function ValueBox(A, piece, Also)
 end
 
 local METER_START = { "physical", "spell", "mitigation", "cost" }
-Hud.Add({
+local meterBox = {
     key = "meter", title = SI_LIBFURY_METER_TITLE, tip = SI_LIBFURY_METER_TIP, lines = METER, first = { 320, -60 }, width = 290,
     start = { tank = METER_START, healer = METER_START, dps = METER_START }, defaults = { meterWatchBar = false, meterInventory = false },
     walk = { "meterInventory" },
-    Make = function(A, piece)
-        local shown = false
-        ValueBox(A, piece, function(on, b)
-            local want = on and A.SV().meterInventory == true
-            if want == shown then return end
-            shown = want
-            local scene = SCENE_MANAGER:GetScene("inventory")
-            if want then scene:AddFragment(b.fragment) else scene:RemoveFragment(b.fragment) end
-        end)
-    end,
-    Settings = function(A, off)
-        return {
-            shows = { A.Switch("meterWatchBar", GetString(SI_LIBFURY_WATCH_BAR), GetString(SI_LIBFURY_WATCH_BAR_TIP), off) },
-            when = { A.Switch("meterInventory", GetString(SI_LIBFURY_METER_INVENTORY), GetString(SI_LIBFURY_METER_INVENTORY_TIP), off) },
-        }
-    end,
-})
+}
+
+function meterBox.Make(A, piece)
+    local shown = false
+    ValueBox(A, piece, function(on, b)
+        local want = on and A.SV().meterInventory == true
+        if want == shown then return end
+        shown = want
+        local scene = SCENE_MANAGER:GetScene("inventory")
+        if want then scene:AddFragment(b.fragment) else scene:RemoveFragment(b.fragment) end
+    end)
+end
+
+function meterBox.Settings(A, off)
+    return {
+        shows = { A.Switch("meterWatchBar", GetString(SI_LIBFURY_WATCH_BAR), GetString(SI_LIBFURY_WATCH_BAR_TIP), off) },
+        when = { A.Switch("meterInventory", GetString(SI_LIBFURY_METER_INVENTORY), GetString(SI_LIBFURY_METER_INVENTORY_TIP), off) },
+    }
+end
+
+Hud.Add(meterBox)
 
 -- Resources and horn
 local LOW_POWER = 0.25
@@ -546,7 +587,8 @@ local function RhythmLine(which, Text)
     end
 end
 local RHYTHM = {
-    { key = "skills", name = SI_LIBFURY_SKILLS_A_MINUTE, needs = { "casts" }, value = RhythmLine(2, function(n) return tostring(zo_round(n)) end) },
+    { key = "skills", name = SI_LIBFURY_SKILLS_A_MINUTE, needs = { "casts" },
+        value = RhythmLine(2, function(n) return tostring(zo_round(n)) end) },
     { key = "light", name = SI_LIBFURY_WITH_LIGHT, needs = { "casts" }, value = function(T, A, now)
         if A.SV().heavyBuild then return nil end   -- DPS Toolset: a build played with heavy attacks
         return RhythmLine(1, Pct)(T, A, now)
@@ -576,8 +618,12 @@ local function MobRow(T, sv, mob, now)
         local share = (mob.otherLen or 0) > 0 and left / mob.otherLen or 0
         return Say(SI_LIBFURY_OTHER_TANK, zo_ceil(left / 1000)), share, T.EDGE, T.BLUE
     end
-    if mob.immuneEnd > now then return Say(SI_LIBFURY_TAUNT_IMMUNE, zo_ceil((mob.immuneEnd - now) / 1000)), 1, T.EDGE, T.BLUE end
-    if mob.noTauntAt and now - mob.noTauntAt <= Ta.LOST_SHOW then return Flash(mob.noTauntAt, SI_LIBFURY_NO_TAUNT, T.WARN) end
+    if mob.immuneEnd > now then
+        return Say(SI_LIBFURY_TAUNT_IMMUNE, zo_ceil((mob.immuneEnd - now) / 1000)), 1, T.EDGE, T.BLUE
+    end
+    if mob.noTauntAt and now - mob.noTauntAt <= Ta.LOST_SHOW then
+        return Flash(mob.noTauntAt, SI_LIBFURY_NO_TAUNT, T.WARN)
+    end
     if mob.lostAt then
         if mob.stolen and sv.tauntStolenBlue then return Flash(mob.lostAt, SI_LIBFURY_TAUNT_TAKEN, T.BLUE) end
         return Flash(mob.lostAt, SI_LIBFURY_TAUNT_LOST, T.BAD)
@@ -633,47 +679,51 @@ local function TauntSounds(A)
     end)
 end
 
-Hud.Add({
+local listBox = {
     key = "list", title = SI_LIBFURY_LIST_TITLE, tip = SI_LIBFURY_LIST_BOX_TIP, lines = LIST, first = { 320, -360 }, width = 280,
     start = { tank = { "mobs" }, healer = { "mobs" }, dps = { "mobs" } },
-    defaults = { listPriority = false, listMax = 6, tauntStolenBlue = false, tauntSoundOn = false, areaSoundOn = false, tauntSound = Hud.SOUND },
+    defaults = { listPriority = false, listMax = 6, tauntStolenBlue = false, tauntSoundOn = false, areaSoundOn = false,
+        tauntSound = Hud.SOUND },
     walk = { "listPriority", "tauntStolenBlue", "tauntSoundOn", "tauntSound" },
+}
 
-    Make = function(A, piece)
-        TauntSounds(A)
-        A.RowBox(piece, LIST_TICK, function(R, now)
-            local T, sv = A.Theme, A.SV()
-            if sv.listLines.area then AreaRow(R, T, now) end
-            local shown = 0
-            for _, mob in ipairs((sv.listLines.mobs or sv.listLines.others) and Ta.Mobs(sv.listPriority, sv.listLines.others) or {}) do
-                local wanted = sv.listLines.mobs or not mob.mine
-                if wanted and shown < sv.listMax then
-                    shown = shown + 1
-                    local info, share, barColor, color = MobRow(T, sv, mob, now)
-                    R.Add(mob.name, info, { share = share, barColor = barColor, color = color, nameColor = color })
-                end
+function listBox.Make(A, piece)
+    TauntSounds(A)
+    A.RowBox(piece, LIST_TICK, function(R, now)
+        local T, sv = A.Theme, A.SV()
+        if sv.listLines.area then AreaRow(R, T, now) end
+        local shown = 0
+        for _, mob in ipairs((sv.listLines.mobs or sv.listLines.others) and Ta.Mobs(sv.listPriority, sv.listLines.others) or {}) do
+            local wanted = sv.listLines.mobs or not mob.mine
+            if wanted and shown < sv.listMax then
+                shown = shown + 1
+                local info, share, barColor, color = MobRow(T, sv, mob, now)
+                R.Add(mob.name, info, { share = share, barColor = barColor, color = color, nameColor = color })
             end
-            return R.Count() > 0
-        end)
-    end,
-
-    Settings = function(A, off)
-        local names, keys = Hud.Sounds()
-        local sound = A.Choice("tauntSound", GetString(SI_LIBFURY_W_WHICH_SOUND), GetString(SI_LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
-            names, keys, function() return not (A.SV().tauntSoundOn or A.SV().areaSoundOn) end)
-        sound.setFunc = function(key)
-            A.SV().tauntSound = key
-            Hud.Play(key)
         end
-        return {
-            shows = {
-                A.Switch("listPriority", GetString(SI_LIBFURY_LIST_BIG), GetString(SI_LIBFURY_LIST_BIG_TIP)),
-                A.Slider("listMax", GetString(SI_LIBFURY_MOST_ROWS), GetString(SI_LIBFURY_LIST_MAX_TIP), 1, 12, 1, off),
-                A.Switch("tauntStolenBlue", GetString(SI_LIBFURY_LIST_BLUE), GetString(SI_LIBFURY_LIST_BLUE_TIP), off),
-            },
-            groups = { { heading = GetString(SI_LIBFURY_W_SOUND),
-                A.Switch("tauntSoundOn", GetString(SI_LIBFURY_TAUNT_SOUND), GetString(SI_LIBFURY_TAUNT_SOUND_TIP)),
-                A.Switch("areaSoundOn", GetString(SI_LIBFURY_AREA_SOUND), GetString(SI_LIBFURY_AREA_SOUND_TIP)), sound } },
-        }
-    end,
-})
+        return R.Count() > 0
+    end)
+end
+
+function listBox.Settings(A, off)
+    local names, keys = Hud.Sounds()
+    local sound = A.Choice("tauntSound", GetString(SI_LIBFURY_W_WHICH_SOUND),
+        GetString(SI_LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE), names, keys,
+        function() return not (A.SV().tauntSoundOn or A.SV().areaSoundOn) end)
+    sound.setFunc = function(key)
+        A.SV().tauntSound = key
+        Hud.Play(key)
+    end
+    return {
+        shows = {
+            A.Switch("listPriority", GetString(SI_LIBFURY_LIST_BIG), GetString(SI_LIBFURY_LIST_BIG_TIP)),
+            A.Slider("listMax", GetString(SI_LIBFURY_MOST_ROWS), GetString(SI_LIBFURY_LIST_MAX_TIP), 1, 12, 1, off),
+            A.Switch("tauntStolenBlue", GetString(SI_LIBFURY_LIST_BLUE), GetString(SI_LIBFURY_LIST_BLUE_TIP), off),
+        },
+        groups = { { heading = GetString(SI_LIBFURY_W_SOUND),
+            A.Switch("tauntSoundOn", GetString(SI_LIBFURY_TAUNT_SOUND), GetString(SI_LIBFURY_TAUNT_SOUND_TIP)),
+            A.Switch("areaSoundOn", GetString(SI_LIBFURY_AREA_SOUND), GetString(SI_LIBFURY_AREA_SOUND_TIP)), sound } },
+    }
+end
+
+Hud.Add(listBox)

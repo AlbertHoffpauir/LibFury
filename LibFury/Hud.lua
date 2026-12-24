@@ -22,7 +22,8 @@ end
 -- A name or tip in a piece: a text id, a text, or a function that gives one.
 function Hud.Text(text)
     if type(text) == "function" then text = text() end
-    return type(text) == "number" and GetString(text) or text
+    if type(text) == "number" then return GetString(text) end
+    return text
 end
 
 -- The outline: a soft glow around a box in the color of its role, off until the player turns it on. Saved for
@@ -190,7 +191,8 @@ function RoleBox.Rows(T, b, name, o)
         if not strip then return width, Top() + math.max(count, title and 0 or 1) * ROW_H + PAD - 2 end
         local sum = 2 * PAD - STRIP_GAP
         for i = 1, count do
-            sum = sum + STRIP_GAP + 6 + T.TextWidth(rows[i].name.label, rows[i].name.text) + T.TextWidth(rows[i].info.label, rows[i].info.text)
+            local name, info = rows[i].name, rows[i].info
+            sum = sum + STRIP_GAP + 6 + T.TextWidth(name.label, name.text) + T.TextWidth(info.label, info.text)
         end
         return math.max(math.ceil(sum), 60), 2 * PAD + ROW_H
     end
@@ -254,7 +256,9 @@ local function InOrder(lines, own)
     local function Add(role)
         for _, line in ipairs(lines) do
             if line.role == role then
-                if #heads == 0 or heads[#heads].role ~= role then heads[#heads + 1] = { role = role, at = #list + 1 } end
+                if #heads == 0 or heads[#heads].role ~= role then
+                    heads[#heads + 1] = { role = role, at = #list + 1 }
+                end
                 list[#list + 1] = line
             end
         end
@@ -333,10 +337,8 @@ local function AddLines(A, o)
         for _, field in ipairs(fields) do
             local mine = A.WalkOption(field)
             for _, box in ipairs(mine and A.settingsOptions or {}) do
-                local controls = box.controls or {}
-                for i = #controls, 1, -1 do
-                    if controls[i] == mine then Hud.AddOthers(A, controls, i, field) end
-                end
+                local at = ZO_IndexOfElementInNumericallyIndexedTable(box.controls or {}, mine)
+                if at then Hud.AddOthers(A, box.controls, at, field) end
             end
         end
     end
@@ -405,12 +407,21 @@ function Roles.Hud(A, o)
     o.boxes = {}
     for _, piece in ipairs(Hud.pieces) do
         o.boxes[#o.boxes + 1] = piece.key
-        local start = { [piece.key .. "X"] = piece.first[1], [piece.key .. "Y"] = piece.first[2], [piece.key .. "Corner"] = not piece.middle }
-        if piece.lines then start[piece.key .. "Lines"] = StartLines(piece, o.key) end
+        local key = piece.key
+        local start = { [key .. "X"] = piece.first[1], [key .. "Y"] = piece.first[2], [key .. "Corner"] = not piece.middle }
+        if piece.lines then start[key .. "Lines"] = StartLines(piece, o.key) end
         for field, value in pairs(piece.defaults or {}) do start[field] = value end
         Roles.BoxDefaults(A, piece.key, start)
     end
     if A.defaults.boxBg == nil then A.defaults.boxBg = true end
+end
+
+-- What one box that is on needs: fn(part) for the box itself and for every line that is ticked.
+local function EachNeed(piece, ticked, fn)
+    for _, part in ipairs(piece.needs or {}) do fn(part) end
+    for _, line in ipairs(piece.lines or {}) do
+        for _, part in ipairs(ticked[line.key] and line.needs or {}) do fn(part) end
+    end
 end
 
 -- What the boxes need from the shared fight counter: asked with every change and at every start of a fight.
@@ -422,16 +433,11 @@ local function Needs(A, o, Want)
         local key = piece.key
         local on = sv[key .. "On"] == true
         local now = on and A.RoleOk(key .. o.only)
-        for _, line in ipairs(on and piece.lines or {}) do
-            for _, part in ipairs(sv[key .. "Lines"][line.key] and line.needs or {}) do
-                any = true
-                if now then Want(part, sv.missPercent) end
-            end
-        end
-        for _, part in ipairs(on and piece.needs or {}) do
+        local function Need(part)
             any = true
             if now then Want(part, sv.missPercent) end
         end
+        if on then EachNeed(piece, sv[key .. "Lines"], Need) end
     end
     return any
 end
