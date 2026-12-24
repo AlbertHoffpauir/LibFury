@@ -729,5 +729,6 @@ function Roles.Toolset(A, o)
     Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
-    Roles.Trackers(A, o)
+    -- A toolset from before the shared trackers brings its own.
+    if o.test then Roles.Trackers(A, o) end
 end

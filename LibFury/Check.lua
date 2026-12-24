@@ -18,7 +18,9 @@ end
 local function WornLeft()
     local condition, charge = 100, 100
     for _, slot in ipairs(L.Loadout.WORN) do
-        if DoesItemHaveDurability(BAG_WORN, slot) then condition = math.min(condition, GetItemCondition(BAG_WORN, slot)) end
+        if DoesItemHaveDurability(BAG_WORN, slot) then
+            condition = math.min(condition, GetItemCondition(BAG_WORN, slot))
+        end
         if IsItemChargeable(BAG_WORN, slot) then
             local charges, most = GetChargeInfoForItem(BAG_WORN, slot)
             if most > 0 then charge = math.min(charge, zo_round(charges / most * 100)) end
@@ -112,7 +114,9 @@ function Roles.Checks(A, o)
         for i, goal in ipairs(def.goals) do
             lines.Add(GetString(goal), nil, 4)
             local where = def.where and def.where[i]
-            if where then lines.Add(string.format(GetString(SI_LIBFURY_SHOWN_IN), GetString(where)), "sub", 0) end
+            if where then
+                lines.Add(string.format(GetString(SI_LIBFURY_SHOWN_IN), GetString(where)), "sub", 0)
+            end
         end
         lines.Add(GetString(SI_LIBFURY_GROW_TITLE), "title")
         local now = A.Step()
@@ -131,8 +135,7 @@ function Roles.Checks(A, o)
 
     -- What the Fights tab and the Overview say without a fight.
     function A.NoFights(lines)
-        local text = GetString(SI_LIBFURY_NO_FIGHTS)
-        if not A.SV()[Roles.Fields(o, "fights")[1]] then text = string.format(GetString(SI_LIBFURY_FIGHTS_OFF), A.title) end
-        lines.Add(text, "sub")
+        local keeps = A.SV()[Roles.Fields(o, "fights")[1]]
+        lines.Add(keeps and GetString(SI_LIBFURY_NO_FIGHTS) or string.format(GetString(SI_LIBFURY_FIGHTS_OFF), A.title), "sub")
     end
 end

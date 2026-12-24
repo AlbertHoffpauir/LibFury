@@ -678,7 +678,7 @@ local function AddTab(A, TR, o)
             label:SetAnchor(TOPLEFT, head, TOPLEFT, col.x, 0)
             label:SetDimensions(col.w, 24)
             label:SetMouseEnabled(true)
-            label:SetHandler("OnMouseUp", function(_, mouse, upInside)
+            label:SetHandler("OnMouseUp", function(_, mouse, upInside)   -- lean-ok: five headings
                 if not upInside or mouse ~= MOUSE_BUTTON_INDEX_LEFT then return end
                 if view.sort == col.key then
                     view.desc = not view.desc

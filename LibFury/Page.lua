@@ -15,20 +15,25 @@ local TABS = {
 -- The part of a toolset that fills each tab: A.Setup.Fill(lines, line) and so on.
 local FILLS = { setup = "Setup", fights = "Fights", test = "Test", trackers = "Trk", learn = "Learn" }
 
+local function MakeTab(T, name, win, text, onClick)
+    local button = T.Tab(name, win)
+    button:SetText(GetString(text))
+    button:SetDimensions(button:GetLabelControl():GetTextWidth() + 24, 30)
+    button:SetHandler("OnClicked", onClick)
+    return button
+end
+
 -- The row of tabs under the title bar of a role window: { key = its button }.
 function Roles.Tabs(T, win, onPick)
     local name, tabs, previous = win:GetName() .. "Tab", {}, nil
     for _, t in ipairs(TABS) do
         local key = t[1]
-        local button = T.Tab(name .. key, win)
-        button:SetText(GetString(t[2]))
-        button:SetDimensions(button:GetLabelControl():GetTextWidth() + 24, 30)
+        local button = MakeTab(T, name .. key, win, t[2], function() onPick(key) end)
         if previous then
             button:SetAnchor(LEFT, previous, RIGHT, 6, 0)
         else
             button:SetAnchor(TOPLEFT, win, TOPLEFT, 16, 56)
         end
-        button:SetHandler("OnClicked", function() onPick(key) end)
         tabs[key] = button
         previous = button
     end
