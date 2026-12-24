@@ -60,4 +60,13 @@ function Roles.Options(A, o)
     function A.CharactersBox()
         return A.OptionBox(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_LIBFURY_CHAR_BOX_TIP), { A.chars.Controls() })
     end
+
+    -- The whole page. more = an option of the toolset's own in "Where are you?"; the rest = its own boxes.
+    function A.PageOptions(intro, more, ...)
+        local page = { A.TopOptions(intro) }
+        local boxes = { A.StepsBox(more), A.CharactersBox(), A.PlacesBox(), ... }
+        for _, box in ipairs(A.HudBoxes()) do boxes[#boxes + 1] = box end
+        for _, box in ipairs(boxes) do page[#page + 1] = box end
+        return page
+    end
 end

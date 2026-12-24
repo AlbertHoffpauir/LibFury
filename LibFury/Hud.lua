@@ -347,6 +347,44 @@ local function StartLines(piece, role)
     return ticked
 end
 
+-- Saved settings from before the one HUD, for o.upgrade(sv). The old fields go away once they are moved.
+-- moves = { [old field] = new field }.
+function Roles.MoveFields(sv, moves)
+    for old, new in pairs(moves) do
+        if sv[old] ~= nil then sv[new], sv[old] = sv[old], nil end
+    end
+end
+-- Old switches become the ticked lines of a box: moves = { [old field] = line }.
+function Roles.FieldsToLines(sv, key, moves)
+    local field, lines = key .. "Lines", nil
+    for old, line in pairs(moves) do
+        if sv[old] ~= nil then
+            lines = lines or sv[field] or {}
+            lines[line] = lines[line] or sv[old] == true
+            sv[old] = nil
+        end
+    end
+    if lines then sv[field] = lines end
+end
+-- A line that moved to another box, for one that was on. A box that was off comes on with that line alone.
+function Roles.LineToBox(sv, from, to, line, only)
+    local field = to .. "Lines"
+    if not sv[to .. "On"] then
+        sv[field] = {}
+        for _, ending in ipairs({ "On", "CombatOnly", "Stay", only }) do sv[to .. ending] = sv[from .. ending] end
+    end
+    sv[field] = sv[field] or {}
+    sv[field][line] = true
+end
+
+-- The parts of a toolset that can be on, A to Z: { saved field, name }.
+function Roles.Parts()
+    local parts = { { "fightsOn", GetString(SI_LIBFURY_FIGHTS) } }
+    for _, piece in ipairs(Hud.pieces) do parts[#parts + 1] = { piece.key .. "On", GetString(piece.title) } end
+    table.sort(parts, function(a, b) return a[2] < b[2] end)
+    return parts
+end
+
 -- The boxes of one toolset
 function Roles.Hud(A, o)
     AddLines(A, o)
@@ -482,13 +520,21 @@ function Roles.HudSettings(A)
         if piece.lines then table.insert(fields, 1, key .. "Lines") end
         return function() return A.Walk.Step(piece.title, piece.tip, A.Walk.Box(key, unpack(fields))) end
     end
-    -- One step with the switches of the boxes that have no step of their own.
-    function A.MoreBoxes(...)
-        local keys = { ... }
-        return function()
+    -- All steps of Start here: `first`, one for each box in keys, one with the switches of the other boxes, `last`.
+    function A.Walk.Steps(first, keys, last)
+        local steps, own = {}, {}
+        for _, Step in ipairs(first) do steps[#steps + 1] = Step end
+        for _, key in ipairs(keys) do
+            steps[#steps + 1], own[key] = A.HudStep(key), true
+        end
+        steps[#steps + 1] = function()
             local controls = {}
-            for i, key in ipairs(keys) do controls[i] = A.Walk.Option(key .. "On") end
+            for _, piece in ipairs(Hud.pieces) do
+                if not own[piece.key] then controls[#controls + 1] = A.Walk.Option(piece.key .. "On") end
+            end
             return A.Walk.Step(SI_LIBFURY_MORE_BOXES, SI_LIBFURY_MORE_BOXES_TIP, controls)
         end
+        for _, Step in ipairs(last) do steps[#steps + 1] = Step end
+        return steps
     end
 end

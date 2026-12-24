@@ -135,7 +135,7 @@ function Roles.Checks(A, o)
 
     -- What the Fights tab and the Overview say without a fight.
     function A.NoFights(lines)
-        local keeps = A.SV()[Roles.Fields(o, "fights")[1]]
+        local keeps = A.SV().fightsOn
         lines.Add(keeps and GetString(SI_LIBFURY_NO_FIGHTS) or string.format(GetString(SI_LIBFURY_FIGHTS_OFF), A.title), "sub")
     end
 end

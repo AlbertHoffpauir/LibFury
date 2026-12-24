@@ -134,18 +134,16 @@ local function AddRule(A, o)
         return fighting or not A.SV()[key .. "CombatOnly"] or IsUnitInCombat("player") or A.Held(key)
     end
 
-    local Refresh = o.heldChanged or A.RefreshAll
-
     function A.CloseBoxes()
         if not over then return end
         over = nil
-        Refresh()
+        A.RefreshAll()
     end
 
     local function OnCombat(inCombat)
         local at = not inCombat and GetFrameTimeMilliseconds() or nil
         over = at
-        Refresh()
+        A.RefreshAll()
         if not at then return end
         local asked = {}
         for _, key in ipairs(o.boxes) do
@@ -153,7 +151,7 @@ local function AddRule(A, o)
             if type(stay) == "number" and not asked[stay] then
                 asked[stay] = true
                 zo_callLater(function()
-                    if over == at then Refresh() end
+                    if over == at then A.RefreshAll() end
                 end, stay * MINUTE)
             end
         end
@@ -396,6 +394,10 @@ local function AddLoad(A, o)
         sv, A.chars = L.Characters(A.Theme, shared,
             { title = A.title, keep = { o.cards }, panel = function() return A.settingsPanel end })
         if o.upgrade then o.upgrade(sv) end
+        -- A place from before the one HUD is the middle of its box.
+        for _, key in ipairs(o.boxes) do
+            if sv[key .. "X"] ~= nil and sv[key .. "Corner"] == nil then sv[key .. "Corner"] = false end
+        end
         for key, value in pairs(A.defaults) do
             if sv[key] == nil then
                 if type(value) == "table" then value = ZO_DeepTableCopy(value) end
@@ -690,23 +692,26 @@ local function AddWalk(A, o)
             W.Lines(SI_LIBFURY_TOOL_WALK_MOVE_1, SI_LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK, SI_LIBFURY_TOOL_WALK_MOVE_3)))
     end
 
-    -- The last step's line: which parts are on. parts = { { saved field or a function(sv), name }, ... }
-    function W.PartsOn(parts)
+    -- The last step's line: which parts are on.
+    local function PartsOn()
+        local parts = Roles.Parts()
         return { type = "description", text = function()
-            local sv, names = A.SV(), {}
+            local names = {}
             for _, part in ipairs(parts) do
-                local on = part[1]
-                if type(on) == "function" then on = on(sv) else on = sv[on] end
-                if on then names[#names + 1] = part[2] end
+                if A.SV()[part[1]] then names[#names + 1] = part[2] end
             end
             if #names == 0 then return GetString(SI_LIBFURY_TOOL_WALK_NONE) end
             return string.format(GetString(SI_LIBFURY_TOOL_WALK_COUNT), #names, #parts, table.concat(names, ", "))
         end }
     end
-    function W.WhatEach()
+    local function WhatEach()
         local button = W.Leave(SI_LIBFURY_TOOL_WHAT_EACH, nil, function() A.ShowGuide() end)
         button.tooltip = string.format(GetString(SI_LIBFURY_TOOL_WHAT_EACH_TIP), o.slash)
         return button
+    end
+    -- The last step. note = the line at the bottom, text = the commands.
+    function W.Done(note, text)
+        return { title = GetString(SI_LIBFURY_TOOL_WALK_DONE), note = GetString(note), controls = { PartsOn(), WhatEach(), W.Text(text) } }
     end
 
     -- The toolset's window closes first: every window is see-through, and its text showed in the guide.

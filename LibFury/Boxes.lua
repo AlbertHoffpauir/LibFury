@@ -235,6 +235,7 @@ local GRID = {
     { "Minor Toughness", SI_LIBFURY_GRID_MIN_TOUGHNESS },
 }
 local GRID_START = { "Major Courage", "Minor Courage", "Powerful Assault", "Major Resolve", "Major Slayer", "Major Force", "Minor Berserk" }
+Hud.GRID_START = GRID_START
 local GRID_TICK, MEMBERS = 500, 12
 local G = { row = 20, name = 120, col = 40, pad = 10, title = 22, head = 20 }
 

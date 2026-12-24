@@ -61,10 +61,10 @@ local function Overview(A, o, def, lines, line)
     def.own(lines, line)
 
     lines.Add(GetString(SI_LIBFURY_PARTS), "title")
-    for _, part in ipairs(def.parts) do
+    for _, part in ipairs(Roles.Parts()) do
         local on = sv[part[1]] == true
         local state = GetString(on and SI_CHECK_BUTTON_ON or SI_CHECK_BUTTON_OFF)
-        lines.Add(string.format(line, GetString(part[2]), state), on and "good" or "sub")
+        lines.Add(string.format(line, part[2], state), on and "good" or "sub")
     end
 
     lines.Add(GetString(SI_LIBFURY_LAST_FIGHT), "title")
@@ -128,7 +128,7 @@ local function MakeButtons(A, win, rows)
     return buttons, TrackerText
 end
 
--- def = { own(lines, line), parts = { { saved field, name id }, ... }, last(lines) = the lines of your last fight or
+-- def = { own(lines, line), last(lines) = the lines of your last fight or
 -- nil without one, card(card) = a short text about a test card, buttons = more rows for the bottom }.
 -- Makes A.ShowPage(tab), A.PageTab(tab), A.HidePage(), A.TogglePage(), A.RefreshPage(tab).
 function Roles.Page(A, def)

@@ -20,11 +20,11 @@ end
 -- The game's own word for a role: "tank", "healer" or "dps".
 function Roles.Name(key) return GetString("SI_LFGROLE", ROLE_LFG[key]) end
 
--- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it).
+-- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it) and has its settings.
 function Roles.Each(fn)
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
-        if def and def.toolset then fn(def.toolset, def.toolset.about) end
+        if def and def.toolset and def.toolset.SV() then fn(def.toolset, def.toolset.about) end
     end
 end
 
