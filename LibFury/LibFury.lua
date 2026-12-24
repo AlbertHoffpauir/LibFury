@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122404  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122405  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -2325,10 +2325,12 @@ function L:New(cfg)
         { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
           about = GetString(SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
           url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
+        { global = "FurysDPSToolset", name = "Fury's DPS Toolset", short = "DPS Toolset",
+          about = GetString(SI_LIBFURY_FOR_DAMAGE_DEALERS),
+          url = "https://www.esoui.com/downloads/info5271-FurysDPSToolset.html" },
         { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
           about = GetString(SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
           url = "https://www.esoui.com/downloads/info5063.html" },
-        -- Healer Toolset has its ESOUI page
         { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
           about = GetString(SI_LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
           url = "https://www.esoui.com/downloads/info5265.html" },
@@ -2381,18 +2383,16 @@ function L:New(cfg)
         { "Fury's Armory Toolset", "Fury's DPS Toolset", SI_LIBFURY_BT_FA_PULL },
         { "Fury's DPS Toolset", "Fury's Guild Toolset", SI_LIBFURY_BT_GT_PULL },
     }
-    local NO_PAGE = { ["Fury's DPS Toolset"] = "FurysDPSToolset" }
     local HOST_NAME = "Fury's Command Center"
 
     function T.TogetherLines()
         local rows = {}
         local function Row(name, text)
-            local global = NO_PAGE[name]
+            local global
             for _, entry in ipairs(MORE) do
                 if entry.name == name then global = entry.global end
             end
             local on = global ~= nil and rawget(_G, global) ~= nil
-            if not on and NO_PAGE[name] then return end
             rows[#rows + 1] = { name = name, line = (on and "|t16:16:EsoUI/Art/Buttons/checkbox_checked.dds|t "
                 or "|t16:16:EsoUI/Art/Buttons/checkbox_unchecked.dds|t ") .. "|c" .. T.HEX.VIOLET .. name .. "|r  "
                 .. GetString(text) .. (on and "" or ("  |c" .. T.HEX.MUTED .. GetString(SI_LIBFURY_BT_NONE) .. "|r")) }
@@ -2408,7 +2408,6 @@ function L:New(cfg)
             for _, entry in ipairs(MORE) do
                 if entry.name ~= HOST_NAME then Row(entry.name, SI_LIBFURY_BT_CC_ADDS) end
             end
-            for name in pairs(NO_PAGE) do Row(name, SI_LIBFURY_BT_CC_ADDS) end
         else
             Row(HOST_NAME, SI_LIBFURY_BT_CC_HAS)
         end
@@ -2764,8 +2763,22 @@ function L:New(cfg)
                 page.refresh[#page.refresh + 1] = Refresh
             end
 
+            -- option.multiSelectNames: a list of ticks shows the names of the picks instead of how many there are.
+            local function NamePicks(option, combo, drop)
+                local text = combo:GetNamedChild("SelectedItemText")
+                function drop:RefreshSelectedItemText()
+                    local picked, names = {}, {}
+                    for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+                    for _, choice in ipairs(Value(option.choices)) do
+                        if picked[choice] then names[#names + 1] = choice end
+                    end
+                    text:SetText(#names > 0 and table.concat(names, ", ") or option.multiSelectNoSelectionText)
+                end
+            end
+
             -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
+                if option.multiSelectNames then NamePicks(option, combo, drop) end
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
                 local function Save()

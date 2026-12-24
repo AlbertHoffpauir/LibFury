@@ -258,3 +258,191 @@ SI_LIBFURY_TOOL_ALPHA_TITLE	pop-up title | ~30 chars | addon still being tested
 SI_LIBFURY_TOOL_ALPHA_OPEN	pop-up button | ~22 chars | opens the ESOUI comments
 SI_LIBFURY_TOOL_HELP_GUIDE	chat line in the help list; %s = slash command, guide stays | one line | slash commands
 SI_LIBFURY_TOOL_HELP_CLOSE	chat line in the help list; %s = slash command, close stays | one line | slash commands
+SI_LIBFURY_ALERTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_COMBAT_TIP	tip on such a list | 1-2 lines |
+SI_LIBFURY_ALL_PART_TIP	tip on a list where you tick Tank, Healer, DPS | 1 line | %s = the name of a box or switch, e.g. Battle Box
+SI_LIBFURY_ALL_MIXED	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_RESET_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ALL_PLACES_BACK	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_AT_ACCOUNT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_BOSS_ONLY	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_BOSS_ONLY_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_CHARACTER	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FIGHTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_TITLE	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_FIGHTS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_KEEP_FIGHTS_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LAYOUT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_TIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_COLUMN	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_LOOK_STRIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TIME	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TIME_TIP	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_TITLE	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_SHOW	Battle Box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIVE_SHOW_TIP	Battle Box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES	settings switch | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_PLACES_SAME	name of a list where you tick roles | ~40 chars | its value reads "Tank, Healer"
+SI_LIBFURY_PLACES_SAME_TIP	its tip; also a line in "What each part does" | 3-5 lines |
+SI_LIBFURY_ROLE_MISSING	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ROLES_BOX_TIP	tip on the settings box "All role toolsets" | 1-2 lines |
+SI_LIBFURY_ROLES_BOX_TEXT	first lines in that box; also a line in "What each part does" | 2-3 lines |
+SI_LIBFURY_SECONDS_SHORT	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHOW_PLAYERS_AS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHOW_PLAYERS_AS_TIP	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_TRACKERS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TOOL_HELP_TABS	chat help line | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TOOL_HELP_ROLE	chat help line | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TITLE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SHOW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SHOW_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_PICK	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_INTRO	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_OFF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TURN_ON	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TURN_OFF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COUNT	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_NONE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_ROW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_SELF	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_GROUP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SIDE_ENEMY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MISSING	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MISSING_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MINE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_MINE_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SOUND	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COMBAT_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER_NONE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TRIGGER_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_ROWS	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_LOOK_NARROW	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REMOVE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_TITLE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_NONE	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SEEN_EMPTY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_ALL	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_YOU	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_OTHERS	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FROM_BOTH	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_TRACK	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_EFFECT	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_FROM	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_UP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_H_GAP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FULL	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REPORT_LINE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_REPORT_NOTE	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_FIGHT_HEAD	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_PICK_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SOUND_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_BOX_EMPTY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COPY	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_COPY_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_WHAT_IT_SHOWS	role toolsets | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_OVERVIEW	role window, tab | short |
+SI_LIBFURY_TAB_SETUP	role window, tab | short |
+SI_LIBFURY_TAB_LEARN	role window, tab | short |
+SI_LIBFURY_PAGE_YOU	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PAGE_LINE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PARTS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_LAST_FIGHT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_MY_CARDS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_AGAIN	Setup check, line | |
+SI_LIBFURY_SETUP_AGAIN_TIP	hover text | |
+SI_LIBFURY_COPY_AS_TEXT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_COPY_TIP	hover text | |
+SI_LIBFURY_OLDER_TIP	hover text | |
+SI_LIBFURY_NEWER_TIP	hover text | |
+SI_LIBFURY_START_TEST	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOUR_GEAR	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_GEAR_NOT_GOLD	Setup check, line | |
+SI_LIBFURY_GEAR_UNDER_LEVEL	Setup check, line | |
+SI_LIBFURY_GEAR_NO_ENCHANT	Setup check, line | |
+SI_LIBFURY_GEAR_NO_TRAIT	Setup check, line | |
+SI_LIBFURY_GEAR_GOOD	Setup check, line | |
+SI_LIBFURY_READY_TO_GO	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SETUP_FOOD	Setup check, line | |
+SI_LIBFURY_SETUP_NO_FOOD	Setup check, line | |
+SI_LIBFURY_SETUP_MUNDUS	Setup check, line | |
+SI_LIBFURY_SETUP_NO_MUNDUS	Setup check, line | |
+SI_LIBFURY_SETUP_CONDITION	Setup check, line | |
+SI_LIBFURY_SETUP_CHARGE	Setup check, line | |
+SI_LIBFURY_SETUP_EMPTY_SLOTS	Setup check, line | |
+SI_LIBFURY_SETUP_SKILL_POINTS	Setup check, line | |
+SI_LIBFURY_SETUP_ATTRIBUTE_POINTS	Setup check, line | |
+SI_LIBFURY_SETUP_CHAMPION_POINTS	Setup check, line | |
+SI_LIBFURY_GROW_TITLE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOU_ARE_HERE	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_STEPS_TIP	hover text | |
+SI_LIBFURY_DEB_TIP	hover text | |
+SI_LIBFURY_SETS_TIP	hover text | |
+SI_LIBFURY_MIN_SECONDS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_MIN_SECONDS_TIP	hover text | |
+SI_LIBFURY_OPEN_AFTER	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_OPEN_AFTER_TIP	hover text | |
+SI_LIBFURY_PLACES_TIP	hover text | |
+SI_LIBFURY_RUNNING_DRY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_DRY_PCT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_POTION_READY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_SYNERGIES	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_YOUR_STATS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_PAGE_NO_STEP	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_COPY_HINT	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_FIGHT_N_OF	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_H_M	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_M	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_LEARN_INTRO	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_WHY	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_NO_FIGHTS	role window, shared by Tank, Healer and DPS Toolset | |
+SI_LIBFURY_FIGHTS_OFF	Fights tab | %s = the addon |
+SI_LIBFURY_START_HERE_TIP	hover text | %s = the addon |
+SI_LIBFURY_PAGE_NO_CARD	Overview | %s = Healer test, DPS test, Tank test |
+SI_LIBFURY_MY_CARDS_TIP	hover text | |
+SI_LIBFURY_START_TEST_TIP	hover text | |
+SI_LIBFURY_SHOW_BOX	settings switch | %s = the box name |
+SI_LIBFURY_DELETE_FIGHTS_TIP	hover text | |
+SI_LIBFURY_ONLY_MY_ROLE	settings switch | %s = the role in the game’s own word |
+SI_LIBFURY_ONLY_MY_ROLE_TIP	hover text | %s = the role |
+SI_LIBFURY_FIGHTS_ONLY_TIP	hover text | %s = the role |
+SI_LIBFURY_TOOL_WALK_TITLE	Start here, window title | %s = the addon |
+SI_LIBFURY_TOOL_WELCOME_TO	Start here, first step | %s = the addon |
+SI_LIBFURY_TOOL_INSTALLED	pop-up after the install | %s = the addon, %s = its command |
+SI_LIBFURY_SHOWN_IN	Learn tab | %s = a tab or box |
+SI_LIBFURY_BLOCKED	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DAMAGE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT_TEXT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DELETE_FIGHT_TIP	hover text | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_HITS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LIGHT_ATTACKS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_NAME	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_NAME_THIS_FIGHT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_POST_TIP	hover text | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHARE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SHIELDED	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SPENT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TIME	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_ULTIMATE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_STEP_DUNGEONS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_STEP_STARTING_OUT	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_HEALING	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_SYNERGIES_YOU_GAVE	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_YOUR_NUMBERS	heading, column or button in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TAB_TEST	role window, tab | short
+SI_LIBFURY_KEPT_UP	heading in the role windows | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FIGHT_GRAPH	heading on the Fights tab | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_DEBUG_OFF	chat line | one line | /ftank debug, /fheal debug
+SI_LIBFURY_OFF	a word in a line or a cell | short | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_FOR_DAMAGE_DEALERS	More from Fury, after "Fury's DPS Toolset: " | 1-2 lines | what the DPS Toolset does
+SI_LIBFURY_TOOL_HELP_CARD	chat, list of commands | one line | %s = /ftank, /fheal or /fdps; keep the command
+SI_LIBFURY_TOOL_HELP_VERIFY	chat, list of commands | one line | %s = /ftank, /fheal or /fdps; keep "verify CODE @account"
+SI_LIBFURY_NAME_THIS_FIGHT_TEXT	pop-up for naming a kept fight | 1-2 lines |
+SI_LIBFURY_SYNERGIES_YOU_TOOK	heading / row on the Fights tab | short | shared by Tank and Healer Toolset
+SI_LIBFURY_GUIDE_SAME	heading in "What each part does" of Tank, Healer and DPS Toolset | short | what works the same way in all three

@@ -237,6 +237,16 @@ function FR.Find(tag, ids, mine)
     return newest
 end
 
+-- The unit tags of your group, or only "player" when you are alone.
+local SOLO = { "player" }
+function FR.GroupTags()
+    local n = GetGroupSize()
+    if n == 0 then return SOLO end
+    local tags = {}
+    for i = 1, n do tags[i] = GetGroupUnitTagByIndex(i) end
+    return tags
+end
+
 -- The boss units, and the one enemy every toolset reads.
 local BOSSES = {}
 for i = 1, BOSS_RANK_ITERATION_END do BOSSES[i] = "boss" .. i end

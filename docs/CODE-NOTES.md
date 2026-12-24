@@ -1199,20 +1199,24 @@ the functions below to A, reads the saved settings when the addon loads, and sta
 
 ```text
 o = what differs per toolset:
-  key, role        "tank" / "heal" / "dps" (LibFury.Roles) and the game's role number
+  key, role        "tank" / "healer" / "dps" (LibFury.Roles) and the game's role number
   short            the short name in texts ("Tank Toolset")
   slash, longSlash the two slash commands
   saved, cards     what T.SavedVars needs; the name of the card list, which all characters share
-  welcome          text id of the first login's line
-  only, onlyText, onlyTip   ending of the saved "Only when my group role is ..." fields ("TankOnly") and
-                   its texts
+  only             ending of the saved "Only when my group role is ..." fields ("TankOnly")
+  test, testTip, fightsTip   text ids: the name of the test ("Tank test"), its tip, the tip of the Fights button
   boxes, places    keys of the boxes with an "After a fight" choice; keys of everything Move my boxes places
+  spots            { key = { name, low, high, corner } } for a box that shares a place under another name or
+                   has its own size limits (Places.lua)
+  fields           { part = { saved fields } } for a shared part with other fields than <part>On (AllRoles.lua)
+  trkSound()       the sound of a tracker that drops
   steps, stepPicked   "Where are you?": { key, name, text, on = { fields it suggests } } three times;
                    what to draw again after a pick
-  guide            { intro, sections, extra(win) } of "What each part does"
+  guide            { intro, sections, extra(win) } of "What each part does"; LibFury numbers the sections and
+                   puts "The same in every role" before the last one
   alpha            { text, url } while the addon is still being tested
   fight, open, check   what the other role toolsets may ask (Roles.Register)
-  help, commands   lines of the help list (text ids); { word = function(rest) }, "" = the command alone
+  help, commands   lines of the help list (text ids); { word = function(rest) } for words only it has
   prepare(shared, newInstall)   the saved table before "This character only" is looked at
   upgrade(sv)      old settings brought to today's fields
   loaded()         after the settings are there, before the settings page is made
@@ -1220,22 +1224,67 @@ o = what differs per toolset:
   heldChanged      what to draw when a box starts or stops staying up (else everything)
 
 What A gets:
+  about                        = o
   SV, Msg, Label, Bar, NewWindow, ShowWindow, Lines    settings, chat line, look
   OnRefresh(fn), RefreshAll    fn runs once after the load (one part per step) and at every settings change
   IsRole, RoleOk(field)        your role; may a part with this "only when" field run
   WhenOk(key, fighting)        may the box show now. Held(key): it only shows because it stays up
-  MakeBox(name, key)           a box with the X, placed by <key>X, <key>Y, <key>Scale
+  MakeBox(name, key)           a box with the X, at its place
   HeldX(key, name, box)        the X alone, for a box made another way. CloseBoxes(), WatchHeld()
   LiveBox(key, ms, Build, Fill, Also)   a box drawn every ms while <key>On is on
+  PlaceOf(key)                 where a box is and how big (RoleBox.Place), its own place or a shared spot
+  FirstPlaces, TakeSpots       the first places again; the shared spots start where this toolset's boxes are
   SetMoving, ToggleMove, ResetPlaces
   PickStep, StepSuggests, InAStep
   ShowGuide, HideGuide, ToggleGuide, ShowStart, ShowAlpha, ShowWalkthrough
-  Option, Switch, Slider, Choice, StayChoice, Off, When, Look, OptionBox, PlaceButtons, StepButtons,
-  OpenSettings                 the settings page; A.SettingsPage() returns its boxes
-  Walk                         what Start here is made of; A.WALK = { title, where, steps = { function } }
-What A must have itself: ShowPage, HidePage, SettingsPage, WALK.
+  RunCommand(args), KnowsCommand(word)   the slash command; /frole uses both
+  Option, Switch, Slider, SizeSlider, Choice, StayChoice, RoleSwitch, Off, When, Look, OptionBox,
+  PlaceButtons, StepButtons, OpenSettings, WalkOption(field)   the settings page; A.SettingsPage() returns its boxes
+  Walk                         what Start here is made of (W.Welcome, W.Step, W.Box, ...); A.WALK = { where, steps }
+  Trk                          its trackers (Trackers.lua)
+  Check, NoFights              the parts of Setup, Learn and Fights every role has (Check.lua)
+  TopOptions, StepsBox, BoxSwitch, PartBox, DebuffsBox, SetsBox, FightsBox, NamesOption, PlacesBox, CharactersBox
+                               the settings boxes every role has (Options.lua)
+  RolesBox, RolesReady, SamePlaces   "All role toolsets" (AllRoles.lua)
+What A must have itself: SettingsPage, WALK, and ShowPage, HidePage, TogglePage, RefreshPage(tab), which
+Roles.Page makes for Healer and DPS Toolset. Tank's page is its own; it uses Roles.Tabs for the tabs.
 ```
 
 The box rule, the same for every box: `<key>On`, `<key>CombatOnly`, `<key><only>` and `<key>Stay`.
 Stay counts only together with CombatOnly: false = hide with the fight, 1 to 10 = stay up that many
 minutes, true = stay up until the X, the close word or the next fight.
+
+Names: a word two role toolsets use (a box, a tab, a heading, a switch) is a text of LibFury, with %s for the
+role or the addon where one belongs in it. The release check (suite.py gate) fails a role toolset that has a
+text of its own with the same words.
+
+## Page.lua, Check.lua, Options.lua
+
+Page.lua: `Roles.Page(A, def)` is the window: tabs, Overview, the buttons at the bottom. def = { own(lines,
+line), parts = { { saved field, name id } }, last(lines), card(card), buttons }. The tabs Setup, Fights, Test
+and Learn are drawn by A.Setup.Fill, A.Fights.Fill, A.Test.Fill and A.Learn.Fill, Trackers by A.Trk.Fill.
+Check.lua: Gear, Compare, Ready, Text and Learn. Options.lua: the settings boxes.
+
+## Trackers.lua, Live.lua
+
+`Roles.Trackers(A, o)` makes A.Trk: the box, the tab, what is read in a fight, the settings and the Start here
+step, for every toolset with a "trk" box. The effects seen in the last fight are one list for all roles
+(L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
+`Roles.BattleBox(A, tip, lines, numbers, Read)` is the Battle Box of Healer and DPS Toolset. Tank's (Mini.lua)
+has more lines and its own reader.
+
+## Places.lua
+
+L.sv.places = { roles = { tank = true, ... }, spots = { name = { x, y, size } } }. In the ticked roles a box
+takes its place and size from the spot of its name instead of its own saved fields, which stay as they were,
+so an unticked role is back in its own places. A spot is always the top left corner, because the boxes differ
+in size. The first role to join gives the spots their places. A character on "This character only" is never
+linked. Two boxes in one spot would cover each other: RoleBox.Want and RoleBox.Mine let the one of your
+role show (Yields).
+
+## AllRoles.lua
+
+The first settings box. A part is one or more saved fields (o.fields); a list of roles has a rule { Has, Get,
+Set, Start } that says for one toolset whether it has the thing and turns it on or off there. The choices are
+filled in at the first login screen (A.RolesReady), when it is known which toolsets are installed; then the
+switch of a shared part in a toolset's own box becomes the same list. Start here keeps the plain switch.

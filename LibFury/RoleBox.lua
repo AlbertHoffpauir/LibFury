@@ -26,7 +26,7 @@ function RoleBox.Mine(kind, role)
             if claims[key] and claims[key]() == true then return key == role end
         end
     end
-    local mine = IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+    local mine = L.Roles.Selected()
     for _, key in ipairs(BOX_ROLES) do
         if BOX_LFG[key] == mine and Wants(kind, key) then return key == role end
     end
@@ -36,9 +36,14 @@ function RoleBox.Mine(kind, role)
     return true
 end
 
-local function Want(kind, cfg)
+-- fn() says whether the toolset of `role` would show its box of this kind now (Mine picks one of them).
+function RoleBox.Want(kind, role, fn)
     RoleBox.want[kind] = RoleBox.want[kind] or {}
-    RoleBox.want[kind][cfg.role] = function() return cfg.on() == true and cfg.when() == true end
+    RoleBox.want[kind][role] = fn
+end
+
+local function Want(kind, cfg)
+    RoleBox.Want(kind, cfg.role, function() return cfg.on() == true and cfg.when() == true end)
 end
 
 local BOX_ROW_H, BOX_W, BOX_PAD, BOX_TICK = 20, 260, 6, 250
@@ -350,8 +355,8 @@ function RoleBox.Bar(T, name, parent, w, h)
 end
 
 -- The corner you drag to size a box while it is being moved. o: low, high and step of the size,
--- get() and set(size); topLeft = true when the box keeps its top left corner (else its middle).
--- The caller shows it while moving (grip:SetHidden).
+-- get() and set(size); topLeft = true (or a function that says so) when the box keeps its top left
+-- corner, else its middle. The caller shows it while moving (grip:SetHidden).
 function RoleBox.SizeGrip(T, win, o)
     local name = win:GetName() .. "FurySizeGrip"
     local grip = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
@@ -383,7 +388,9 @@ function RoleBox.SizeGrip(T, win, o)
     grip:SetHandler("OnMouseDown", function(_, button)
         if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
         local x, y = win:GetCenter()
-        if o.topLeft then x, y = win:GetLeft(), win:GetTop() end
+        local corner = o.topLeft
+        if type(corner) == "function" then corner = corner() end
+        if corner then x, y = win:GetLeft(), win:GetTop() end
         drag = { x = x, y = y, size = o.get(), away = zo_max(Away(x, y), 10) }
         EVENT_MANAGER:RegisterForUpdate(name, 0, Follow)
     end)
@@ -396,18 +403,73 @@ function RoleBox.SizeGrip(T, win, o)
     return grip
 end
 
+-- Where a box is and how big, in Saved(): keys = { x, y, scale }, from the middle of the screen to the
+-- middle of the box. rule (LibFury/Places.lua makes it): low and high of the size, corner = true for its top
+-- left corner, Spot() = a place more boxes share or nil, Moved() after a change of it, Yields().
+function RoleBox.Place(Saved, keys, rule)
+    local p = { low = rule.low or 50, high = rule.high or 150 }
+    local function Spot() return rule.Spot and rule.Spot(p) end
+
+    function p.Corner() return rule.corner == true or Spot() ~= nil end
+    function p.Yields() return rule.Yields ~= nil and rule.Yields() end
+
+    function p.Size()
+        local spot = Spot()
+        return zo_clamp(spot and spot.size or Saved()[keys[3]] or 100, p.low, p.high)
+    end
+    function p.SetSize(size)
+        local spot = Spot()
+        if not spot then
+            Saved()[keys[3]] = size
+            return
+        end
+        spot.size = size
+        rule.Moved()
+    end
+
+    -- Puts the box in its place.
+    function p.Anchor(win)
+        local spot, sv = Spot(), Saved()
+        p.win = win
+        win:ClearAnchors()
+        win:SetAnchor(p.Corner() and TOPLEFT or CENTER, GuiRoot, CENTER, spot and spot.x or sv[keys[1]], spot and spot.y or sv[keys[2]])
+    end
+
+    -- After a drag.
+    function p.Save(win)
+        local spot, sv = Spot(), Saved()
+        local x, y = win:GetCenter()
+        if p.Corner() then x, y = win:GetLeft(), win:GetTop() end
+        local cx, cy = GuiRoot:GetCenter()
+        x, y = zo_round(x - cx), zo_round(y - cy)
+        if not spot then
+            sv[keys[1]], sv[keys[2]] = x, y
+            return
+        end
+        spot.x, spot.y = x, y
+        rule.Moved()
+    end
+
+    -- Its own place as a shared one: always the top left corner, because the boxes differ in size.
+    function p.Own()
+        local sv = Saved()
+        local x, y, size = sv[keys[1]], sv[keys[2]], sv[keys[3]] or 100
+        if rule.corner then return { x = x, y = y, size = size } end
+        local w, h = 260, 100     -- a box that was not made yet: about the usual size
+        if p.win then w, h = p.win:GetDimensions() end
+        return { x = zo_round(x - w * size / 200), y = zo_round(y - h * size / 200), size = size }
+    end
+    return p
+end
+
 -- A box on the HUD that remembers its place and size: b.Place(), b.Show(shown).
-function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey)
+function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey, place)
     local b = {}
+    place = place or RoleBox.Place(Saved, { xKey, yKey, scaleKey }, {})
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
     win:SetClampedToScreen(true)
     win:SetDimensions(200, 40)
-    win:SetHandler("OnMoveStop", function(self)
-        local x, y = self:GetCenter()
-        local cx, cy = GuiRoot:GetCenter()
-        local sv = Saved()
-        sv[xKey], sv[yKey] = zo_round(x - cx), zo_round(y - cy)
-    end)
+    win:SetHandler("OnMoveStop", place.Save)
     local box = WINDOW_MANAGER:CreateControl(name .. "Box", win, CT_CONTROL)
     box:SetAnchorFill(win)
     b.win, b.box = win, box
@@ -416,27 +478,46 @@ function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey)
     HUD_SCENE:AddFragment(fragment)
     HUD_UI_SCENE:AddFragment(fragment)
     function b.Place()
-        local sv = Saved()
-        win:SetScale((sv[scaleKey] or 100) / 100)
-        win:ClearAnchors()
-        win:SetAnchor(CENTER, GuiRoot, CENTER, sv[xKey], sv[yKey])
+        win:SetScale(place.Size() / 100)
+        place.Anchor(win)
     end
-    local grip = RoleBox.SizeGrip(T, win, { low = 50, high = 150, step = 5,
-        get = function() return Saved()[scaleKey] or 100 end,
+    local grip = RoleBox.SizeGrip(T, win, { low = place.low, high = place.high, step = 5, get = place.Size, topLeft = place.Corner,
         set = function(size)
-            Saved()[scaleKey] = size
+            place.SetSize(size)
             b.Place()
         end })
     function b.Show(shown)
-        local moving = Saved().moving == true
+        local yields = place.Yields()
+        local moving = Saved().moving == true and not yields
         grip:SetHidden(not moving)
         win:SetMouseEnabled(moving)
         win:SetMovable(moving)
         b.hud.Set(true, moving)
-        box:SetHidden(not (shown or moving))
+        box:SetHidden(yields or not (shown or moving))
     end
     b.Place()
     return b
+end
+
+-- Lines of text (RoleBox.Lines) inside a page that draws the rest itself, `width` wide. Draw(y, Fill) puts them y
+-- under the top, filled by Fill(lines), and returns where they end.
+function RoleBox.View(T, parent, name, width)
+    local view = { child = WINDOW_MANAGER:CreateControl(name, parent, CT_CONTROL), lineWidth = width, lineCount = 0 }
+    view.child:SetWidth(width)
+    function view:GetName() return name end
+    function view.Hide() view.child:SetHidden(true) end
+    function view.Draw(y, Fill)
+        view.child:ClearAnchors()
+        view.child:SetAnchor(TOPLEFT, parent, TOPLEFT, 0, y)
+        view.child:SetHidden(false)
+        local lines = RoleBox.Lines(T, view)
+        Fill(lines)
+        lines.Done()
+        local height = lines.Height()
+        view.child:SetHeight(height)
+        return y + height
+    end
+    return view
 end
 
 -- A Fury window with a title and a close button; Esc closes it. With `scroll`, win.child is a
@@ -490,7 +571,7 @@ end
 function RoleBox.Lines(T, win)
     local prefix = win:GetName() .. "Line"
     local index, previous = 0, nil
-    local lines = { win = win }
+    local lines, placed = { win = win }, {}
     win.extras = win.extras or {}
     win.lineRun = (win.lineRun or 0) + 1
 
@@ -502,6 +583,7 @@ function RoleBox.Lines(T, win)
         else
             control:SetAnchor(TOPLEFT, win.child, TOPLEFT, 0, 0)
         end
+        placed[#placed + 1] = { control, previous and gap or 0 }
         previous = control
     end
 
@@ -523,6 +605,17 @@ function RoleBox.Lines(T, win)
         label.furyUrl = url
         label:SetMouseEnabled(url ~= nil)
         Place(label, gap or (kind == "title" and 16 or 4))
+    end
+
+    -- From the top of the first line to the bottom of the last one. Added up: the game places the controls
+    -- only after this frame.
+    function lines.Height()
+        local height = 0
+        for _, line in ipairs(placed) do
+            local control = line[1]
+            height = height + line[2] + (control:GetType() == CT_LABEL and control:GetTextHeight() or control:GetHeight())
+        end
+        return height
     end
 
     function lines.Done()
