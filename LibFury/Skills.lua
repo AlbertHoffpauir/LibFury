@@ -65,6 +65,9 @@ function Roles.EffectName(english)
     return name
 end
 
+-- The same as a function, for a name in a list of lines.
+function Roles.Effect(english) return function() return Roles.EffectName(english) end end
+
 -- A set's name in the client's language, and the ids of the overheal sets.
 Roles.SET_SPELL_POWER_CURE, Roles.SET_MALIGALIG = 185, 619
 function Roles.SetName(setId) return zo_strformat("<<1>>", GetItemSetName(setId)) end
@@ -407,6 +410,9 @@ function S.Up(sk, now, target)
     local up = {}
     for _, row in ipairs(sk.rows) do
         if row.untilMs > now or (row.kind ~= "synergy" and seen[row.name]) then up[row.key] = true end
+    end
+    for _, info in ipairs(sk.timed) do
+        if info.untilMs > now then up[info.key] = true end
     end
     return up, seen
 end

@@ -26,26 +26,6 @@ function Roles.Options(A, o)
         return A.OptionBox(GetString(A.WALK.where), GetString(SI_LIBFURY_STEPS_TIP), { steps }, nil, true)
     end
 
-    -- The switch of a box on the screen. title = the name of the box.
-    function A.BoxSwitch(key, title, tip)
-        return A.Switch(key .. "On", string.format(GetString(SI_LIBFURY_SHOW_BOX), GetString(title)), GetString(tip))
-    end
-
-    -- The box of a part that has its own box on the screen, by the start of its saved fields: its switch, the
-    -- options in `shows`, more groups, when it shows and its look.
-    function A.PartBox(key, title, tip, shows, ...)
-        local first = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS), A.BoxSwitch(key, title, tip) }
-        for _, option in ipairs(shows or {}) do first[#first + 1] = option end
-        local groups = { first, ... }
-        groups[#groups + 1] = A.When(key)
-        groups[#groups + 1] = A.Look(key)
-        return A.OptionBox(GetString(title), GetString(tip), groups, key .. "On")
-    end
-
-    -- Enemy debuffs and set timers are the same box in every role.
-    function A.DebuffsBox() return A.PartBox("deb", SI_LIBFURY_BOX_DEBUFFS, SI_LIBFURY_DEB_TIP) end
-    function A.SetsBox() return A.PartBox("sets", SI_LIBFURY_BOX_SETS, SI_LIBFURY_SETS_TIP) end
-
     -- Fights. key = the start of the saved fields; shows and opens = more options for its two groups; the rest = more
     -- groups.
     function A.FightsBox(key, shows, opens, ...)
@@ -75,7 +55,7 @@ function Roles.Options(A, o)
     end
 
     function A.PlacesBox()
-        return A.OptionBox(GetString(SI_LIBFURY_PLACES), GetString(SI_LIBFURY_PLACES_TIP), { { A.PlaceButtons() } })
+        return A.OptionBox(GetString(SI_LIBFURY_PLACES), GetString(SI_LIBFURY_PLACES_TIP), { { A.PlaceButtons() }, A.BoxLook({ o.key }) })
     end
     function A.CharactersBox()
         return A.OptionBox(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_LIBFURY_CHAR_BOX_TIP), { A.chars.Controls() })

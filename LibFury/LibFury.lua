@@ -1656,33 +1656,45 @@ function L:New(cfg)
     T.HUD_MOVE_TEXT = GetString(SI_LIBFURY_UNLOCKED_DRAG_TO_MOVE)
     T.FONT_HUD_TAG = T.Font("$(ANTIQUE_FONT)|14|soft-shadow-thick")
 
-    function T.Hud(name, box)
-        local hud = {}
-        local function Piece(key, color)
+    -- soft = no frame: the fill fades out at its left and right side, and the frame shows only while moving.
+    local HUD_SOFT = 9
+    function T.Hud(name, box, soft)
+        local hud, fills = {}, {}
+        local function Piece(key, color, list)
             local piece = T.Rect(name .. "FuryHud" .. key, box, color, DL_BACKGROUND, 0)
-            hud[#hud + 1] = piece
+            list[#list + 1] = piece
             return piece
         end
-        hud.top = Piece("Top", T.VIOLET)
+        hud.top = Piece("Top", T.VIOLET, hud)
         hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
         hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
         hud.top:SetHeight(2)
-        hud.bottom = Piece("Bottom", T.EDGE)
+        hud.bottom = Piece("Bottom", T.EDGE, hud)
         hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
         hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
         hud.bottom:SetHeight(1)
-        hud.left = Piece("Left", T.EDGE)
+        hud.left = Piece("Left", T.EDGE, hud)
         hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
         hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
         hud.left:SetWidth(1)
-        hud.right = Piece("Right", T.EDGE)
+        hud.right = Piece("Right", T.EDGE, hud)
         hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
         hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
         hud.right:SetWidth(1)
-        hud.fill = Piece("Fill", T.PANEL)
-        hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, 1, 2)
-        hud.fill:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -1, -1)
+        local inset = soft and HUD_SOFT or 1
+        hud.fill = Piece("Fill", T.PANEL, fills)
+        hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, inset, soft and 0 or 2)
+        hud.fill:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, -inset, soft and 0 or -1)
         hud.fill:SetAlpha(T.HUD_ALPHA)
+        if soft then
+            local west, east = Piece("West", T.PANEL, fills), Piece("East", T.PANEL, fills)
+            west:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+            west:SetAnchor(BOTTOMRIGHT, box, BOTTOMLEFT, HUD_SOFT, 0)
+            east:SetAnchor(TOPLEFT, box, TOPRIGHT, -HUD_SOFT, 0)
+            east:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+            Corners(west, T.PANEL, 0, T.HUD_ALPHA, 0, T.HUD_ALPHA)
+            Corners(east, T.PANEL, T.HUD_ALPHA, 0, T.HUD_ALPHA, 0)
+        end
         hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
         hud.tag:SetFont(T.FONT_HUD_TAG)
         Paint(hud.tag, T.VIOLET)
@@ -1692,7 +1704,8 @@ function L:New(cfg)
 
         function hud.Set(back, moving)
             local shown = back == true or moving == true
-            for _, piece in ipairs(hud) do piece:SetHidden(not shown) end
+            for _, piece in ipairs(fills) do piece:SetHidden(not shown) end
+            for _, piece in ipairs(hud) do piece:SetHidden(not (moving == true or back == true and not soft)) end
             local frame = (moving == true) and T.VIOLET or T.EDGE
             Paint(hud.bottom, frame)
             Paint(hud.left, frame)
@@ -2790,8 +2803,9 @@ function L:New(cfg)
                 end
                 local choices = Value(option.choices) or {}
                 local values = Value(option.choicesValues) or choices
+                local heads = option.choicesHeads or {}   -- [i] = true: a heading in the list, not to be ticked
                 for i, choice in ipairs(choices) do
-                    local item = drop:CreateItemEntry(choice, Save)
+                    local item = drop:CreateItemEntry(heads[i] and "|c" .. T.HEX.BLUE .. choice .. "|r" or choice, Save, not heads[i])
                     item.value = values[i]
                     drop:AddItem(item, ZO_COMBOBOX_SUPRESS_UPDATE)
                 end

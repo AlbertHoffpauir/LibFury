@@ -11,6 +11,12 @@ local STAY_CLOSED = 99           -- the drop-down's value for "until I close it"
 -- Text, boxes and windows in the toolset's own look.
 local function AddLook(A)
     function A.Msg(text) A.Theme.Chat(text) end
+    -- A group member by @name or character name, as the player picked.
+    function A.Who(tag)
+        local account = GetUnitDisplayName(tag)
+        if A.SV().namesAs == "character" or account == "" then return zo_strformat("<<1>>", GetUnitName(tag)) end
+        return account
+    end
     function A.Label(...) return RoleBox.Label(A.Theme, ...) end
     function A.Bar(...) return RoleBox.Bar(A.Theme, ...) end
     function A.NewWindow(...) return RoleBox.Window(A.Theme, ...) end
@@ -49,13 +55,6 @@ local function AddParts(A, o)
         if A.Theme.IsMoving() then A.Theme.StopMoving() else A.Theme.StartMoving() end
     end
 
-    function A.FirstPlaces()
-        local sv = A.SV()
-        for _, key in ipairs(o.places) do
-            sv[key .. "X"], sv[key .. "Y"] = A.defaults[key .. "X"], A.defaults[key .. "Y"]
-        end
-        A.TakeSpots()
-    end
     local function PutBack()
         A.FirstPlaces()
         Roles.Refresh()
@@ -186,14 +185,15 @@ local function AddRule(A, o)
         end
     end
 
-    -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X.
+    -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X and the outline.
     function A.MakeBox(name, key)
         local place = A.PlaceOf(key)
-        local b = RoleBox.Frame(A.Theme, name, A.SV, key .. "X", key .. "Y", key .. "Scale", place)
-        local Show, ShowX = b.Show, A.HeldX(key, name, b.box)
+        local b = RoleBox.Frame(A.Theme, name, A.SV, place)
+        local Show, ShowX, Glow = b.Show, A.HeldX(key, name, b.box), RoleBox.Glow(A.Theme, name, b.box)
         function b.Show(shown)
             Show(shown)
             ShowX(shown and not place.Yields())
+            Glow(not b.plain and Roles.Pieces.GlowOn() and o.key or nil)
         end
         return b
     end
@@ -478,13 +478,25 @@ local function AddOptions(A, o)
 
     function A.Off(field) return function() return not A.SV()[field] end end
 
+    -- The box is off in every role: its options, the same ones in every role, have nothing to change then.
+    function A.BoxOff(key)
+        return function()
+            local off = true
+            Roles.Each(function(other)
+                if other.SV()[key .. "On"] then off = false end
+            end)
+            return off
+        end
+    end
+
     function A.StayChoice(key)
         local field = key .. "Stay"
         local option = Roles.StayOption(o.slash, function() return A.SV()[field] end, function(stay)
             A.SV()[field] = stay
             A.RefreshAll()
         end)
-        option.disabled = function() return not A.SV()[key .. "On"] or not A.SV()[key .. "CombatOnly"] end
+        local Off = A.BoxOff(key)
+        option.disabled = function() return Off() or not A.SV()[key .. "CombatOnly"] end
         return A.Option(field, option)
     end
 
@@ -497,11 +509,10 @@ local function AddOptions(A, o)
 
     -- The "When it shows" group of every box.
     function A.When(key)
-        local off = A.Off(key .. "On")
         return { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), off),
+            A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), A.BoxOff(key)),
             A.StayChoice(key),
-            A.RoleSwitch(key, off) }
+            A.RoleSwitch(key, A.Off(key .. "On")) }
     end
 
     -- The size of a box, the one of its spot when the roles share their places.
@@ -518,12 +529,12 @@ local function AddOptions(A, o)
 
     -- Its "Look" group: `first`, an option of its own, and the size.
     function A.Look(key, first)
-        local size = A.SizeSlider(key, GetString(SI_LIBFURY_TOOL_SIZE_TIP), A.Off(key .. "On"))
+        local size = A.SizeSlider(key, GetString(SI_LIBFURY_TOOL_SIZE_TIP), A.BoxOff(key))
         return { heading = GetString(SI_LIBFURY_W_LOOK), first or size, first and size }
     end
 
     -- A box that opens and closes, with its settings in groups { heading, tip, option, ... }. state = the
-    -- saved field of its main switch (the name then says on or off); fixed = it stays in its place.
+    -- saved field of its main switch, or a function (the name then says on or off); fixed = it stays in its place.
     function A.OptionBox(name, tip, groups, state, fixed)
         local controls = {}
         for _, group in ipairs(groups) do
@@ -533,7 +544,7 @@ local function AddOptions(A, o)
             for _, control in ipairs(group) do controls[#controls + 1] = control end
         end
         return { type = "submenu", name = name, controls = controls, fixed = fixed,
-            state = state and function() return A.SV()[state] == true end or nil,
+            state = type(state) == "string" and function() return A.SV()[state] == true end or state,
             tooltip = string.format(GetString(SI_LIBFURY_TOOL_BOX_TIP), name, tip) }
     end
 
@@ -716,6 +727,7 @@ end
 function Roles.Toolset(A, o)
     A.about, A.Skills = o, Roles.Skills
     AddLook(A)
+    Roles.Hud(A, o)
     Roles.Places.Add(A, o)
     AddParts(A, o)
     AddRole(A, o)
@@ -729,6 +741,6 @@ function Roles.Toolset(A, o)
     Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
-    -- A toolset from before the shared trackers brings its own.
-    if o.test then Roles.Trackers(A, o) end
+    Roles.HudSettings(A)
+    Roles.HudParts(A, o)
 end

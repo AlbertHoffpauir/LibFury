@@ -1,106 +1,134 @@
--- Battle Box: a small box with your numbers as the fight goes, one line per number, in a column or a strip.
--- Healer and DPS Toolset draw theirs with it; Tank's own has more lines. Saved as live... for all of them.
+-- Battle Box: the numbers of the fight you are in, or of the last one. Every role has every line; the
+-- Tank page shows the same lines.
 
 local L = LibFury
-local Roles = L.Roles
+local Roles, Hud = L.Roles, L.Roles.Pieces
+local N = Roles.Now
 
 local TICK = 500
-local ROW_H, PAD, GAP = 20, 8, 18
-local VALUE_W, VALUE_GAP = 48, 6
+local MISS_RED = 2000            -- ms: a new missed block shows red this long
 
--- lines: { saved field, name, tip, value(numbers) } each. Read(numbers) brings the numbers up to date in a
--- fight; after it they stay as they are. tip = what the box is for in this role, for its settings.
-function Roles.BattleBox(A, tip, lines, numbers, Read)
-    local name = A.name .. "_Live"
-    local b
-    local rows = {}
-    local start = { liveLook = "column" }
-    for _, line in ipairs(lines) do start[line[1]] = true end
-    Roles.BoxDefaults(A, "live", start)
+local function Pct(share) return zo_round(share * 100) .. "%" end
 
-    local function Build()
-        local T = A.Theme
-        b = A.MakeBox(name, "live")
-        for i, line in ipairs(lines) do
-            local text = GetString(line[2])
-            local row = { key = line[1], value = line[4] }
-            row.label = A.Label(name .. "Name" .. i, b.box, 15, T.SUB)
-            row.label:SetText(text)
-            row.number = A.Label(name .. "Value" .. i, b.box, 15, T.TEXT, TEXT_ALIGN_RIGHT)
-            row.number:SetDimensions(VALUE_W, ROW_H)
-            row.width = math.ceil(T.TextWidth(row.label, text)) + 2
-            row.label:SetDimensions(row.width, ROW_H)
-            row.label:SetMaxLineCount(1)
-            rows[i] = row
-        end
-        return b
-    end
+-- A share and its color: green from `good` up, orange from `fair` up, red under that.
+local function Share(share, good, fair)
+    if not share then return "-", "MUTED" end
+    return Pct(share), share >= good and "GOOD" or share >= fair and "WARN" or "BAD"
+end
 
-    local function PlaceRow(row, x, y, labelWidth)
-        row.label:ClearAnchors()
-        row.label:SetAnchor(TOPLEFT, b.box, TOPLEFT, x, y)
-        row.number:ClearAnchors()
-        row.number:SetAnchor(TOPLEFT, b.box, TOPLEFT, x + labelWidth + VALUE_GAP, y)
-    end
+-- "123.4k, 5,200/s"; after a fight the second number is its average.
+local function Total(c, now, T, sum, healed)
+    local format = c.endMs and GetString(SI_LIBFURY_TOTAL_AVG) or "%s, %s/s"
+    return string.format(format, T.Short(sum), T.Short(N.InPerSecond(c, now, healed)))
+end
 
-    -- Puts the lines you turned on under each other (column) or side by side (strip).
-    local function Layout()
-        local sv = A.SV()
-        local shown, widest = {}, 0
-        for _, row in ipairs(rows) do
-            local on = sv[row.key] == true
-            row.label:SetHidden(not on)
-            row.number:SetHidden(not on)
-            if on then
-                shown[#shown + 1] = row
-                widest = math.max(widest, row.width)
-            end
-        end
-        b.count = #shown
-        if sv.liveLook == "strip" then
-            local x = PAD
-            for _, row in ipairs(shown) do
-                PlaceRow(row, x, PAD, row.width)
-                x = x + row.width + VALUE_GAP + VALUE_W + GAP
-            end
-            b.win:SetDimensions(math.max(x - GAP, VALUE_W) + PAD, PAD * 2 + ROW_H)
-            return
-        end
-        for i, row in ipairs(shown) do PlaceRow(row, PAD, PAD + (i - 1) * ROW_H, widest) end
-        b.win:SetDimensions(PAD * 2 + widest + VALUE_GAP + VALUE_W, PAD * 2 + math.max(#shown, 1) * ROW_H)
-    end
-
-    local function Update()
-        -- A box that cannot show does no reading and no drawing.
-        if not A.SV().moving and not A.WhenOk("live") then
-            b.Show(false)
-            return
-        end
-        -- The fight is over 3 seconds after you leave combat; those seconds do not count.
-        if IsUnitInCombat("player") then Read(numbers) end
-        for _, row in ipairs(rows) do row.number:SetText(row.value(numbers)) end
-        b.Show(b.count > 0)
-    end
-
-    A.LiveBox("live", TICK, Build, Update, function()
-        if b then Layout() end
-    end)
-    -- Its box on the settings page, and its step in Start here.
-    function A.BattleBoxSettings()
-        local off = A.Off("liveOn")
-        local shows = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS),
-            A.Switch("liveOn", GetString(SI_LIBFURY_LIVE_SHOW), GetString(SI_LIBFURY_LIVE_SHOW_TIP)) }
-        for _, line in ipairs(lines) do
-            shows[#shows + 1] = A.Switch(line[1], GetString(line[2]), GetString(line[3]), off)
-        end
-        local look = A.Choice("liveLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_LIVE_LOOK_TIP),
-            { GetString(SI_LIBFURY_LIVE_LOOK_COLUMN), GetString(SI_LIBFURY_LIVE_LOOK_STRIP) }, { "column", "strip" }, off)
-        return A.OptionBox(GetString(SI_LIBFURY_LIVE_TITLE), GetString(tip), { shows, A.When("live"), A.Look("live", look) }, "liveOn")
-    end
-    function A.BattleBoxStep()
-        local fields = {}
-        for i, line in ipairs(lines) do fields[i] = line[1] end
-        fields[#fields + 1] = "liveLook"
-        return A.Walk.Step(SI_LIBFURY_LIVE_TITLE, tip, A.Walk.Box("live", unpack(fields)))
+-- The average of a resource, and how much of the fight it was low.
+local function Level(key)
+    return function(c)
+        if c.samples == 0 then return "-", "MUTED" end
+        local average, low = c.level[key] / c.samples, c.low[key] / c.samples
+        local _, color = Share(average, 0.6, 0.35)
+        if low > 0 then return string.format(GetString(SI_LIBFURY_PCT_LOW_TIME), zo_round(average * 100), zo_round(low * 100)), color end
+        return Pct(average), color
     end
 end
+
+local function Debuff(english)
+    return function(c) return Share(c.targetLooks > 0 and (c.debuffs[english] or 0) / c.targetLooks or nil, 0.9, 0.7) end
+end
+
+local LINES = {
+    { key = "time", name = SI_LIBFURY_LIVE_TIME, tip = SI_LIBFURY_LIVE_TIME_TIP, needs = { "time" },
+        value = function(c, now) return L.Clock(N.Ms(c, now)), "TEXT" end },
+    { key = "taunt", role = "tank", name = SI_LIBFURY_LINE_TAUNT, tip = SI_LIBFURY_LINE_TAUNT_TIP, needs = { "taunts" },
+        value = function(_, now) return Share(Roles.Taunts.Uptime(Roles.Taunts.Fight(), now), 0.9, 0.7) end },
+    { key = "block", role = "tank", name = SI_LIBFURY_LINE_BLOCK, tip = SI_LIBFURY_LINE_BLOCK_TIP, needs = { "levels" },
+        value = function(c) return c.samples > 0 and Pct(c.blockSamples / c.samples) or "-", "TEXT" end },
+    { key = "taken", role = "tank", name = SI_LIBFURY_LINE_TAKEN, tip = SI_LIBFURY_LINE_TAKEN_TIP, needs = { "taken" },
+        value = function(c, now, T) return Total(c, now, T, c.taken), "TEXT" end },
+    { key = "biggest", role = "tank", name = SI_LIBFURY_LINE_BIGGEST, tip = SI_LIBFURY_LINE_BIGGEST_TIP, needs = { "taken" },
+        value = function(c, _, T) return T.Short(c.biggest), "TEXT" end },
+    { key = "healed", role = "tank", name = SI_LIBFURY_LINE_HEALED, tip = SI_LIBFURY_LINE_HEALED_TIP, needs = { "taken" },
+        value = function(c, now, T) return Total(c, now, T, c.healed, true) end },
+    { key = "blocked", role = "tank", name = SI_LIBFURY_LINE_BLOCKED, tip = SI_LIBFURY_LINE_BLOCKED_TIP, needs = { "taken" },
+        value = function(c)
+            if c.hits == 0 then return "-", "MUTED" end
+            local share, color = Share(c.blocks / c.hits, 0.7, 0.4)
+            return string.format("%d / %d (%s)", c.blocks, c.hits, share), color
+        end },
+    { key = "missed", role = "tank", name = SI_LIBFURY_LINE_MISSED, tip = SI_LIBFURY_LINE_MISSED_TIP, needs = { "taken" },
+        value = function(c, now, T)
+            local miss = c.miss
+            if miss.count == 0 then return "0" end
+            local color = now - miss.lastMs < MISS_RED and "BAD" or "WARN"
+            return string.format(GetString(SI_LIBFURY_MISSED_LAST), miss.count, T.Short(miss.last)), color
+        end },
+    { key = "health", role = "tank", name = SI_ATTRIBUTES1, tip = SI_LIBFURY_LINE_HEALTH_TIP, needs = { "levels" }, value = Level("health") },
+    { key = "stamina", role = "tank", name = SI_ATTRIBUTES3, tip = SI_LIBFURY_LINE_STAMINA_TIP, needs = { "levels" },
+        value = Level("stamina") },
+    { key = "magicka", role = "tank", name = SI_ATTRIBUTES2, tip = SI_LIBFURY_LINE_MAGICKA_TIP, needs = { "levels" },
+        value = Level("magicka") },
+    { key = "base", role = "tank", name = SI_LIBFURY_LINE_BASE, tip = SI_LIBFURY_LINE_BASE_TIP, needs = { "taken" },
+        value = function(c, _, T)
+            if c.base <= 0 then return "-", "MUTED" end
+            local saved = math.max(1 - c.taken / c.base, 0)
+            return string.format(GetString(SI_LIBFURY_SAVED_PCT), T.Short(c.base), zo_round(saved * 100)), "TEXT"
+        end },
+    { key = "shield", role = "tank", name = SI_LIBFURY_SHIELDED, tip = SI_LIBFURY_LINE_SHIELD_TIP, needs = { "taken" },
+        value = function(c, _, T) return T.Short(c.shield), "TEXT" end },
+    { key = "majorBreach", role = "tank", name = Roles.Effect("Major Breach"), tip = SI_LIBFURY_LINE_MAJOR_BREACH_TIP,
+        needs = { "debuffs" }, value = Debuff("Major Breach") },
+    { key = "minorBreach", role = "tank", name = Roles.Effect("Minor Breach"), tip = SI_LIBFURY_LINE_MINOR_BREACH_TIP,
+        needs = { "debuffs" }, value = Debuff("Minor Breach") },
+    { key = "minorVuln", role = "tank", name = Roles.Effect("Minor Vulnerability"), tip = SI_LIBFURY_LINE_MINOR_VULN_TIP,
+        needs = { "debuffs" }, value = Debuff("Minor Vulnerability") },
+    { key = "offBalance", role = "tank", name = SI_LIBFURY_OFF_BALANCE, tip = SI_LIBFURY_LINE_OFF_BALANCE_TIP, needs = { "debuffs" },
+        value = Debuff("Off Balance") },
+    { key = "hps", role = "healer", name = SI_LIBFURY_HEALING, tip = SI_LIBFURY_LINE_HPS_TIP, needs = { "healing" },
+        value = function(c, now, T) return T.Short(N.Hps(c, now)) end },
+    { key = "raw", role = "healer", name = SI_LIBFURY_LINE_RAW, tip = SI_LIBFURY_LINE_RAW_TIP, needs = { "healing" },
+        value = function(c, now, T) return T.Short(N.Hps(c, now, true)), "TEXT" end },
+    { key = "over", role = "healer", name = SI_LIBFURY_OVERHEAL, tip = SI_LIBFURY_LINE_OVER_TIP, needs = { "healing" },
+        value = function(c)
+            local total = c.healing + c.overheal
+            return Pct(total > 0 and c.overheal / total or 0), "TEXT"
+        end },
+    { key = "dps", role = "dps", name = SI_LIBFURY_LINE_DPS, tip = SI_LIBFURY_LINE_DPS_TIP, needs = { "damage" },
+        value = function(c, now, T) return T.Short(N.Dps(c, now)) end },
+    { key = "boss", role = "dps", name = SI_LIBFURY_LINE_BOSS, tip = SI_LIBFURY_LINE_BOSS_TIP, needs = { "damage" },
+        value = function(c, now, T)
+            if not c.boss then return "-", "MUTED" end
+            return T.Short(N.Dps(c, now, true))
+        end },
+}
+
+Hud.Add({
+    key = "live", title = SI_LIBFURY_LIVE_TITLE, tip = SI_LIBFURY_LIVE_SHOW_TIP, lines = LINES, first = { -640, 170 },
+    start = { tank = { "time", "taunt", "block", "taken", "biggest", "healed", "blocked", "missed", "health", "stamina", "magicka",
+        "base", "shield" }, healer = { "time", "hps", "raw", "over" }, dps = { "time", "dps", "boss" } },
+    defaults = { liveLook = "column", liveBossOnly = false }, walk = { "liveLook" },
+
+    Make = function(A, piece)
+        A.RowBox(piece, TICK, function(R, now)
+            local sv, T, c = A.SV(), A.Theme, N.Fight()
+            R.Strip(sv.liveLook == "strip")
+            for _, line in ipairs(A.HudLines("live")) do
+                if sv.liveLines[line.key] then
+                    local text, color = "-", "MUTED"
+                    if c.startMs > 0 then text, color = line.value(c, now, T) end
+                    R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })
+                end
+            end
+            return R.Count() > 0
+        end)
+    end,
+
+    Settings = function(A, off)
+        return {
+            when = { A.Switch("liveBossOnly", GetString(SI_LIBFURY_LIVE_BOSS_ONLY), GetString(SI_LIBFURY_LIVE_BOSS_ONLY_TIP),
+                function() return off() or not A.SV().liveCombatOnly end) },
+            look = { A.Choice("liveLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_LIVE_LOOK_TIP),
+                { GetString(SI_LIBFURY_LIVE_LOOK_COLUMN), GetString(SI_LIBFURY_LIVE_LOOK_STRIP) }, { "column", "strip" }, off) },
+        }
+    end,
+})

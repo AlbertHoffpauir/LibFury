@@ -33,6 +33,15 @@ function Roles.Selected()
     return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
 end
 
+-- Is the toolset of the role you have selected installed.
+function Roles.HasSelected()
+    local mine = Roles.Selected()
+    for key in pairs(Roles.list) do
+        if ROLE_LFG[key] == mine then return true end
+    end
+    return false
+end
+
 -- On until you turn it off: with two or more toolsets, each shows its boxes only in its own role.
 function Roles.Follow()
     return L.sv ~= nil and L.sv.followRole ~= false and Roles.Count() >= 2
