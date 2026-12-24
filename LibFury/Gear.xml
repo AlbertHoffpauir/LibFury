@@ -1,5 +1,14 @@
 <GuiXml>
     <Controls>
+        <!-- One of the eight strips a resizable window is dragged by (T.Resizable). The handlers come with
+             the template, so a window's grips need no SetHandler calls. -->
+        <Control name="LibFuryGrip" mouseEnabled="true" virtual="true">
+            <OnMouseEnter>LibFury.Grip.Enter(self)</OnMouseEnter>
+            <OnMouseExit>LibFury.Grip.Exit(self)</OnMouseExit>
+            <OnMouseDown>LibFury.Grip.Down(self, button)</OnMouseDown>
+            <OnMouseUp>LibFury.Grip.Up(self, button)</OnMouseUp>
+        </Control>
+
         <!-- LibFury gear sets (2026.12.22.03): one row of a list (the side window, the editor's pieces) -->
         <Control name="LibFuryGearRow" mouseEnabled="true" virtual="true">
             <Dimensions y="26" />

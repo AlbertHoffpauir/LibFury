@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.01
+- Resize grips of every resizable window come from one shared template that already has their four mouse handlers (32 fewer handler calls per window when it is built). Nothing looks or works differently.
+
 ## 2026.12.23.14
 - Move my windows: an open Tank, Healer or DPS Toolset window closes while you move things and comes back after Done or Esc.
 

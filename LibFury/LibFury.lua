@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122309  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122401  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -83,6 +83,28 @@ L.FONT_30_THICK = "$(ANTIQUE_FONT)|30|soft-shadow-thick"
 -- setFunc = L.SvSet(sv, "key"). Only for a settings table that is never swapped for another.
 function L.SvGet(t, key) return function() return t[key] end end
 function L.SvSet(t, key) return function(value) t[key] = value end end
+-- Called by the grip template (Gear.xml, LibFuryGrip) for the strips a resizable window is dragged by
+-- (T.Resizable). What a grip resizes is kept on the grip itself.
+L.Grip = {}
+
+function L.Grip.Enter(grip)
+    WINDOW_MANAGER:SetMouseCursor(_G[grip.furyCursor])
+end
+
+function L.Grip.Exit(grip)
+    if not grip.furyHandle.grip then WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE) end
+end
+
+function L.Grip.Down(grip, button)
+    if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    grip.furyHandle.gripStart(grip.furySx, grip.furySy, grip.furyCursor)
+end
+
+function L.Grip.Up(grip, button)
+    if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    grip.furyHandle.gripStop()
+end
+
 -- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
 -- ultimate 8 (slot 1 is the light attack, 2 the heavy attack).
 L.FIRST_SKILL_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
@@ -1368,8 +1390,9 @@ function L:New(cfg)
         for _, def in ipairs(GRIP_DEFS) do
             local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
             if (sx == 0 or useX) and (sy == 0 or useY) then
-                local grip = WINDOW_MANAGER:CreateControl(win:GetName() .. "FuryGrip" .. name, frame, CT_CONTROL)
-                grip:SetMouseEnabled(true)
+                -- The template (Gear.xml) carries the four mouse handlers, so a grip needs no SetHandler.
+                local grip = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "FuryGrip" .. name, frame, "LibFuryGrip")
+                grip.furyHandle, grip.furySx, grip.furySy, grip.furyCursor = handle, sx, sy, cursor
                 -- Corners are squares; sides run between the corners.
                 local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
                 local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
@@ -1379,18 +1402,9 @@ function L:New(cfg)
                 local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
                 grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
                 grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
-                grip:SetHandler("OnMouseEnter", function() WINDOW_MANAGER:SetMouseCursor(_G[cursor]) end)
-                grip:SetHandler("OnMouseExit", function()
-                    if not handle.grip then WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE) end
-                end)
-                grip:SetHandler("OnMouseDown", function(_, button)
-                    if button == MOUSE_BUTTON_INDEX_LEFT then Start(sx, sy, cursor) end
-                end)
-                grip:SetHandler("OnMouseUp", function(_, button)
-                    if button == MOUSE_BUTTON_INDEX_LEFT then Stop() end
-                end)
             end
         end
+        handle.gripStart, handle.gripStop = Start, Stop
         return handle
     end
 
