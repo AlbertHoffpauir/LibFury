@@ -9,6 +9,24 @@
             <OnMouseUp>LibFury.Grip.Up(self, button)</OnMouseUp>
         </Control>
 
+        <!-- A Fury-skinned button (T.Button). The handlers and the edge and fill come with the template, so
+             a button needs no SetHandler and no CreateControl calls of its own. -->
+        <Button name="LibFuryButton" inherits="ZO_DefaultButton" virtual="true">
+            <OnMouseEnter>LibFury.Btn.Enter(self)</OnMouseEnter>
+            <OnMouseExit>LibFury.Btn.Exit(self)</OnMouseExit>
+            <OnClicked>LibFury.Btn.Click(self, button)</OnClicked>
+            <OnEffectivelyShown>LibFury.Btn.Shown(self)</OnEffectivelyShown>
+            <Controls>
+                <Texture name="$(parent)FuryEdge" layer="CONTROLS" level="3">
+                    <AnchorFill />
+                </Texture>
+                <Texture name="$(parent)FuryFill" layer="CONTROLS" level="4">
+                    <Anchor point="TOPLEFT" offsetX="1" offsetY="1" />
+                    <Anchor point="BOTTOMRIGHT" offsetX="-1" offsetY="-1" />
+                </Texture>
+            </Controls>
+        </Button>
+
         <!-- LibFury gear sets (2026.12.22.03): one row of a list (the side window, the editor's pieces) -->
         <Control name="LibFuryGearRow" mouseEnabled="true" virtual="true">
             <Dimensions y="26" />

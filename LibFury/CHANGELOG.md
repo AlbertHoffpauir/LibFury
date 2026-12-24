@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.03
+- Fury-skinned buttons come from a template that carries their handlers, edge and fill: about 3 fewer SetHandler and 2 fewer CreateControl calls per button when a window is built. Buttons look and act the same.
+
 ## 2026.12.24.02
 - Added T.KeepSize: a window can be resized and its size is remembered without a setting of its own. The gear set editor can be made taller.
 

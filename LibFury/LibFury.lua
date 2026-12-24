@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122402  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122403  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -103,6 +103,48 @@ end
 function L.Grip.Up(grip, button)
     if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
     grip.furyHandle.gripStop()
+end
+
+-- Called by the button template (Gear.xml, LibFuryButton), so a T.Button needs no SetHandler call.
+-- What the button does is kept on it: furyEnter/furyExit/furyShown from the skin, and in furyOwn
+-- the handlers its owner set.
+L.Btn = {}
+local BTN_OWN = { OnClicked = true, OnMouseEnter = true, OnMouseExit = true }
+
+function L.Btn.Enter(button)
+    if button.furyEnter then button.furyEnter(button) end
+    local own = button.furyOwn.OnMouseEnter
+    if own then own(button) end
+end
+
+function L.Btn.Exit(button)
+    if button.furyExit then button.furyExit(button) end
+    local own = button.furyOwn.OnMouseExit
+    if own then own(button) end
+end
+
+function L.Btn.Click(button, mouseButton)
+    local own = button.furyOwn.OnClicked
+    if own then own(button, mouseButton) end
+end
+
+function L.Btn.Shown(button)
+    if button.furyShown then button.furyShown(button) end
+end
+
+-- A template button's own SetHandler and GetHandler: the three handlers above are kept in furyOwn
+-- (no game call); every other handler, and any named one, goes to the game as before.
+function L.Btn.SetHandler(button, event, fn, name, ...)
+    if name == nil and BTN_OWN[event] then
+        button.furyOwn[event] = fn
+        return
+    end
+    return button.furyGameSet(button, event, fn, name, ...)
+end
+
+function L.Btn.GetHandler(button, event, name)
+    if name == nil and BTN_OWN[event] then return button.furyOwn[event] end
+    return button.furyGameGet(button, event, name)
 end
 
 -- Action bar slots as the game counts them for GetSlotBoundId and friends: skills 3 to 7, the
@@ -1188,15 +1230,21 @@ function L:New(cfg)
 
     -- Wraps the button's own SetText, SetWidth and SetDimensions so it fits again after each
     -- (the game does the same for its font-adjusting labels: label.SetText = ...).
+    local FIT_METHODS = { "SetText", "SetWidth", "SetDimensions" }
     local function WatchFit(button)
-        for _, method in ipairs({ "SetText", "SetWidth", "SetDimensions" }) do
+        for _, method in ipairs(FIT_METHODS) do
             local original = button[method]
             button[method] = function(self, ...)
                 original(self, ...)
                 FitButton(self)
             end
         end
-        button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
+        -- A template button (furyOwn) is told by its template when it shows.
+        if button.furyOwn then
+            button.furyShown = FitButton
+        else
+            button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
+        end
     end
 
     -- The ESO theme keeps the game's own stone button and its text colors; a "danger" button keeps its
@@ -1246,17 +1294,24 @@ function L:New(cfg)
             button:SetMouseOverTexture("")
             button:SetDisabledTexture("")
             button:SetDisabledPressedTexture("")
-            local name = button:GetName()
-            local edge = T.Rect(name .. "FuryEdge", button, style.edge, DL_CONTROLS, 3)
-            edge:SetAnchorFill(button)
-            local fill = T.Rect(name .. "FuryFill", button, style.top, DL_CONTROLS, 4)
-            fill:SetAnchor(TOPLEFT, button, TOPLEFT, 1, 1)
-            fill:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, -1, -1)
-            skin = { edge = edge, fill = fill }
+            if button.furyOwn then
+                -- From the template: the edge and fill came with it, and it calls these two itself.
+                skin = { edge = button:GetNamedChild("FuryEdge"), fill = button:GetNamedChild("FuryFill") }
+                Paint(skin.fill, style.top)
+                button.furyEnter, button.furyExit = SkinnedEnter, SkinnedExit
+            else
+                local name = button:GetName()
+                local edge = T.Rect(name .. "FuryEdge", button, style.edge, DL_CONTROLS, 3)
+                edge:SetAnchorFill(button)
+                local fill = T.Rect(name .. "FuryFill", button, style.top, DL_CONTROLS, 4)
+                fill:SetAnchor(TOPLEFT, button, TOPLEFT, 1, 1)
+                fill:SetAnchor(BOTTOMRIGHT, button, BOTTOMRIGHT, -1, -1)
+                skin = { edge = edge, fill = fill }
+                -- Under a name of their own, so the button's other handlers (its tip) stay as they are.
+                button:SetHandler("OnMouseEnter", SkinnedEnter, "FuryNight")
+                button:SetHandler("OnMouseExit", SkinnedExit, "FuryNight")
+            end
             button.furySkin = skin
-            -- Under a name of their own, so the button's other handlers (its tip) stay as they are.
-            button:SetHandler("OnMouseEnter", SkinnedEnter, "FuryNight")
-            button:SetHandler("OnMouseExit", SkinnedExit, "FuryNight")
             WatchFit(button)
         end
         skin.style = style
@@ -1274,10 +1329,18 @@ function L:New(cfg)
 
     -- A new button: name, parent, text, what a click does, its hover tip and its kind.
     function T.Button(name, parent, text, onClick, tip, kind)
-        local button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+        local button
+        if ESO then
+            button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "ZO_DefaultButton")
+            button:SetHandler("OnClicked", onClick)
+        else
+            button = WINDOW_MANAGER:CreateControlFromVirtual(name, parent, "LibFuryButton")
+            button.furyOwn = { OnClicked = onClick }
+            button.furyGameSet, button.furyGameGet = button.SetHandler, button.GetHandler
+            button.SetHandler, button.GetHandler = L.Btn.SetHandler, L.Btn.GetHandler
+        end
         button:SetDimensions(140, 28)
         button:SetText(text)
-        button:SetHandler("OnClicked", onClick)
         T.SkinButton(button, kind)
         if tip then
             -- A Fury-skinned button shows its tip from its own hover handlers.
