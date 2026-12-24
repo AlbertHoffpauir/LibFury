@@ -1134,3 +1134,30 @@ not fill the memory.
 `Fight.Target()` = the first living boss, or else a living enemy under the crosshair that can be
 attacked. Tank, Healer and DPS Toolset all read this one, so they always look at the same enemy.
 `Fight.BossNamed(name)` finds the boss unit by its cleaned name. `Fight.BOSSES` = "boss1" and up.
+
+## Loadout.lua
+
+What you wear and slot, read once for every Fury addon. Lists that come back are shared: read them,
+don't change them.
+
+```text
+  Slot(slot, bar)   the ability on a slot, 0 when empty; a scribed skill gives its real ability
+  EachSkill(fn)     fn(id, slot, bar) for each slotted ability, front bar first
+  Key()             a text that is new when bars, worn gear, weapon enchants or skill points changed
+  Cached(read)      a function that keeps what read() gave until Key() is new
+  Sets()            your worn sets: { id, name, names, worn, least, max, all, perfected, bonuses, active,
+                    timed, cd }
+  Weapons()         { bar, slot, link, enchant, poison } per worn weapon
+  GearCounts()      { total, notGold, under, noEnchant, noTrait }
+  Stars()           your champion stars { id, name, tree }, and their trees
+  Mundus()          the names of your mundus boons, and their ability ids
+  BARS, WORN        the two bars; the 14 worn slots
+```
+
+How a set is counted: body and jewelry plus the better of the two bars (`worn`), a two-handed weapon is
+two pieces, perfected and normal pieces count together. `least` is the count on the worse bar.
+`all` and `perfected` hold the pieces as { body, front, back }. `names` has every name the pieces carry.
+A bonus is { need, text, low, perfected, active, every, lasts }: `active` = you reach it, `every` and
+`lasts` = the seconds in "for N seconds, once every M seconds" (English set text only). `timed` = a
+reached bonus runs on a timer; `cd` = its cooldown when the text gives one.
+Food is LibFury.Ready.Food().

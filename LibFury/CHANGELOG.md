@@ -3,6 +3,7 @@
 ## 2026.12.24.04
 - New shared pieces for the role toolsets: LibFury.RoleTest (the Qualification test, its cards and their codes) and RoleBox.Bar / Lines / Show / TextWindow, which Tank, Healer and DPS Toolset each had a copy of. Nothing changes in game. Needs one full game restart (new file).
 - New shared pieces: LibFury.Text (names and texts without colors, icons or links) and LibFury.Fight.Target / BossNamed / BOSSES (the enemy to read: the first living boss, or else what you aim at).
+- New shared piece: LibFury.Loadout reads your bars, worn sets, enchants, champion stars and mundus once, and reads again only when they changed. The set timers box uses it.
 
 ## 2026.12.24.03
 - Fury-skinned buttons come from a template that carries their handlers, edge and fill: about 3 fewer SetHandler and 2 fewer CreateControl calls per button when a window is built. Buttons look and act the same.

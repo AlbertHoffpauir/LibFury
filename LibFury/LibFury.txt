@@ -13,6 +13,7 @@ lang/strings.lua
 lang/$(language).lua
 LibFury.lua
 Text.lua
+Loadout.lua
 Invite.lua
 Ready.lua
 Roles.lua

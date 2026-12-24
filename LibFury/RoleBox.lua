@@ -187,72 +187,11 @@ function RoleBox.Debuffs(cfg)
     end
 end
 
--- Your worn sets whose bonus has a cooldown, when the addon has no reading of its own: the
--- "once every N seconds" of English set text; on other clients any bonus that names seconds
--- is listed without a cooldown.
-local BOX_SLOTS = {
-    EQUIP_SLOT_HEAD, EQUIP_SLOT_SHOULDERS, EQUIP_SLOT_CHEST, EQUIP_SLOT_HAND, EQUIP_SLOT_WAIST,
-    EQUIP_SLOT_LEGS, EQUIP_SLOT_FEET, EQUIP_SLOT_NECK, EQUIP_SLOT_RING1, EQUIP_SLOT_RING2,
-    EQUIP_SLOT_MAIN_HAND, EQUIP_SLOT_OFF_HAND, EQUIP_SLOT_BACKUP_MAIN, EQUIP_SLOT_BACKUP_OFF,
-}
-local BOX_FRONT = { [EQUIP_SLOT_MAIN_HAND] = true, [EQUIP_SLOT_OFF_HAND] = true }
-local BOX_BACK = { [EQUIP_SLOT_BACKUP_MAIN] = true, [EQUIP_SLOT_BACKUP_OFF] = true }
-
--- The set of a worn piece, a perfected set counted as its plain one: key, name, number of bonuses.
-local function BoxSetOf(link)
-    local hasSet, setName, numBonuses, _, _, setId = GetItemLinkSetInfo(link, true)
-    if not hasSet then return end
-    local base = GetItemSetUnperfectedSetId(setId)
-    if base > 0 then return base, GetItemSetName(base), numBonuses end
-    return setId, setName, numBonuses
-end
-
-local function BoxNamesSeconds(low, word)
-    for piece in string.gmatch(word, "[^,]+") do
-        if string.find(low, "%d%s*" .. piece) then return true end
-    end
-    return false
-end
-
--- True, and the cooldown where the text gives one, when a bonus you wear enough pieces for runs on a timer.
-local function BoxTimer(f, english, word)
-    local all = f.body + math.max(f.front, f.back)
-    for index = 1, f.bonuses do
-        local need, text = GetItemLinkSetBonusInfo(f.link, true, index)
-        if text and all >= need then
-            local low = zo_strlower(L.Text.Plain(text))
-            local cd = english and tonumber(string.match(low, "once every (%d+%.?%d*) second")) or nil
-            if cd or (not english and BoxNamesSeconds(low, word)) then return true, cd end
-        end
-    end
-end
-
+-- Your worn sets whose bonus runs on a timer: { name, cd } (cd only from English set text).
 function RoleBox.WornTimedSets()
-    local english = L.LANG == "en"
-    local found, order, list = {}, {}, {}
-    for _, slot in ipairs(BOX_SLOTS) do
-        local link = GetItemLink(BAG_WORN, slot)
-        local key, name, numBonuses
-        if link ~= "" then key, name, numBonuses = BoxSetOf(link) end
-        local f = key and found[key]
-        if key and not f then
-            f = { link = link, bonuses = numBonuses, name = zo_strformat("<<1>>", name), body = 0, front = 0, back = 0 }
-            found[key] = f
-            order[#order + 1] = f
-        end
-        if f then
-            local weight = GetItemLinkEquipType(link) == EQUIP_TYPE_TWO_HAND and 2 or 1
-            local part = BOX_FRONT[slot] and "front" or BOX_BACK[slot] and "back" or "body"
-            f[part] = f[part] + weight
-        end
-    end
-    local word = GetString(SI_LIBFURY_BOX_MATCH_SECONDS)
-    for _, f in ipairs(order) do
-        local timed, cd = BoxTimer(f, english, word)
-        if timed then
-            f.timed = true
-            list[#list + 1] = { name = f.name, cd = cd }
-        end
+    local list = {}
+    for _, set in ipairs(L.Loadout.Sets()) do
+        if set.timed then list[#list + 1] = { name = set.name, cd = set.cd } end
     end
     return list
 end
