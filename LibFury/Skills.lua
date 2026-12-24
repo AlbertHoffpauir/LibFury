@@ -44,7 +44,7 @@ Roles.EFFECTS = {
     { "Major Maim", 61725, true }, { "Minor Maim", 61723, true },
     { "Major Brittle", 145977, true }, { "Minor Brittle", 145975, true },
     { "Major Cowardice", 147643, true }, { "Minor Cowardice", 79069, true },
-    { "Minor Lifesteal", 88606, true }, { "Minor Magickasteal", 26220, true },
+    { "Minor Lifesteal", 88606, true }, { "Minor Magickasteal", 88401, true },
     { "Minor Enervation", 79907, true }, { "Minor Uncertainty", 79117, true },
     { "Minor Timidity", 140699, true },
 }

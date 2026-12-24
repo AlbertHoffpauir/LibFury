@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.10
+- Minor Magickasteal is counted and named right again. It showed as Minor Fortitude.
+
 ## 2026.12.24.09
 - **Battle Box**: two new healer lines. **Shields you gave** is the damage per second your shields absorbed, on you and your group. **Healing and shields** adds that to the healing that landed. Turn them on in Lines for Healer.
 - For addon authors: new feeds `shieldGiven` (amount, skill id, player), `ownEffect` and `absorbed`.
