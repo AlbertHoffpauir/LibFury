@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.11
+- **Search box on every Fury addon's settings page.** It sits under the title and looks through that page: names, tips and the choices in lists. Boxes that hold a match open and show only what fits. Emptying the box (or Esc) brings the whole page back, and boxes you had open stay open. The search box on the left is still the one for the list of addons.
+
 ## 2026.12.24.10
 - Minor Magickasteal is counted and named right again. It showed as Minor Fortitude.
 

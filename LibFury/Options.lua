@@ -1,8 +1,128 @@
--- The parts of a role toolset's settings page that every role has: the buttons at the top, "Where are you?", a box
--- per part, Fights and Places.
+-- The settings pages: the search box on every Fury addon's page, then the parts of a role toolset's page that every
+-- role has (the buttons at the top, "Where are you?", a box per part, Fights and Places).
 
 local L = LibFury
 local Roles = L.Roles
+
+-- The search box on a settings page.
+local ROW_GAP = 15   -- LibAddonMenu's own space between two rows
+
+local ReadRows
+
+local function ReadRow(T, control)
+    local option = control.data
+    if option.type == "submenu" then
+        return { control = control, words = zo_strlower(T.OptionWords({ name = option.furyPlain or option.name })),
+            inner = ReadRows(T, control.scroll) }
+    end
+    if option.type ~= "container" then
+        return { control = control, words = zo_strlower(T.OptionWords(option)), heading = option.type == "header" }
+    end
+    -- Two half-width options side by side: they stay together.
+    local words = {}
+    for i = 1, control:GetNumChildren() do
+        local half = control:GetChild(i)
+        if half.data then words[#words + 1] = T.OptionWords(half.data) end
+    end
+    return { control = control, words = zo_strlower(table.concat(words, "\n")) }
+end
+
+-- LibAddonMenu hangs each row under the one before: following the anchors gives the order on the page.
+function ReadRows(T, parent)
+    local first, after = nil, {}
+    for i = 1, parent:GetNumChildren() do
+        local child = parent:GetChild(i)
+        local _, _, above = child:GetAnchor(0)
+        if child.data and (above == nil or above == parent) then
+            first = child
+        elseif child.data then
+            after[above] = child
+        end
+    end
+    local rows = {}
+    while first do
+        rows[#rows + 1] = ReadRow(T, first)
+        first = after[first]
+    end
+    return rows
+end
+
+local function OpenBox(row, open)
+    local box = row.control
+    if box.open == open or box.disabled then return end
+    box.open, row.opened = open, open
+    if open then box.animation:PlayFromStart() else box.animation:PlayFromEnd() end
+end
+
+-- A hidden row still counts for the height of its box unless it is taken out.
+local function PlaceRows(rows)
+    local last
+    for _, row in ipairs(rows) do
+        local control = row.control
+        control:SetHidden(not row.show)
+        control:SetExcludeFromResizeToFitExtents(not row.show)
+        control:ClearAnchors()
+        if row.show and last then
+            control:SetAnchor(TOPLEFT, last, BOTTOMLEFT, 0, ROW_GAP)
+        else
+            control:SetAnchor(TOPLEFT)
+        end
+        if row.show then last = control end
+    end
+end
+
+-- Shows the rows that hold the text; "" shows them all. A box found by its name keeps all its options, a box found by
+-- its options opens with only those. A heading shows with the first row found under it.
+local function FilterRows(rows, text)
+    local found, heading = false, nil
+    for _, row in ipairs(rows) do
+        row.show = text == "" or (not row.heading and zo_plainstrfind(row.words, text))
+        if row.heading then heading = row end
+        if row.inner then
+            local inside = FilterRows(row.inner, row.show and "" or text)
+            if not row.show and inside then
+                row.show = true
+                OpenBox(row, true)
+            elseif row.opened then   -- by an earlier search, not by you
+                OpenBox(row, false)
+            end
+        end
+        if row.show and not row.heading then
+            found = true
+            if heading then heading.show = true end
+        end
+    end
+    PlaceRows(rows)
+    return found
+end
+
+-- LibAddonMenu's own search box, on the left, looks for addons; this one looks through the page.
+function L.PageSearch(T, panel)
+    local name = panel:GetName() .. "FurySearch"
+    local rows, none
+    local search = T.SearchBox(name, panel, panel:GetWidth() - 60, GetString(SI_LIBFURY_SEARCH_SETTINGS), function(typed)
+        local text = zo_strlower(zo_strtrim(typed))
+        if text == "" and not rows then return end
+        rows = rows or ReadRows(T, panel.scroll)
+        none:SetHidden(FilterRows(rows, text))
+        ZO_Scroll_ResetToTop(panel.container)
+        if text == "" then rows = nil end
+    end, GetString(SI_LIBFURY_TYPE_A_WORD_TO_KEEP_ONLY))
+    search:SetAnchor(TOPLEFT, panel.info or panel.label, BOTTOMLEFT, 0, 12)
+    panel.container:ClearAnchors()
+    panel.container:SetAnchor(TOPLEFT, search, BOTTOMLEFT, 0, 12)
+    panel.container:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -3, -3)
+    none = WINDOW_MANAGER:CreateControl(name .. "None", panel, CT_LABEL)
+    none:SetFont(T.FONT_BODY)
+    none:SetColor(T.MUTED:UnpackRGBA())
+    none:SetText(GetString(SI_LIBFURY_NOTHING_FOUND_ESC_CLEARS_THE_SEARCH))
+    none:SetAnchor(TOPLEFT, panel.container, TOPLEFT, 0, 0)
+    none:SetHidden(true)
+    -- The page is whole again the next time it opens.
+    CALLBACK_MANAGER:RegisterCallback("LAM-PanelClosed", function(closed)
+        if closed == panel then search.edit:SetText("") end
+    end)
+end
 
 function Roles.Options(A, o)
     local function Button(name, tip, onClick)

@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122410  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122411  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -2343,6 +2343,7 @@ function L:New(cfg)
             if created ~= panel or panel.furyStyled or not panel.label then return end
             panel.furyStyled = true
             StyleLists(panel)
+            L.PageSearch(T, panel)
             -- The other Fury addons' settings, one click away, right of the title
             local switch = T.AddonSwitch(panel:GetName() .. "FurySwitch", panel)
             -- It sits on the Author / Version line under the title, which is short.
@@ -2577,6 +2578,8 @@ function L:New(cfg)
         for _, inner in ipairs(option.controls or {}) do Words(inner, out) end
         return out
     end
+
+    function T.OptionWords(option) return table.concat(Words(option, {}), "\n") end
 
     -- Splits the option list into menu entries: each box is one, and a plain heading starts one
     -- that runs up to the next box or heading. What comes before the first box is left out (the
