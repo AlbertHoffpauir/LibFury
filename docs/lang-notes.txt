@@ -446,3 +446,165 @@ SI_LIBFURY_TOOL_HELP_VERIFY	chat, list of commands | one line | %s = /ftank, /fh
 SI_LIBFURY_NAME_THIS_FIGHT_TEXT	pop-up for naming a kept fight | 1-2 lines |
 SI_LIBFURY_SYNERGIES_YOU_TOOK	heading / row on the Fights tab | short | shared by Tank and Healer Toolset
 SI_LIBFURY_GUIDE_SAME	heading in "What each part does" of Tank, Healer and DPS Toolset | short | what works the same way in all three
+SI_LIBFURY_NAME_LATE_BLOCK	attack name in the missed blocks tooltip, %s attack name | ~30 chars | missed blocks
+SI_LIBFURY_LINE_TAUNT	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, taunt uptime
+SI_LIBFURY_LINE_TAUNT_TIP	Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | taunt uptime
+SI_LIBFURY_LINE_BLOCK	row label in Battle Box | tight, ~14 chars (guess) | block uptime
+SI_LIBFURY_LINE_BLOCK_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_HEALTH_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_STAMINA_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_MAGICKA_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_TAKEN	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
+SI_LIBFURY_LINE_TAKEN_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_BASE	row label in Battle Box | tight, ~14 chars (guess) | damage without active mitigation
+SI_LIBFURY_LINE_BASE_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_HEALED	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
+SI_LIBFURY_LINE_HEALED_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_SHIELD_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_BLOCKED	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, blocking
+SI_LIBFURY_LINE_BLOCKED_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_BIGGEST	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats
+SI_LIBFURY_LINE_BIGGEST_TIP	tooltip on a Battle Box row | long, wraps | fight stats
+SI_LIBFURY_LINE_MAJOR_BREACH_TIP	Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Major Breach uptime
+SI_LIBFURY_LINE_MINOR_BREACH_TIP	Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Minor Breach uptime
+SI_LIBFURY_LINE_MINOR_VULN_TIP	Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Minor Vulnerability uptime
+SI_LIBFURY_LINE_OFF_BALANCE_TIP	Battle Box line tooltip (also in the settings), then its colour rule | long, wraps | Off Balance uptime
+SI_LIBFURY_OFF_BALANCE	row label in Battle Box | tight, ~14 chars (guess) | debuff uptime
+SI_LIBFURY_LINE_MISSED	Battle Box row label and settings box title | ~20 chars | missed blocks
+SI_LIBFURY_LINE_MISSED_TIP	tooltip on Battle Box row | long, wraps | missed blocks
+SI_LIBFURY_MISSED_LAST	Battle Box row value: count, last hit damage | tight, ~16 chars | missed blocks
+SI_LIBFURY_PCT_LOW_TIME	Battle Box value, <<1>> average percent, <<2>> time spent under 25% | tight | time under 25% health/resources
+SI_LIBFURY_TOTAL_AVG	Battle Box value after the fight, %s total, %s average per second | tight | damage and healing
+SI_LIBFURY_SAVED_PCT	Battle Box row value: damage, saved percent | tight, ~16 chars | active mitigation
+SI_LIBFURY_ALERT_NOT_TAUNTED_TIP	settings tooltip | long, wraps | crosshair taunt warning
+SI_LIBFURY_WARNING_SIGN	settings drop-down choice (icon shape) | ~25 chars | crosshair warning icon
+SI_LIBFURY_PLAIN_SQUARE	settings drop-down choice (icon shape) | ~25 chars | crosshair warning icon
+SI_LIBFURY_SHAPE	settings dropdown label | ~40 chars | crosshair warning icon
+SI_LIBFURY_SHAPE_TIP	settings dropdown tooltip | long, wraps | crosshair warning icon
+SI_LIBFURY_ICON_COLOR_TIP	settings color picker tooltip | long, wraps | crosshair warning icon
+SI_LIBFURY_WARN_TITLE	guide step title and settings box name | one line, ~30 chars | block dodge interrupt warning
+SI_LIBFURY_WARN_TIPS_TIP	settings tooltip | long, wraps | combat warning
+SI_LIBFURY_WARN_SOUND_TIP	settings dropdown tooltip | long, wraps | combat warning sound
+SI_LIBFURY_SOUND_TIMES	settings slider label | ~40 chars | combat warning sound repeats
+SI_LIBFURY_SOUND_TIMES_TIP	settings slider tooltip | long, wraps | combat warning sound volume
+SI_LIBFURY_WARN_TEST_TIP	tooltip of the Test button | long, wraps | combat warning
+SI_LIBFURY_NO_SOUND	dropdown entry: combat warning sound | ~25 chars | warning sounds
+SI_LIBFURY_TIP_SOUND	dropdown entry: combat warning sound | ~25 chars | warning sounds
+SI_LIBFURY_WARN_DRAG	small line under the big warning word, move mode | ~35 chars | moving HUD windows
+SI_LIBFURY_WARN_TESTING	small line under the big warning word, test | ~35 chars | combat warning
+SI_LIBFURY_WARN_BLOCK	big center screen warning word | short, one word, large font | combat tip Block
+SI_LIBFURY_TIPS_ON	guide (Start here walkthrough) step text | long, wraps | game combat tips setting
+SI_LIBFURY_TIPS_OFF	guide (Start here walkthrough) step text | long, wraps | game combat tips setting (path to the game option)
+SI_LIBFURY_METER_TITLE	guide step title and settings box name | one line, ~30 chars | tank stats meter
+SI_LIBFURY_METER_TIP	settings box tooltip, joined after the Click to show.. fragments | long, wraps | tank meter
+SI_LIBFURY_PHYSICAL_RESIST	row label on Tank Stats and line label in the meter and its settings | ~25 chars (guess) | resistance
+SI_LIBFURY_SPELL_RESIST	row label on Tank Stats and line label in the meter and its settings | ~25 chars (guess) | resistance
+SI_LIBFURY_PHYSICAL_RESIST_TIP	tooltip on a tank meter row | long, wraps | resistances and health
+SI_LIBFURY_SPELL_RESIST_TIP	tooltip on a tank meter row | long, wraps | resistances and health
+SI_LIBFURY_MAX_HEALTH	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, health
+SI_LIBFURY_MAX_HEALTH_TIP	tooltip on a tank meter row | long, wraps | resistances and health
+SI_LIBFURY_CRIT_RESIST	row label in tank meter | tight, ~18 chars (guess) | crit resistance
+SI_LIBFURY_CRIT_RESIST_TIP	tooltip on a tank meter row | long, wraps | resistances and health
+SI_LIBFURY_BLOCK_MITIGATION	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, blocking
+SI_LIBFURY_BLOCK_MITIGATION_TIP	tooltip on a tank meter row | long, wraps | damage mitigation
+SI_LIBFURY_BLOCK_COST	row label on the Tank Stats page of the card | ~25 chars (guess) | tank stats, blocking
+SI_LIBFURY_BLOCK_COST_TIP	tooltip on a tank meter row | long, wraps | damage mitigation
+SI_LIBFURY_PHYSICAL_STOPPED	row label in tank meter | tight, ~18 chars (guess) | physical mitigation
+SI_LIBFURY_PHYSICAL_STOPPED_TIP	tooltip on a tank meter row, then how to read its two numbers | long, wraps | physical mitigation
+SI_LIBFURY_SPELL_STOPPED	row label in tank meter | tight, ~18 chars (guess) | spell mitigation
+SI_LIBFURY_SPELL_STOPPED_TIP	tooltip on a tank meter row, then how to read its two numbers | long, wraps | spell mitigation
+SI_LIBFURY_PHYSICAL_HIT	row label in tank meter | tight, ~18 chars (guess) | damage mitigation
+SI_LIBFURY_PHYSICAL_HIT_TIP	tooltip on a tank meter row, then how to read its two numbers | long, wraps | physical hit after mitigation
+SI_LIBFURY_SPELL_HIT	row label in tank meter | tight, ~18 chars (guess) | damage mitigation
+SI_LIBFURY_SPELL_HIT_TIP	tooltip on a tank meter row, then how to read its two numbers | long, wraps | spell hit after mitigation
+SI_LIBFURY_STAMINA_REGEN	row label in tank meter | tight, ~18 chars (guess) | stamina regen
+SI_LIBFURY_STAMINA_REGEN_TIP	tooltip on a tank meter row | long, wraps | resource regen
+SI_LIBFURY_MAGICKA_REGEN	row label in tank meter | tight, ~18 chars (guess) | magicka regen
+SI_LIBFURY_MAGICKA_REGEN_TIP	tooltip on a tank meter row | long, wraps | resource regen
+SI_LIBFURY_STOPPED	value text in a tank meter row (in place of the number) | tight, ~10 chars | resource regen
+SI_LIBFURY_WATCH_BAR_TIP	settings tooltip | long, wraps | resource regeneration, resource bars
+SI_LIBFURY_METER_INVENTORY	settings checkbox label | ~40-45 chars, wraps | tank meter visibility
+SI_LIBFURY_METER_INVENTORY_TIP	settings tooltip | long, wraps | tank meter, inventory
+SI_LIBFURY_DARK_BACKGROUND	settings checkbox label | ~40-45 chars, wraps | tank meter appearance
+SI_LIBFURY_LIST_TITLE	guide step title and settings box name | one line, ~30 chars | taunt timers list
+SI_LIBFURY_LIST_TIP	settings tooltip | long, wraps | taunt list, taunt timers
+SI_LIBFURY_LIST_BLUE	settings checkbox label | ~40-45 chars, wraps | taunt list, taunt taken by another tank
+SI_LIBFURY_LIST_BLUE_TIP	settings tooltip | long, wraps | taunt list, taunt taken by another tank
+SI_LIBFURY_LIST_AREA_TIP	settings tooltip | long, wraps | area taunts, taunt list
+SI_LIBFURY_MOST_ROWS	settings slider label | ~40 chars | taunt list rows
+SI_LIBFURY_LIST_MAX_TIP	settings slider tooltip | long, wraps | taunt list rows
+SI_LIBFURY_LIST_BIG	settings checkbox label | ~40-45 chars, wraps | taunt list mob filter
+SI_LIBFURY_LIST_BIG_TIP	settings tooltip | long, wraps | taunt list mob filter
+SI_LIBFURY_TAUNT_SOUND	settings checkbox label | ~40-45 chars, wraps | taunt expiry sound
+SI_LIBFURY_TAUNT_SOUND_TIP	settings tooltip | long, wraps | taunt expiry sound
+SI_LIBFURY_TAUNT_LOST	taunt list window row text | tight, ~12 chars | taunting mobs (taunt ran out)
+SI_LIBFURY_TAUNT_IMMUNE	taunt list row value, %d = seconds | tight, ~12 chars | taunt immunity
+SI_LIBFURY_NO_TAUNT	taunt list row value, may follow x3 stacks | tight, ~12 chars | taunting mobs
+SI_LIBFURY_TAUNT_TAKEN	taunt list window row text | tight, ~12 chars | taunting mobs (another player took the taunt)
+SI_LIBFURY_IS_ON	Timers box row value: debuff active, no timer | very tight, ~6 chars | boss debuffs
+SI_LIBFURY_EFFECT_IMMUNE	Timers box row, %s effect name (Off Balance) | ~22 chars | off balance immunity
+SI_LIBFURY_LINES_ALL	Tank/Healer/DPS Toolset settings > list of box lines | short | heading over the lines that belong to every role
+SI_LIBFURY_LINES_TANK	Tank/Healer/DPS Toolset settings > list of box lines | short | heading over the tank lines
+SI_LIBFURY_LINES_HEALER	Tank/Healer/DPS Toolset settings > list of box lines | short | heading over the healing lines
+SI_LIBFURY_LINES_DPS	Tank/Healer/DPS Toolset settings > list of box lines | short | heading over the damage lines
+SI_LIBFURY_LINES_FOR	Tank/Healer/DPS Toolset settings > every box | short | %s = the role in the game's own word
+SI_LIBFURY_LINES_FOR_TIP	Tank/Healer/DPS Toolset settings > every box | tooltip | %s = the role
+SI_LIBFURY_SHOW_IN	Tank/Healer/DPS Toolset settings > every box | short | a list of roles to tick
+SI_LIBFURY_MORE_BOXES	Start here | short title of a step
+SI_LIBFURY_MORE_BOXES_TIP	Start here | intro of that step
+SI_LIBFURY_LIVE_BOSS_ONLY	Tank/Healer/DPS Toolset settings > Battle Box | short
+SI_LIBFURY_LIVE_BOSS_ONLY_TIP	Tank/Healer/DPS Toolset settings > Battle Box | tooltip
+SI_LIBFURY_ALERTS_TIP	Tank/Healer/DPS Toolset settings > Alerts | tooltip
+SI_LIBFURY_ALERT_NOT_TAUNTED	Alerts | short | name of an alert
+SI_LIBFURY_ALERT_NOT_TAUNTED_NOW	Alerts box | one line | %s = the enemy
+SI_LIBFURY_ALERT_TAUNT	Alerts | short | name of an alert
+SI_LIBFURY_ALERT_TAUNT_TIP	Alerts | tooltip
+SI_LIBFURY_ALERT_TAUNT_NOW	Alerts box | one line | %s = the enemy, %s = the time left
+SI_LIBFURY_ALERT_LIMITS	Tank/Healer/DPS Toolset settings > Alerts | heading
+SI_LIBFURY_ALERT_LIMITS_TIP	Tank/Healer/DPS Toolset settings > Alerts | tooltip
+SI_LIBFURY_CROSS_TITLE	Tank/Healer/DPS Toolset settings | name of a box
+SI_LIBFURY_CROSS_TIP	Tank/Healer/DPS Toolset settings > Target warning | tooltip
+SI_LIBFURY_WARN_TIP	Tank/Healer/DPS Toolset settings > Combat warning | tooltip
+SI_LIBFURY_WARN_TIPS	Tank/Healer/DPS Toolset settings > Combat warning | name of a line
+SI_LIBFURY_W_COLOR	shared word | short
+SI_LIBFURY_W_WHICH_SOUND	shared word | short
+SI_LIBFURY_KEEP_OWN	Tank/Healer/DPS Toolset settings > What you keep up | name of a line
+SI_LIBFURY_KEEP_GIVE	Tank/Healer/DPS Toolset settings > What you keep up | name of a line
+SI_LIBFURY_KEEP_BOX_TIP	Tank/Healer/DPS Toolset settings > What you keep up | tooltip
+SI_LIBFURY_WITH_LIGHT	Tank/Healer/DPS Toolset settings > Rhythm | name of a line
+SI_LIBFURY_WATCH_BAR	Tank/Healer/DPS Toolset settings > Meter | short
+SI_LIBFURY_RES_TITLE	Tank/Healer/DPS Toolset settings | name of a box
+SI_LIBFURY_RES_TIP	Tank/Healer/DPS Toolset settings > Resources and horn | tooltip
+SI_LIBFURY_FORCE_TIP	Tank/Healer/DPS Toolset settings > Resources and horn | tooltip
+SI_LIBFURY_LIST_MINE	Tank/Healer/DPS Toolset settings > Taunt list | name of a line
+SI_LIBFURY_LIST_BOX_TIP	Tank/Healer/DPS Toolset settings > Taunt list | tooltip
+SI_LIBFURY_HORN_TIP	Tank/Healer/DPS Toolset settings > Resources and horn | tooltip
+SI_LIBFURY_GLOW	Tank/Healer/DPS Toolset settings | short | switch
+SI_LIBFURY_GLOW_TIP	Tank/Healer/DPS Toolset settings | tooltip
+SI_LIBFURY_GLOW_COLOR	Tank/Healer/DPS Toolset settings | short | %s = the role in the game's own word
+SI_LIBFURY_GLOW_COLOR_TIP	Tank/Healer/DPS Toolset settings | tooltip | %s = the role
+SI_LIBFURY_BOX_BG_TIP	Tank/Healer/DPS Toolset settings | tooltip
+SI_LIBFURY_AREA_SOUND_TIP	Tank/Healer/DPS Toolset settings > Taunt list | tooltip
+SI_LIBFURY_PIN	button on the page window (Fury button) | tight, ~8 chars, font shrinks | pin page
+SI_LIBFURY_UNPIN	button on the page window (Fury button) | tight, ~8 chars, font shrinks | pin page
+SI_LIBFURY_CARD_OPENS	tooltip on a row in the card list | short | Qualification Cards
+SI_LIBFURY_CARDS_HINT	hint text at the top of the card list, %d keep limit, %d newest | wraps | Qualification Cards
+SI_LIBFURY_CARDS_KEPT_OF	group header in the card list, %d of %d | one line, ~30 chars | Qualification Cards
+SI_LIBFURY_CARDS_NEWEST	group header in the card list | one line, ~30 chars | Qualification Cards
+SI_LIBFURY_MOST_FIGHTS	settings slider label | ~40 chars | saved fights count
+SI_LIBFURY_MOST_FIGHTS_TIP	settings slider tooltip | long, wraps | saved fights count
+SI_LIBFURY_FIGHT_PICK	drop-down prefix before the chosen fight | short, ~8 chars | fight picker
+SI_LIBFURY_PIN_TIP	tip | any | Hover text of the Pin / Unpin button in a role window. \n is a line break.
+SI_LIBFURY_FIGHT_NOT_KEPT	line | short | Under the head of a fight that the rules did not keep. "Keep" is the button next to it.
+SI_LIBFURY_FIGHT_NOW	list | short | After the name of the fight that is going on, in place of its date.
+SI_LIBFURY_FIGHT_NO_PART	line | any | %s = an addon, such as Fury's DPS Toolset.
+SI_LIBFURY_FIGHT_PARTS	setting | short | Name of a list to tick: the parts of the Fights tab.
+SI_LIBFURY_FIGHT_PARTS_TIP	tip | any | Hover text of Parts of a fight.
+SI_LIBFURY_FIGHT_PICK_TIP	tip | any | Hover text of the drop-down that picks a fight.
+SI_LIBFURY_TEST_LOG_OFF	line | any | One of the checks before a test. The game's encounter log; the addon turns it on when you press Start.
+SI_LIBFURY_DEATHS	list | short | A part of the Fights tab: who died, and when.
+SI_LIBFURY_BIG_HIT	settings slider label | ~40-45 chars, wraps | missed blocks, big hit threshold
+SI_LIBFURY_BIG_HIT_TIP	settings slider tooltip | long, wraps | missed blocks, big hit threshold
+SI_LIBFURY_GUIDE_BOXES	What each part does, The same in every role | long, wraps | how the boxes work
+SI_LIBFURY_GUIDE_AFTER	What each part does, The same in every role | long, wraps | After a fight
+SI_LIBFURY_KIND_SYNERGY	kind of an effect in a list of the Fights tab, in brackets or after its name, lower case | ~12 chars | healer fights

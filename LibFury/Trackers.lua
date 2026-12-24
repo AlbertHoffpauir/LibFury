@@ -3,11 +3,11 @@
 -- the box, the Trackers tab and what is read in a fight. Roles.Trackers(A, o) makes A.Trk.
 
 local L = LibFury
-local Roles, RoleBox = L.Roles, L.RoleBox
+local Roles = L.Roles
 
 local TICK = 250
 local MAX = 12
-local ROW_H, WIDTH, PAD = 20, 330, 6
+local ROW_H, WIDTH, PAD, TITLE_H = 20, 330, 6, 22
 local ICON, NAME_W, BAR_W = 18, 120, 120
 local SOON = 3                   -- seconds: gold under this
 local TRIG_SOON = 2              -- the same for a trigger skill
@@ -296,28 +296,31 @@ end
 local function AddBox(A, TR, o)
     local NAME = A.name .. "_Trackers"
     local Sound = o.trkSound or function() PlaySound(SOUNDS.DUEL_BOUNDARY_WARNING) end
-    local b
+    local b, title, body, titled
     local rows = {}
     local wasUp = {}
 
     local function Build()
         local T = A.Theme
         b = A.MakeBox(NAME, "trk")
-        b.win:SetDimensions(WIDTH, PAD * 2 + ROW_H)
+        title = A.Label(NAME .. "Title", b.box, 16, T.BLUE)
+        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD - 3)
+        title:SetText(GetString(SI_LIBFURY_TRK_TITLE))
+        body = WINDOW_MANAGER:CreateControl(NAME .. "Body", b.box, CT_CONTROL)
         for i = 1, MAX + 1 do
             local y = PAD + (i - 1) * ROW_H
             local row = {}
             row.icon = WINDOW_MANAGER:CreateControl(NAME .. "Icon" .. i, b.box, CT_TEXTURE)
             row.icon:SetDimensions(ICON, ICON)
-            row.icon:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, y + 1)
+            row.icon:SetAnchor(TOPLEFT, body, TOPLEFT, PAD, y + 1)
             row.name = A.Label(NAME .. "Name" .. i, b.box, 15, T.TEXT)
-            row.name:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD + ICON + 6, y)
+            row.name:SetAnchor(TOPLEFT, body, TOPLEFT, PAD + ICON + 6, y)
             row.name:SetDimensions(NAME_W, ROW_H)
             row.name:SetMaxLineCount(1)
             row.bar = A.Bar(NAME .. "Bar" .. i, b.box, BAR_W, 10)
-            row.bar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD + ICON + 12 + NAME_W, y + 6)
+            row.bar.back:SetAnchor(TOPLEFT, body, TOPLEFT, PAD + ICON + 12 + NAME_W, y + 6)
             row.value = A.Label(NAME .. "Value" .. i, b.box, 15, T.SUB, TEXT_ALIGN_RIGHT)
-            row.value:SetAnchor(TOPRIGHT, b.box, TOPRIGHT, -PAD, y)
+            row.value:SetAnchor(TOPRIGHT, body, TOPRIGHT, -PAD, y)
             row.value:SetDimensions(50, ROW_H)
             row.trigIcon = WINDOW_MANAGER:CreateControl(NAME .. "TrigIcon" .. i, b.box, CT_TEXTURE)
             row.trigIcon:SetDimensions(ICON, ICON)
@@ -337,19 +340,19 @@ local function AddBox(A, TR, o)
         local slim = look == "narrow"
         row.value:ClearAnchors()
         if look == "plain" then
-            row.value:SetAnchor(TOPRIGHT, b.box, TOPRIGHT, -PAD, row.y)
+            row.value:SetAnchor(TOPRIGHT, body, TOPRIGHT, -PAD, row.y)
             row.value:SetDimensions(50, ROW_H)
             return
         end
-        row.value:SetAnchor(TOPLEFT, b.box, TOPLEFT, slim and PAD + ICON + 4 or PAD + ICON + 6 + TRIG_NAME_W, row.y)
+        row.value:SetAnchor(TOPLEFT, body, TOPLEFT, slim and PAD + ICON + 4 or PAD + ICON + 6 + TRIG_NAME_W, row.y)
         row.value:SetDimensions(slim and SLIM_VALUE_W or TRIG_VALUE_W, ROW_H)
         local x = slim and SLIM_TRIG_X or TRIG_X
         row.trigIcon:ClearAnchors()
-        row.trigIcon:SetAnchor(TOPLEFT, b.box, TOPLEFT, x, row.y + 1)
+        row.trigIcon:SetAnchor(TOPLEFT, body, TOPLEFT, x, row.y + 1)
         row.trigBar.back:ClearAnchors()
-        row.trigBar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, x + ICON + 6, row.y + 6)
+        row.trigBar.back:SetAnchor(TOPLEFT, body, TOPLEFT, x + ICON + 6, row.y + 6)
         row.trigValue:ClearAnchors()
-        row.trigValue:SetAnchor(TOPLEFT, b.box, TOPLEFT, x + ICON + (slim and 4 or 10 + TRIG_BAR_W), row.y)
+        row.trigValue:SetAnchor(TOPLEFT, body, TOPLEFT, x + ICON + (slim and 4 or 10 + TRIG_BAR_W), row.y)
     end
 
     local function HideTrigger(row)
@@ -441,13 +444,22 @@ local function AddBox(A, TR, o)
         if t.trig then SetTrigger(row, t, TR.TriggerNow(t, skills), narrow) else HideTrigger(row) end
     end
 
+    -- The narrow look has no room for the title.
+    local function Titled(on)
+        if titled == on then return end
+        titled = on
+        title:SetHidden(not on)
+        body:ClearAnchors()
+        body:SetAnchor(TOPLEFT, b.box, TOPLEFT, 0, on and TITLE_H or 0)
+        body:SetAnchor(BOTTOMRIGHT, b.box, BOTTOMRIGHT, 0, 0)
+    end
+
     local function Update()
         local T = A.Theme
         local sv = A.SV()
         -- A box that cannot show does no reading and no drawing. What was up is forgotten, so no drop
         -- sound plays when the box comes back.
-        local may = A.WhenOk("trk") and RoleBox.Mine("trk", o.key)
-        if not sv.moving and not may then
+        if not A.BoxShows("trk") then
             if next(wasUp) then wasUp = {} end
             b.Show(false)
             return
@@ -481,13 +493,11 @@ local function AddBox(A, TR, o)
             SetRow(1, nil, string.format(GetString(SI_LIBFURY_TRK_BOX_EMPTY), o.slash), T.SUB, nil, nil, nil, nil, true)
         end
         for i = n + 1, MAX + 1 do HideRow(rows[i]) end
-        b.win:SetWidth(width)
-        b.win:SetHeight(PAD * 2 + (empty and 2 or math.max(n, 1)) * ROW_H)   -- the empty line wraps
-        b.Show(n > 0 and may)
+        Titled(not narrow or empty)
+        b.Size(width, PAD * 2 + (titled and TITLE_H or 0) + (empty and 2 or math.max(n, 1)) * ROW_H)   -- the empty line wraps
+        b.Show(n > 0)
     end
 
-    -- Each toolset has its own list, so with more than one the box of your role shows.
-    RoleBox.Want("trk", o.key, function() return A.SV().trkOn == true and A.WhenOk("trk") end)
     A.LiveBox("trk", TICK, Build, Update)
 end
 
@@ -880,32 +890,31 @@ local function AddTab(A, TR, o)
     end
 end
 
--- Its box on the settings page, and its step in Start here.
-local function AddSettings(A, TR, o)
-    function TR.Settings()
-        local pick = { type = "button", name = GetString(SI_LIBFURY_TRK_PICK), width = "half", func = function() A.ShowPage("trackers") end,
-            tooltip = string.format(GetString(SI_LIBFURY_TRK_PICK_TIP), o.slash) }
-        local look = A.Choice("trkLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_TRK_LOOK_TIP),
-            { GetString(SI_LIBFURY_TRK_LOOK_ROWS), GetString(SI_LIBFURY_TRK_LOOK_NARROW) }, { "rows", "narrow" }, A.Off("trkOn"))
-        return A.OptionBox(GetString(SI_LIBFURY_TRK_TITLE), GetString(SI_LIBFURY_TRK_TIP), {
-            { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS),
-              A.Switch("trkOn", GetString(SI_LIBFURY_TRK_SHOW), GetString(SI_LIBFURY_TRK_SHOW_TIP)), pick },
-            A.When("trk"), A.Look("trk", look),
-        }, "trkOn")
-    end
-    function TR.Step() return A.Walk.Step(SI_LIBFURY_TRK_TITLE, SI_LIBFURY_TRK_TIP, A.Walk.Box("trk", "trkLook")) end
-end
+-- A.Trk, the trackers of a toolset. o.trkSound(), if it is there, is the sound of a tracker that drops.
+-- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat, trig, trigIcon = the
+-- trigger: a skill, or with trigSide an effect of yours } }.
+local trkBox = {
+    key = "trk", title = SI_LIBFURY_TRK_TITLE, tip = SI_LIBFURY_TRK_TIP, first = { 610, 260 },
+    defaults = { trackers = {}, trkLook = "rows" }, walk = { "trkLook" },
+}
 
--- Roles.Toolset calls this for a toolset with a "trk" box. o.trkSound(), if it is there, is the sound of a
--- tracker that drops. trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat,
--- trig, trigIcon = the trigger: a skill, or with trigSide an effect of yours } }.
-function Roles.Trackers(A, o)
+function trkBox.Make(A, _, o)
     local TR = { MAX = MAX, SIDES = SIDES, SideName = SideName }
     A.Trk = TR
-    Roles.BoxDefaults(A, "trk", { trackers = {}, trkLook = "rows" })
     AddReading(A, TR)
     AddBox(A, TR, o)
     AddTab(A, TR, o)
     AddWatch(A, TR, o)
-    AddSettings(A, TR, o)
 end
+
+function trkBox.Settings(A, off)
+    return {
+        shows = { { type = "button", name = GetString(SI_LIBFURY_TRK_PICK), width = "half",
+            func = function() A.ShowPage("trackers") end,
+            tooltip = string.format(GetString(SI_LIBFURY_TRK_PICK_TIP), A.about.slash) } },
+        look = { A.Choice("trkLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_TRK_LOOK_TIP),
+            { GetString(SI_LIBFURY_TRK_LOOK_ROWS), GetString(SI_LIBFURY_TRK_LOOK_NARROW) }, { "rows", "narrow" }, off) },
+    }
+end
+
+Roles.Pieces.Add(trkBox)

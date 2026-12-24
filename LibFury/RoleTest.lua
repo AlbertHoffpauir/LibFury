@@ -8,7 +8,7 @@ local Roles, RoleBox = L.Roles, L.RoleBox
 local TIERS = { GetString(SI_LIBFURY_W_BASIC), GetString(SI_LIBFURY_W_ADVANCED), GetString(SI_LIBFURY_W_EXPERT) }
 local KEEP_NEWEST = 10     -- cards that stay by themselves
 local KEEP_MARKED = 5      -- cards you keep; newer ones never push them out
-local TICK = 500           -- ms between looks while a test runs
+local TICK = 500           -- ms between looks while a test runs, unless the toolset looks more often
 
 local RoleTest = { TIERS = TIERS, KEEP_NEWEST = KEEP_NEWEST, KEEP_MARKED = KEEP_MARKED }
 L.RoleTest = RoleTest
@@ -18,7 +18,8 @@ function RoleTest.Mark(ok)
 end
 local Mark = RoleTest.Mark
 
--- The checks before Start: ok(), the texts for yes and no, and why the test fails when it turns false.
+-- The checks before Start: ok(), the texts for yes and no, why the test fails when it turns false, and fix() for
+-- one that Start can put right itself.
 function RoleTest.House(no)
     return { ok = function() return GetCurrentZoneHouseId() ~= 0 end,
         yes = SI_LIBFURY_TEST_IN_HOUSE, no = no, fail = SI_LIBFURY_TEST_LEFT_HOUSE }
@@ -27,10 +28,8 @@ end
 RoleTest.ALONE = { ok = function() return not IsUnitGrouped("player") and not HasActiveCompanion() end,
     yes = SI_LIBFURY_TEST_ALONE, no = SI_LIBFURY_TEST_NOT_ALONE, fail = SI_LIBFURY_TEST_JOINED }
 
-function RoleTest.Log(no)
-    return { ok = function() return IsEncounterLogEnabled() end,
-        yes = SI_LIBFURY_TEST_LOG_ON, no = no, fail = SI_LIBFURY_TEST_LOG_WENT_OFF }
-end
+RoleTest.LOG = { ok = function() return IsEncounterLogEnabled() end, fix = function() SetEncounterLogEnabled(true) end,
+    yes = SI_LIBFURY_TEST_LOG_ON, no = SI_LIBFURY_TEST_LOG_OFF, fail = SI_LIBFURY_TEST_LOG_WENT_OFF }
 
 -- The box while a test runs: one line and a Stop button. It follows the HUD scenes (not over the map,
 -- inventory or settings); box.inner is what shows while a test runs.
@@ -183,6 +182,51 @@ local function AddCards(Q, A, o)
         end
         Q.ShowText(GetString(SI_LIBFURY_W_VERIFY_A_CARD), GetString(SI_LIBFURY_CODE_SAYS), Q.CheckText(code, account), false)
     end
+
+    function Q.AddLevel(lines, card)
+        lines.Add(string.format(GetString(SI_LIBFURY_CARD_LEVEL), TIERS[card.tier], card.number), "good")
+    end
+end
+
+-- My cards: the ones you keep, then your newest. Click one to open it.
+local function AddList(Q, A, o)
+    local win
+
+    function Q.FillList()
+        if not win or win:IsHidden() then return end
+        local lines = A.Lines(win)
+        local groups = { kept = {}, newest = {} }
+        for index, card in ipairs(Q.Cards()) do
+            table.insert(card[o.kept] and groups.kept or groups.newest, { index, card })
+        end
+        local function Group(title, list)
+            if #list == 0 then return end
+            lines.Add(title, "title")
+            for _, entry in ipairs(list) do
+                local index, card = entry[1], entry[2]
+                lines.Row(string.format(GetString(SI_LIBFURY_CARD_LEVEL), TIERS[card.tier], card.number),
+                    { false, false, A.Theme.DateTime(card.time) }, GetString(SI_LIBFURY_CARD_OPENS), function()
+                        SCENE_MANAGER:HideTopLevel(win)
+                        Q.ShowCard(index)
+                    end)
+                lines.Add(o.result(card), "sub", 0)
+            end
+        end
+        lines.Add(string.format(GetString(SI_LIBFURY_CARDS_HINT), KEEP_MARKED, KEEP_NEWEST), "sub", 0)
+        Group(string.format(GetString(SI_LIBFURY_CARDS_KEPT_OF), #groups.kept, KEEP_MARKED), groups.kept)
+        Group(GetString(SI_LIBFURY_CARDS_NEWEST), groups.newest)
+        if #Q.Cards() == 0 then lines.Add(GetString(o.texts.noCards), "warn", 16) end
+        lines.Done()
+    end
+
+    function Q.ShowList()
+        if not win then
+            win = A.NewWindow(o.name .. "List", 700, 620, GetString(SI_LIBFURY_MY_CARDS), 20)
+            A.Theme.KeepSize(win, { sides = "height" })
+        end
+        A.ShowWindow(win)
+        Q.FillList()
+    end
 end
 
 -- Start, stop and the end of a test, and the parts of the Test tab that every toolset has.
@@ -193,15 +237,24 @@ local function AddRun(Q, A, o)
     function Q.Run() return run end
     function Q.Running() return run ~= nil end
     function Q.LastRecord() return last and last.rec end
-    function Q.ShowTest() A.ShowPage("test") end
+    -- The result: once you are out of combat, because an open window takes the mouse.
+    function Q.ShowTest()
+        if not IsUnitInCombat("player") then return A.ShowPage("test") end
+        local name = o.name .. "Result"
+        L.Fight.On(name, "combat", function(inCombat)
+            if inCombat then return end
+            L.Fight.Off(name, "combat")
+            if not run then A.ShowPage("test") end
+        end)
+    end
 
-    local function Unmet()
+    local function Unmet(fixable)
         for _, check in ipairs(o.checks) do
-            if not check.ok() then return check end
+            if not check.ok() and not (fixable and check.fix) then return check end
         end
     end
 
-    function Q.CanStart() return run == nil and Unmet() == nil end
+    function Q.CanStart() return run == nil and Unmet(true) == nil end
 
     local function Tick()
         local check = Unmet()
@@ -215,14 +268,16 @@ local function AddRun(Q, A, o)
         end
     end
 
-    local Loop = L.Fight.Every(TICK, Tick)
+    local Loop = L.Fight.Every(o.every or TICK, Tick)
 
     function Q.Start()
-        if run then return end
-        if Unmet() then return A.RefreshPage("test") end
+        if not Q.CanStart() then return A.RefreshPage("test") end
         -- a fight stays open a few seconds after combat ends: wait for it to close
         if IsUnitInCombat("player") or L.Fight.InFight() then
             return A.Msg(GetString(SI_LIBFURY_TEST_LEAVE_COMBAT))
+        end
+        for _, check in ipairs(o.checks) do
+            if not check.ok() then check.fix() end
         end
         run = { armedAt = GetFrameTimeMilliseconds() }
         A.Fight.Refresh()
@@ -248,7 +303,7 @@ local function AddRun(Q, A, o)
         local text = GetString(o.texts.stopped)
         A.Msg(text)
         last = { { text = text, kind = "sub" } }
-        Q.ShowTest()
+        A.ShowPage("test")
     end
 
     function Q.Fail(why)
@@ -282,7 +337,7 @@ local function AddRun(Q, A, o)
         lines.Add(GetString(SI_LIBFURY_W_BEFORE_YOU_START), "title")
         for _, check in ipairs(o.checks) do
             local ok = check.ok()
-            lines.Add(Mark(ok) .. GetString(ok and check.yes or check.no))
+            lines.Add(Mark(ok or check.fix ~= nil) .. GetString(ok and check.yes or check.no))
         end
     end
 
@@ -340,6 +395,7 @@ local function AddCardWindow(Q, A, o)
         end
         Q.TrimCards(Q.Cards())
         Q.FillCard()
+        Q.FillList()
     end
 
     local function Turn(by)
@@ -389,10 +445,6 @@ local function AddCardWindow(Q, A, o)
 
     function Q.ShowLastCard() Q.ShowCard(1) end
 
-    function Q.AddLevel(lines, card)
-        lines.Add(string.format(GetString(SI_LIBFURY_CARD_LEVEL), TIERS[card.tier], card.number), "good")
-    end
-
     -- The first lines of a card.
     function Q.AddHead(lines, card)
         Q.AddLevel(lines, card)
@@ -412,9 +464,10 @@ function RoleTest.New(A, o)
     local Q = {}
     AddBox(Q, A, o)
     AddCards(Q, A, o)
+    AddList(Q, A, o)
     if o.tick then
         AddRun(Q, A, o)
-        AddCardWindow(Q, A, o)
     end
+    if o.fill then AddCardWindow(Q, A, o) end
     return Q
 end

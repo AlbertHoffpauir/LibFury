@@ -6,39 +6,17 @@ local Roles = L.Roles
 
 local MIXED = -1                 -- the drop-down's value when the boxes are not all set the same
 
--- The parts that more than one role has, by the start of their saved field; a toolset where a part has
--- other fields says so in o.fields. A part a toolset does not have is left out there.
-local PARTS = {
-    { "alerts", SI_LIBFURY_ALERTS }, { "live", SI_LIBFURY_LIVE_TITLE }, { "deb", SI_LIBFURY_BOX_DEBUFFS },
-    { "sets", SI_LIBFURY_BOX_SETS }, { "keep", SI_LIBFURY_KEEP_TITLE }, { "trk", SI_LIBFURY_TRK_TITLE },
-}
+-- What else can be on in a role than its boxes: saved field, name.
+local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY } }
 
 local function Refresh() Roles.Refresh() end
 
--- The saved fields of a part in the toolset with settings o; the first is its main switch.
-function Roles.Fields(o, part) return o.fields and o.fields[part] or { part .. "On" } end
-
--- A part is one or more saved fields. Off turns off only the last one: Tank keeps two parts in one Timers box.
-local function PartRule(part)
-    local function Fields(o) return Roles.Fields(o, part) end
-    local function AllOn(sv, fields)
-        for _, field in ipairs(fields) do
-            if sv[field] ~= true then return false end
-        end
-        return true
-    end
+local function FieldRule(field)
     return {
-        Has = function(A, o)
-            local fields = Fields(o)
-            return A.defaults[fields[#fields]] ~= nil
-        end,
-        Get = function(A, o) return AllOn(A.SV(), Fields(o)) end,
-        Set = function(A, o, on)
-            local sv, fields = A.SV(), Fields(o)
-            for _, field in ipairs(on and fields or {}) do sv[field] = true end
-            if not on then sv[fields[#fields]] = false end
-        end,
-        Start = function(A, o) return AllOn(A.defaults, Fields(o)) end,
+        Has = function(A) return A.defaults[field] ~= nil end,
+        Get = function(A) return A.SV()[field] == true end,
+        Set = function(A, _, on) A.SV()[field] = on end,
+        Start = function(A) return A.defaults[field] == true end,
     }
 end
 
@@ -123,16 +101,18 @@ end
 
 local function PartTip(name) return string.format(GetString(SI_LIBFURY_ALL_PART_TIP), name) end
 
--- The switch of a shared part in the toolset's own box becomes the same list when two or more roles have the part.
--- Start here keeps the switch: it is about this toolset.
-local function SwitchToList(A, o, part, name)
-    local fields = Roles.Fields(o, part)
-    local switch = A.WalkOption(fields[1])
-    if #fields > 1 or not switch or switch.type ~= "checkbox" then return end
-    local list = RolesToTick(A, PartRule(part), switch.name, switch.tooltip .. "\n\n" .. PartTip(name)).Fill()
+-- A switch in the toolset's own box becomes the same list when two or more roles are installed. Start here keeps
+-- the switch: it is about this toolset.
+local function SwitchToList(A, field, name)
+    local switch = A.WalkOption(field)
+    if not switch or switch.type ~= "checkbox" then return end
+    local title = switch.name
+    if name then title = GetString(SI_LIBFURY_SHOW_IN) end
+    local tip = switch.tooltip .. "\n\n" .. PartTip(title)
+    local list = RolesToTick(A, FieldRule(field), name or switch.name, tip).Fill()
     if #list.choices < 2 then return end
     list.disabled = switch.disabled
-    A.Option(fields[1], ZO_ShallowTableCopy(switch))
+    A.Option(field, ZO_ShallowTableCopy(switch))
     ZO_ClearTable(switch)
     for key, value in pairs(list) do switch[key] = value end
 end
@@ -200,25 +180,23 @@ function Roles.AllBox(A, o)
         lists[#lists + 1] = RolesToTick(A, rule, name, tip)
         return lists[#lists]
     end
-    local function PartList(part, id)
-        local name = GetString(id)
-        return List(PartRule(part), name, PartTip(name))
-    end
+    local function PartList(field, name) return List(FieldRule(field), name, PartTip(name)) end
 
     function A.SamePlaces() return List(PLACES, GetString(SI_LIBFURY_PLACES_SAME), GetString(SI_LIBFURY_PLACES_SAME_TIP)).Fill() end
 
     function A.RolesBox()
         local shows = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS) }
-        for _, part in ipairs(PARTS) do shows[#shows + 1] = PartList(part[1], part[2]) end
+        for _, piece in ipairs(Roles.Pieces.pieces) do shows[#shows + 1] = PartList(piece.key .. "On", GetString(piece.title)) end
+        local fights = { heading = GetString(SI_LIBFURY_FIGHTS) }
+        for _, part in ipairs(MORE) do fights[#fights + 1] = PartList(part[1], GetString(part[2])) end
+        fights[#fights + 1] = PlayerNames()
         box = A.OptionBox(GetString(SI_LIBFURY_ROLES_BOX), GetString(SI_LIBFURY_ROLES_BOX_TIP), {
             { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) } },
             { heading = GetString(SI_LIBFURY_TOOL_WHEN),
               { type = "checkbox", name = GetString(SI_LIBFURY_FOLLOW_ROLE), tooltip = GetString(SI_LIBFURY_FOLLOW_ROLE_TIP),
                 default = true, getFunc = Roles.Follow, setFunc = Roles.SetFollow },
               List(COMBAT, GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_ALL_COMBAT_TIP)), AfterFight(o) },
-            shows,
-            { heading = GetString(SI_LIBFURY_FIGHTS),
-              PartList("fights", SI_LIBFURY_KEEP_FIGHTS), PartList("bossOnly", SI_LIBFURY_BOSS_ONLY), PlayerNames() },
+            shows, A.BoxLook({ "tank", "healer", "dps" }), fights,
             { heading = GetString(SI_LIBFURY_PLACES), A.SamePlaces(), PlaceButtons(A) },
         }, nil, true)
         return box
@@ -226,11 +204,12 @@ function Roles.AllBox(A, o)
 
     -- Called when every addon is loaded: which roles there are to tick. With one toolset the box has nothing to add.
     function A.RolesReady()
+        Roles.Each(function(other) other.Fights.Ready() end)
         if Roles.Count() > 1 then
             for _, list in ipairs(lists) do list.Fill() end
-            for _, part in ipairs(PARTS) do SwitchToList(A, o, part[1], GetString(part[2])) end
-            SwitchToList(A, o, "fights", GetString(SI_LIBFURY_KEEP_FIGHTS))
-            SwitchToList(A, o, "bossOnly", GetString(SI_LIBFURY_BOSS_ONLY))
+            for _, key in ipairs(o.boxes) do SwitchToList(A, key .. "On", GetString(SI_LIBFURY_SHOW_IN)) end
+            for _, part in ipairs(MORE) do SwitchToList(A, part[1]) end
+            A.OtherLines()
             return
         end
         for i, option in ipairs(A.settingsOptions) do

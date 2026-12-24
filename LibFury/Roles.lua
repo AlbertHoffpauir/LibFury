@@ -20,17 +20,26 @@ end
 -- The game's own word for a role: "tank", "healer" or "dps".
 function Roles.Name(key) return GetString("SI_LFGROLE", ROLE_LFG[key]) end
 
--- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it).
+-- fn(A, o) for every installed toolset that is made by Roles.Toolset (an older one is not in it) and has its settings.
 function Roles.Each(fn)
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
-        if def and def.toolset then fn(def.toolset, def.toolset.about) end
+        if def and def.toolset and def.toolset.SV() then fn(def.toolset, def.toolset.about) end
     end
 end
 
 -- The role you have selected in the game: your role in the group, else the one in the group finder.
 function Roles.Selected()
     return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") or GetSelectedLFGRole()
+end
+
+-- Is the toolset of the role you have selected installed.
+function Roles.HasSelected()
+    local mine = Roles.Selected()
+    for key in pairs(Roles.list) do
+        if ROLE_LFG[key] == mine then return true end
+    end
+    return false
 end
 
 -- On until you turn it off: with two or more toolsets, each shows its boxes only in its own role.
@@ -171,12 +180,12 @@ function Roles.Pick(fights, from, to, field)
     return best
 end
 
-local SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
+Roles.SAME_FIGHT = 15   -- seconds: two toolsets' end stamps of one fight are this close
 
 function Roles.Sides(role, stamp)
     local sides = {}
     if type(stamp) ~= "number" then return sides end
-    local pad = SAME_FIGHT
+    local pad = Roles.SAME_FIGHT
     for _, key in ipairs(Roles.order) do
         local def = Roles.list[key]
         if key ~= role and def and def.fight then

@@ -1,4 +1,4 @@
--- Places: in the roles you tick, the boxes that show the same thing in Fury's Tank, Healer and DPS Toolset share one
+-- Places: every box of the HUD has its place and size in each role. In the roles you tick, the same box shares one
 -- place and size (a spot), so moving one moves the others. No role is ticked by default.
 
 local L = LibFury
@@ -7,15 +7,8 @@ local Roles, RoleBox = L.Roles, L.RoleBox
 local Places = {}
 Roles.Places = Places
 
--- The boxes that share a spot, by the start of their saved fields. A toolset whose box has another name
--- says so in its o.spots.
-local SAME = { alerts = "alerts", keep = "keep", grid = "grid", deb = "deb", sets = "sets", live = "live", trk = "trk" }
-
--- Where a new install and Reset places put such a box, from the middle of the screen to its own middle: the same in
--- every role, because only the boxes of your role show.
-local FIRST = { alerts = { 0, -400 }, grid = { 740, -290 }, keep = { 740, 40 }, trk = { 740, 350 },
-    deb = { -510, -200 }, sets = { -510, 0 }, live = { -510, 200 } }
-local HALF_W, HALF_H = 130, 50   -- half of the usual size of a box, for one placed by its top left corner
+-- A box that a role toolset from before the one HUD can have too goes by its old name there.
+local KIND = { deb = "debuffs", sets = "sets" }
 
 -- Does the toolset "tank", "healer" or "dps" share its places.
 function Places.On(key)
@@ -35,43 +28,43 @@ function Places.Join(A)
 end
 function Places.Leave(A) L.sv.places.roles[A.about.key] = nil end
 
--- The places of toolset A: A.PlaceOf(key) and what the settings page needs.
+-- The places of toolset A: A.PlaceOf(key) and what the settings page needs. Where a new install and Reset
+-- places put a box is piece.first: the same in every role, because only the boxes of your role show.
 function Places.Add(A, o)
     local made = {}
-
-    for _, key in ipairs(o.places) do
-        local rule = o.spots and o.spots[key]
-        local first = FIRST[rule and rule.name or SAME[key]]
-        if first then
-            local corner = rule and rule.corner
-            A.defaults[key .. "X"] = first[1] - (corner and HALF_W or 0)
-            A.defaults[key .. "Y"] = first[2] - (corner and HALF_H or 0)
-        end
-    end
 
     -- A character on "This character only" keeps its own places too.
     local function Linked() return Places.On(o.key) and not A.chars.IsOwn() end
 
+    -- Your boxes, or all of them when the toolset of your role is not installed, can be moved.
+    local function CanMove() return not Roles.Follow() or A.IsRole() or not Roles.HasSelected() end
+
+    -- This role wants its box on the screen now.
+    local function Wants(key)
+        local sv = A.SV()
+        if sv[key .. "On"] ~= true then return false end
+        if sv.moving == true then return CanMove() end
+        return A.WhenOk(key, not Roles.Now.Fight().over) and (not (sv[key .. "BossOnly"] and sv[key .. "CombatOnly"])
+            or Roles.Now.Fight().boss ~= nil)
+    end
+
+    -- One HUD: of the same box in two roles, only the one of your role shows.
+    local function Kind(key) return KIND[key] or "hud." .. key end
+    function A.BoxShows(key) return Wants(key) and RoleBox.Mine(Kind(key), o.key) end
+
     local function New(key)
-        local rule = o.spots and o.spots[key] or { name = SAME[key] }
-        local name, kind = rule.name, "spot." .. tostring(rule.name)
-        if name then
-            RoleBox.Want(kind, o.key, function()
-                local sv = A.SV()
-                return Linked() and sv[key .. "On"] == true and (sv.moving == true or A.WhenOk(key))
-            end)
-        end
-        return RoleBox.Place(A.SV, { key .. "X", key .. "Y", key .. "Scale" }, {
-            low = rule.low, high = rule.high, corner = rule.corner,
+        local piece = Roles.Pieces.byKey[key]
+        RoleBox.Want(Kind(key), o.key, function() return Wants(key) end)
+        return RoleBox.Place(A.SV, { key .. "X", key .. "Y", key .. "Scale", key .. "Corner" }, {
+            low = piece.low, high = piece.high, middle = piece.middle,
             Spot = function(place)
-                if not name or not Linked() then return nil end
+                if not Linked() then return nil end
                 local spots = L.sv.places.spots
-                spots[name] = spots[name] or place.Own()
-                return spots[name]
+                spots[key] = spots[key] or place.Own()
+                return spots[key]
             end,
             Moved = function() Roles.Refresh(o.key) end,
-            -- Boxes in one spot would cover each other: only the one of your role shows.
-            Yields = function() return name ~= nil and Linked() and not RoleBox.Mine(kind, o.key) end,
+            Yields = function() return not A.BoxShows(key) end,
         })
     end
 
@@ -80,12 +73,16 @@ function Places.Add(A, o)
         return made[key]
     end
 
+    function A.FirstPlaces()
+        local sv = A.SV()
+        for _, key in ipairs(o.boxes) do
+            for _, part in ipairs({ "X", "Y", "Corner" }) do sv[key .. part] = A.defaults[key .. part] end
+        end
+        A.TakeSpots()
+    end
+
     function A.TakeSpots()
         if not Linked() then return end
-        for _, key in ipairs(o.places) do
-            local rule = o.spots and o.spots[key]
-            local name = rule and rule.name or SAME[key]
-            if name then L.sv.places.spots[name] = A.PlaceOf(key).Own() end
-        end
+        for _, key in ipairs(o.boxes) do L.sv.places.spots[key] = A.PlaceOf(key).Own() end
     end
 end

@@ -11,6 +11,14 @@ local STAY_CLOSED = 99           -- the drop-down's value for "until I close it"
 -- Text, boxes and windows in the toolset's own look.
 local function AddLook(A)
     function A.Msg(text) A.Theme.Chat(text) end
+    -- A group member by @name or character name, as the player picked.
+    function A.Who(tag)
+        local account = GetUnitDisplayName(tag)
+        if A.SV().namesAs == "character" or account == "" then
+            return zo_strformat("<<1>>", GetUnitName(tag))
+        end
+        return account
+    end
     function A.Label(...) return RoleBox.Label(A.Theme, ...) end
     function A.Bar(...) return RoleBox.Bar(A.Theme, ...) end
     function A.NewWindow(...) return RoleBox.Window(A.Theme, ...) end
@@ -49,13 +57,6 @@ local function AddParts(A, o)
         if A.Theme.IsMoving() then A.Theme.StopMoving() else A.Theme.StartMoving() end
     end
 
-    function A.FirstPlaces()
-        local sv = A.SV()
-        for _, key in ipairs(o.places) do
-            sv[key .. "X"], sv[key .. "Y"] = A.defaults[key .. "X"], A.defaults[key .. "Y"]
-        end
-        A.TakeSpots()
-    end
     local function PutBack()
         A.FirstPlaces()
         Roles.Refresh()
@@ -87,7 +88,10 @@ local function AddRole(A, o)
         show = function() A.ShowPage() end,
         hide = function() A.HidePage() end,
         refresh = function() A.RefreshAll() end,
-        fight = o.fight, open = o.open, check = o.check, slash = o.slash, toolset = A,
+        fight = function(from, to) return A.Fights.Side(from, to) end,
+        open = function(from, to) return A.Fights.Open(from, to) end,
+        check = function(code, account) return A.Test.CheckText(code, account) end,
+        slash = o.slash, toolset = A,
         -- The newest card of the account that is logged in, for "Your cards in every role".
         card = function()
             local me = GetDisplayName()
@@ -135,18 +139,16 @@ local function AddRule(A, o)
         return fighting or not A.SV()[key .. "CombatOnly"] or IsUnitInCombat("player") or A.Held(key)
     end
 
-    local Refresh = o.heldChanged or A.RefreshAll
-
     function A.CloseBoxes()
         if not over then return end
         over = nil
-        Refresh()
+        A.RefreshAll()
     end
 
     local function OnCombat(inCombat)
         local at = not inCombat and GetFrameTimeMilliseconds() or nil
         over = at
-        Refresh()
+        A.RefreshAll()
         if not at then return end
         local asked = {}
         for _, key in ipairs(o.boxes) do
@@ -154,7 +156,7 @@ local function AddRule(A, o)
             if type(stay) == "number" and not asked[stay] then
                 asked[stay] = true
                 zo_callLater(function()
-                    if over == at then Refresh() end
+                    if over == at then A.RefreshAll() end
                 end, stay * MINUTE)
             end
         end
@@ -186,14 +188,15 @@ local function AddRule(A, o)
         end
     end
 
-    -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X.
+    -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X and the outline.
     function A.MakeBox(name, key)
         local place = A.PlaceOf(key)
-        local b = RoleBox.Frame(A.Theme, name, A.SV, key .. "X", key .. "Y", key .. "Scale", place)
-        local Show, ShowX = b.Show, A.HeldX(key, name, b.box)
+        local b = RoleBox.Frame(A.Theme, name, A.SV, place)
+        local Show, ShowX, Glow = b.Show, A.HeldX(key, name, b.box), RoleBox.Glow(A.Theme, name, b.box)
         function b.Show(shown)
             Show(shown)
             ShowX(shown and not place.Yields())
+            Glow(not b.plain and Roles.Pieces.GlowOn() and o.key or nil)
         end
         return b
     end
@@ -265,8 +268,8 @@ end
 local function SameInEveryRole()
     local lines = {}
     local function Add(name, text) lines[#lines + 1] = GetString(name) .. ": " .. GetString(text) end
-    Add(SI_LIBFURY_LIVE_TITLE, SI_LIBFURY_LIVE_SHOW_TIP)
-    Add(SI_LIBFURY_TRK_TITLE, SI_LIBFURY_TRK_TIP)
+    lines[1], lines[2] = GetString(SI_LIBFURY_GUIDE_BOXES), GetString(SI_LIBFURY_GUIDE_AFTER)
+    for _, piece in ipairs(Roles.Pieces.pieces) do Add(piece.title, piece.tip) end
     if Roles.Count() > 1 then
         Add(SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP)
         Add(SI_LIBFURY_ROLES_BOX, SI_LIBFURY_ROLES_BOX_TEXT)
@@ -342,6 +345,10 @@ local function AddSlash(A, o)
         settings = function() A.OpenSettings() end,
         move = function() A.ToggleMove() end,
         close = function() A.CloseBoxes() end,
+        test = function() A.ShowPage("test") end,
+        card = function() A.Test.ShowLastCard() end,
+        cards = function() A.Test.ShowList() end,
+        verify = function(rest) A.Test.Verify(rest) end,
     }
     shared.page = shared[""]
     for _, tab in ipairs({ "overview", "setup", "fights", "trackers", "learn" }) do
@@ -396,6 +403,10 @@ local function AddLoad(A, o)
         sv, A.chars = L.Characters(A.Theme, shared,
             { title = A.title, keep = { o.cards }, panel = function() return A.settingsPanel end })
         if o.upgrade then o.upgrade(sv) end
+        -- A place from before the one HUD is the middle of its box.
+        for _, key in ipairs(o.boxes) do
+            if sv[key .. "X"] ~= nil and sv[key .. "Corner"] == nil then sv[key .. "Corner"] = false end
+        end
         for key, value in pairs(A.defaults) do
             if sv[key] == nil then
                 if type(value) == "table" then value = ZO_DeepTableCopy(value) end
@@ -478,13 +489,25 @@ local function AddOptions(A, o)
 
     function A.Off(field) return function() return not A.SV()[field] end end
 
+    -- The box is off in every role: its options, the same ones in every role, have nothing to change then.
+    function A.BoxOff(key)
+        return function()
+            local off = true
+            Roles.Each(function(other)
+                if other.SV()[key .. "On"] then off = false end
+            end)
+            return off
+        end
+    end
+
     function A.StayChoice(key)
         local field = key .. "Stay"
         local option = Roles.StayOption(o.slash, function() return A.SV()[field] end, function(stay)
             A.SV()[field] = stay
             A.RefreshAll()
         end)
-        option.disabled = function() return not A.SV()[key .. "On"] or not A.SV()[key .. "CombatOnly"] end
+        local Off = A.BoxOff(key)
+        option.disabled = function() return Off() or not A.SV()[key .. "CombatOnly"] end
         return A.Option(field, option)
     end
 
@@ -497,11 +520,11 @@ local function AddOptions(A, o)
 
     -- The "When it shows" group of every box.
     function A.When(key)
-        local off = A.Off(key .. "On")
+        local name, tip = GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP)
         return { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), off),
+            A.Switch(key .. "CombatOnly", name, tip, A.BoxOff(key)),
             A.StayChoice(key),
-            A.RoleSwitch(key, off) }
+            A.RoleSwitch(key, A.Off(key .. "On")) }
     end
 
     -- The size of a box, the one of its spot when the roles share their places.
@@ -518,12 +541,12 @@ local function AddOptions(A, o)
 
     -- Its "Look" group: `first`, an option of its own, and the size.
     function A.Look(key, first)
-        local size = A.SizeSlider(key, GetString(SI_LIBFURY_TOOL_SIZE_TIP), A.Off(key .. "On"))
+        local size = A.SizeSlider(key, GetString(SI_LIBFURY_TOOL_SIZE_TIP), A.BoxOff(key))
         return { heading = GetString(SI_LIBFURY_W_LOOK), first or size, first and size }
     end
 
     -- A box that opens and closes, with its settings in groups { heading, tip, option, ... }. state = the
-    -- saved field of its main switch (the name then says on or off); fixed = it stays in its place.
+    -- saved field of its main switch, or a function (the name then says on or off); fixed = it stays in its place.
     function A.OptionBox(name, tip, groups, state, fixed)
         local controls = {}
         for _, group in ipairs(groups) do
@@ -533,7 +556,7 @@ local function AddOptions(A, o)
             for _, control in ipairs(group) do controls[#controls + 1] = control end
         end
         return { type = "submenu", name = name, controls = controls, fixed = fixed,
-            state = state and function() return A.SV()[state] == true end or nil,
+            state = type(state) == "string" and function() return A.SV()[state] == true end or state,
             tooltip = string.format(GetString(SI_LIBFURY_TOOL_BOX_TIP), name, tip) }
     end
 
@@ -679,23 +702,26 @@ local function AddWalk(A, o)
             W.Lines(SI_LIBFURY_TOOL_WALK_MOVE_1, SI_LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK, SI_LIBFURY_TOOL_WALK_MOVE_3)))
     end
 
-    -- The last step's line: which parts are on. parts = { { saved field or a function(sv), name }, ... }
-    function W.PartsOn(parts)
+    -- The last step's line: which parts are on.
+    local function PartsOn()
+        local parts = Roles.Parts()
         return { type = "description", text = function()
-            local sv, names = A.SV(), {}
+            local names = {}
             for _, part in ipairs(parts) do
-                local on = part[1]
-                if type(on) == "function" then on = on(sv) else on = sv[on] end
-                if on then names[#names + 1] = part[2] end
+                if A.SV()[part[1]] then names[#names + 1] = part[2] end
             end
             if #names == 0 then return GetString(SI_LIBFURY_TOOL_WALK_NONE) end
             return string.format(GetString(SI_LIBFURY_TOOL_WALK_COUNT), #names, #parts, table.concat(names, ", "))
         end }
     end
-    function W.WhatEach()
+    local function WhatEach()
         local button = W.Leave(SI_LIBFURY_TOOL_WHAT_EACH, nil, function() A.ShowGuide() end)
         button.tooltip = string.format(GetString(SI_LIBFURY_TOOL_WHAT_EACH_TIP), o.slash)
         return button
+    end
+    -- The last step. note = the line at the bottom, text = the commands.
+    function W.Done(note, text)
+        return { title = GetString(SI_LIBFURY_TOOL_WALK_DONE), note = GetString(note), controls = { PartsOn(), WhatEach(), W.Text(text) } }
     end
 
     -- The toolset's window closes first: every window is see-through, and its text showed in the guide.
@@ -714,8 +740,9 @@ local function AddWalk(A, o)
 end
 
 function Roles.Toolset(A, o)
-    A.about = o
+    A.about, A.Skills = o, Roles.Skills
     AddLook(A)
+    Roles.Hud(A, o)
     Roles.Places.Add(A, o)
     AddParts(A, o)
     AddRole(A, o)
@@ -729,6 +756,6 @@ function Roles.Toolset(A, o)
     Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
-    -- A toolset from before the shared trackers brings its own.
-    if o.test then Roles.Trackers(A, o) end
+    Roles.HudSettings(A)
+    Roles.HudParts(A, o)
 end

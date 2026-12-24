@@ -26,38 +26,20 @@ function Roles.Options(A, o)
         return A.OptionBox(GetString(A.WALK.where), GetString(SI_LIBFURY_STEPS_TIP), { steps }, nil, true)
     end
 
-    -- The switch of a box on the screen. title = the name of the box.
-    function A.BoxSwitch(key, title, tip)
-        return A.Switch(key .. "On", string.format(GetString(SI_LIBFURY_SHOW_BOX), GetString(title)), GetString(tip))
-    end
-
-    -- The box of a part that has its own box on the screen, by the start of its saved fields: its switch, the
-    -- options in `shows`, more groups, when it shows and its look.
-    function A.PartBox(key, title, tip, shows, ...)
-        local first = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS), A.BoxSwitch(key, title, tip) }
-        for _, option in ipairs(shows or {}) do first[#first + 1] = option end
-        local groups = { first, ... }
-        groups[#groups + 1] = A.When(key)
-        groups[#groups + 1] = A.Look(key)
-        return A.OptionBox(GetString(title), GetString(tip), groups, key .. "On")
-    end
-
-    -- Enemy debuffs and set timers are the same box in every role.
-    function A.DebuffsBox() return A.PartBox("deb", SI_LIBFURY_BOX_DEBUFFS, SI_LIBFURY_DEB_TIP) end
-    function A.SetsBox() return A.PartBox("sets", SI_LIBFURY_BOX_SETS, SI_LIBFURY_SETS_TIP) end
-
-    -- Fights. key = the start of the saved fields; shows and opens = more options for its two groups; the rest = more
-    -- groups.
-    function A.FightsBox(key, shows, opens, ...)
-        local off = A.Off(key .. "On")
+    -- Fights. shows and opens = more options for its two groups; the rest = more groups.
+    function A.FightsBox(shows, opens, ...)
+        local off = A.Off("fightsOn")
         local first = { heading = GetString(SI_LIBFURY_WHAT_IT_SHOWS),
-            A.Switch(key .. "On", GetString(SI_LIBFURY_KEEP_FIGHTS), GetString(SI_LIBFURY_KEEP_FIGHTS_TIP)),
-            A.Switch(key .. "BossOnly", GetString(SI_LIBFURY_BOSS_ONLY), GetString(SI_LIBFURY_BOSS_ONLY_TIP), off),
-            A.RoleSwitch(key, off, SI_LIBFURY_FIGHTS_ONLY_TIP),
-            A.Slider(key .. "MinSeconds", GetString(SI_LIBFURY_MIN_SECONDS), GetString(SI_LIBFURY_MIN_SECONDS_TIP), 5, 120, 5, off) }
+            A.Switch("fightsOn", GetString(SI_LIBFURY_KEEP_FIGHTS), GetString(SI_LIBFURY_KEEP_FIGHTS_TIP)),
+            A.Fights.PartsOption(),
+            A.Switch("fightsBossOnly", GetString(SI_LIBFURY_BOSS_ONLY), GetString(SI_LIBFURY_BOSS_ONLY_TIP), off),
+            A.RoleSwitch("fights", off, SI_LIBFURY_FIGHTS_ONLY_TIP),
+            A.Slider("fightsMinSeconds", GetString(SI_LIBFURY_MIN_SECONDS), GetString(SI_LIBFURY_MIN_SECONDS_TIP), 5, 120, 5, off),
+            A.Slider("fightsMax", GetString(SI_LIBFURY_MOST_FIGHTS), GetString(SI_LIBFURY_MOST_FIGHTS_TIP), 1, 30, 1, off) }
         for _, option in ipairs(shows or {}) do first[#first + 1] = option end
         local after = { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch(key .. "Open", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off) }
+            A.Switch("fightsOpen", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off),
+            A.Switch("encounterLog", GetString(SI_LIBFURY_LOG_SWITCH), GetString(SI_LIBFURY_LOG_SWITCH_TIP)) }
         for _, option in ipairs(opens or {}) do after[#after + 1] = option end
         local clean = Button(SI_LIBFURY_W_DELETE_ALL_FIGHTS, GetString(SI_LIBFURY_DELETE_FIGHTS_TIP), function()
             A.SV().fights = {}
@@ -65,7 +47,7 @@ function Roles.Options(A, o)
         end)
         clean.isDangerous, clean.warning = true, clean.tooltip
         after[#after + 1] = clean
-        return A.OptionBox(GetString(SI_LIBFURY_FIGHTS), GetString(o.fightsTip), { first, after, ... }, key .. "On")
+        return A.OptionBox(GetString(SI_LIBFURY_FIGHTS), GetString(o.fightsTip), { first, after, ... }, "fightsOn")
     end
 
     -- "Show players as": the names of others in this toolset's windows.
@@ -75,9 +57,18 @@ function Roles.Options(A, o)
     end
 
     function A.PlacesBox()
-        return A.OptionBox(GetString(SI_LIBFURY_PLACES), GetString(SI_LIBFURY_PLACES_TIP), { { A.PlaceButtons() } })
+        return A.OptionBox(GetString(SI_LIBFURY_PLACES), GetString(SI_LIBFURY_PLACES_TIP), { { A.PlaceButtons() }, A.BoxLook({ o.key }) })
     end
     function A.CharactersBox()
         return A.OptionBox(GetString(SI_LIBFURY_W_CHARACTERS), GetString(SI_LIBFURY_CHAR_BOX_TIP), { A.chars.Controls() })
+    end
+
+    -- The whole page. more = an option of the toolset's own in "Where are you?"; the rest = its own boxes.
+    function A.PageOptions(intro, more, ...)
+        local page = { A.TopOptions(intro) }
+        local boxes = { A.StepsBox(more), A.CharactersBox(), A.PlacesBox(), ... }
+        for _, box in ipairs(A.HudBoxes()) do boxes[#boxes + 1] = box end
+        for _, box in ipairs(boxes) do page[#page + 1] = box end
+        return page
     end
 end
