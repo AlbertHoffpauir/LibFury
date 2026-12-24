@@ -349,10 +349,10 @@ local function NewRow(T, name, win)
         label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
         return label
     end
-    row.name = Cell("Name", ROW_NAME)
-    row.name:SetAnchor(LEFT, row, LEFT, 0, 0)
+    row.label = Cell("Name", ROW_NAME)
+    row.label:SetAnchor(LEFT, row, LEFT, 0, 0)
     for i, column in ipairs(ROW_COLUMNS) do
-        row[i] = Cell(i, column[2], TEXT_ALIGN_RIGHT)
+        row[i] = Cell("Value" .. i, column[2], TEXT_ALIGN_RIGHT)
         row[i]:SetAnchor(RIGHT, row, LEFT, column[1] * win.lineWidth, 0)
     end
     T.Tip(row, function() return row.furyTip end)
@@ -411,7 +411,7 @@ function RoleBox.Lines(T, win)
     function lines.Row(name, values, tip, onClick)
         rows = rows + 1
         local row = WINDOW_MANAGER:GetControlByName(prefix .. "Row" .. rows) or NewRow(T, prefix .. "Row" .. rows, win)
-        row.name:SetText(name)
+        row.label:SetText(name)
         for i = 1, #ROW_COLUMNS do
             local value = values[i] or ""
             local text, kind = value, nil
@@ -420,8 +420,8 @@ function RoleBox.Lines(T, win)
             T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
         end
         row.furyTip, row.furyClick = tip, onClick
-        T.Paint(row.name, onClick and T.BLUE or T.TEXT)
-        row:SetMouseEnabled(tip ~= nil)
+        T.Paint(row.label, onClick and T.BLUE or T.TEXT)
+        row:SetMouseEnabled(tip ~= nil or onClick ~= nil)
         Place(row, 0)
     end
     -- What the columns of the rows under it are.

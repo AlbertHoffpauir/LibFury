@@ -76,7 +76,7 @@ local function Overview(A, o, def, lines, line)
     end
 
     lines.Add(GetString(o.test), "title")
-    local card = sv.cards and sv.cards[1]
+    local card = (sv[o.cards] or {})[1]
     if not card then
         lines.Add(string.format(GetString(SI_LIBFURY_PAGE_NO_CARD), GetString(o.test)), "sub")
         return

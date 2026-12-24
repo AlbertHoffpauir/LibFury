@@ -145,6 +145,9 @@ function Roles.Fights(A, def)
         return keeper
     end
 
+    -- Would a fight that goes on now be kept?
+    function FG.Keeps() return Keeper() ~= nil end
+
     -- A fight ended. rec = its record, made with LibFury.Fight.Record.
     function FG.Ended(rec)
         last, at = rec, 1

@@ -13,8 +13,29 @@ local COMPARE_STATS = {
         STAT_SPELL_PENETRATION, STAT_MAGICKA_MAX, STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT,
         STAT_STAMINA_REGEN_COMBAT },
 }
+-- A tank compares what keeps you standing: the fields of Roles.Defense.Read. pct = points of a percent, less = lower
+-- is better, cap = more than this does nothing.
+local TANK_STATS = {
+    { key = "physical", name = GetString(SI_LIBFURY_PHYSICAL_RESIST), cap = true },
+    { key = "spell", name = GetString(SI_LIBFURY_SPELL_RESIST), cap = true },
+    { key = "block", name = GetString(SI_LIBFURY_BLOCK_MITIGATION), pct = true },
+    { key = "blockCost", name = GetString(SI_LIBFURY_BLOCK_COST), less = true },
+    { key = "health", name = GetString(SI_LIBFURY_MAX_HEALTH) },
+    { key = "stamina", name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", STAT_STAMINA_MAX)) },
+    { key = "magicka", name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", STAT_MAGICKA_MAX)) },
+    { key = "critResist", name = GetString(SI_LIBFURY_CRIT_RESIST) },
+}
+
+local function ReadTank()
+    local list, now = {}, L.Roles.Defense.Read()
+    for i, stat in ipairs(TANK_STATS) do
+        list[i] = { key = stat.key, name = stat.name, value = now[stat.key], pct = stat.pct, less = stat.less, cap = stat.cap }
+    end
+    return list
+end
 
 function Compare.Read(role)
+    if role == "tank" then return ReadTank() end
     local list = {}
     for _, stat in ipairs(COMPARE_STATS[role] or {}) do
         local name = zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat))
@@ -51,6 +72,17 @@ local function CompareRow(cfg)
     return row
 end
 
+-- Green when the change helps you, red when it costs you, plain when it is all over a cap.
+local function Kind(entry, old)
+    local gain = entry.value - old
+    if entry.cap then
+        local cap = L.Roles.Defense.RESIST_CAP
+        gain = math.min(entry.value, cap) - math.min(old, cap)
+    end
+    if gain == 0 then return nil end
+    return (gain > 0) ~= (entry.less == true) and "good" or "bad"
+end
+
 function Compare.Fill(cfg)
     local T, Lines = cfg.T, cfg.L
     Lines.Add(GetString(SI_LIBFURY_COMPARE_GEAR), "title")
@@ -74,13 +106,10 @@ function Compare.Fill(cfg)
         local old = saved[entry.key]
         if old then
             local diff = entry.value - old
-            local change, kind
-            if math.abs(diff) < 0.05 then
-                change = GetString(SI_LIBFURY_COMPARE_SAME)
-            elseif diff > 0 then
-                change, kind = "+" .. Text(entry, diff), "good"
-            else
-                change, kind = "-" .. Text(entry, -diff), "bad"
+            local change, kind = GetString(SI_LIBFURY_COMPARE_SAME), nil
+            if math.abs(diff) >= 0.05 then
+                change = (diff > 0 and "+" or "-") .. Text(entry, math.abs(diff))
+                kind = Kind(entry, old)
             end
             Lines.Add(string.format(GetString(SI_LIBFURY_COMPARE_LINE), entry.name, Text(entry, old), Text(entry, entry.value), change),
                 kind)

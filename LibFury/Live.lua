@@ -106,7 +106,7 @@ Hud.Add({
     key = "live", title = SI_LIBFURY_LIVE_TITLE, tip = SI_LIBFURY_LIVE_SHOW_TIP, lines = LINES, first = { -640, 170 },
     start = { tank = { "time", "taunt", "block", "taken", "biggest", "healed", "blocked", "missed", "health", "stamina", "magicka",
         "base", "shield" }, healer = { "time", "hps", "raw", "over" }, dps = { "time", "dps", "boss" } },
-    defaults = { liveLook = "column", liveBossOnly = false }, walk = { "liveLook" },
+    defaults = { liveLook = "column", liveBossOnly = false, missPercent = 30 }, walk = { "liveLook" },
 
     Make = function(A, piece)
         A.RowBox(piece, TICK, function(R, now)
@@ -125,6 +125,7 @@ Hud.Add({
 
     Settings = function(A, off)
         return {
+            shows = { A.Slider("missPercent", GetString(SI_LIBFURY_BIG_HIT), GetString(SI_LIBFURY_BIG_HIT_TIP), 5, 100, 1, off) },
             when = { A.Switch("liveBossOnly", GetString(SI_LIBFURY_LIVE_BOSS_ONLY), GetString(SI_LIBFURY_LIVE_BOSS_ONLY_TIP),
                 function() return off() or not A.SV().liveCombatOnly end) },
             look = { A.Choice("liveLook", GetString(SI_LIBFURY_LAYOUT), GetString(SI_LIBFURY_LIVE_LOOK_TIP),

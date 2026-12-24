@@ -605,3 +605,7 @@ SI_LIBFURY_FIGHT_PARTS_TIP	tip | any | Hover text of Parts of a fight.
 SI_LIBFURY_FIGHT_PICK_TIP	tip | any | Hover text of the drop-down that picks a fight.
 SI_LIBFURY_TEST_LOG_OFF	line | any | One of the checks before a test. The game's encounter log; the addon turns it on when you press Start.
 SI_LIBFURY_DEATHS	list | short | A part of the Fights tab: who died, and when.
+SI_LIBFURY_BIG_HIT	settings slider label | ~40-45 chars, wraps | missed blocks, big hit threshold
+SI_LIBFURY_BIG_HIT_TIP	settings slider tooltip | long, wraps | missed blocks, big hit threshold
+SI_LIBFURY_GUIDE_BOXES	What each part does, The same in every role | long, wraps | how the boxes work
+SI_LIBFURY_GUIDE_AFTER	What each part does, The same in every role | long, wraps | After a fight

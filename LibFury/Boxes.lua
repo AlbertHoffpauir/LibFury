@@ -637,7 +637,7 @@ Hud.Add({
     key = "list", title = SI_LIBFURY_LIST_TITLE, tip = SI_LIBFURY_LIST_BOX_TIP, lines = LIST, first = { 320, -360 }, width = 280,
     start = { tank = { "mobs" }, healer = { "mobs" }, dps = { "mobs" } },
     defaults = { listPriority = false, listMax = 6, tauntStolenBlue = false, tauntSoundOn = false, areaSoundOn = false, tauntSound = Hud.SOUND },
-    walk = { "listPriority", "tauntStolenBlue" },
+    walk = { "listPriority", "tauntStolenBlue", "tauntSoundOn", "tauntSound" },
 
     Make = function(A, piece)
         TauntSounds(A)

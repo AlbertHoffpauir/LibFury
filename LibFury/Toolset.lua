@@ -266,8 +266,8 @@ end
 local function SameInEveryRole()
     local lines = {}
     local function Add(name, text) lines[#lines + 1] = GetString(name) .. ": " .. GetString(text) end
-    Add(SI_LIBFURY_LIVE_TITLE, SI_LIBFURY_LIVE_SHOW_TIP)
-    Add(SI_LIBFURY_TRK_TITLE, SI_LIBFURY_TRK_TIP)
+    lines[1], lines[2] = GetString(SI_LIBFURY_GUIDE_BOXES), GetString(SI_LIBFURY_GUIDE_AFTER)
+    for _, piece in ipairs(Roles.Pieces.pieces) do Add(piece.title, piece.tip) end
     if Roles.Count() > 1 then
         Add(SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP)
         Add(SI_LIBFURY_ROLES_BOX, SI_LIBFURY_ROLES_BOX_TEXT)
