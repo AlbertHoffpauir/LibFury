@@ -2802,7 +2802,9 @@ function L:New(cfg)
 
             -- A dropdown that keeps several picks (only added; single pick is unchanged)
             local function AddMultiDropdown(option, row, combo, drop)
-                if option.multiSelectNames then NamePicks(option, combo:GetNamedChild("SelectedItemText"), drop) end
+                if option.multiSelectNames then
+                    NamePicks(option, combo:GetNamedChild("SelectedItemText"), drop)
+                end
                 drop:EnableMultiSelect(option.multiSelectTextFormatter or GetString(SI_COMBO_BOX_DEFAULT_MULTISELECTION_TEXT_FORMATTER),
                     option.multiSelectNoSelectionText or GetString(SI_COMBO_BOX_DEFAULT_NO_SELECTION_TEXT))
                 local function Save()
