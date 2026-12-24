@@ -22,6 +22,7 @@ RoleBox.lua
 Places.lua
 RoleTest.lua
 Toolset.lua
+Skills.lua
 Compare.lua
 Fight.lua
 Trackers.lua

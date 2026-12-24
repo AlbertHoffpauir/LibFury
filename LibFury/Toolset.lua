@@ -714,7 +714,7 @@ local function AddWalk(A, o)
 end
 
 function Roles.Toolset(A, o)
-    A.about = o
+    A.about, A.Skills = o, Roles.Skills
     AddLook(A)
     Roles.Places.Add(A, o)
     AddParts(A, o)
