@@ -1185,6 +1185,57 @@ build you play). `Fight.Keep(list, rec, most, pinned)` puts it on top of a saved
 oldest past `most`; `Fight.Trim` does only the dropping. `pinned(rec)` true = never dropped, not counted.
 
 `Fight.Every(ms, fn)` = a switch: `switch(true)` runs fn every ms, `switch(false)` stops it; switching it
-to what it already is does nothing. All loops of all toolsets share one game timer that runs at the
-pace of the shortest loop that is on, and there is no timer while none is on. A loop may switch itself
-or others from inside its own function. A loop that stops with an error does not stop the others.
+to what it already is does nothing. All loops of all toolsets share one game timer, and there is none
+while no loop is on. It looks once a frame which loops are due and runs them until a millisecond is used
+up; the others go first in the next frame. So boxes that take long are spread over frames, and boxes
+that return at once cost nothing extra. A loop may switch itself or others from inside its own function.
+A loop that stops with an error does not stop the others.
+
+## Toolset.lua
+
+The frame of Tank, Healer and DPS Toolset: everything the three do the same way. A main file fills its
+own table A (name, version, title, Theme, defaults) and calls `LibFury.Roles.Toolset(A, o)`, which adds
+the functions below to A, reads the saved settings when the addon loads, and starts the parts.
+
+```text
+o = what differs per toolset:
+  key, role        "tank" / "heal" / "dps" (LibFury.Roles) and the game's role number
+  short            the short name in texts ("Tank Toolset")
+  slash, longSlash the two slash commands
+  saved, cards     what T.SavedVars needs; the name of the card list, which all characters share
+  welcome          text id of the first login's line
+  only, onlyText, onlyTip   ending of the saved "Only when my group role is ..." fields ("TankOnly") and
+                   its texts
+  boxes, places    keys of the boxes with an "After a fight" choice; keys of everything Move my boxes places
+  steps, stepPicked   "Where are you?": { key, name, text, on = { fields it suggests } } three times;
+                   what to draw again after a pick
+  guide            { intro, sections, extra(win) } of "What each part does"
+  alpha            { text, url } while the addon is still being tested
+  fight, open, check   what the other role toolsets may ask (Roles.Register)
+  help, commands   lines of the help list (text ids); { word = function(rest) }, "" = the command alone
+  prepare(shared, newInstall)   the saved table before "This character only" is looked at
+  upgrade(sv)      old settings brought to today's fields
+  loaded()         after the settings are there, before the settings page is made
+  activated(first) at the first login screen; first = a new install
+  heldChanged      what to draw when a box starts or stops staying up (else everything)
+
+What A gets:
+  SV, Msg, Label, Bar, NewWindow, ShowWindow, Lines    settings, chat line, look
+  OnRefresh(fn), RefreshAll    fn runs once after the load (one part per step) and at every settings change
+  IsRole, RoleOk(field)        your role; may a part with this "only when" field run
+  WhenOk(key, fighting)        may the box show now. Held(key): it only shows because it stays up
+  MakeBox(name, key)           a box with the X, placed by <key>X, <key>Y, <key>Scale
+  HeldX(key, name, box)        the X alone, for a box made another way. CloseBoxes(), WatchHeld()
+  LiveBox(key, ms, Build, Fill, Also)   a box drawn every ms while <key>On is on
+  SetMoving, ToggleMove, ResetPlaces
+  PickStep, StepSuggests, InAStep
+  ShowGuide, HideGuide, ToggleGuide, ShowStart, ShowAlpha, ShowWalkthrough
+  Option, Switch, Slider, Choice, StayChoice, Off, When, Look, OptionBox, PlaceButtons, StepButtons,
+  OpenSettings                 the settings page; A.SettingsPage() returns its boxes
+  Walk                         what Start here is made of; A.WALK = { title, where, steps = { function } }
+What A must have itself: ShowPage, HidePage, SettingsPage, WALK.
+```
+
+The box rule, the same for every box: `<key>On`, `<key>CombatOnly`, `<key><only>` and `<key>Stay`.
+Stay counts only together with CombatOnly: false = hide with the fight, 1 to 10 = stay up that many
+minutes, true = stay up until the X, the close word or the next fight.

@@ -5,6 +5,7 @@
 - New shared pieces: LibFury.Text (names and texts without colors, icons or links) and LibFury.Fight.Target / BossNamed / BOSSES (the enemy to read: the first living boss, or else what you aim at).
 - New shared piece: LibFury.Loadout reads your bars, worn sets, enchants, champion stars and mundus once, and reads again only when they changed. The set timers box uses it.
 - New shared pieces in LibFury.Fight: the fightBreak feed, Record / Keep / Trim (what a kept fight starts with, and how many are kept) and Every (repeating checks of all toolsets on one game timer).
+- New shared piece: LibFury.Roles.Toolset, the frame of Tank, Healer and DPS Toolset (saved settings, role, when a box shows, moving the boxes, Start here, the settings page and the slash command), which each of them had its own version of.
 
 ## 2026.12.24.03
 - Fury-skinned buttons come from a template that carries their handlers, edge and fill: about 3 fewer SetHandler and 2 fewer CreateControl calls per button when a window is built. Buttons look and act the same.

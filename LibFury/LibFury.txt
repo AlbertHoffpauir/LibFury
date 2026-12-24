@@ -20,6 +20,7 @@ Roles.lua
 Characters.lua
 RoleBox.lua
 RoleTest.lua
+Toolset.lua
 Compare.lua
 Fight.lua
 Chart.lua

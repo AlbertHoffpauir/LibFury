@@ -226,3 +226,35 @@ SI_LIBFURY_CODE_MATCHES	answer to a typed code; %s = @account | one line | verif
 SI_LIBFURY_CODE_WHEN	line of that answer; %s = date and time | one line | verify a card
 SI_LIBFURY_CODE_SAYS	line over the answer | one line | verify window
 SI_LIBFURY_CODE_HOW	chat line; %s = slash command, CODE stays | one line | command typed without a code
+SI_LIBFURY_TOOL_PLACES_BACK	chat line; %s = Tank / Healer / DPS Toolset | one line | after Reset places
+SI_LIBFURY_TOOL_RESET_PLACES	button and pop-up title | ~22 chars | boxes of the role toolsets
+SI_LIBFURY_TOOL_RESET_PLACES_TIP	tooltip and pop-up text; %s = the toolset | wraps | Reset places
+SI_LIBFURY_TOOL_MOVE	button | ~24 chars | boxes of the role toolsets
+SI_LIBFURY_TOOL_MOVE_TIP	tooltip | wraps | Move my boxes
+SI_LIBFURY_TOOL_SETTINGS_TIP	tooltip on the gear icon | one line | What each part does
+SI_LIBFURY_TOOL_BOX_TIP	tooltip on a settings box; first %s = its name, second = one sentence | wraps | settings page
+SI_LIBFURY_TOOL_WHEN	heading inside a settings box | ~25 chars | settings page
+SI_LIBFURY_TOOL_COMBAT_ONLY_TIP	tooltip of the Only in combat switch | wraps | settings page
+SI_LIBFURY_TOOL_SIZE_TIP	tooltip of the Size slider | one line | settings page
+SI_LIBFURY_TOOL_AFTER	drop-down name | ~25 chars | what a box does after a fight
+SI_LIBFURY_TOOL_AFTER_HIDE	drop-down choice | ~22 chars | After a fight
+SI_LIBFURY_TOOL_AFTER_MINUTES	drop-down choice; %d = 1 to 10 | ~22 chars | After a fight
+SI_LIBFURY_TOOL_AFTER_CLOSED	drop-down choice | ~22 chars | After a fight
+SI_LIBFURY_TOOL_AFTER_TIP	tooltip, names the three choices; %s = slash command, the word close stays | wraps | After a fight
+SI_LIBFURY_TOOL_CLOSE_X_TIP	tooltip on the small X; %s = slash command, the word close stays | wraps | box that stays up after a fight
+SI_LIBFURY_TOOL_STEPS	text over the three step buttons; (suggested) as on the switches | wraps | Where are you?
+SI_LIBFURY_TOOL_STEP_DONE	chat line; %s = the step | one line | Where are you?
+SI_LIBFURY_TOOL_WALK_STEPS	intro of a Start here step | wraps | Where are you?
+SI_LIBFURY_TOOL_WALK_MOVE_TITLE	title of a Start here step | ~30 chars | place the boxes
+SI_LIBFURY_TOOL_WALK_MOVE_INTRO	intro of that step | wraps | place the boxes
+SI_LIBFURY_TOOL_WALK_MOVE_1	numbered line | wraps | place the boxes
+SI_LIBFURY_TOOL_WALK_MOVE_3	numbered line | wraps | place the boxes
+SI_LIBFURY_TOOL_WALK_DONE	title of the last Start here step | ~30 chars | Start here
+SI_LIBFURY_TOOL_WALK_NONE	text of the last step when nothing is on | wraps | Start here
+SI_LIBFURY_TOOL_WALK_COUNT	text of the last step; %d of %d, %s = list of parts | wraps | Start here
+SI_LIBFURY_TOOL_WHAT_EACH	button and page name | ~24 chars | what each part does
+SI_LIBFURY_TOOL_WHAT_EACH_TIP	tooltip; %s = slash command, the word guide stays | wraps | what each part does
+SI_LIBFURY_TOOL_ALPHA_TITLE	pop-up title | ~30 chars | addon still being tested
+SI_LIBFURY_TOOL_ALPHA_OPEN	pop-up button | ~22 chars | opens the ESOUI comments
+SI_LIBFURY_TOOL_HELP_GUIDE	chat line in the help list; %s = slash command, guide stays | one line | slash commands
+SI_LIBFURY_TOOL_HELP_CLOSE	chat line in the help list; %s = slash command, close stays | one line | slash commands

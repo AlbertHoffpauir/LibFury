@@ -1,0 +1,625 @@
+-- The frame of Fury's role toolsets: what Tank, Healer and DPS Toolset do the same way, written once.
+-- A main file calls Roles.Toolset(A, o); what is made here is added to the toolset's own table A.
+-- The fields of `o` and the functions of A are listed in docs/CODE-NOTES.md on GitHub.
+
+local L = LibFury
+local Roles, RoleBox = L.Roles, L.RoleBox
+
+local MINUTE = 60000             -- ms
+local STAY_CLOSED = 99           -- the drop-down's value for "until I close it"
+
+-- Text, boxes and windows in the toolset's own look.
+local function AddLook(A)
+    function A.Msg(text) A.Theme.Chat(text) end
+    function A.Label(...) return RoleBox.Label(A.Theme, ...) end
+    function A.Bar(...) return RoleBox.Bar(A.Theme, ...) end
+    function A.NewWindow(...) return RoleBox.Window(A.Theme, ...) end
+    function A.ShowWindow(win) RoleBox.Show(A.Theme, win) end
+    function A.Lines(win) return RoleBox.Lines(A.Theme, win) end
+end
+
+-- The parts of the toolset, moving its boxes, and putting them back in their first places.
+local function AddParts(A, o)
+    local parts, task = {}, nil
+
+    -- fn runs with every change of the settings.
+    function A.OnRefresh(fn) parts[#parts + 1] = fn end
+    function A.RefreshAll()
+        for _, fn in ipairs(parts) do fn() end
+    end
+
+    -- Right after the load: one part per step, so making the boxes is not one long hitch.
+    function A.RefreshInSteps()
+        task = task or LibAsync:Create(A.name .. "FirstRefresh")
+        local i = 0
+        task:Call(function()
+            i = i + 1
+            local fn = parts[i]
+            if not fn then return false end
+            fn()
+            return true
+        end)
+    end
+
+    function A.SetMoving(on)
+        A.SV().moving = on
+        A.RefreshAll()
+    end
+    function A.ToggleMove()
+        if A.Theme.IsMoving() then A.Theme.StopMoving() else A.Theme.StartMoving() end
+    end
+
+    local function PutBack()
+        local sv = A.SV()
+        for _, key in ipairs(o.places) do
+            sv[key .. "X"], sv[key .. "Y"] = A.defaults[key .. "X"], A.defaults[key .. "Y"]
+        end
+        A.RefreshAll()
+        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_PLACES_BACK), o.short))
+    end
+    A.resetTip = string.format(GetString(SI_LIBFURY_TOOL_RESET_PLACES_TIP), o.short)
+    -- Asked first: it can't be undone.
+    function A.ResetPlaces()
+        local yes = GetString(SI_LIBFURY_TOOL_RESET_PLACES)
+        A.Theme.Confirm(yes, A.resetTip, yes, PutBack)
+    end
+end
+
+local function AddRole(A, o)
+    -- Your group role is this toolset's: picked in the group finder, or the role your group sees.
+    function A.IsRole()
+        if GetSelectedLFGRole() == o.role then return true end
+        return IsUnitGrouped("player") and GetGroupMemberSelectedRole("player") == o.role
+    end
+
+    -- Lets a part run by its "Only when my group role is ..." switch. With "Follow my group role" on
+    -- (two or more role toolsets installed) every part follows your role, whatever its switch says.
+    function A.RoleOk(field)
+        if Roles.Follow() then return A.IsRole() end
+        return not A.SV()[field] or A.IsRole()
+    end
+
+    Roles.Register(o.key, {
+        show = function() A.ShowPage() end,
+        hide = function() A.HidePage() end,
+        refresh = function() A.RefreshAll() end,
+        fight = o.fight, open = o.open, check = o.check,
+        -- The newest card of the account that is logged in, for "Your cards in every role".
+        card = function()
+            local me = GetDisplayName()
+            for _, card in ipairs(A.SV()[o.cards] or {}) do
+                if card.account == me then
+                    return { tier = card.tier, time = card.time, code = card.code, verify = o.slash .. " verify" }
+                end
+            end
+        end,
+    })
+end
+
+-- A small X just above a box's top right corner. A click puts the boxes that stay up away.
+local function CloseX(A, o, name, box)
+    local x = WINDOW_MANAGER:CreateControl(name .. "Close", box, CT_LABEL)
+    x:SetFont(A.Theme.Font(L.FONT_16))
+    x:SetText("X")
+    x:SetColor(A.Theme.VIOLET:UnpackRGBA())
+    x:SetAnchor(BOTTOMRIGHT, box, TOPRIGHT, -2, -1)
+    x:SetMouseEnabled(true)
+    x:SetHandler("OnMouseUp", function(_, button, upInside)
+        if upInside and button == MOUSE_BUTTON_INDEX_LEFT then A.CloseBoxes() end
+    end)
+    A.Theme.Tip(x, string.format(GetString(SI_LIBFURY_TOOL_CLOSE_X_TIP), o.slash))
+    return x
+end
+
+-- When a box shows: only for your role, only in combat, and what it does after a fight. Saved as
+-- <key>Stay: false = hide, a number = stay up that many minutes, true = stay up until it is closed.
+local function AddRule(A, o)
+    local over          -- when the last fight ended; nil in a fight, before the first one and after the X
+    local listening = false
+
+    -- The box stays up although the fight is over.
+    function A.Held(key)
+        local sv = A.SV()
+        local stay = sv[key .. "Stay"]
+        if not over or not stay or not sv[key .. "CombatOnly"] or sv.moving then return false end
+        return stay == true or GetFrameTimeMilliseconds() - over < stay * MINUTE
+    end
+
+    -- fighting = true: the toolset still counts the fight, as in the 3 s after combat.
+    function A.WhenOk(key, fighting)
+        if not A.RoleOk(key .. o.only) then return false end
+        return fighting or not A.SV()[key .. "CombatOnly"] or IsUnitInCombat("player") or A.Held(key)
+    end
+
+    local Refresh = o.heldChanged or A.RefreshAll
+
+    function A.CloseBoxes()
+        if not over then return end
+        over = nil
+        Refresh()
+    end
+
+    local function OnCombat(inCombat)
+        local at = not inCombat and GetFrameTimeMilliseconds() or nil
+        over = at
+        Refresh()
+        if not at then return end
+        local asked = {}
+        for _, key in ipairs(o.boxes) do
+            local stay = A.SV()[key .. "Stay"]
+            if type(stay) == "number" and not asked[stay] then
+                asked[stay] = true
+                zo_callLater(function()
+                    if over == at then Refresh() end
+                end, stay * MINUTE)
+            end
+        end
+    end
+
+    -- Listens only while a box can stay up: it is on, shows only in combat and stays after a fight.
+    function A.WatchHeld()
+        local sv, want = A.SV(), false
+        for _, key in ipairs(o.boxes) do
+            if sv[key .. "On"] and sv[key .. "CombatOnly"] and sv[key .. "Stay"] then want = true end
+        end
+        if want == listening then return end
+        listening, over = want, nil
+        if want then
+            L.Fight.On(A.name .. "Held", "combat", OnCombat)
+        else
+            L.Fight.Off(A.name .. "Held", "combat")
+        end
+    end
+    A.OnRefresh(A.WatchHeld)
+
+    -- Adds the X to a box: the function that shows or hides it.
+    function A.HeldX(key, name, box)
+        local x
+        return function(shown)
+            local held = shown and A.Held(key)
+            if held and not x then x = CloseX(A, o, name, box) end
+            if x then x:SetHidden(not held) end
+        end
+    end
+
+    -- A box placed by <key>X, <key>Y and <key>Scale (RoleBox.Frame), with the X.
+    function A.MakeBox(name, key)
+        local b = RoleBox.Frame(A.Theme, name, A.SV, key .. "X", key .. "Y", key .. "Scale")
+        local Show, ShowX = b.Show, A.HeldX(key, name, b.box)
+        function b.Show(shown)
+            Show(shown)
+            ShowX(shown)
+        end
+        return b
+    end
+
+    -- A box that Fill draws every ms while its switch is on. Build makes and returns it; it is made the
+    -- first time the switch is on. Also(on) runs with every change of the settings.
+    function A.LiveBox(key, ms, Build, Fill, Also)
+        local b
+        local Loop = L.Fight.Every(ms, Fill)
+        A.OnRefresh(function()
+            local on = A.SV()[key .. "On"] == true
+            if on and not b then b = Build() end
+            if b then b.Place() end
+            if Also then Also(on) end
+            Loop(on)
+            if on then
+                Fill()
+            elseif b then
+                b.Show(false)
+            end
+        end)
+    end
+end
+
+-- "Where are you?": three steps, picked in Start here and the settings. A step turns nothing on: its
+-- switches say (suggested), and a later step has everything in the steps before it.
+local function AddSteps(A, o)
+    A.STEPS = o.steps
+
+    function A.PickStep(index)
+        local step = o.steps[index]
+        if not step then return end
+        A.SV().step = step.key
+        if o.stepPicked then o.stepPicked() end
+        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_STEP_DONE), step.name))
+    end
+
+    local function Suggests(step, field)
+        if not step.onSet then
+            step.onSet = {}
+            for _, key in ipairs(step.on) do step.onSet[key] = true end
+        end
+        return step.onSet[field] == true
+    end
+
+    -- The step you picked, or an earlier one, suggests this switch. Before you pick: the first step.
+    function A.StepSuggests(field)
+        local picked = A.SV().step
+        for _, step in ipairs(o.steps) do
+            if Suggests(step, field) then return true end
+            if step.key == picked or not picked then return false end
+        end
+        return false
+    end
+
+    function A.InAStep(field)
+        for _, step in ipairs(o.steps) do
+            if Suggests(step, field) then return true end
+        end
+        return false
+    end
+end
+
+-- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add a
+-- button after the title.
+local function AddGuide(A, o)
+    local ready = false
+    local function Window() return _G[A.name .. "_StartHere"] end
+
+    function A.ShowGuide()
+        local win, T = Window(), A.Theme
+        T.StartPage(win, o.guide.intro, o.guide.sections)
+        if ready then return end
+        ready = true
+        T.SetTitle(win, A.title, A.version)
+        local gear = T.Gear(win, win:GetNamedChild("Close"), A.OpenSettings, GetString(SI_LIBFURY_TOOL_SETTINGS_TIP))
+        T.TitleIcons(win, gear, o.guide.extra and o.guide.extra(win))
+    end
+    function A.HideGuide() SCENE_MANAGER:HideTopLevel(Window()) end
+    function A.ToggleGuide()
+        if Window():IsHidden() then A.ShowGuide() else A.HideGuide() end
+    end
+end
+
+-- The toolset's window. The first time it opens, Start here opens over it; in an addon that is still
+-- being tested the Alpha note comes before that, once.
+local function AddFirstOpen(A, o)
+    local function StartHere()
+        if A.SV().walkthroughPending then A.ShowWalkthrough() end
+    end
+
+    function A.ShowAlpha()
+        A.SV().alphaPending = false   -- not nil: a nil is filled with the default again
+        A.Theme.Confirm(GetString(SI_LIBFURY_TOOL_ALPHA_TITLE), o.alpha.text, GetString(SI_LIBFURY_TOOL_ALPHA_OPEN),
+            function()
+                RequestOpenUnsafeURL(o.alpha.url)
+                StartHere()
+            end, StartHere)
+    end
+
+    function A.ShowStart()
+        A.HideGuide()
+        A.ShowPage()
+        if o.alpha and A.SV().alphaPending then A.ShowAlpha() else StartHere() end
+    end
+end
+
+-- The slash command: o.commands[word](rest) runs a word of this toolset, "" is the command alone.
+local function AddSlash(A, o)
+    local shared = {
+        start = function() A.ShowWalkthrough() end,
+        guide = function() A.ToggleGuide() end,
+        settings = function() A.OpenSettings() end,
+        move = function() A.ToggleMove() end,
+        close = function() A.CloseBoxes() end,
+    }
+
+    local function Help()
+        A.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), A.title, A.version))
+        A.Msg(GetString(o.help[1]))
+        A.Theme.SlashHelp(o.slash, "start", "settings", "move")
+        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_HELP_GUIDE), o.slash))
+        A.Msg(string.format(GetString(SI_LIBFURY_TOOL_HELP_CLOSE), o.slash))
+        for i = 2, #o.help do A.Msg(GetString(o.help[i])) end
+    end
+
+    return function(args)
+        local word, rest = string.match(args or "", "^%s*(%S*)%s*(.-)%s*$")
+        word = zo_strlower(word)
+        local run = o.commands[word] or shared[word]
+        if run then
+            run(rest)
+        elseif not A.Theme.SlashWord(word) then
+            Help()
+        end
+    end
+end
+
+-- The load: saved settings ("All characters" or "This character only"; cards stay shared), then the
+-- settings page, the boxes one by one, and the slash command.
+local function AddLoad(A, o)
+    local sv
+    function A.SV() return sv end
+    local Slash = AddSlash(A, o)
+
+    local function OnActivated()
+        EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_PLAYER_ACTIVATED)
+        local first = A.Theme.Welcome(sv, "welcomed", GetString(o.welcome))
+        if o.activated then o.activated(first) end
+    end
+
+    local function OnLoaded(_, name)
+        if name ~= A.name then return end
+        EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_ADD_ON_LOADED)
+        local shared, newInstall = A.Theme.SavedVars(o.saved)
+        if o.prepare then o.prepare(shared, newInstall) end
+        sv, A.chars = L.Characters(A.Theme, shared,
+            { title = A.title, keep = { o.cards }, panel = function() return A.settingsPanel end })
+        if o.upgrade then o.upgrade(sv) end
+        for key, value in pairs(A.defaults) do
+            if sv[key] == nil then
+                if type(value) == "table" then value = ZO_DeepTableCopy(value) end
+                sv[key] = value
+            end
+        end
+        sv.moving = false
+        A.Theme.AddMover(A.SetMoving)
+        if o.loaded then o.loaded() end
+        A.InitSettings()
+        A.RefreshInSteps()
+        A.Theme.Slash(Slash, o.longSlash, o.slash)
+        EVENT_MANAGER:RegisterForEvent(A.name, EVENT_PLAYER_ACTIVATED, OnActivated)
+    end
+    EVENT_MANAGER:RegisterForEvent(A.name, EVENT_ADD_ON_LOADED, OnLoaded)
+end
+
+-- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
+local function AddOptions(A, o)
+    local options = {}
+    function A.WalkOption(field) return options[field] end
+
+    function A.Option(field, option)
+        options[field] = option
+        if option.type == "button" then return option end
+        option.getFunc = option.getFunc or function() return A.SV()[field] end
+        option.setFunc = option.setFunc or function(value)
+            A.SV()[field] = value
+            A.RefreshAll()
+        end
+        if option.default == nil then option.default = A.defaults[field] end
+        return option
+    end
+
+    function A.Switch(field, name, tooltip, disabled)
+        return A.Option(field, { type = "checkbox", name = name, tooltip = tooltip, disabled = disabled })
+    end
+
+    function A.Slider(field, name, tooltip, low, high, step, disabled)
+        return A.Option(field, { type = "slider", name = name, tooltip = tooltip, min = low, max = high, step = step, disabled = disabled })
+    end
+
+    function A.Choice(field, name, tooltip, names, values, disabled)
+        return A.Option(field, { type = "dropdown", name = name, tooltip = tooltip, choices = names, choicesValues = values,
+            disabled = disabled })
+    end
+
+    function A.Off(field) return function() return not A.SV()[field] end end
+
+    -- "After a fight": hide, stay up 1 to 10 minutes, or stay up until it is closed.
+    function A.StayChoice(key)
+        local names, values = { GetString(SI_LIBFURY_TOOL_AFTER_HIDE) }, { 0 }
+        for minutes = 1, 10 do
+            names[#names + 1] = string.format(GetString(SI_LIBFURY_TOOL_AFTER_MINUTES), minutes)
+            values[#values + 1] = minutes
+        end
+        names[#names + 1], values[#values + 1] = GetString(SI_LIBFURY_TOOL_AFTER_CLOSED), STAY_CLOSED
+        local field = key .. "Stay"
+        return A.Option(field, { type = "dropdown", name = GetString(SI_LIBFURY_TOOL_AFTER),
+            tooltip = string.format(GetString(SI_LIBFURY_TOOL_AFTER_TIP), o.slash), choices = names, choicesValues = values, default = 0,
+            getFunc = function()
+                local stay = A.SV()[field]
+                return stay == true and STAY_CLOSED or stay or 0
+            end,
+            setFunc = function(value)
+                local stay = value ~= 0 and value
+                A.SV()[field] = stay == STAY_CLOSED or stay
+                A.RefreshAll()
+            end,
+            disabled = function() return not A.SV()[key .. "On"] or not A.SV()[key .. "CombatOnly"] end })
+    end
+
+    -- The "When it shows" group of every box.
+    function A.When(key)
+        local off = A.Off(key .. "On")
+        return { heading = GetString(SI_LIBFURY_TOOL_WHEN),
+            A.Switch(key .. "CombatOnly", GetString(SI_LIBFURY_W_ONLY_IN_COMBAT), GetString(SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), off),
+            A.StayChoice(key),
+            A.Switch(key .. o.only, GetString(o.onlyText), GetString(o.onlyTip), off) }
+    end
+
+    -- Its "Look" group: `first`, an option of its own, and the size.
+    function A.Look(key, first)
+        local size = A.Slider(key .. "Scale", GetString(SI_LIBFURY_W_SIZE), GetString(SI_LIBFURY_TOOL_SIZE_TIP), 50, 150, 5,
+            A.Off(key .. "On"))
+        return { heading = GetString(SI_LIBFURY_W_LOOK), first or size, first and size }
+    end
+
+    -- A box that opens and closes, with its settings in groups { heading, tip, option, ... }. state = the
+    -- saved field of its main switch (the name then says on or off); fixed = it stays in its place.
+    function A.OptionBox(name, tip, groups, state, fixed)
+        local controls = {}
+        for _, group in ipairs(groups) do
+            if group.heading then
+                controls[#controls + 1] = { type = "header", name = group.heading, tooltip = group.tip }
+            end
+            for _, control in ipairs(group) do controls[#controls + 1] = control end
+        end
+        return { type = "submenu", name = name, controls = controls, fixed = fixed,
+            state = state and function() return A.SV()[state] == true end or nil,
+            tooltip = string.format(GetString(SI_LIBFURY_TOOL_BOX_TIP), name, tip) }
+    end
+
+    -- "Move my boxes" and "Reset places".
+    function A.PlaceButtons()
+        return { type = "button", name = GetString(SI_LIBFURY_TOOL_MOVE), tooltip = GetString(SI_LIBFURY_TOOL_MOVE_TIP), width = "half",
+                func = function() A.Theme.StartMoving(A.OpenSettings) end },
+            { type = "button", name = GetString(SI_LIBFURY_TOOL_RESET_PLACES), width = "half", func = A.ResetPlaces,
+                tooltip = A.resetTip }
+    end
+
+    -- "Where are you?": the text and a button for each step.
+    function A.StepButtons()
+        local group = { { type = "description", text = GetString(SI_LIBFURY_TOOL_STEPS) } }
+        for index, step in ipairs(o.steps) do
+            group[#group + 1] = { type = "button", name = step.name, tooltip = step.text, width = "full",
+                func = function() A.PickStep(index) end }
+        end
+        return group
+    end
+
+    -- The settings page: what A.SettingsPage() of the toolset returns, the chat and theme boxes, and
+    -- the other Fury addons.
+    function A.InitSettings()
+        local LAM, T, id = LibAddonMenu2, A.Theme, A.name .. "_Settings"
+        A.settingsPanel = LAM:RegisterAddonPanel(id, { type = "panel", name = A.title, author = "Furyous", version = A.version,
+            displayName = "|c" .. T.HEX.VIOLET .. A.title .. "|r", registerForRefresh = true, registerForDefaults = true })
+        local page = A.SettingsPage()
+        for _, option in ipairs(T.ChatOptions()) do page[#page + 1] = option end
+        for _, option in ipairs(T.ThemeOptions()) do page[#page + 1] = option end
+        page = T.Boxes(page)
+        T.MoreOptions(page)
+        LAM:RegisterOptionControls(id, page)
+        T.StylePanel(A.settingsPanel)
+    end
+
+    function A.OpenSettings()
+        A.HideGuide()
+        A.HidePage()
+        LibAddonMenu2:OpenToPanel(A.settingsPanel)
+    end
+end
+
+-- Start here: a walkthrough with the real switches in it, one part a step (T.SettingsWindow). A.Walk has
+-- what a step is made of; A.WALK is { title, where, steps }: each of steps is a function that returns a step.
+local function AddWalk(A, o)
+    local W, walk = {}, nil
+    A.Walk = W
+
+    -- The settings page's own option for a saved field, as a copy. suggested = it always says
+    -- (suggested); if not, it does when the step you picked has it.
+    function W.Option(field, suggested)
+        local option = ZO_ShallowTableCopy(A.WalkOption(field))
+        if suggested then
+            option.suggested = true
+        elseif A.InAStep(field) then
+            option.suggested = function() return A.StepSuggests(field) end
+        end
+        return option
+    end
+
+    function W.Text(id) return { type = "description", text = GetString(id) } end
+    function W.Lines(...)
+        local controls = {}
+        for i = 1, select("#", ...) do controls[i] = W.Text((select(i, ...))) end
+        return controls
+    end
+    function W.Step(title, intro, controls)
+        return { title = GetString(title), intro = GetString(intro), controls = controls }
+    end
+    function W.Add(controls, more)
+        for _, control in ipairs(more) do controls[#controls + 1] = control end
+        return controls
+    end
+
+    function W.Button(name, tip, fn)
+        return { type = "button", name = GetString(name), tooltip = tip and GetString(tip), width = "half", func = fn }
+    end
+    -- A button that closes the guide and opens something else.
+    function W.Leave(name, tip, fn)
+        return W.Button(name, tip, function()
+            walk:Hide()
+            fn()
+        end)
+    end
+    -- A button of the step made by Step that needs the screen: fn(back) runs with the guide away, and
+    -- back() brings it back on that step.
+    function W.Away(Step, name, tip, fn)
+        return W.Button(name, tip, function()
+            walk:Hide()
+            fn(function()
+                for place, each in ipairs(A.WALK.steps) do
+                    if each == Step then walk:Show(place) end
+                end
+            end)
+        end)
+    end
+
+    -- The switches of a box: on, its own ones, when it shows, and its size.
+    function W.Box(key, ...)
+        local controls = { W.Option(key .. "On") }
+        for i = 1, select("#", ...) do controls[#controls + 1] = W.Option((select(i, ...))) end
+        return W.Add(controls, W.BoxEnd(key))
+    end
+    function W.BoxEnd(key)
+        return { W.Option(key .. "CombatOnly"), W.Option(key .. "Stay"), W.Option(key .. o.only, true), W.Option(key .. "Scale") }
+    end
+
+    -- "Where are you?": a button and a line for each of the three steps.
+    function W.Where()
+        local controls = {}
+        for index, step in ipairs(o.steps) do
+            controls[#controls + 1] = { type = "button", name = step.name, tooltip = step.text, width = "half",
+                func = function() A.PickStep(index) end }
+            controls[#controls + 1] = { type = "description", text = step.text }
+        end
+        return W.Step(A.WALK.where, SI_LIBFURY_TOOL_WALK_STEPS, controls)
+    end
+
+    -- "Place your boxes".
+    function W.Move()
+        local controls = {
+            W.Away(W.Move, SI_LIBFURY_TOOL_MOVE, SI_LIBFURY_TOOL_MOVE_TIP, function(back) A.Theme.StartMoving(back) end),
+            { type = "button", name = GetString(SI_LIBFURY_TOOL_RESET_PLACES), width = "half", func = A.ResetPlaces,
+              tooltip = A.resetTip },
+        }
+        return W.Step(SI_LIBFURY_TOOL_WALK_MOVE_TITLE, SI_LIBFURY_TOOL_WALK_MOVE_INTRO, W.Add(controls,
+            W.Lines(SI_LIBFURY_TOOL_WALK_MOVE_1, SI_LIBFURY_W_2_WHEN_YOU_ARE_HAPPY_CLICK, SI_LIBFURY_TOOL_WALK_MOVE_3)))
+    end
+
+    -- The last step's line: which parts are on. parts = { { saved field or a function(sv), name }, ... }
+    function W.PartsOn(parts)
+        return { type = "description", text = function()
+            local sv, names = A.SV(), {}
+            for _, part in ipairs(parts) do
+                local on = part[1]
+                if type(on) == "function" then on = on(sv) else on = sv[on] end
+                if on then names[#names + 1] = part[2] end
+            end
+            if #names == 0 then return GetString(SI_LIBFURY_TOOL_WALK_NONE) end
+            return string.format(GetString(SI_LIBFURY_TOOL_WALK_COUNT), #names, #parts, table.concat(names, ", "))
+        end }
+    end
+    function W.WhatEach()
+        local button = W.Leave(SI_LIBFURY_TOOL_WHAT_EACH, nil, function() A.ShowGuide() end)
+        button.tooltip = string.format(GetString(SI_LIBFURY_TOOL_WHAT_EACH_TIP), o.slash)
+        return button
+    end
+
+    -- The toolset's window closes first: every window is see-through, and its text showed in the guide.
+    function A.ShowWalkthrough()
+        A.SV().walkthroughPending = false
+        A.HideGuide()
+        A.HidePage()
+        if not walk then
+            local steps = {}
+            for place, Step in ipairs(A.WALK.steps) do steps[place] = Step() end
+            walk = A.Theme.SettingsWindow(nil, { title = A.WALK.title, version = A.version, steps = steps })
+        end
+        walk:Show(1)
+    end
+end
+
+function Roles.Toolset(A, o)
+    AddLook(A)
+    AddParts(A, o)
+    AddRole(A, o)
+    AddRule(A, o)
+    AddSteps(A, o)
+    AddGuide(A, o)
+    AddFirstOpen(A, o)
+    AddLoad(A, o)
+    AddOptions(A, o)
+    AddWalk(A, o)
+end

@@ -295,41 +295,23 @@ function FR.Keep(list, rec, most, pinned)
     FR.Trim(list, most, pinned)
 end
 
--- Loops: one game timer runs every loop that is on, and stops when none is.
+-- Loops: one game timer runs every loop that is on, and stops when none is. A frame ends its turn once a
+-- millisecond is used up, so two heavy boxes are not drawn in the same frame.
 local TIMER = NAME .. "Loops"
 local running = {}         -- the loops that are on: a new list with every change
-local period               -- ms of the game timer, the shortest loop that is on
-local current              -- the loop whose function runs now
-local Step
+local turn = 0             -- the place in that list of the loop that ran last
 
-local function Switch(loop, on)
-    local list, least = {}, nil
-    for _, other in ipairs(running) do
-        if other ~= loop then list[#list + 1] = other end
-    end
-    if on then list[#list + 1] = loop end
-    for _, each in ipairs(list) do least = math.min(least or each.ms, each.ms) end
-    running = list
-    if least == period then return end
-    if period then EVENT_MANAGER:UnregisterForUpdate(TIMER) end
-    period = least
-    if period then EVENT_MANAGER:RegisterForUpdate(TIMER, period, Step) end
-end
-
-Step = function()
-    -- A loop that stopped with an error last time goes to the end, so the others still get their turn.
-    if current then Switch(current, current.on) end
-    local now, list = GetFrameTimeMilliseconds(), running
-    for i = 1, #list do
-        local loop = list[i]
+local function Step()
+    local now, start, list = GetFrameTimeMilliseconds(), GetGameTimeMilliseconds(), running
+    for _ = 1, #list do
+        turn = turn % #list + 1
+        local loop = list[turn]
         if loop.on and now >= loop.due then
-            loop.due = loop.due + loop.ms
-            if loop.due <= now then loop.due = now + loop.ms end
-            current = loop
+            loop.due = math.max(loop.due + loop.ms, now)
             loop.fn()
+            if GetGameTimeMilliseconds() > start then return end
         end
     end
-    current = nil
 end
 
 -- A switch for a loop: switch(true) runs fn every ms milliseconds from now on, switch(false) stops it.
@@ -339,7 +321,14 @@ function FR.Every(ms, fn)
         on = on and true or false
         if on == loop.on then return end
         loop.on, loop.due = on, GetFrameTimeMilliseconds() + ms
-        Switch(loop, on)
+        local list = {}
+        for _, other in ipairs(running) do
+            if other ~= loop then list[#list + 1] = other end
+        end
+        if on then list[#list + 1] = loop end
+        if #running == 0 then EVENT_MANAGER:RegisterForUpdate(TIMER, 0, Step) end
+        if #list == 0 then EVENT_MANAGER:UnregisterForUpdate(TIMER) end
+        running = list
     end
 end
 
