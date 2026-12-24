@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.23.12
+- New for addons: LibFury.RoleBox.SizeGrip, a corner you drag to size a box while it is being moved. The boxes of Healer Toolset and DPS Toolset have it through RoleBox.Frame.
+
 ## 2026.12.23.11
 - Long lines wrapped (line breaks only). New shared pieces for the addons: LibFury.RoleBox.Label / Frame / Window (the box and window makers Healer and DPS Toolset each had a copy of), LibFury.TravelCost and LibFury.OnlinePeople (Guild Toolset and Trader Toolset each had a copy). Nothing changes in game.
 

@@ -78,6 +78,7 @@ SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "ESOUI の %s へのリンクです。�
 SI_LIBFURY_DON_T_SHOW_AGAIN = "今後表示しない",
 SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "このパネルをすべてのFuryアドオンで今後表示しません。後で %s をインストールする場合も、どちらでも同じように動作します。",
 SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "ウィンドウの移動: どれでもドラッグできます。終わったらEsc。",
+SI_LIBFURY_SIZE_GRIP_TIP = "ドラッグしてボックスの大きさを変えます。",
 SI_LIBFURY_DONE = "完了",
 SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "すべてのウィンドウを今の位置でロックし、元の画面に戻ります。",
 SI_LIBFURY_HIDDEN = "非表示",

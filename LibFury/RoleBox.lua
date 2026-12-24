@@ -386,6 +386,53 @@ function RoleBox.Label(T, name, parent, size, color, align)
     return label
 end
 
+-- The corner you drag to size a box while it is being moved. o: low, high and step of the size,
+-- get() and set(size); topLeft = true when the box keeps its top left corner (else its middle).
+-- The caller shows it while moving (grip:SetHidden).
+function RoleBox.SizeGrip(T, win, o)
+    local name = win:GetName() .. "FurySizeGrip"
+    local grip = WINDOW_MANAGER:CreateControl(name, win, CT_CONTROL)
+    grip:SetDimensions(16, 16)
+    grip:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, 0, 0)
+    grip:SetDrawLayer(DL_OVERLAY)
+    grip:SetMouseEnabled(true)
+    grip:SetHidden(true)
+    T.Rect(name .. "Fill", grip, T.VIOLET, DL_OVERLAY, 5):SetAnchorFill(grip)
+    T.Tip(grip, GetString(SI_LIBFURY_SIZE_GRIP_TIP))
+    local drag   -- while dragging: the fixed point, the size at the start and the mouse's way from the point
+
+    local function Away(x, y)
+        local mx, my = GetUIMousePosition()
+        return (mx - x) + (my - y)
+    end
+    local function Follow()
+        local size = drag.size * Away(drag.x, drag.y) / drag.away
+        size = zo_clamp(zo_round(size / o.step) * o.step, o.low, o.high)
+        if size ~= o.get() then o.set(size) end
+    end
+    local function Stop()
+        if not drag then return end
+        drag = nil
+        EVENT_MANAGER:UnregisterForUpdate(name)
+        WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE)
+    end
+
+    grip:SetHandler("OnMouseDown", function(_, button)
+        if button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+        local x, y = win:GetCenter()
+        if o.topLeft then x, y = win:GetLeft(), win:GetTop() end
+        drag = { x = x, y = y, size = o.get(), away = zo_max(Away(x, y), 10) }
+        EVENT_MANAGER:RegisterForUpdate(name, 0, Follow)
+    end)
+    grip:SetHandler("OnMouseUp", Stop)
+    grip:SetHandler("OnEffectivelyHidden", Stop)
+    grip:SetHandler("OnMouseEnter", function() WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_RESIZE_NWSE) end, "FuryGrip")
+    grip:SetHandler("OnMouseExit", function()
+        if not drag then WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE) end
+    end, "FuryGrip")
+    return grip
+end
+
 -- A box on the HUD that remembers its place and size: b.Place(), b.Show(shown).
 function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey)
     local b = {}
@@ -411,8 +458,15 @@ function RoleBox.Frame(T, name, Saved, xKey, yKey, scaleKey)
         win:ClearAnchors()
         win:SetAnchor(CENTER, GuiRoot, CENTER, sv[xKey], sv[yKey])
     end
+    local grip = RoleBox.SizeGrip(T, win, { low = 50, high = 150, step = 5,
+        get = function() return Saved()[scaleKey] or 100 end,
+        set = function(size)
+            Saved()[scaleKey] = size
+            b.Place()
+        end })
     function b.Show(shown)
         local moving = Saved().moving == true
+        grip:SetHidden(not moving)
         win:SetMouseEnabled(moving)
         win:SetMovable(moving)
         b.hud.Set(true, moving)

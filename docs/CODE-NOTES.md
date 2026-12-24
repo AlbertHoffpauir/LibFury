@@ -1066,6 +1066,9 @@ toolsets, drawn by this one piece, and shown once however many toolsets have the
           "sets", "heavy"): while fn() is true, that box is the one shown.
   LibFury.RoleBox.Mine(kind, role)        true when this role's box is the one to show: a
           claimed box first, then the toolset of your group role, then tank, healer, dps.
+  LibFury.RoleBox.SizeGrip(T, win, o)     a corner to drag while a box is being moved; o = { low, high,
+          step, get = function() -> size, set = function(size), topLeft = true when the box keeps its
+          top left corner instead of its middle }. Show it with grip:SetHidden(not moving).
 Rule for this part: only add.
 ```
 

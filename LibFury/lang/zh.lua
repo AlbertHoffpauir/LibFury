@@ -78,6 +78,7 @@ SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "链接：%s（ESOUI）。点击选中�
 SI_LIBFURY_DON_T_SHOW_AGAIN = "不再显示",
 SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "在所有 Fury 插件中永久隐藏此面板。以后安装 %s 时，两种情况效果相同。",
 SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "移动窗口：拖动任意窗口。完成后按 Esc。",
+SI_LIBFURY_SIZE_GRIP_TIP = "拖动以调整框的大小。",
 SI_LIBFURY_DONE = "完成",
 SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "将每个窗口锁定在当前位置，并带你回到原来的地方。",
 SI_LIBFURY_HIDDEN = "已隐藏",

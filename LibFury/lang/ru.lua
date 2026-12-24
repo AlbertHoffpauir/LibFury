@@ -78,6 +78,7 @@ SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "Ссылка на %s на ESOUI. Щёл
 SI_LIBFURY_DON_T_SHOW_AGAIN = "Больше не показывать",
 SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "Скрывает эту панель навсегда во всех аддонах Fury. Установить %s позже можно в любом случае.",
 SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "Перемещение окон: перетащите любое. Esc, когда закончите.",
+SI_LIBFURY_SIZE_GRIP_TIP = "Потяните, чтобы изменить размер окна.",
 SI_LIBFURY_DONE = "Готово",
 SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "Закрепляет каждое окно на месте и возвращает вас туда, где вы были.",
 SI_LIBFURY_HIDDEN = "Скрыто",

@@ -78,6 +78,7 @@ SI_LIBFURY_THE_LINK_TO_ADDON_ON_ESOUI = "Der Link zu %s auf ESOUI. Anklicken, um
 SI_LIBFURY_DON_T_SHOW_AGAIN = "Nicht mehr zeigen",
 SI_LIBFURY_HIDES_THIS_PANEL_FOR_GOOD = "Blendet dieses Feld dauerhaft aus, in jedem Fury-Addon. %s später zu installieren funktioniert so oder so gleich.",
 SI_LIBFURY_MOVING_WINDOWS_DRAG_ANY_OF_THEM = "Fenster verschieben: zieh eines davon. Esc, wenn fertig.",
+SI_LIBFURY_SIZE_GRIP_TIP = "Ziehen, um die Größe der Box zu ändern.",
 SI_LIBFURY_DONE = "Fertig",
 SI_LIBFURY_LOCKS_EVERY_WINDOW_WHERE_IT_IS = "Sperrt jedes Fenster dort, wo es ist, und bringt dich zurück, wo du warst.",
 SI_LIBFURY_HIDDEN = "Verborgen",
