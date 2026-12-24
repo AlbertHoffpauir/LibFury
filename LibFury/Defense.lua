@@ -152,8 +152,8 @@ function Defense.Read()
     s.health, s.stamina, s.magicka = health, stamina, magicka
     s.buffs = L.Fight.Names("player")
     local protection = 0
-    if s.buffs["Major Protection"] then protection = protection + MAJOR_PROTECTION end
-    if s.buffs["Minor Protection"] then protection = protection + MINOR_PROTECTION end
+    if s.buffs[L.Roles.EffectName("Major Protection")] then protection = protection + MAJOR_PROTECTION end
+    if s.buffs[L.Roles.EffectName("Minor Protection")] then protection = protection + MINOR_PROTECTION end
     s.protection = protection
     s.cp = ReadChampion()
     return s

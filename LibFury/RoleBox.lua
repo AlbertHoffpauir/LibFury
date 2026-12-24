@@ -390,7 +390,8 @@ function RoleBox.Lines(T, win)
         control.furyLineRun = win.lineRun
     end
 
-    function lines.Add(text, kind, gap, url)
+    -- tip = what the line means, shown when you point at it.
+    function lines.Add(text, kind, gap, url, tip)
         index = index + 1
         local label = WINDOW_MANAGER:GetControlByName(prefix .. index)
             or WINDOW_MANAGER:CreateControl(prefix .. index, win.child, CT_LABEL)
@@ -400,7 +401,8 @@ function RoleBox.Lines(T, win)
         label:SetText(text)
         if url and not label.furyUrl then label:SetHandler("OnMouseUp", OpenLink, "FuryOpenLink") end
         label.furyUrl = url
-        label:SetMouseEnabled(url ~= nil)
+        if tip or label.libFuryTip then T.Tip(label, tip) end
+        label:SetMouseEnabled(url ~= nil or tip ~= nil)
         Place(label, gap or (kind == "title" and 16 or kind == "head" and 10 or 4))
     end
 
