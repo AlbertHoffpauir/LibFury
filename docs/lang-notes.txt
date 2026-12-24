@@ -472,7 +472,6 @@ SI_LIBFURY_LINE_OFF_BALANCE_TIP	Battle Box line tooltip (also in the settings), 
 SI_LIBFURY_OFF_BALANCE	row label in Battle Box | tight, ~14 chars (guess) | debuff uptime
 SI_LIBFURY_LINE_MISSED	Battle Box row label and settings box title | ~20 chars | missed blocks
 SI_LIBFURY_LINE_MISSED_TIP	tooltip on Battle Box row | long, wraps | missed blocks
-SI_LIBFURY_LAST_MISSED	heading line inside missed blocks tooltip | ~20 chars | missed blocks
 SI_LIBFURY_MISSED_LAST	Battle Box row value: count, last hit damage | tight, ~16 chars | missed blocks
 SI_LIBFURY_PCT_LOW_TIME	Battle Box value, <<1>> average percent, <<2>> time spent under 25% | tight | time under 25% health/resources
 SI_LIBFURY_TOTAL_AVG	Battle Box value after the fight, %s total, %s average per second | tight | damage and healing
@@ -531,7 +530,6 @@ SI_LIBFURY_LIST_TITLE	guide step title and settings box name | one line, ~30 cha
 SI_LIBFURY_LIST_TIP	settings tooltip | long, wraps | taunt list, taunt timers
 SI_LIBFURY_LIST_BLUE	settings checkbox label | ~40-45 chars, wraps | taunt list, taunt taken by another tank
 SI_LIBFURY_LIST_BLUE_TIP	settings tooltip | long, wraps | taunt list, taunt taken by another tank
-SI_LIBFURY_LIST_AREA	settings checkbox label | ~40-45 chars, wraps | taunt list, area taunts
 SI_LIBFURY_LIST_AREA_TIP	settings tooltip | long, wraps | area taunts, taunt list
 SI_LIBFURY_MOST_ROWS	settings slider label | ~40 chars | taunt list rows
 SI_LIBFURY_LIST_MAX_TIP	settings slider tooltip | long, wraps | taunt list rows
