@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.08
+- On the game's settings page, a list with ticks stays open while you tick (roles, lines, parts of a fight). It closed after every pick, so you had to open it again for the next one.
+
 ## 2026.12.24.07
 - **Each role keeps its own box settings.** In Tank, Healer and DPS Toolset, a change to a box in one toolset's settings also changed the same box in the other two: when it shows, its limits, sounds, layout and background. Now it stays in the role whose settings you are in.
 - On/off settings of a box (Only in combat, Only in boss fights and so on) have the same list of roles as **Show it in**, so you can still set them for every role from one page. With one role toolset installed they stay plain switches.
