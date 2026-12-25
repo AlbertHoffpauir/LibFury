@@ -184,7 +184,8 @@ local function SentenceLine(low)
     for s, num, e in string.gmatch(low, PERCENT) do
         local n = tonumber(num)
         local around = string.sub(low, math.max(1, s - BEFORE), s - 1) .. "|" .. string.sub(low, e, e + AFTER - 1)
-        if n >= 10 and n <= 60 and n > (best or 0) and HasWord(around, SI_LIBFURY_MATCH_BELOW) then best = n end
+        local fits = n >= 10 and n <= 60 and HasWord(around, SI_LIBFURY_MATCH_BELOW)
+        if fits and n > (best or 0) then best = n end
     end
     return best
 end
@@ -334,7 +335,9 @@ local function ReadSets(sk)
         sk.wornById[set.id] = set.worn
         local bar = OneBar(set) and (set.all.front > set.all.back and "front" or "back") or nil
         if bar then sk.oneBarSets[#sk.oneBarSets + 1] = { name = set.name, bar = bar } end
-        if set.active then sk.procSets[#sk.procSets + 1] = { name = set.name, names = set.names, every = set.cd, bar = bar } end
+        if set.active then
+            sk.procSets[#sk.procSets + 1] = { name = set.name, names = set.names, every = set.cd, bar = bar }
+        end
         for _, bonus in ipairs(set.bonuses) do
             if bonus.active then ReadBonus(sk, set, bonus) end
         end
