@@ -608,3 +608,52 @@ SI_LIBFURY_BIG_HIT_TIP	settings slider tooltip | long, wraps | missed blocks, bi
 SI_LIBFURY_GUIDE_BOXES	What each part does, The same in every role | long, wraps | how the boxes work
 SI_LIBFURY_GUIDE_AFTER	What each part does, The same in every role | long, wraps | After a fight
 SI_LIBFURY_KIND_SYNERGY	kind of an effect in a list of the Fights tab, in brackets or after its name, lower case | ~12 chars | healer fights
+SI_LIBFURY_SH_YOU_WILL	Start here guide, step 1, the line above a numbered list whose lines go on with a verb | one line | plain words a child can read, short sentences
+SI_LIBFURY_SH_WELCOME_NOTE	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_NEW_WORD	Start here guide, title of a note box | ~20 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_GOOD_TO_KNOW	Start here guide, title of a note box | ~20 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_HEADS_UP	Start here guide, title of a note box, a warning | ~20 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_GOOD_WORK	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_REMEMBER	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_ON	Start here guide, before a switch's name in the last step's list | ~5 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_OFF	Start here guide, before a switch's name in the last step's list | ~5 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_NONE_YET	Start here guide, stands in for the level in Your pick: %s | ~20 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_DOT_TIP	Start here guide, tooltip of a progress dot, %d the step's number, %s its title | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_SKIP_TIP	Start here guide, tooltip of Skip | one line | plain words a child can read, short sentences
+SI_LIBFURY_SH_YOUR_PICK	Start here guide, %s is a level such as Dungeons | one line | plain words a child can read, short sentences
+SI_LIBFURY_SH_PLACE	Start here guide, button | ~30 chars | plain words a child can read, short sentences
+SI_LIBFURY_SH_PLACE_HINT	Start here guide, small line under the button; Done = the button SI_LIBFURY_DONE | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_WANT_A_KEY	Start here guide, numbered line in the last step; Controls = the game menu's word | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_VIDEO_HINT	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_CROSS	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_LIST	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_WARN	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_METER	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_LIVE	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_DEB	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_SETS	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_KEEP	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_TRK	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_ALERTS	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_GRID	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_RES	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_BOX_RHYTHM	Start here guide, small line under a box's switch | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH1_BOX	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_PICK_BOXES	Start here guide, numbered line after In this guide you will: starts with a verb | one line | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SAVE_FIGHTS	Start here guide, numbered line after In this guide you will: starts with a verb | one line | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH2_IDEA	Start here guide, big line under a step's title | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH2_KNOW	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH3_IDEA	Start here guide, big line under a step's title | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH4_TITLE	Start here guide, step title | ~40 chars | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH4_IDEA	Start here guide, big line under a step's title | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH5_TITLE	Start here guide, step title | ~40 chars | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH5_IDEA	Start here guide, big line under a step's title | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH5_KEEP	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH5_BOSS	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH5_OPEN	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH6_START	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH6_CARD	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH6_KNOW	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH7_WINDOW	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_ROLE_SH7_WHAT_EACH	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
+SI_LIBFURY_SH_VIDEO	Start here guide, button on the first and last step | ~30 chars | opens YouTube

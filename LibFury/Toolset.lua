@@ -655,17 +655,10 @@ local function AddWalk(A, o)
             fn()
         end)
     end
-    -- A button of the step made by Step that needs the screen: fn(back) runs with the guide away, and
-    -- back() brings it back on that step.
-    function W.Away(Step, name, tip, fn)
-        return W.Button(name, tip, function()
-            walk:Hide()
-            fn(function()
-                for place, each in ipairs(A.WALK.steps) do
-                    if each == Step then walk:Show(place) end
-                end
-            end)
-        end)
+    -- A button that needs the screen: fn(back) runs with the guide away, and back() brings it back on the
+    -- same step. So does closing `window` (T.WalkAway). The first argument is not used any more.
+    function W.Away(_, name, tip, fn, window)
+        return W.Button(name, tip, function() A.Theme.WalkAway(walk, fn, window) end)
     end
 
     -- The switches of a box: on, its own ones, when it shows, and its size.
@@ -723,6 +716,8 @@ local function AddWalk(A, o)
         return { title = GetString(SI_LIBFURY_TOOL_WALK_DONE), note = GetString(note), controls = { PartsOn(), WhatEach(), W.Text(text) } }
     end
 
+    W.PartsOn, W.WhatEach = PartsOn, WhatEach
+
     -- The toolset's window closes first: every window is see-through, and its text showed in the guide.
     function A.ShowWalkthrough()
         A.SV().walkthroughPending = false
@@ -732,9 +727,141 @@ local function AddWalk(A, o)
             local steps = {}
             for place, Step in ipairs(A.WALK.steps) do steps[place] = Step() end
             local title = string.format(GetString(SI_LIBFURY_TOOL_WALK_TITLE), A.title)
-            walk = A.Theme.SettingsWindow(nil, { title = title, version = A.version, steps = steps })
+            walk = A.Theme.SettingsWindow(nil, { title = title, version = A.version, steps = steps, dots = A.WALK.dots,
+                video = A.about.video })
         end
         walk:Show(1)
+    end
+end
+
+-- What each box shows, in one line.
+local BOX_HINTS = {
+    alerts = SI_LIBFURY_SH_BOX_ALERTS,
+    cross = SI_LIBFURY_SH_BOX_CROSS,
+    deb = SI_LIBFURY_SH_BOX_DEB,
+    grid = SI_LIBFURY_SH_BOX_GRID,
+    keep = SI_LIBFURY_SH_BOX_KEEP,
+    list = SI_LIBFURY_SH_BOX_LIST,
+    live = SI_LIBFURY_SH_BOX_LIVE,
+    meter = SI_LIBFURY_SH_BOX_METER,
+    res = SI_LIBFURY_SH_BOX_RES,
+    rhythm = SI_LIBFURY_SH_BOX_RHYTHM,
+    sets = SI_LIBFURY_SH_BOX_SETS,
+    trk = SI_LIBFURY_SH_BOX_TRK,
+    warn = SI_LIBFURY_SH_BOX_WARN,
+}
+
+-- Start here in seven steps, the same in every role toolset. What differs comes in def:
+-- { title, idea, will = { ids }, where = id, whereMore = { { field, hint } }, act = { title, boxes, more }, glance =
+-- { idea, boxes, others }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open, again, settings } }.
+local function AddGuideSteps(A, o)
+    local W = A.Walk
+    local G   -- T.Guide; the theme is made after this file ran
+
+    -- The settings page's own switch, with its hint line. `short` = its name in the recap.
+    local function Switch(field, hint, short)
+        local option = W.Option(field)
+        option.hint, option.recap = hint, short
+        return option
+    end
+    local function Hint(button, hint)
+        button.hint = hint
+        return button
+    end
+
+    local function Boxes(keys, more)
+        local controls = {}
+        for i, key in ipairs(keys) do
+            controls[i] = Switch(key .. "On", BOX_HINTS[key], Roles.Pieces.byKey[key].title)
+        end
+        for _, each in ipairs(more or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
+        return controls
+    end
+
+    -- "See them and place them": the boxes that are on, on the screen, ready to drag.
+    function W.Place()
+        local function Move(back) A.Theme.StartMoving(back) end
+        return Hint(W.Away(nil, SI_LIBFURY_SH_PLACE, SI_LIBFURY_TOOL_MOVE_TIP, Move), SI_LIBFURY_SH_PLACE_HINT)
+    end
+
+    local function Page(name, tip, tab, hint)
+        return Hint(W.Away(nil, name, tip, function() A.ShowPage(tab) end, function() return A.PageWindow() end), hint)
+    end
+
+    local function Where(def)
+        local controls = {}
+        for i, step in ipairs(o.steps) do
+            controls[i] = { type = "button", name = step.name, hint = step.text, func = function() A.PickStep(i) end }
+        end
+        controls[#controls + 1] = G.Text(function()
+            local step = A.Step()
+            return string.format(GetString(SI_LIBFURY_SH_YOUR_PICK), step and step.name or GetString(SI_LIBFURY_SH_NONE_YET))
+        end, "GOOD")
+        for _, each in ipairs(def.whereMore or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
+        controls[#controls + 1] = G.Know(SI_LIBFURY_ROLE_SH2_KNOW)
+        return { title = def.where, idea = SI_LIBFURY_ROLE_SH2_IDEA, controls = controls }
+    end
+
+    local function Fights(def)
+        return { title = SI_LIBFURY_ROLE_SH5_TITLE, idea = SI_LIBFURY_ROLE_SH5_IDEA, controls = {
+            Switch("fightsOn", SI_LIBFURY_ROLE_SH5_KEEP),
+            Switch("fightsBossOnly", SI_LIBFURY_ROLE_SH5_BOSS),
+            Switch("fightsOpen", SI_LIBFURY_ROLE_SH5_OPEN),
+            Page(SI_LIBFURY_FIGHTS, o.fightsTip, "fights", def.fightsHint),
+        } }
+    end
+
+    local function Test(def)
+        local function Cards() A.Test.ShowList() end
+        local function CardsWindow() return A.Test.OpenWindow() end
+        return { title = def.title, idea = def.idea, controls = {
+            G.List(unpack(def.steps)),
+            Page(o.test, o.testTip, "test", def.hint),
+            Hint(W.Away(nil, SI_LIBFURY_MY_CARDS, nil, Cards, CardsWindow), SI_LIBFURY_MY_CARDS_TIP),
+            G.Know(SI_LIBFURY_ROLE_SH6_KNOW),
+        } }
+    end
+
+    local function Done(def, steps)
+        local controls = { G.Recap(steps) }
+        if Roles.Follow() then controls[#controls + 1] = G.Text(def.follow, "GOOD") end
+        W.Add(controls, {
+            G.Remember(def.open, def.again, SI_LIBFURY_SH_WANT_A_KEY),
+            Hint(W.Leave(SI_LIBFURY_W_OPEN_THE_WINDOW, nil, function() A.ShowPage("overview") end), SI_LIBFURY_ROLE_SH7_WINDOW),
+            Hint(W.WhatEach(), SI_LIBFURY_ROLE_SH7_WHAT_EACH),
+            Hint(W.Leave(SI_LIBFURY_W_OPEN_SETTINGS, nil, function() A.OpenSettings() end), def.settings),
+        })
+        return { title = SI_LIBFURY_W_YOURE_SET, idea = SI_LIBFURY_SH_GOOD_WORK, controls = controls }
+    end
+
+    -- What A.WALK of a toolset is.
+    function W.Guide(def)
+        local steps = {}
+        local function Add(Make) steps[#steps + 1] = Make end
+        local made = {}   -- the finished steps before the last one, for its recap
+        local function Keep(step)
+            made[#made + 1] = step
+            return step
+        end
+        Add(function()
+            G = A.Theme.Guide
+            return G.Welcome(def.title, def.idea, def.will, { G.Word(SI_LIBFURY_ROLE_SH1_BOX) })
+        end)
+        Add(function() return Keep(Where(def)) end)
+        Add(function()
+            local act = def.act
+            return Keep({ title = act.title, idea = SI_LIBFURY_ROLE_SH3_IDEA,
+                controls = W.Add(Boxes(act.boxes, act.more), { W.Place() }) })
+        end)
+        Add(function()
+            local glance = def.glance
+            return Keep({ title = SI_LIBFURY_ROLE_SH4_TITLE, idea = glance.idea,
+                controls = W.Add(Boxes(glance.boxes), { W.Place(), G.Text(glance.others) }) })
+        end)
+        Add(function() return Keep(Fights(def)) end)
+        Add(function() return Test(def.test) end)
+        Add(function() return Done(def.done, made) end)
+        return { where = def.where, steps = steps, dots = true }
     end
 end
 
@@ -755,6 +882,7 @@ function Roles.Toolset(A, o)
     Roles.Checks(A, o)
     Roles.AllBox(A, o)
     AddWalk(A, o)
+    AddGuideSteps(A, o)
     Roles.HudSettings(A, o)
     Roles.HudParts(A, o)
 end

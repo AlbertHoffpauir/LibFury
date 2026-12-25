@@ -644,6 +644,21 @@ and Skip at the bottom. note = a line in the warning color at the top of that st
 intro = plain words under it. A description whose text is a function is refreshed with
 the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
 sw:Show(1) opens it on step 1.
+A Start here guide (dots = true) also has:
+dots: one dot per step under the title bar, a click goes there; Skip goes to the last step.
+video: a link; Watch the intro video is then the last button of the first and the last step.
+step.idea: the big line under the title. note is then a quiet line at the bottom.
+option.hint: a small line under a check box, slider, list, edit box or button (walkthrough only).
+  A button with a hint stands on its own line.
+description color = "GOOD" (a theme color's name). type "recap", rows() = { { label, on }, ... }: what is
+  on and off, in two columns; always the same rows.
+title, note, idea and hint may be a text, a string id or a function.
+T.WalkAway(sw, open, window): puts the guide away for a button that opens something, and brings it back
+  on the same step when open's back() is called or when window (a control, or a function that returns
+  the open one) closes. onDone does not run while it is away.
+T.Guide: Text, List, Word, Know, Heads, Remember, Welcome(title, idea, will, more), Recap(steps).
+  Recap lists every check box of the steps; recap = false on an option leaves it out, a text is its
+  short name.
 ```
 
 Above `if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function"`:
@@ -1217,6 +1232,7 @@ o = what differs per toolset:
                    has its own size limits (Places.lua)
   fields           { part = { saved fields } } for a shared part with other fields than <part>On (AllRoles.lua)
   trkSound()       the sound of a tracker that drops
+  video               a link: Watch the intro video in Start here (none: no button)
   steps, stepPicked   "Where are you?": { key, name, text, on = { fields it suggests } } three times;
                    what to draw again after a pick
   guide            { intro, sections, extra(win) } of "What each part does"; LibFury numbers the sections and
@@ -1249,6 +1265,7 @@ What A gets:
   Option, Switch, Slider, SizeSlider, Choice, StayChoice, RoleSwitch, Off, When, Look, OptionBox,
   PlaceButtons, StepButtons, OpenSettings, WalkOption(field)   the settings page; A.SettingsPage() returns its boxes
   Walk                         what Start here is made of (W.Welcome, W.Step, W.Box, ...); A.WALK = { where, steps }
+  Walk.Guide(def)              the seven steps every role has, made from def (texts in lang, boxes by key); returns A.WALK
   Trk                          its trackers (Trackers.lua)
   Check, NoFights              the parts of Setup, Learn and Fights every role has (Check.lua)
   TopOptions, StepsBox, BoxSwitch, PartBox, DebuffsBox, SetsBox, FightsBox, NamesOption, PlacesBox, CharactersBox

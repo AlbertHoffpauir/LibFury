@@ -1,5 +1,13 @@
 # LibFury changelog
 
+## 2026.12.25.03
+- **New Start here guides** for every Fury addon use these new parts: a row of dots that shows where you are (click one to go there), one big line that says what a step is for, and a small plain line under every switch and button.
+- A button that opens another window puts the guide away and brings it back on the same step when you are done.
+- The last step lists what is on and what is off. Skip now goes there.
+- Restart the game once after this update: there is a new picture file.
+- For addon authors: `dots`, `idea`, `hint` and `recap` for a walkthrough, `T.WalkAway`, `T.Guide` and `Walk.Guide` (docs/CODE-NOTES.md).
+- Size: the parts and texts of the guides, in 7 languages.
+
 ## 2026.12.25.02
 - **Less work after login**: with more than one role toolset, only the boxes of the role you are in are made. The others are made when you switch to that role. Resize edges of a window, and the frame and corner of a box you move, are made the first time you need them. Nothing looks different.
 

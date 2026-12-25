@@ -219,6 +219,12 @@ local function AddList(Q, A, o)
         lines.Done()
     end
 
+    -- The list, or the card you opened from it.
+    function Q.OpenWindow()
+        local card = Q.CardWindow()
+        return card and not card:IsHidden() and card or win
+    end
+
     function Q.ShowList()
         if not win then
             win = A.NewWindow(o.name .. "List", 700, 620, GetString(SI_LIBFURY_MY_CARDS), 20)
@@ -444,6 +450,7 @@ local function AddCardWindow(Q, A, o)
     end
 
     function Q.ShowLastCard() Q.ShowCard(1) end
+    function Q.CardWindow() return win end
 
     -- The first lines of a card.
     function Q.AddHead(lines, card)
