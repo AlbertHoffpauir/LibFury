@@ -107,6 +107,15 @@ local function NamesSeconds(low)
     return false
 end
 
+-- The seconds in "This effect can occur once every 10 seconds", or nil.
+local function OnceEvery(low)
+    for _, word in ipairs(Text.Words(SI_LIBFURY_MATCH_ONCE_EVERY)) do
+        local seconds = string.match(low, word .. "%D?%D?(%d+[%.,]?%d*)")
+        if seconds then return tonumber((string.gsub(seconds, ",", "."))) end
+    end
+    return nil
+end
+
 local function ReadBonus(set, index)
     local need, text, perfected = GetItemLinkSetBonusInfo(set.link, true, index)
     if not (need and text) then return end
@@ -114,7 +123,7 @@ local function ReadBonus(set, index)
     local low = zo_strlower(plain)
     local bonus = { need = need, text = plain, low = low, perfected = perfected == true,
         active = (perfected and BestBar(set.perfected) or set.worn) >= need,
-        every = tonumber(string.match(low, "once every (%d+%.?%d*) second")),
+        every = OnceEvery(low),
         lasts = tonumber(string.match(low, "for (%d+%.?%d*) second")) }
     set.bonuses[#set.bonuses + 1] = bonus
     if not bonus.active then return end

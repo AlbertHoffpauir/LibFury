@@ -32,7 +32,22 @@ local function PerResult(unitFilter, unitType, ...)
     return filters
 end
 
+-- The eight status effects: the ids the game gives their effect on an enemy.
+FR.STATUS = {
+    [18084] = true, [21929] = true, [95134] = true, [95136] = true,         -- Burning, Poisoned, Concussion, Chill
+    [148801] = true, [178118] = true, [178123] = true, [178127] = true,     -- Hemorrhaging, Overcharged, Sundered, Diseased
+}
+local function PerStatus()
+    local filters = {}
+    for id in pairs(FR.STATUS) do
+        filters[#filters + 1] = { REGISTER_FILTER_ABILITY_ID, id, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_GAINED_DURATION,
+            REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER }
+    end
+    return filters
+end
+
 local FEEDS = {
+    statusGiven = { event = EVENT_COMBAT_EVENT, filters = PerStatus() },
     stamina = { event = EVENT_POWER_UPDATE,
         filters = { { REGISTER_FILTER_UNIT_TAG, "player", REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_STAMINA } } },
     magicka = { event = EVENT_POWER_UPDATE,

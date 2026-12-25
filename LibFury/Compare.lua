@@ -6,6 +6,8 @@ local L = LibFury
 local Compare = { rows = {} }
 L.Compare = Compare
 local COMPARE_PCT = { [STAT_CRITICAL_STRIKE] = true, [STAT_SPELL_CRITICAL] = true }
+-- Penetration past an enemy's armor does nothing.
+local CAPS = { [STAT_PHYSICAL_PENETRATION] = L.Roles.ENEMY_ARMOR, [STAT_SPELL_PENETRATION] = L.Roles.ENEMY_ARMOR }
 local COMPARE_STATS = {
     healer = { STAT_SPELL_POWER, STAT_POWER, STAT_SPELL_CRITICAL, STAT_CRITICAL_STRIKE, STAT_MAGICKA_MAX,
         STAT_STAMINA_MAX, STAT_HEALTH_MAX, STAT_MAGICKA_REGEN_COMBAT, STAT_STAMINA_REGEN_COMBAT },
@@ -42,7 +44,7 @@ function Compare.Read(role)
         if name ~= "" then
             local value = GetPlayerStat(stat)
             if COMPARE_PCT[stat] then value = GetCriticalStrikeChance(value) end
-            list[#list + 1] = { key = "s" .. stat, name = name, value = value, pct = COMPARE_PCT[stat] == true }
+            list[#list + 1] = { key = "s" .. stat, name = name, value = value, pct = COMPARE_PCT[stat] == true, cap = CAPS[stat] }
         end
     end
     return list
@@ -76,7 +78,7 @@ end
 local function Kind(entry, old)
     local gain = entry.value - old
     if entry.cap then
-        local cap = L.Roles.Defense.RESIST_CAP
+        local cap = entry.cap == true and L.Roles.Defense.RESIST_CAP or entry.cap
         gain = math.min(entry.value, cap) - math.min(old, cap)
     end
     if gain == 0 then return nil end

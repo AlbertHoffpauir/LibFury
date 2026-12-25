@@ -83,6 +83,7 @@ Feeds (a feed's arguments are the game event's, after the event code):
   reticle       EVENT_RETICLE_TARGET_CHANGED
   hitOnPlayer   EVENT_COMBAT_EVENT: what lands on you: damage (normal, critical, blocked, over
                 time, shielded) and heals (normal, critical, over time)
+  statusGiven   EVENT_COMBAT_EVENT: one of the eight status effects (FR.STATUS) you put on a unit
   playerDamage  EVENT_COMBAT_EVENT: the damage you deal (normal, critical, blocked, over time,
                 shielded)
   petDamage     EVENT_COMBAT_EVENT: the same, dealt by your pets

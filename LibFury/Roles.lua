@@ -5,6 +5,7 @@ local L = LibFury
 
 local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {}, windows = {} }
 L.Roles = Roles
+Roles.ENEMY_ARMOR = 18200   -- an instanced (dungeon and trial) enemy's resistance
 local ROLE_LFG = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
 
 function Roles.Register(role, def)

@@ -1,5 +1,13 @@
 # LibFury changelog
 
+## 2026.12.25.01
+- **Finishers** are found in every game language. On a Russian and a French game some were missed (Killer's Blade, Reverse Slash). In every language, a heal or shield for someone under half health is no longer taken for a finisher.
+- **Compare gear**: penetration past an enemy's armor (18,200) no longer turns green. Only the part that does something counts for the color.
+- Set timers read a set's cooldown on a German, French, Spanish and Russian game too.
+- Japanese and Chinese: class passives are read sentence by sentence, as in the other languages.
+- For addon authors: new feed `statusGiven` (a status effect you put on an enemy), `Roles.Skills.SetFor(sk, name)` and `Roles.ENEMY_ARMOR`.
+- Size: two word lists and the set lookup are new.
+
 ## 2026.12.24.15
 - Three colors in chat and the hidden-gold mark are now defined once instead of written by hand. Nothing looks different.
 

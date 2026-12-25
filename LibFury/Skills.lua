@@ -72,6 +72,9 @@ function Roles.Effect(english) return function() return Roles.EffectName(english
 Roles.SET_SPELL_POWER_CURE, Roles.SET_MALIGALIG = 185, 619
 function Roles.SetName(setId) return zo_strformat("<<1>>", GetItemSetName(setId)) end
 
+-- Each sentence of a text (Japanese and Chinese end theirs with their own full stop).
+local function Sentences(text) return string.gmatch(string.gsub(text, "。", "."), "[^%.]+") end
+
 local function ReachesGroup(low) return HasWord(low, SI_LIBFURY_MATCH_GROUP) end
 
 -- The first "N seconds" in a text (in the client's own word for seconds), in ms.
@@ -172,20 +175,28 @@ end
 
 -- Skills: what each slotted skill is
 
--- A finisher's line: the share of health (10 to 60) its text names next to a "below" word and
--- the word for health. nil when the text has none.
+-- A finisher's line: the share of health (10 to 60) named right next to a "below" word, in a sentence that is about an
+-- enemy's health. A heal on a hurt ally or a shield for a hurt you has no enemy in that sentence. nil when none.
+local PERCENT = "()(%d+)[%s\194\160\226\128\175]*%%()"     -- French and Russian may put a fixed space before the %
+local BEFORE, AFTER = 30, 24    -- bytes around the number where the "below" word stands
+local function SentenceLine(low)
+    local best
+    for s, num, e in string.gmatch(low, PERCENT) do
+        local n = tonumber(num)
+        local around = string.sub(low, math.max(1, s - BEFORE), s - 1) .. "|" .. string.sub(low, e, e + AFTER - 1)
+        if n >= 10 and n <= 60 and n > (best or 0) and HasWord(around, SI_LIBFURY_MATCH_BELOW) then best = n end
+    end
+    return best
+end
+
 local function FinisherLine(low)
     local best
-    local init = 1
-    while true do
-        local s, e, num = string.find(low, "(%d+)%s*%%", init)
-        if not s then return best end
-        local n = tonumber(num)
-        local around = n >= 10 and n <= 60 and string.sub(low, math.max(1, s - 40), math.min(#low, e + 40))
-        local finisher = around and HasWord(around, SI_LIBFURY_MATCH_BELOW) and HasWord(around, SI_LIBFURY_MATCH_HEALTH)
-        if finisher and n > (best or 0) then best = n end
-        init = e + 1
+    for sentence in Sentences(low) do
+        local fits = HasWord(sentence, SI_LIBFURY_MATCH_HEALTH) and HasWord(sentence, SI_LIBFURY_MATCH_ENEMY)
+        local line = fits and SentenceLine(sentence)
+        if line and line > (best or 0) then best = line end
     end
+    return best
 end
 
 local function ReadSkill(id, slot, bar, text)
@@ -265,7 +276,7 @@ end
 -- One bought passive, sentence by sentence, so "when you heal an ally, you gain ..." stays yours alone.
 local function ReadPassive(sk, id, icon)
     local text = Plain(GetAbilityDescription(id, nil, "player"))
-    for sentence in string.gmatch(text, "[^%.。]+") do
+    for sentence in Sentences(text) do
         local group = ReachesGroup(zo_strlower(sentence))
         EachEffect(sentence, function(effect, isDebuff)
             if not (isDebuff or group) then return end
@@ -321,10 +332,9 @@ local function ReadSets(sk)
     for _, set in ipairs(L.Loadout.Sets()) do
         sk.setNames[set.name] = true
         sk.wornById[set.id] = set.worn
-        if OneBar(set) then
-            local bar = set.all.front > set.all.back and "front" or "back"
-            sk.oneBarSets[#sk.oneBarSets + 1] = { name = set.name, bar = bar }
-        end
+        local bar = OneBar(set) and (set.all.front > set.all.back and "front" or "back") or nil
+        if bar then sk.oneBarSets[#sk.oneBarSets + 1] = { name = set.name, bar = bar } end
+        if set.active then sk.procSets[#sk.procSets + 1] = { name = set.name, names = set.names, every = set.cd, bar = bar } end
         for _, bonus in ipairs(set.bonuses) do
             if bonus.active then ReadBonus(sk, set, bonus) end
         end
@@ -360,9 +370,27 @@ function S.EnchantFor(sk, abilityName)
     return nil
 end
 
+-- A set's effect often has only a part of the set's name (Relequen of Arms of Relequen): half of it is enough.
+local function SetGives(setName, effect)
+    if string.find(effect, setName, 1, true) then return true end
+    return #effect * 2 >= #setName and string.find(setName, effect, 1, true) ~= nil
+end
+
+-- The worn set an effect belongs to by its name: { name, names, every = seconds, bar }, or nil. Never one of your skills.
+function S.SetFor(sk, abilityName)
+    local effect = zo_strformat("<<1>>", abilityName or "")
+    if effect == "" or sk.byName[effect] then return nil end
+    for _, set in ipairs(sk.procSets) do
+        for name in pairs(set.names) do
+            if SetGives(name, effect) then return set end
+        end
+    end
+    return nil
+end
+
 -- Everything your bars and gear give right now.
 function S.Scan()
-    local sk = { rows = {}, byKey = {}, byAbility = {}, setNames = {}, wornById = {}, limits = {}, oneBarSets = {},
+    local sk = { rows = {}, byKey = {}, byAbility = {}, setNames = {}, wornById = {}, limits = {}, oneBarSets = {}, procSets = {},
         hasCleanse = false, skills = {}, info = {}, byName = {}, timed = {}, enchants = {}, ultCost = 0, ults = 0, slotted = 0 }
     L.Loadout.EachSkill(function(id, slot, bar) NoteSlot(sk, id, slot, bar) end)
     ReadPassives(sk)
