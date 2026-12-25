@@ -458,7 +458,7 @@ function Roles.HudParts(A, o)
     A.OnRefresh(Roles.Now.Refresh)
 
     -- A box of rows. Draw(R, now) adds them and returns true when there is something to show; Also(on, b)
-    -- runs with every change of the settings. The box b is made the first time it is on.
+    -- runs with every change of the settings; b is nil until the box is on in your role.
     function A.RowBox(piece, ms, Draw, Also)
         local key = piece.key
         local name = A.name .. "_Hud_" .. key

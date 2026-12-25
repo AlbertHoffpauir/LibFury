@@ -202,23 +202,30 @@ local function AddRule(A, o)
         return b
     end
 
-    -- A box that Fill draws every ms while its switch is on. Build makes and returns it; it is made the
-    -- first time the switch is on. Also(on) runs with every change of the settings.
+    -- A box that Fill draws every ms while its switch is on. Build makes and returns it. Also(on) runs with
+    -- every change of the settings.
     function A.LiveBox(key, ms, Build, Fill, Also)
-        local b
-        local Loop = L.Fight.Every(ms, Fill)
-        A.OnRefresh(function()
+        local b, Refresh
+        -- Made the first time it is on in your role, so a login makes no boxes for the roles you don't play.
+        -- Not only when it shows: that can be the start of a fight.
+        local function May() return A.SV().moving == true or A.RoleOk(key .. o.only) end
+        local Loop = L.Fight.Every(ms, function()
+            if b then return Fill() end
+            if May() then Refresh() end
+        end)
+        function Refresh()
             local on = A.SV()[key .. "On"] == true
-            if on and not b then b = Build() end
+            if on and not b and May() then b = Build() end
             if b then b.Place() end
             if Also then Also(on) end
             Loop(on)
-            if on then
+            if on and b then
                 Fill()
             elseif b then
                 b.Show(false)
             end
-        end)
+        end
+        A.OnRefresh(Refresh)
     end
 end
 

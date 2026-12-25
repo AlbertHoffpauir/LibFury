@@ -446,6 +446,7 @@ part of a grip that reached outside never worked, so the only place that resized
 strip inside the real corner. The grips now belong to a frame window of their own that is
 GRIP_OUT pixels larger than the window on every side. The frame itself lets the mouse
 through; only its grips, in the faded border, take it. Nothing reaches inside the window.
+The grips are made the first time the window shows.
 ```
 
 Above `function T.SkinAll(control, kinds)`:
@@ -1237,7 +1238,8 @@ What A gets:
   WhenOk(key, fighting)        may the box show now. Held(key): it only shows because it stays up
   MakeBox(name, key)           a box with the X, at its place
   HeldX(key, name, box)        the X alone, for a box made another way. CloseBoxes(), WatchHeld()
-  LiveBox(key, ms, Build, Fill, Also)   a box drawn every ms while <key>On is on
+  LiveBox(key, ms, Build, Fill, Also)   a box drawn every ms while <key>On is on; Build runs the first time it is on in
+                               your role, so until then Also(on) has no box
   PlaceOf(key)                 where a box is and how big (RoleBox.Place), its own place or a shared spot
   FirstPlaces, TakeSpots       the first places again; the shared spots start where this toolset's boxes are
   SetMoving, ToggleMove, ResetPlaces
@@ -1297,7 +1299,7 @@ list, so a new box or line needs nothing else in a toolset. Write the functions 
 the code checker reads `Make = function(` in a table as a global.
 
 `Roles.Hud(A, o)` adds the saved fields when a toolset starts, `Roles.HudParts(A, o)` makes the boxes. A box is built the
-first time its switch is on. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role.
+first time it is on in your role (or while boxes are moved), so a login makes none for the roles you don't play. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role.
 
 Whose settings: every option of a box belongs to the toolset whose page it is on. Until 24.07 `Share()` wrote each
 change to the other two toolsets as well (a tank's "Only in boss fights" went with the healer's). A switch that makes

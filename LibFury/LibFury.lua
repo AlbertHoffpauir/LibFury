@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122501  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122502  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -1478,30 +1478,41 @@ function L:New(cfg)
         frame:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, GRIP_OUT, GRIP_OUT)
         frame:SetHidden(win:IsHidden())
         win.furyGripFrame = frame
-        win:SetHandler("OnEffectivelyShown", function() frame:SetHidden(false) end, "FuryGrip")
         win:SetHandler("OnEffectivelyHidden", function()
             if handle.grip then Stop() end
             frame:SetHidden(true)
         end, "FuryGrip")
 
-        for _, def in ipairs(GRIP_DEFS) do
-            local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
-            if (sx == 0 or useX) and (sy == 0 or useY) then
-                -- The template (Gear.xml) carries the four mouse handlers, so a grip needs no SetHandler.
-                local grip = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "FuryGrip" .. name, frame, "LibFuryGrip")
-                grip.furyHandle, grip.furySx, grip.furySy, grip.furyCursor = handle, sx, sy, cursor
-                -- Corners are squares; sides run between the corners.
-                local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
-                local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
-                local y1 = sy == -1 and -GRIP_OUT or (sy == 1 and -GRIP_IN or GRIP_IN)
-                local y2 = sy == -1 and GRIP_IN or (sy == 1 and GRIP_OUT or -GRIP_IN)
-                local a1 = (sy == 1 and "BOTTOM" or "TOP") .. (sx == 1 and "RIGHT" or "LEFT")
-                local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
-                grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
-                grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
-            end
-        end
         handle.gripStart, handle.gripStop = Start, Stop
+
+        local function MakeGrip(def)
+            local name, sx, sy, cursor = def[1], def[2], def[3], def[4]
+            if (sx ~= 0 and not useX) or (sy ~= 0 and not useY) then return end
+            -- The template (Gear.xml) carries the four mouse handlers, so a grip needs no SetHandler.
+            local grip = WINDOW_MANAGER:CreateControlFromVirtual(win:GetName() .. "FuryGrip" .. name, frame, "LibFuryGrip")
+            grip.furyHandle, grip.furySx, grip.furySy, grip.furyCursor = handle, sx, sy, cursor
+            -- Corners are squares; sides run between the corners.
+            local x1 = sx == -1 and -GRIP_OUT or (sx == 1 and -GRIP_IN or GRIP_IN)
+            local x2 = sx == -1 and GRIP_IN or (sx == 1 and GRIP_OUT or -GRIP_IN)
+            local y1 = sy == -1 and -GRIP_OUT or (sy == 1 and -GRIP_IN or GRIP_IN)
+            local y2 = sy == -1 and GRIP_IN or (sy == 1 and GRIP_OUT or -GRIP_IN)
+            local a1 = (sy == 1 and "BOTTOM" or "TOP") .. (sx == 1 and "RIGHT" or "LEFT")
+            local a2 = (sy == -1 and "TOP" or "BOTTOM") .. (sx == -1 and "LEFT" or "RIGHT")
+            grip:SetAnchor(TOPLEFT, win, _G[a1], x1, y1)
+            grip:SetAnchor(BOTTOMRIGHT, win, _G[a2], x2, y2)
+        end
+
+        -- The grips are made the first time the window shows.
+        local made = false
+        local function Shown()
+            if not made then
+                made = true
+                for _, def in ipairs(GRIP_DEFS) do MakeGrip(def) end
+            end
+            frame:SetHidden(false)
+        end
+        win:SetHandler("OnEffectivelyShown", Shown, "FuryGrip")
+        if not win:IsHidden() then Shown() end
         return handle
     end
 
@@ -1699,22 +1710,32 @@ function L:New(cfg)
             list[#list + 1] = piece
             return piece
         end
-        hud.top = Piece("Top", T.VIOLET, hud)
-        hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
-        hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
-        hud.top:SetHeight(2)
-        hud.bottom = Piece("Bottom", T.EDGE, hud)
-        hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
-        hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
-        hud.bottom:SetHeight(1)
-        hud.left = Piece("Left", T.EDGE, hud)
-        hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
-        hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
-        hud.left:SetWidth(1)
-        hud.right = Piece("Right", T.EDGE, hud)
-        hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
-        hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
-        hud.right:SetWidth(1)
+        -- The edges and the word above. A soft box has them only while it is moved, so it makes them then.
+        local function MakeEdges()
+            hud.top = Piece("Top", T.VIOLET, hud)
+            hud.top:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 0)
+            hud.top:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 0)
+            hud.top:SetHeight(2)
+            hud.bottom = Piece("Bottom", T.EDGE, hud)
+            hud.bottom:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, 0)
+            hud.bottom:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, 0)
+            hud.bottom:SetHeight(1)
+            hud.left = Piece("Left", T.EDGE, hud)
+            hud.left:SetAnchor(TOPLEFT, box, TOPLEFT, 0, 2)
+            hud.left:SetAnchor(BOTTOMLEFT, box, BOTTOMLEFT, 0, -1)
+            hud.left:SetWidth(1)
+            hud.right = Piece("Right", T.EDGE, hud)
+            hud.right:SetAnchor(TOPRIGHT, box, TOPRIGHT, 0, 2)
+            hud.right:SetAnchor(BOTTOMRIGHT, box, BOTTOMRIGHT, 0, -1)
+            hud.right:SetWidth(1)
+            hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
+            hud.tag:SetFont(T.FONT_HUD_TAG)
+            Paint(hud.tag, T.VIOLET)
+            hud.tag:SetText(T.HUD_MOVE_TEXT)
+            hud.tag:SetAnchor(BOTTOMLEFT, box, TOPLEFT, 0, -3)
+            hud.tag:SetHidden(true)
+        end
+        if not soft then MakeEdges() end
         local inset = soft and HUD_SOFT or 1
         hud.fill = Piece("Fill", T.PANEL, fills)
         hud.fill:SetAnchor(TOPLEFT, box, TOPLEFT, inset, soft and 0 or 2)
@@ -1729,22 +1750,18 @@ function L:New(cfg)
             Corners(west, T.PANEL, 0, T.HUD_ALPHA, 0, T.HUD_ALPHA)
             Corners(east, T.PANEL, T.HUD_ALPHA, 0, T.HUD_ALPHA, 0)
         end
-        hud.tag = WINDOW_MANAGER:CreateControl(name .. "FuryHudTag", box, CT_LABEL)
-        hud.tag:SetFont(T.FONT_HUD_TAG)
-        Paint(hud.tag, T.VIOLET)
-        hud.tag:SetText(T.HUD_MOVE_TEXT)
-        hud.tag:SetAnchor(BOTTOMLEFT, box, TOPLEFT, 0, -3)
-        hud.tag:SetHidden(true)
 
         function hud.Set(back, moving)
             local shown = back == true or moving == true
             for _, piece in ipairs(fills) do piece:SetHidden(not shown) end
+            hud.fill:SetAlpha(T.HUD_ALPHA)
+            if moving == true and not hud.tag then MakeEdges() end
+            if not hud.tag then return end
             for _, piece in ipairs(hud) do piece:SetHidden(not (moving == true or back == true and not soft)) end
             local frame = (moving == true) and T.VIOLET or T.EDGE
             Paint(hud.bottom, frame)
             Paint(hud.left, frame)
             Paint(hud.right, frame)
-            hud.fill:SetAlpha(T.HUD_ALPHA)
             hud.tag:SetHidden(moving ~= true)
         end
         hud.Set(false, false)
@@ -3245,7 +3262,23 @@ function L:New(cfg)
 
         local function MenuRow(entry, index)
             if entry.group then return GroupRow(entry, index) end
-            local row = WINDOW_MANAGER:CreateControl(name .. "Menu" .. index, menuChild, CT_CONTROL)
+            local hover = false
+            local row
+            local function Entered()
+                hover = true
+                row.Refresh()
+            end
+            local function Left()
+                hover = false
+                row.Refresh()
+            end
+            local function Clicked(_, button, upInside)
+                if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+                PlaySound(SOUNDS.DEFAULT_CLICK)
+                Select(entry)
+            end
+            row = L.Make(name .. "Menu" .. index, menuChild, "Control",
+                { OnMouseEnter = Entered, OnMouseExit = Left, OnMouseUp = Clicked })
             row:SetMouseEnabled(true)
             local light = T.Rect(row:GetName() .. "Light", row, T.VIOLET, DL_BACKGROUND, 2)
             light:SetAnchorFill(row)
@@ -3263,7 +3296,6 @@ function L:New(cfg)
             local word = Label(row, T.FONT_SMALL, T.MUTED, 34)
             word:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
             word:SetAnchor(RIGHT, row, RIGHT, -8, 0)
-            local hover = false
             function row.Refresh()
                 local chosen = sw.selected == entry
                 light:SetHidden(not (chosen or hover))
@@ -3286,14 +3318,6 @@ function L:New(cfg)
                     Paint(word, on and T.GOOD or T.MUTED)
                 end
             end
-            row:SetHandler("OnMouseEnter", function() hover = true row.Refresh() end)
-            row:SetHandler("OnMouseExit", function() hover = false row.Refresh() end)
-            row:SetHandler("OnMouseUp", function(_, button, upInside)
-                if upInside and button == MOUSE_BUTTON_INDEX_LEFT then
-                    PlaySound(SOUNDS.DEFAULT_CLICK)
-                    Select(entry)
-                end
-            end)
             row.entry = entry
             return row
         end

@@ -452,6 +452,7 @@ function warnBox.Make(A, _, o)
     local seen = {}                  -- the alerts that were there the last time
 
     local function Build()
+        if b then return b end
         b = A.MakeBox(name, "warn")
         b.plain = true
         b.Size(WARN_W, WARN_H)
@@ -483,6 +484,7 @@ function warnBox.Make(A, _, o)
 
     function tips.Show(id)
         local text, under = GetActiveCombatTipInfo(id)
+        Build()
         SetWord(id, zo_strformat("<<1>>", text), under ~= text and zo_strformat("<<1>>", under) or nil, MAX_SHOW)
         b.Show(true)
     end
@@ -512,7 +514,7 @@ function warnBox.Make(A, _, o)
 
     -- The settings' Test button. The settings show no game screen, so they close first.
     function A.TestWarn()
-        if not b then Build() end
+        Build()
         SCENE_MANAGER:ShowBaseScene()
         b.Place()
         SetWord("test", GetString(SI_LIBFURY_WARN_BLOCK), GetString(SI_LIBFURY_WARN_TESTING), TEST_SHOW)

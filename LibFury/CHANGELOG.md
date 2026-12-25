@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.25.02
+- **Less work after login**: with more than one role toolset, only the boxes of the role you are in are made. The others are made when you switch to that role. Resize edges of a window, and the frame and corner of a box you move, are made the first time you need them. Nothing looks different.
+
 ## 2026.12.25.01
 - **Finishers** are found in every game language. On a Russian and a French game some were missed (Killer's Blade, Reverse Slash). In every language, a heal or shield for someone under half health is no longer taken for a finisher.
 - **Compare gear**: penetration past an enemy's armor (18,200) no longer turns green. Only the part that does something counts for the color.

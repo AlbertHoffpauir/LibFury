@@ -522,7 +522,7 @@ local meterBox = {
 function meterBox.Make(A, piece)
     local shown = false
     ValueBox(A, piece, function(on, b)
-        local want = on and A.SV().meterInventory == true
+        local want = b ~= nil and on and A.SV().meterInventory == true
         if want == shown then return end
         shown = want
         local scene = SCENE_MANAGER:GetScene("inventory")

@@ -249,11 +249,17 @@ function RoleBox.Frame(T, name, Saved, place)
         b.Size()
         place.Anchor(win)
     end
-    local grip = RoleBox.SizeGrip(T, win, { low = place.low, high = place.high, step = 5, get = place.Size, topLeft = place.Corner,
-        set = function(size)
-            place.SetSize(size)
-            b.Place()
-        end })
+    local grip   -- made the first time the box is being moved
+    local function ShowGrip(moving)
+        if moving and not grip then
+            grip = RoleBox.SizeGrip(T, win, { low = place.low, high = place.high, step = 5, get = place.Size, topLeft = place.Corner,
+                set = function(size)
+                    place.SetSize(size)
+                    b.Place()
+                end })
+        end
+        if grip then grip:SetHidden(not moving) end
+    end
     local wasMoving, wasBack   -- the boxes ask with every redraw: the game is told only what is new
     -- Returns true when another role's box has the place.
     function b.Show(shown)
@@ -261,7 +267,7 @@ function RoleBox.Frame(T, name, Saved, place)
         local moving = saved.moving == true and not yields
         local back = not b.plain and saved.boxBg ~= false
         if moving ~= wasMoving then
-            grip:SetHidden(not moving)
+            ShowGrip(moving)
             win:SetMouseEnabled(moving)
             win:SetMovable(moving)
         end
