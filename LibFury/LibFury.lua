@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122414  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122415  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -4483,7 +4483,7 @@ end
 
 -- Stealth mode
 L.MASK = "•••"
-L.MASK_TEXT = "|c8A86B0•••|r"
+L.MASK_TEXT = ZO_ColorDef:New("8A86B0"):Colorize(L.MASK)
 L.HIDDEN = GetString(SI_LIBFURY_HIDDEN)
 
 local stealthHooks = {}   -- functions run with (on) each time Stealth mode is turned on or off
@@ -5101,9 +5101,11 @@ end
 -- /fury without a host: lists the installed Fury addons; "/fury ledger" opens the one with
 -- that word in its name. Set once you are in the world, only with two or more Fury addons and
 -- only when no addon (the Command Center) took the command.
+local FURY_TAG_COLOR = ZO_ColorDef:New("A08CFF")   -- the [Fury] tag when no theme is set
 local function FurySay(text)
     local T = L.themes[1]
-    CHAT_ROUTER:AddSystemMessage((T and T.TAG or "|cA08CFF") .. "[Fury]|r " .. text)
+    local tag = T and T.TAG and (T.TAG .. "[Fury]|r") or FURY_TAG_COLOR:Colorize("[Fury]")
+    CHAT_ROUTER:AddSystemMessage(tag .. " " .. text)
 end
 
 local function FurySlash(text)
@@ -5440,12 +5442,13 @@ local CHECK_LINE = {
     failed = SI_LIBFURY_CHECK_NOT_LOADED, silent = SI_LIBFURY_CHECK_SILENT,
 }
 
+local CHECK_FAIL_COLOR = ZO_ColorDef:New("FF6A5A")   -- failed or silent rows in /fcheck
 local function CheckSlash()
     local rows, problems = L:Check()
     FurySay(GetString(SI_LIBFURY_CHECK_HEAD))
     for _, row in ipairs(rows) do
         local line = string.format(GetString(CHECK_LINE[row.state]), row.name, row.version)
-        if row.state == "failed" or row.state == "silent" then line = "|cFF6A5A" .. line .. "|r" end
+        if row.state == "failed" or row.state == "silent" then line = CHECK_FAIL_COLOR:Colorize(line) end
         FurySay("  " .. line)
         for _, note in ipairs(row.notes) do FurySay("      " .. note) end
     end

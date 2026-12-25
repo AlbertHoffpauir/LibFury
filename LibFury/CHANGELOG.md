@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.15
+- Three colors in chat and the hidden-gold mark are now defined once instead of written by hand. Nothing looks different.
+
 ## 2026.12.24.14
 - The search box on the settings pages works. Typing in it gave a Lua error (Options.lua:35) and nothing was filtered.
 
