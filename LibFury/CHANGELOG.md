@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.25.04
+- Start here guides: when you leave a window that a guide opened by going to your inventory, the map or another game screen, the guide stays closed. It used to pop up by itself the next time you closed that window.
+
 ## 2026.12.25.03
 - **New Start here guides** for every Fury addon use these new parts: a row of dots that shows where you are (click one to go there), one big line that says what a step is for, and a small plain line under every switch and button.
 - A button that opens another window puts the guide away and brings it back on the same step when you are done.

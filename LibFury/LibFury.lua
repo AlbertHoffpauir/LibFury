@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122502  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122504  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -3831,7 +3831,11 @@ function L:New(cfg)
         local function Closed()
             local win = Value(window)
             if not win:IsHidden() then return Watch(win) end
-            if OnGameScreen() then Back() end
+            if OnGameScreen() then
+                Back()
+            elseif sw.away == away then
+                sw.away = nil   -- the player went to another screen: the guide stays closed
+            end
         end
         -- A moment later: the game is still closing the window when it tells us.
         function Watch(win)

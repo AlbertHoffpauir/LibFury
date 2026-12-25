@@ -655,7 +655,8 @@ description color = "GOOD" (a theme color's name). type "recap", rows() = { { la
 title, note, idea and hint may be a text, a string id or a function.
 T.WalkAway(sw, open, window): puts the guide away for a button that opens something, and brings it back
   on the same step when open's back() is called or when window (a control, or a function that returns
-  the open one) closes. onDone does not run while it is away.
+  the open one) closes. When it closes because you go to another game screen, the guide stays away.
+  onDone does not run while it is away.
 T.Guide: Text, List, Word, Know, Heads, Remember, Welcome(title, idea, will, more), Recap(steps).
   Recap lists every check box of the steps; recap = false on an option leaves it out, a text is its
   short name.
