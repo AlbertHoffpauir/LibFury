@@ -7,43 +7,53 @@ local Roles = L.Roles
 -- The search box on a settings page.
 local ROW_GAP = 15   -- LibAddonMenu's own space between two rows
 
-local ReadRows
+-- LibAddonMenu lists the controls it made in panel.controlsToRefresh, all but these two kinds.
+local UNLISTED = { divider = true, texture = true }
 
-local function ReadRow(T, control)
-    local option = control.data
-    if option.type == "submenu" then
-        return { control = control, words = zo_strlower(T.OptionWords({ name = option.furyPlain or option.name })),
-            inner = ReadRows(T, control.scroll) }
+local function Listed(options)
+    local count = 0
+    for _, option in ipairs(options or {}) do
+        if not UNLISTED[option.type] then count = count + 1 end
     end
-    if option.type ~= "container" then
-        return { control = control, words = zo_strlower(T.OptionWords(option)), heading = option.type == "header" }
-    end
-    -- Two half-width options side by side: they stay together.
-    local words = {}
-    for i = 1, control:GetNumChildren() do
-        local half = control:GetChild(i)
-        if half.data then words[#words + 1] = T.OptionWords(half.data) end
-    end
-    return { control = control, words = zo_strlower(table.concat(words, "\n")) }
+    return count
 end
 
--- LibAddonMenu hangs each row under the one before: following the anchors gives the order on the page.
-function ReadRows(T, parent)
-    local first, after = nil, {}
-    for i = 1, parent:GetNumChildren() do
-        local child = parent:GetChild(i)
-        local _, _, above = child:GetAnchor(0)
-        if child.data and (above == nil or above == parent) then
-            first = child
-        elseif child.data then
-            after[above] = child
+local function AddRow(T, rows, control)
+    local option, last = control.data, rows[#rows]
+    local _, _, above = control:GetAnchor(0)
+    if above and above.data and UNLISTED[above.data.type] then
+        rows[#rows + 1] = { control = above, words = "" }
+    end
+    if option.type == "submenu" then
+        rows[#rows + 1] = { control = control, words = zo_strlower(T.OptionWords({ name = option.furyPlain or option.name })),
+            inner = {} }
+        return
+    end
+    local words = zo_strlower(T.OptionWords(option))
+    -- Two half-width options side by side sit in one holder and stay together: this is the right one.
+    if control.lineControl and last then
+        last.control, last.words = control:GetParent(), last.words .. "\n" .. words
+        return
+    end
+    rows[#rows + 1] = { control = control, words = words, heading = option.type == "header" }
+end
+
+-- The list holds the page's own rows first, then what is in each box, box by box. The game can't be asked for the rows
+-- (GetChild): a page has empty child slots where LibAddonMenu moved an option into a holder.
+local function ReadRows(T, panel)
+    local list = panel.controlsToRefresh
+    local own = #list
+    for _, control in ipairs(list) do own = own - Listed(control.data.controls) end
+    local rows, boxes, at = {}, {}, 0
+    local function Take(count, into)
+        for i = at + 1, at + count do
+            AddRow(T, into, list[i])
+            if into[#into].inner then boxes[#boxes + 1] = into[#into] end
         end
+        at = at + count
     end
-    local rows = {}
-    while first do
-        rows[#rows + 1] = ReadRow(T, first)
-        first = after[first]
-    end
+    Take(own, rows)
+    for _, box in ipairs(boxes) do Take(Listed(box.control.data.controls), box.inner) end
     return rows
 end
 
@@ -103,7 +113,7 @@ function L.PageSearch(T, panel)
     local search = T.SearchBox(name, panel, panel:GetWidth() - 60, GetString(SI_LIBFURY_SEARCH_SETTINGS), function(typed)
         local text = zo_strlower(zo_strtrim(typed))
         if text == "" and not rows then return end
-        rows = rows or ReadRows(T, panel.scroll)
+        rows = rows or ReadRows(T, panel)
         none:SetHidden(FilterRows(rows, text))
         ZO_Scroll_ResetToTop(panel.container)
         if text == "" then rows = nil end

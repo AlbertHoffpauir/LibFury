@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.24.14
+- The search box on the settings pages works. Typing in it gave a Lua error (Options.lua:35) and nothing was filtered.
+
 ## 2026.12.24.13
 - Tidier code, nothing you see changes: every finding of the addon checker is fixed (long lines, a few crammed lines, a home-made copy helper, three functions written inside tables).
 - The title bar icons and the role tabs get their click from a template, so opening a window makes fewer slow game calls. The hover tip checks whether its control went away ten times a second instead of every frame.

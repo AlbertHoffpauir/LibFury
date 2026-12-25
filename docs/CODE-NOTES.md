@@ -1272,7 +1272,7 @@ Check.lua: Gear, Compare, Ready, Text and Learn. Options.lua: the settings boxes
 
 `L.PageSearch(T, panel)` in Options.lua is the search box on every Fury settings page; T.StylePanel adds it once
 LibAddonMenu has made the page. LibAddonMenu hangs every row under the one before it, so a row can't just be hidden:
-the rows are read from their anchors at the first letter, and after each search the shown ones are hung under each other
+the rows are read from LibAddonMenu's own list (panel.controlsToRefresh) at the first letter, and after each search the shown ones are hung under each other
 again. A box is opened the way LibAddonMenu does it (box.open + box.animation). Boxes the search opened close again,
 boxes the player opened stay open. The page is emptied of its search when it closes.
 
