@@ -354,6 +354,7 @@ local function ResolveFaded(unitId, mob, now)
     local gone = entry ~= nil and not entry.boss and not taken and mob.endMs - fadedAt > DEATH_WAIT
     local dead = looksDead or (not immune and (Near(mob.counterFadedAt, fadedAt) or gone))
     if debug then
+        -- check-ok decimal-marks: a line for the test log
         debug(string.format("Taunt ended on %s: %.1f s before it would run out, looks dead %s -> %s", mob.name,
             math.max(mob.endMs - fadedAt, 0) / 1000, tostring(looksDead), dead and "died, removed" or "Lost"))
     end

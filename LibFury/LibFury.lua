@@ -4,7 +4,7 @@
 
 LibFury = {}
 local L = LibFury
-L.LIB = 2026122504  -- the library's one version number: always the same as ## AddOnVersion in
+L.LIB = 2026122505  -- the library's one version number: always the same as ## AddOnVersion in
                     -- LibFury.txt. The old count (in the notes below) is retired.
 
 -- An addon's texts live in one table here instead of one global string id per text.
@@ -44,6 +44,17 @@ end
 function L.Decimal(text)
     if NUM_DECIMAL == "." then return text end
     return (string.gsub(text, "%.", function() return NUM_DECIMAL end))
+end
+-- At most size letters of a text, then the tail ("...") when something was cut off. Never cuts inside a
+-- letter: a Cyrillic letter is 2 bytes and a Japanese one 3, and string.sub counts bytes.
+function L.Cut(text, size, tail)
+    if #text <= size then return text end
+    local letters = 0
+    for pos in string.gmatch(text, "()[^\128-\191]") do
+        letters = letters + 1
+        if letters > size then return string.sub(text, 1, pos - 1) .. (tail or "") end
+    end
+    return text
 end
 function L.English(text)
     if NUM_ENGLISH or type(text) ~= "string" then return text end

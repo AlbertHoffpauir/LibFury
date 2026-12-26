@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.25.05
+- For addon authors, `LibFury.Cut(text, size, tail)` shortens a text between two letters, never inside one (a Russian letter is 2 bytes, a Japanese one 3).
+
 ## 2026.12.25.04
 - Start here guides: when you leave a window that a guide opened by going to your inventory, the map or another game screen, the guide stays closed. It used to pop up by itself the next time you closed that window.
 
