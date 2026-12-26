@@ -1,5 +1,12 @@
 # LibFury changelog
 
+## 2026.12.26.06
+- **A boss fight's numbers stop when the boss dies.** Adds that keep you in combat after that no longer count: not in the time, the damage, the healing, the taunts or the share of time an effect was up, in Tank, Healer and DPS Toolset. Before, they made a boss fight look longer and every per-second number lower. With several bosses the last one counts. A boss that only leaves for a phase is not dead. When a boss comes back or another one joins, the same fight goes on.
+- **What you keep up** no longer lists a set as "off 0%" when what the set gives has a name of its own. Spell Power Cure shows as Major Courage. "What to fix" does not name such a set any more either.
+- **What you keep up** and the "drops in" alert use the game's own end of an effect when that is later than the time in the skill's text. Minor Vulnerability and Minor Brittle could say 3 seconds with 20 left.
+- **Group buffs**: long names fit, and the short names above the columns no longer touch.
+- Size: a boss fight now looks at its bosses 5 times a second until it ends.
+
 ## 2026.12.26.05
 - The encounter log switch is now two: **Encounter log in dungeons** (group dungeons and arenas) and **Encounter log in trials**. If you had the old switch on, both are on. Each is the same for all your role toolsets.
 - A trial counts as a trial with a small group too.

@@ -103,6 +103,10 @@ Where a boss's fight begins:
   stands there has neither. Looked at 5 times a second, only in a fight that has no boss yet.
 - 5 s of trash or more: the trash ends and the boss's fight starts. Less: one fight, it was a boss pull.
 - Once a boss is in, nothing cuts the fight until 3 s out of combat. So two bosses without a pause between them are one.
+- When every boss of the fight is dead (IsUnitDead on its unit; one that is only gone still lives) "fightBreak" tells
+  fn(true, ms, true): the numbers wait, alerts and rows go on. A boss that fights again gives fn(false, ms, true). The
+  time between the two counts in the fight's length, what happened in it does not. If combat ends while they wait, the fight's "end" is dated at the
+  death, and its fifth argument is when you left combat (Share.lua needs that: last messages come after it).
 - Two frames between "end" and "start": Tank Toolset finishes its record one frame after "end" and reads the shared
   numbers then.
 - Carried over: Now.lua the timers of your skills and the last 5 seconds on you, Taunts.lua the running taunts (each counts
@@ -1216,7 +1220,7 @@ written as set names are ("<<1>>"); in most languages both are the same.
 ## Fight.lua: one fight, kept fights, loops
 
 `fightBreak` feed: `fn(out, ms)`. `true` = you left combat, `false` = you were back within 3 s and the
-same fight goes on. For parts that stop counting during a break. Subscribe to `fight` as well: the
+same fight goes on. A third `true` = the last boss died, or one came back. For parts that stop counting during a break. Subscribe to `fight` as well: the
 break is only told while someone reads the fight. The order is start, (true, false) ..., true, end.
 
 `Fight.BossName()` = the first boss unit's name, or nil. `Fight.Record(rec, ms, zone, boss)` puts what

@@ -19,7 +19,7 @@ local function Row(R, T, c, row, now)
         if not share then return R.Add(row.name, "-", { color = T.MUTED }) end
         return R.Add(row.name, Pct(share), { color = share >= GOOD and T.GOOD or T.WARN })
     end
-    local left, percent = row.untilMs - now, share and "  " .. Pct(share) or ""
+    local left, percent = S.Left(row, now), share and "  " .. Pct(share) or ""
     if left > 0 then
         local info = Say(SI_LIBFURY_SECONDS_SHORT, math.ceil(left / 1000)) .. percent
         return R.Add(row.name, info, { color = left <= LATE_MS and T.WARN or T.GOOD })

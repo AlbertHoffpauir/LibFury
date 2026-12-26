@@ -123,7 +123,8 @@ local function Unregister(feed)
 end
 
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
--- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms).
+-- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
+-- the last boss that died, or a boss that came back.
 local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true }
 local fightStart, outToken = nil, 0
 
@@ -135,16 +136,55 @@ local boss                  -- the first boss in this fight, by name
 local whole = false
 local Watch                 -- set below
 
+-- The bosses of this fight by name: true = lives, false = died. While every one is dead the fight's numbers wait:
+-- what is left are adds. One that only went away for a phase still counts as living.
+local foes = {}
+local downAt                -- when the last boss died, or nil
+
 -- A boss that only stands there has all its health and is not in combat.
+local function Fights(tag)
+    if not DoesUnitExist(tag) or IsUnitDead(tag) then return false end
+    local health, max = GetUnitPower(tag, POWERTYPE_HEALTH)
+    return health > 0 and (health < max or IsUnitInCombat(tag))
+end
+
 local function BossIn()
     for _, tag in ipairs(FR.BOSSES) do
-        if DoesUnitExist(tag) and not IsUnitDead(tag) then
-            local health, max = GetUnitPower(tag, POWERTYPE_HEALTH)
-            if health > 0 and (health < max or IsUnitInCombat(tag)) then
-                return LF.Text.Clean(GetUnitName(tag))
+        if Fights(tag) then return LF.Text.Clean(GetUnitName(tag)) end
+    end
+end
+
+-- Two bosses can share a name: one that lives is enough.
+local function LookAtFoes()
+    local seen = {}
+    for _, tag in ipairs(FR.BOSSES) do
+        if DoesUnitExist(tag) then
+            local name = LF.Text.Clean(GetUnitName(tag))
+            if Fights(tag) then
+                seen[name] = true
+            elseif IsUnitDead(tag) and foes[name] ~= nil and seen[name] == nil then
+                seen[name] = false
             end
         end
     end
+    for name, lives in pairs(seen) do foes[name] = lives end
+end
+
+local function AllDown()
+    for _, lives in pairs(foes) do
+        if lives then return false end
+    end
+    return next(foes) ~= nil
+end
+
+local function WatchFoes()
+    if whole or not IsUnitInCombat("player") then return end
+    LookAtFoes()
+    local down = AllDown()
+    if down == (downAt ~= nil) then return end
+    local now = GetFrameTimeMilliseconds()
+    downAt = down and now or nil
+    Dispatch("fightBreak", down, now, true)
 end
 
 -- on = the fights from now on are never cut (a test runs).
@@ -154,13 +194,14 @@ function FR.InFight() return fightStart ~= nil end
 function FR.StartMs() return fightStart end
 
 local function Begin(startMs, name)
-    fightStart, boss = startMs, name
-    Watch(name == nil)
+    fightStart, boss, foes, downAt = startMs, name, {}, nil
+    Watch(true)
     Dispatch("fight", "start", startMs)
 end
 
 -- The trash ends now. The boss's fight begins two frames later, because a toolset may finish its record one frame on.
 local function BeginAtBoss(name, now)
+    Watch(false)
     local start = fightStart
     fightStart, outToken = nil, outToken + 1
     Dispatch("fight", "end", start, now, true)
@@ -171,9 +212,9 @@ local function BeginAtBoss(name, now)
 end
 
 local function LookForBoss()
+    if boss then return WatchFoes() end
     local name = IsUnitInCombat("player") and BossIn()
     if not name then return end
-    Watch(false)
     local now = GetFrameTimeMilliseconds()
     if whole or now - fightStart < TRASH_MS then
         boss = name
@@ -186,7 +227,7 @@ local function OnCombat(inCombat)
     outToken = outToken + 1
     local now = GetFrameTimeMilliseconds()
     if inCombat and not fightStart then return Begin(now, BossIn()) end
-    if fightStart then Dispatch("fightBreak", not inCombat, now) end
+    if fightStart and not downAt then Dispatch("fightBreak", not inCombat, now) end
     if inCombat then return end
     local token, leftAt = outToken, now
     zo_callLater(function()
@@ -194,7 +235,7 @@ local function OnCombat(inCombat)
         local start = fightStart
         fightStart = nil
         Watch(false)
-        Dispatch("fight", "end", start, leftAt)
+        Dispatch("fight", "end", start, downAt or leftAt, nil, leftAt)
     end, OUT_GRACE)
 end
 

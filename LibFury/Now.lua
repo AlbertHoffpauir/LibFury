@@ -94,7 +94,7 @@ local function Add(sum, now, value)
 end
 
 local function OnDamage(_, isError, _, _, _, _, _, targetName, targetType, hitValue)
-    if isError or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if isError or C.bossDown or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
     local now = GetFrameTimeMilliseconds()
     Add(C.all, now, hitValue)
     if bossNames[Clean(targetName)] then Add(C.onBoss, now, hitValue) end
@@ -113,7 +113,7 @@ end
 
 local DIRECT = { [ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true }
 local function OnHeal(result, isError, _, _, _, _, _, targetName, _, hitValue, _, _, _, _, _, _, overflow)
-    if isError then return end
+    if isError or C.bossDown then return end
     overflow = overflow or 0
     C.healing, C.overheal = C.healing + hitValue, C.overheal + overflow
     N.Overheal(C.oh, GetFrameTimeMilliseconds(), Clean(targetName), overflow, DIRECT[result] == true, hitValue + overflow)
@@ -158,7 +158,7 @@ end
 
 local function OnHitOnYou(result, isError, abilityName, _, _, _, sourceType, _, _, hitValue, _, damageType)
     -- The killing blow, which can land just after you died, still counts.
-    if isError or hitValue <= 0 or (C.endMs and not IsUnitDead("player")) then return end
+    if isError or C.bossDown or hitValue <= 0 or (C.endMs and not IsUnitDead("player")) then return end
     local now = GetFrameTimeMilliseconds()
     if HEAL[result] then
         C.healed = C.healed + hitValue
@@ -194,6 +194,7 @@ end
 local function OnCast(slot, _, id)
     local now = GetFrameTimeMilliseconds()
     if wants.keep then S.Cast(C.sk, id, now) end
+    if C.bossDown then return end
     if C.readyAt then C.lostMs = C.lostMs + math.max(0, now - C.readyAt) end
     if not C.weapon then C.misses = C.misses + 1 end
     C.weapon, C.firstCast, C.casts = false, C.firstCast or now, C.casts + 1
@@ -225,7 +226,7 @@ local tookFns = {}
 function N.OnSynergy(fn) tookFns[#tookFns + 1] = fn end
 
 local function OnMyHit(_, isError, abilityName)
-    if isError or not offered or Clean(abilityName) ~= offered then return end
+    if isError or C.bossDown or not offered or Clean(abilityName) ~= offered then return end
     local now = GetFrameTimeMilliseconds()
     local took = C.took[offered]
     if took and now - took.at < SYN_AGAIN then return end
@@ -303,6 +304,7 @@ local function SampleKeep()
     if not wants.keep then return end
     local now = GetFrameTimeMilliseconds()
     C.nowUp = S.Up(C.sk, now, FR.Target())
+    if C.bossDown then return end
     C.looks = C.looks + 1
     for key in pairs(C.nowUp) do C.up[key] = (C.up[key] or 0) + 1 end
 end
@@ -310,7 +312,7 @@ end
 local Loop, KeepLoop = FR.Every(TICK, Sample), FR.Every(UPTIME, SampleKeep)
 local function Run(on)
     Loop(on)
-    KeepLoop(on)
+    KeepLoop(on or (C.bossDown and not C.over))
 end
 
 -- Who needs what
@@ -390,9 +392,10 @@ local function OnFight(what, startMs, leftAt, goesOn)
     Tell(what, startMs)
 end
 
-local function OnBreak(out, now)
+-- bossDown = the last boss died: only what you keep up goes on, without being counted.
+local function OnBreak(out, now, bossDown)
     if not C.over then
-        C.endMs = out and now or nil
+        C.endMs, C.bossDown = out and now or nil, out and bossDown
         Run(not out)
     end
     Tell(out and "out" or "back", now)

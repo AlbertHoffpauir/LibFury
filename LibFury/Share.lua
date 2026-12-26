@@ -306,11 +306,12 @@ function SH.Part(A)
 end
 
 -- On and off. Our own message is read only by who shares; what the library brings needs no switch.
-local function OnFight(what, startMs, endMs, goesOn)
+local function OnFight(what, startMs, endMs, goesOn, leftAt)
     if what == "start" then
         fight = { startMs = startMs, list = {}, by = {}, cut = fight and fight.goesOn }
     elseif fight then
-        fight.endMs, fight.goesOn = endMs or GetFrameTimeMilliseconds(), goesOn
+        -- Not when the boss died: adds can keep the group in combat, and last messages come after that.
+        fight.endMs, fight.goesOn = leftAt or endMs or GetFrameTimeMilliseconds(), goesOn
     end
 end
 
