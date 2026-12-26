@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.26.04
+- The **All role toolsets** box has three more settings under Fights. **Shortest fight to keep** and **How many fights** each set Tank, Healer and DPS Toolset at once; the sliders in a toolset's own Fights box still change only that toolset.
+- **Encounter log in dungeons and trials** is now one switch for all your role toolsets, shown in the same box and in each toolset's Fights box. The game has only one log, so one toolset with it on already logged every role. If it was on in any of them, it stays on.
+
 ## 2026.12.26.03
 - **Open the fight when it ends** is now in the **All role toolsets** box too, under Fights: tick Tank, Healer or DPS to pick the roles in which the Fights tab opens after a fight. The switch in each toolset's own Fights box is the same list. What you had on stays on.
 

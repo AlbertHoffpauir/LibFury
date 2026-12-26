@@ -1294,7 +1294,7 @@ What A gets:
   Check, NoFights              the parts of Setup, Learn and Fights every role has (Check.lua)
   TopOptions, StepsBox, BoxSwitch, PartBox, DebuffsBox, SetsBox, FightsBox, NamesOption, PlacesBox, CharactersBox
                                the settings boxes every role has (Options.lua)
-  RolesBox, RolesReady, SamePlaces   "All role toolsets" (AllRoles.lua)
+  RolesBox, RolesReady, SamePlaces, LogOption   "All role toolsets" (AllRoles.lua)
 What A must have itself: SettingsPage, WALK, and ShowPage, HidePage, TogglePage, RefreshPage(tab), which
 Roles.Page makes for Healer and DPS Toolset. Tank's page is its own; it uses Roles.Tabs for the tabs.
 ```
