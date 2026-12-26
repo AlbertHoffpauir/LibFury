@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.26.05
+- The encounter log switch is now two: **Encounter log in dungeons** (group dungeons and arenas) and **Encounter log in trials**. If you had the old switch on, both are on. Each is the same for all your role toolsets.
+- A trial counts as a trial with a small group too.
+
 ## 2026.12.26.04
 - The **All role toolsets** box has three more settings under Fights. **Shortest fight to keep** and **How many fights** each set Tank, Healer and DPS Toolset at once; the sliders in a toolset's own Fights box still change only that toolset.
 - **Encounter log in dungeons and trials** is now one switch for all your role toolsets, shown in the same box and in each toolset's Fights box. The game has only one log, so one toolset with it on already logged every role. If it was on in any of them, it stays on.

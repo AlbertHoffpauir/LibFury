@@ -262,6 +262,10 @@ SI_LIBFURY_ALERTS	role toolsets | one line | shared by Tank, Healer and DPS Tool
 SI_LIBFURY_ALL_COMBAT_TIP	tip on such a list | 1-2 lines |
 SI_LIBFURY_ALL_PART_TIP	tip on a list where you tick Tank, Healer, DPS | 1 line | %s = the name of a box or switch, e.g. Battle Box
 SI_LIBFURY_ALL_SLIDER_TIP	All role toolsets settings box, tip on the two fight sliders | 1-2 lines | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LOG_DUNGEONS	Fights settings, switch | ~35 chars | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LOG_DUNGEONS_TIP	tip on that switch | 2-3 lines |
+SI_LIBFURY_LOG_TRIALS	Fights settings, switch | ~35 chars | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_LOG_TRIALS_TIP	tip on that switch | 2-3 lines |
 SI_LIBFURY_LOG_ALL_TIP	end of the tip on the encounter log switch | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_ALL_MIXED	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_ALL_RESET_TIP	All role toolsets settings box | one line | shared by Tank, Healer and DPS Toolset

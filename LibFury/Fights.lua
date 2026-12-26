@@ -39,12 +39,34 @@ local function IndexOf(list, rec)
     end
 end
 
--- The game's encounter log, on by itself in group dungeons and trials: once for each one you enter, so turning
+-- Trials by zone id: Hel Ra, Aetherian Archive, Sanctum Ophidia, Maw of Lorkhaj, Halls of Fabrication, Asylum
+-- Sanctorium, Cloudrest, Sunspire, Kyne's Aegis, Rockgrove, Dreadsail Reef, Sanity's Edge, Lucent Citadel, Ossein Cage.
+-- The game's own answers miss a group of four or fewer before the start; they do catch a newer trial.
+local TRIAL_ZONES = {
+    [636] = true, [638] = true, [639] = true, [725] = true, [975] = true, [1000] = true, [1051] = true,
+    [1121] = true, [1196] = true, [1263] = true, [1344] = true, [1427] = true, [1478] = true, [1548] = true,
+}
+-- Dragonstar, Maelstrom, Blackrose Prison, Vateshran Hollows: scored like a trial, here they go with the dungeons.
+local ARENA_ZONES = { [635] = true, [677] = true, [1082] = true, [1227] = true }
+
+local function InTrial(zone)
+    if TRIAL_ZONES[zone] then return true end
+    if ARENA_ZONES[zone] or IsInstanceEndlessDungeon() then return false end
+    return IsPlayerInRaid() or GetCurrentParticipatingRaidId() ~= 0
+end
+
+-- The saved switch for the place you are in; nil in delves, public dungeons and everywhere else.
+local function LogField(zone)
+    if InTrial(zone) then return "logTrials" end
+    if GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE then return "logDungeons" end
+end
+
+-- The game's encounter log, on by itself in group dungeons and in trials: once for each one you enter, so turning
 -- it off inside sticks until you leave. sv.logByUs remembers over a /reloadui that this turned it on.
 local function AddLog(A)
     local name = A.name .. "Log"
-    local listening, zoneOn
-    A.defaults.encounterLog = false
+    local dungeons, trials, zoneOn
+    A.defaults.logDungeons, A.defaults.logTrials = false, false
 
     local function LogOff()
         zoneOn = nil
@@ -57,11 +79,9 @@ local function AddLog(A)
     end
 
     local function OnZone()
-        -- A group dungeon (it has a difficulty) or a trial; not delves or public dungeons.
-        if GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_NONE and not IsPlayerInRaid() then
-            return LogOff()
-        end
         local zone = GetZoneId(GetUnitZoneIndex("player"))
+        local field = LogField(zone)
+        if not field or not A.SV()[field] then return LogOff() end
         if zone == zoneOn then return end
         zoneOn = zone
         if IsEncounterLogEnabled() then return end
@@ -71,14 +91,20 @@ local function AddLog(A)
     end
 
     A.OnRefresh(function()
-        local on = A.SV().encounterLog
-        if on == listening then return end
-        listening = on
-        if on then
+        local sv = A.SV()
+        -- Saved by a version with one switch for both.
+        if sv.encounterLog then
+            sv.logDungeons = true
+            sv.logTrials = true
+        end
+        sv.encounterLog = nil
+        if sv.logDungeons == dungeons and sv.logTrials == trials then return end
+        dungeons, trials = sv.logDungeons, sv.logTrials
+        EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_ACTIVATED)
+        if dungeons or trials then
             EVENT_MANAGER:RegisterForEvent(name, EVENT_PLAYER_ACTIVATED, OnZone)
             OnZone()
         else
-            EVENT_MANAGER:UnregisterForEvent(name, EVENT_PLAYER_ACTIVATED)
             LogOff()
         end
     end)

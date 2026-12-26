@@ -168,8 +168,8 @@ function Roles.Options(A, o)
             A.Slider("fightsMax", GetString(SI_LIBFURY_MOST_FIGHTS), GetString(SI_LIBFURY_MOST_FIGHTS_TIP), 1, 30, 1, off) }
         for _, option in ipairs(shows or {}) do first[#first + 1] = option end
         local after = { heading = GetString(SI_LIBFURY_TOOL_WHEN),
-            A.Switch("fightsOpen", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off),
-            A.LogOption() }
+            A.Switch("fightsOpen", GetString(SI_LIBFURY_OPEN_AFTER), GetString(SI_LIBFURY_OPEN_AFTER_TIP), off) }
+        A.AddLogSwitches(after)
         for _, option in ipairs(opens or {}) do after[#after + 1] = option end
         local clean = Button(SI_LIBFURY_W_DELETE_ALL_FIGHTS, GetString(SI_LIBFURY_DELETE_FIGHTS_TIP), function()
             A.SV().fights = {}
