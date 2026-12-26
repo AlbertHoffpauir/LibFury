@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.26.01
+- **Less work while you play.** The boxes of Tank, Healer and DPS Toolset that are not on the screen, outside a fight or because they belong to a role you are not in, did small checks many times a second. Most of those are gone. What a box shows, and how often it updates, stays the same.
+- The first time you switch to another role after login, its boxes can come up to a second later than before.
+
 ## 2026.12.25.09
 - **Boss fights start fresh.** When a boss joins while you still fight trash, the trash ends there as its own fight and the boss gets a new one, in Tank, Healer and DPS Toolset. Before, the time and the percentages of the trash counted in the boss's fight. A boss that leaves for a phase and comes back, a second boss and adds stay in the same fight. A Qualification test is never cut.
 - A boss that only stands nearby no longer makes a trash fight a boss fight ("Boss fights only", "Only in boss fights").

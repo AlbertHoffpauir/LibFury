@@ -465,17 +465,25 @@ end
 local TIMER = NAME .. "Loops"
 local running = {}         -- the loops that are on: a new list with every change
 local turn = 0             -- the place in that list of the loop that ran last
+local soonest = 0          -- no loop has anything to do before this time
 
 local function Step()
-    local now, start, list = GetFrameTimeMilliseconds(), GetGameTimeMilliseconds(), running
+    local now = GetFrameTimeMilliseconds()
+    if now < soonest then return end
+    local start, list = GetGameTimeMilliseconds(), running
+    soonest = math.huge
     for _ = 1, #list do
         turn = turn % #list + 1
         local loop = list[turn]
         if loop.on and now >= loop.due then
             loop.due = math.max(loop.due + loop.ms, now)
             loop.fn()
-            if GetGameTimeMilliseconds() > start then return end
+            if GetGameTimeMilliseconds() > start then
+                soonest = now   -- the rest go on in the next frame
+                return
+            end
         end
+        if loop.on then soonest = math.min(soonest, loop.due) end
     end
 end
 
@@ -486,6 +494,7 @@ function FR.Every(ms, fn)
         on = on and true or false
         if on == loop.on then return end
         loop.on, loop.due = on, GetFrameTimeMilliseconds() + ms
+        if on then soonest = math.min(soonest, loop.due) end
         local list = {}
         for _, other in ipairs(running) do
             if other ~= loop then list[#list + 1] = other end

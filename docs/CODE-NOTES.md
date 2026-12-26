@@ -1230,6 +1230,8 @@ while no loop is on. It looks once a frame which loops are due and runs them unt
 up; the others go first in the next frame. So boxes that take long are spread over frames, and boxes
 that return at once cost nothing extra. A loop may switch itself or others from inside its own function.
 A loop that stops with an error does not stop the others.
+A frame in which no loop is due costs one comparison (`soonest`). A box that is not made yet, because your role
+doesn't need it, has no loop of its own: it asks for your role once a second (Toolset.lua, `ROLE_MS`).
 
 ## Toolset.lua
 

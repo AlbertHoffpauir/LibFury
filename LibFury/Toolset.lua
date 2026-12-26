@@ -7,6 +7,7 @@ local Roles, RoleBox = L.Roles, L.RoleBox
 
 local MINUTE = 60000             -- ms
 local STAY_CLOSED = 99           -- the drop-down's value for "until I close it"
+local ROLE_MS = 1000             -- how often a box that is not made yet asks if your role needs it
 
 -- Text, boxes and windows in the toolset's own look.
 local function AddLook(A)
@@ -209,8 +210,8 @@ local function AddRule(A, o)
         -- Made the first time it is on in your role, so a login makes no boxes for the roles you don't play.
         -- Not only when it shows: that can be the start of a fight.
         local function May() return A.SV().moving == true or A.RoleOk(key .. o.only) end
-        local Loop = L.Fight.Every(ms, function()
-            if b then return Fill() end
+        local Loop = L.Fight.Every(ms, Fill)
+        local AskRole = L.Fight.Every(ROLE_MS, function()
             if May() then Refresh() end
         end)
         function Refresh()
@@ -218,7 +219,8 @@ local function AddRule(A, o)
             if on and not b and May() then b = Build() end
             if b then b.Place() end
             if Also then Also(on) end
-            Loop(on)
+            Loop(on and b ~= nil)
+            AskRole(on and b == nil)
             if on and b then
                 Fill()
             elseif b then
