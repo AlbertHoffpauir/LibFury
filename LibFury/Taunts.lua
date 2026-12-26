@@ -41,12 +41,7 @@ function Ta.Saved()
 end
 local Saved = Ta.Saved
 
--- A taunt can reach us a moment before the game says you are in combat, so it starts the summary too.
-local function NewFightIfOver()
-    if not fightOver then return end
-    fight = { startMs = FR.StartMs() or Now(), endMs = nil, taunts = 0, misses = 0, mobs = {} }
-    fightOver = false
-end
+local NewFightIfOver          -- set below
 
 -- The summary: per mob how long your taunt was up
 local function BossListed(name)
@@ -109,6 +104,21 @@ local function FightDown(unitId, now)
     if not entry or not entry.since then return end
     entry.upMs, entry.since, entry.downAt = entry.upMs + now - entry.since, nil, now
     Recalc(entry, now)
+end
+
+-- A taunt can reach us a moment before the game says you are in combat, so it starts the summary too. When a boss
+-- joined your trash, the taunts that still run count in its fight from the start.
+NewFightIfOver = function()
+    if not fightOver then return end
+    local now = Now()
+    fight = { startMs = FR.StartMs() or now, endMs = nil, taunts = 0, misses = 0, mobs = {} }
+    fightOver = false
+    for unitId, mob in pairs(mobs) do
+        if mob.mine and mob.endMs > now and not mob.lostAt and not mob.fadedAt then
+            fight.taunts = fight.taunts + 1
+            FightUp(unitId, mob.name)
+        end
+    end
 end
 
 -- From your first taunt on a mob until it died (or the fight ended), less the paused time.
@@ -222,12 +232,12 @@ end
 local function OnTaunt(_, changeType, _, _, _, beginTime, endTime, _, _, _, _, _, _, unitName, unitId)
     local now = Now()
     if changeType == EFFECT_RESULT_FADED then return TauntEnded(unitId, now) end
+    NewFightIfOver()
     local mob = Mob(unitId, unitName)
     mob.endMs, mob.lenMs = endTime * 1000, (endTime - beginTime) * 1000
     mob.lostAt, mob.fadedAt, mob.warned, mob.notice, mob.tryAt = nil, nil, nil, nil, nil
     mob.mine, mob.tauntAt = true, now
     LearnSkill(unitId, now)
-    NewFightIfOver()
     -- One taunt shows up as two effects (both ids), so it counts once per mob within a second.
     if changeType == EFFECT_RESULT_GAINED and not (mob.countedAt and now - mob.countedAt < 1000) then
         fight.taunts, mob.countedAt = fight.taunts + 1, now
@@ -325,9 +335,9 @@ local function OnDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
     Died(targetUnitId, Now())
 end
 
-local function OnFight(what, _, leftAt)
+local function OnFight(what, _, leftAt, goesOn)
     if what == "start" then return NewFightIfOver() end
-    mobs, hitSkill, hitAt = {}, {}, {}
+    if not goesOn then mobs, hitSkill, hitAt = {}, {}, {} end
     if fightOver then return end
     for unitId in pairs(fight.mobs) do FightDown(unitId, leftAt) end
     fight.endMs, fightOver = leftAt, true

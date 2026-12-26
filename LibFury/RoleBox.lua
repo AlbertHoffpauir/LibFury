@@ -164,7 +164,7 @@ end
 -- top left corner (corner = true) or its middle. rule (LibFury/Places.lua makes it): low and high of the size,
 -- middle = always the middle, Spot() = a place more boxes share or nil, Moved() after a change of it, Yields().
 function RoleBox.Place(Saved, keys, rule)
-    local p = { low = rule.low or 50, high = rule.high or 150 }
+    local p = { low = rule.low or 50, high = rule.high or 150, middle = rule.middle }
     local function Spot() return rule.Spot and rule.Spot(p) end
     local function OwnCorner() return keys[4] ~= nil and Saved()[keys[4]] == true end
 
@@ -185,12 +185,24 @@ function RoleBox.Place(Saved, keys, rule)
         rule.Moved()
     end
 
-    -- Puts the box in its place.
-    function p.Anchor(win)
+    local function Point()
         local spot, sv = Spot(), Saved()
+        return spot and spot.x or sv[keys[1]], spot and spot.y or sv[keys[2]]
+    end
+
+    -- Puts the box in its place, or `slide` below it.
+    function p.Anchor(win, slide)
+        local x, y = Point()
         p.win = win
         win:ClearAnchors()
-        win:SetAnchor(p.Corner() and TOPLEFT or CENTER, GuiRoot, CENTER, spot and spot.x or sv[keys[1]], spot and spot.y or sv[keys[2]])
+        win:SetAnchor(p.Corner() and TOPLEFT or CENTER, GuiRoot, CENTER, x, y + (slide or 0))
+    end
+
+    -- The top left corner of its place, from the middle of the screen, for a box this big.
+    function p.TopLeft(w, h)
+        local x, y = Point()
+        if p.Corner() then return x, y end
+        return x - w / 2, y - h / 2
     end
 
     -- After a drag.
@@ -221,10 +233,77 @@ function RoleBox.Place(Saved, keys, rule)
     return p
 end
 
+-- Boxes under each other: a box that grows over the one below it moves that one down, on the screen only. The saved
+-- places stay, and while boxes are being moved each one is in its own place.
+local STACK_GAP = 4
+local BACK_MS = 2000           -- a box goes back up only after it had room this long, so it does not jump about
+local stack = {}               -- every box that takes part
+local waiting = false
+
+-- Do they cover each other, with at least half of the narrower one under the other? Side by side is no stack.
+local function Covers(above, b, y)
+    local shared = math.min(above.x + above.w, b.x + b.w) - math.max(above.x, b.x)
+    return shared * 2 >= math.min(above.w, b.w) and above.top < y + b.h and above.top + above.h > y
+end
+
+-- Where box i of the list has room: its own place, or under the boxes that cover it.
+local function Room(list, i)
+    local b = list[i]
+    local y, moved = b.y, true
+    while moved do
+        moved = false
+        for j = 1, i - 1 do
+            if Covers(list[j], b, y) then y, moved = list[j].top + list[j].h + STACK_GAP, true end
+        end
+    end
+    return y
+end
+
+local function Slide(b, slide)
+    if slide == b.slide then return end
+    b.slide, b.backAt = slide, nil
+    b.place.Anchor(b.win, slide)
+end
+
+-- Runs only when a box changed its size or place, or came or went.
+local function Arrange()
+    local list, moving, now, later = {}, false, GetFrameTimeMilliseconds(), false
+    for _, b in ipairs(stack) do
+        moving = moving or b.moving
+        if b.up then
+            b.x, b.y = b.place.TopLeft(b.w, b.h)
+            list[#list + 1] = b
+        else
+            Slide(b, 0)
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.y ~= b.y then return a.y < b.y end
+        return a.order < b.order
+    end)
+    for i, b in ipairs(list) do
+        local slide = moving and 0 or Room(list, i) - b.y
+        if slide < b.slide and not moving then
+            b.backAt = b.backAt or now + BACK_MS
+            if now < b.backAt then slide, later = b.slide, true end
+        else
+            b.backAt = nil
+        end
+        Slide(b, slide)
+        b.top = b.y + slide
+    end
+    if not later or waiting then return end
+    waiting = true
+    zo_callLater(function()
+        waiting = false
+        Arrange()
+    end, BACK_MS)
+end
+
 -- A box on the HUD that remembers its place and size: b.Size(w, h), b.Place(), b.Show(shown); b.plain = true for
 -- one without a background. Only the box is scaled, never the window: that would move with its size.
 function RoleBox.Frame(T, name, Saved, place)
-    local b = {}
+    local b = { place = place, slide = 0, up = false, moving = false, order = #stack + 1 }
     local width, height = 200, 40
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
     win:SetClampedToScreen(true)
@@ -238,16 +317,25 @@ function RoleBox.Frame(T, name, Saved, place)
     HUD_UI_SCENE:AddFragment(fragment)
     b.fragment = fragment
 
+    local function Changed()
+        if b.up and not place.middle then Arrange() end
+    end
+    local function Fit()
+        local scale = place.Size() / 100
+        b.w, b.h = width * scale, height * scale
+        box:SetDimensions(width, height)
+        win:SetDimensions(b.w, b.h)
+    end
     function b.Size(w, h)
         width, height = w or width, h or height
-        local scale = place.Size() / 100
-        box:SetDimensions(width, height)
-        win:SetDimensions(width * scale, height * scale)
+        Fit()
+        Changed()
     end
     function b.Place()
         box:SetScale(place.Size() / 100)
-        b.Size()
-        place.Anchor(win)
+        Fit()
+        place.Anchor(win, b.slide)
+        Changed()
     end
     local grip   -- made the first time the box is being moved
     local function ShowGrip(moving)
@@ -272,10 +360,15 @@ function RoleBox.Frame(T, name, Saved, place)
             win:SetMovable(moving)
         end
         if moving ~= wasMoving or back ~= wasBack then b.hud.Set(back, moving) end
+        local up = not yields and (shown or moving) == true
+        local changed = up ~= b.up or moving ~= wasMoving
         wasMoving, wasBack = moving, back
-        box:SetHidden(yields or not (shown or moving))
+        b.up, b.moving = up, moving
+        box:SetHidden(not up)
+        if changed and not place.middle then Arrange() end
         return yields
     end
+    if not place.middle then stack[#stack + 1] = b end
     b.Place()
     return b
 end

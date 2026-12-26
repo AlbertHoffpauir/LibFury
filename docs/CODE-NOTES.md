@@ -57,12 +57,15 @@ is off, the game event is unregistered and nothing runs.
   LibFury.Fight.Buffs(tag)             the unit's buffs and debuffs, read at most once per
                                        100 ms for all addons together (see READ_MS)
   LibFury.Fight.InFight()              true from your first combat until 3 s out of combat
+  LibFury.Fight.BossName()             in a fight: the first boss that joined it, or nil; else the first boss unit
+  LibFury.Fight.KeepWhole(on)          on = no fight is cut at a boss (a Qualification test runs)
 
 Feeds (a feed's arguments are the game event's, after the event code):
   combat        EVENT_PLAYER_COMBAT_STATE (inCombat)
   fight         Fury's fight bounds: fn("start", startMs) and fn("end", startMs, endMs); the end
                 comes 3 s after you leave combat (endMs is when you left). A reader that subscribes
-                while a fight is running gets its "start" right away
+                while a fight is running gets its "start" right away. fn("end", startMs, endMs, true) = a boss
+                joined trash: the "start" of the boss's fight follows two frames later, dated endMs
   slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
   death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
   bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
@@ -93,6 +96,17 @@ Feeds (a feed's arguments are the game event's, after the event code):
 
 Rule for this file: only add. Feeds and fields that an addon uses are never changed or removed.
 ```
+
+Where a boss's fight begins:
+
+- A boss has joined when it lives and has lost health or is in combat itself (IsUnitInCombat on its unit). One that only
+  stands there has neither. Looked at 5 times a second, only in a fight that has no boss yet.
+- 5 s of trash or more: the trash ends and the boss's fight starts. Less: one fight, it was a boss pull.
+- Once a boss is in, nothing cuts the fight until 3 s out of combat. So two bosses without a pause between them are one.
+- Two frames between "end" and "start": Tank Toolset finishes its record one frame after "end" and reads the shared
+  numbers then.
+- Carried over: Now.lua the timers of your skills and the last 5 seconds on you, Taunts.lua the running taunts (each counts
+  as one taunt of the new fight). Share.lua leaves out totals that began more than 5.5 s before the boss.
 
 Above `for i = 1, #list do`:
 
@@ -1477,6 +1491,13 @@ The first settings box. A part is one or more saved fields (o.fields); a list of
 Set, Start } that says for one toolset whether it has the thing and turns it on or off there. The choices are
 filled in at the first login screen (A.RolesReady), when it is known which toolsets are installed; then the
 switch of a shared part in a toolset's own box becomes the same list. Start here keeps the plain switch.
+
+## RoleBox.lua, boxes under each other
+
+Every box of RoleBox.Frame takes part, except the ones that stay on their middle (piece.middle: crosshair, warning). From
+the top down, a box that is covered by one above it, with at least half of the narrower one's width, goes 4 px under it.
+Only the anchor changes, never the saved place. Down at once, up again after 2 s with room. Arrange runs when a box
+changes its size or place, comes or goes, not with every redraw.
 
 ## Share.lua
 

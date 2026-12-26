@@ -87,7 +87,7 @@ function N.Fight() return C end
 function N.Wants(part) return wants[part] == true end
 
 -- Damage and healing you do
-local bossNames                -- the bosses seen in this fight, by name (a dead one stays on the list)
+local bossNames = {}           -- the bosses seen in this fight, by name (a dead one stays on the list)
 local function Add(sum, now, value)
     sum.first, sum.last = sum.first or now, now
     sum.dmg = sum.dmg + value
@@ -97,7 +97,7 @@ local function OnDamage(_, isError, _, _, _, _, _, targetName, targetType, hitVa
     if isError or hitValue <= 0 or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
     local now = GetFrameTimeMilliseconds()
     Add(C.all, now, hitValue)
-    if bossNames and bossNames[Clean(targetName)] then Add(C.onBoss, now, hitValue) end
+    if bossNames[Clean(targetName)] then Add(C.onBoss, now, hitValue) end
 end
 
 -- One heal, for the effects that overheal triggers.
@@ -266,8 +266,6 @@ end
 -- Samples
 local function SeeBosses()
     C.boss = C.boss or FR.BossName()
-    if not C.boss then return end
-    bossNames = bossNames or {}
     for _, tag in ipairs(FR.BOSSES) do
         if DoesUnitExist(tag) then bossNames[Clean(GetUnitName(tag))] = true end
     end
@@ -368,19 +366,25 @@ local function Attach()
 end
 
 local function Start(startMs)
-    C, bossNames = NewFight(startMs), nil
+    local before = C
+    C, bossNames = NewFight(startMs), {}
+    -- Trash that went over into a boss: what runs on you and what just hit you is still true.
+    if before.goesOn then
+        C.sk, C.nowUp = before.sk, before.nowUp
+        C.recentTaken, C.recentHealed = before.recentTaken, before.recentHealed
+    end
     C.missOver = BigHit()
     SeeBosses()
     if wants.taken then active = Roles.Defense.ActiveLeft() end
 end
 
 -- Your role can have changed since the last fight, so what is needed is asked again at every start.
-local function OnFight(what, startMs, leftAt)
+local function OnFight(what, startMs, leftAt, goesOn)
     if what == "start" then
         ReadWants()
         if next(wants) then Start(startMs) end
     elseif not C.over then
-        C.over, C.endMs = true, leftAt or GetFrameTimeMilliseconds()
+        C.over, C.endMs, C.goesOn = true, leftAt or GetFrameTimeMilliseconds(), goesOn
     end
     Attach()
     Tell(what, startMs)

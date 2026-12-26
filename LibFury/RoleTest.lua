@@ -286,6 +286,7 @@ local function AddRun(Q, A, o)
             if not check.ok() then check.fix() end
         end
         run = { armedAt = GetFrameTimeMilliseconds() }
+        L.Fight.KeepWhole(true)
         A.Fight.Refresh()
         Loop(true)
         L.Fight.On(o.name, "death", OnDeath)
@@ -297,6 +298,7 @@ local function AddRun(Q, A, o)
     function Q.Stop()
         if not run then return end
         run = nil
+        L.Fight.KeepWhole(false)
         Loop(false)
         L.Fight.Off(o.name, "death")
         Q.HideBox()

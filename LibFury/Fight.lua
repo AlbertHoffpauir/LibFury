@@ -127,17 +127,65 @@ end
 local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true }
 local fightStart, outToken = nil, 0
 
+-- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
+-- not a phase, a boss that leaves and returns, or a second boss.
+local BOSS_MS = 200         -- how often a fight without a boss looks for one
+local TRASH_MS = 5000       -- a boss that joins sooner than this was in the fight from its start
+local boss                  -- the first boss in this fight, by name
+local whole = false
+local Watch                 -- set below
+
+-- A boss that only stands there has all its health and is not in combat.
+local function BossIn()
+    for _, tag in ipairs(FR.BOSSES) do
+        if DoesUnitExist(tag) and not IsUnitDead(tag) then
+            local health, max = GetUnitPower(tag, POWERTYPE_HEALTH)
+            if health > 0 and (health < max or IsUnitInCombat(tag)) then
+                return LF.Text.Clean(GetUnitName(tag))
+            end
+        end
+    end
+end
+
+-- on = the fights from now on are never cut (a test runs).
+function FR.KeepWhole(on) whole = on end
+
 function FR.InFight() return fightStart ~= nil end
 function FR.StartMs() return fightStart end
+
+local function Begin(startMs, name)
+    fightStart, boss = startMs, name
+    Watch(name == nil)
+    Dispatch("fight", "start", startMs)
+end
+
+-- The trash ends now. The boss's fight begins two frames later, because a toolset may finish its record one frame on.
+local function BeginAtBoss(name, now)
+    local start = fightStart
+    fightStart, outToken = nil, outToken + 1
+    Dispatch("fight", "end", start, now, true)
+    local function Go()
+        if not fightStart and next(subs.fight) and IsUnitInCombat("player") then Begin(now, name) end
+    end
+    zo_callLater(function() zo_callLater(Go, 0) end, 0)
+end
+
+local function LookForBoss()
+    local name = IsUnitInCombat("player") and BossIn()
+    if not name then return end
+    Watch(false)
+    local now = GetFrameTimeMilliseconds()
+    if whole or now - fightStart < TRASH_MS then
+        boss = name
+    else
+        BeginAtBoss(name, now)
+    end
+end
 
 local function OnCombat(inCombat)
     outToken = outToken + 1
     local now = GetFrameTimeMilliseconds()
-    if inCombat and not fightStart then
-        fightStart = now
-        Dispatch("fight", "start", now)
-        return
-    end
+    if inCombat and not fightStart then return Begin(now, BossIn()) end
     if fightStart then Dispatch("fightBreak", not inCombat, now) end
     if inCombat then return end
     local token, leftAt = outToken, now
@@ -145,6 +193,7 @@ local function OnCombat(inCombat)
         if token ~= outToken or IsUnitInCombat("player") or not fightStart then return end
         local start = fightStart
         fightStart = nil
+        Watch(false)
         Dispatch("fight", "end", start, leftAt)
     end, OUT_GRACE)
 end
@@ -270,6 +319,7 @@ function FR.Off(owner, feed)
         FR.Off(NAME, "combat")
         fightStart = nil
         outToken = outToken + 1
+        Watch(false)
     elseif feed == "shieldGiven" then
         for name in pairs(SHIELD_FEEDS) do FR.Off(SHIELDS, name) end
         given = {}
@@ -375,8 +425,9 @@ function FR.BossNamed(name)
     end
 end
 
--- The name of the boss in front of you (the first boss unit), or nil.
+-- The name of the boss you fight, or nil. Out of a fight: the first boss unit in front of you.
 function FR.BossName()
+    if fightStart then return boss end
     for i = 1, #BOSSES do
         if DoesUnitExist(BOSSES[i]) then return LF.Text.Clean(GetUnitName(BOSSES[i])) end
     end
@@ -445,6 +496,8 @@ function FR.Every(ms, fn)
         running = list
     end
 end
+
+Watch = FR.Every(BOSS_MS, LookForBoss)
 
 -- How many feeds are live now (for tests and /script checks).
 function FR.LiveCount()

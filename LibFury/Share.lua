@@ -16,6 +16,7 @@ local TOTAL_BITS, SECONDS_BITS, SPARE_BITS = 22, 12, 12
 local LATE_MS = 15000           -- a last message still belongs to the fight that ended this long ago
 local LAST_LAG_MS = 4000        -- it is sent 3 s after its sender left combat, and up to 1 s later
 local THOUSAND = 1000
+local CUT_LAG_MS = 5500         -- after trash went over into a boss: totals from longer before it hold the trash too
 local ICON = 20
 
 local function Seconds(c, now) return math.floor(Now.Ms(c, now) / THOUSAND) end
@@ -170,6 +171,7 @@ end
 local function Belongs(data)
     if not fight then return false end
     local now = GetFrameTimeMilliseconds()
+    if fight.cut and now - data.seconds * THOUSAND < fight.startMs - CUT_LAG_MS then return false end
     if fight.endMs then
         return now - fight.endMs < LATE_MS and now - data.seconds * THOUSAND < fight.endMs
     end
@@ -304,11 +306,11 @@ function SH.Part(A)
 end
 
 -- On and off. Our own message is read only by who shares; what the library brings needs no switch.
-local function OnFight(what, startMs, endMs)
+local function OnFight(what, startMs, endMs, goesOn)
     if what == "start" then
-        fight = { startMs = startMs, list = {}, by = {} }
+        fight = { startMs = startMs, list = {}, by = {}, cut = fight and fight.goesOn }
     elseif fight then
-        fight.endMs = endMs or GetFrameTimeMilliseconds()
+        fight.endMs, fight.goesOn = endMs or GetFrameTimeMilliseconds(), goesOn
     end
 end
 

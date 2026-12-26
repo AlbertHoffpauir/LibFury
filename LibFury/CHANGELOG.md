@@ -1,5 +1,12 @@
 # LibFury changelog
 
+## 2026.12.25.09
+- **Boss fights start fresh.** When a boss joins while you still fight trash, the trash ends there as its own fight and the boss gets a new one, in Tank, Healer and DPS Toolset. Before, the time and the percentages of the trash counted in the boss's fight. A boss that leaves for a phase and comes back, a second boss and adds stay in the same fight. A Qualification test is never cut.
+- A boss that only stands nearby no longer makes a trash fight a boss fight ("Boss fights only", "Only in boss fights").
+- What you keep up and the taunts that still run carry over into the boss's fight. With **Share my fight numbers** on, each player's totals start at the boss too.
+- **Boxes make room for each other.** When a box grows over the one below it, like a long Enemy debuffs list over Set timers, the lower one slides down and goes back up when there is room. Your saved places stay as they are, and nothing slides while you move your boxes.
+- Size: the watch for a boss and the sliding are new.
+
 ## 2026.12.25.08
 - Tank Toolset keeps its fights again. With .07 a fight ended in a Lua error and did not get onto the Fights tab, because the fight record could not read the three new Battle Box lines.
 - **Other tanks**, **Other healers** and **Other damage dealers** now stand under their own heading, **Your group**, at the end of the list of lines and of the box.
