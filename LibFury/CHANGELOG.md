@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.26.02
+- **No hitch at the start of a fight.** The rows of the role boxes (Battle Box, Group buffs, Enemy debuffs and the others) were made the first time a fight needed them. LibFury now remembers how many each box used and makes them ahead, a few at a time, while you are out of combat. The first fight after this update still makes them once.
+- Rows without a tip no longer get mouse handlers.
+
 ## 2026.12.26.01
 - **Less work while you play.** The boxes of Tank, Healer and DPS Toolset that are not on the screen, outside a fight or because they belong to a role you are not in, did small checks many times a second. Most of those are gone. What a box shows, and how often it updates, stays the same.
 - The first time you switch to another role after login, its boxes can come up to a second later than before.

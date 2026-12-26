@@ -1233,6 +1233,10 @@ A loop that stops with an error does not stop the others.
 A frame in which no loop is due costs one comparison (`soonest`). A box that is not made yet, because your role
 doesn't need it, has no loop of its own: it asks for your role once a second (Toolset.lua, `ROLE_MS`).
 
+RoleBox.Ahead(name, Make): the rows, bars and grid cells a role box needs are remembered as counts
+(LibFury_Saved.boxParts, name -> most parts used) and made through L.Prebuild after a login, out of combat.
+A box that needs more than ever before still makes the rest while drawing, and remembers it.
+
 ## Toolset.lua
 
 The frame of Tank, Healer and DPS Toolset: everything the three do the same way. A main file fills its

@@ -94,6 +94,44 @@ function RoleBox.Glow(T, name, box)
     end
 end
 
+-- The bars behind the rows of a box: made with the first share of a row, or ahead when the box had them before.
+local function RowBars(T, b, name, rows, width, Top)
+    local function Place(i)
+        local bar = rows[i].bar
+        if not bar then return end
+        bar.back:ClearAnchors()
+        bar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD - 4, Top() + (i - 1) * ROW_H + 1)
+    end
+    local function New(row, i)
+        row.bar = RoleBox.Bar(T, name .. "Bar" .. i, b.box, width - 2 * PAD + 8, ROW_H - 3)
+        Place(i)
+    end
+    local Note = RoleBox.Ahead(name .. "Bars", function(i)
+        local row = rows[i]
+        if not row or row.bar then return end
+        New(row, i)
+        row.bar.SetHidden(true)
+    end)
+    return Place, function(row, i, share, color)
+        if share and not row.bar then
+            New(row, i)
+            Note(i)
+        end
+        if not row.bar then return end
+        row.bar.SetHidden(share == nil)
+        if share then row.bar.Set(share, color) end
+    end
+end
+
+-- The tip of a row, with its handlers from the first time it has one.
+local function SetTip(T, row, tip)
+    if row.tip == tip then return end
+    local label = row.name.label
+    if tip and not label.libFuryTip then T.Tip(label, function() return Hud.Text(row.tip) end) end
+    if (row.tip ~= nil) ~= (tip ~= nil) then label:SetMouseEnabled(tip ~= nil) end
+    row.tip = tip
+end
+
 -- Rows: the look every box shares
 -- A title, then rows: a dim name, a value on the right, and a bar behind them when a share is known.
 -- o: title, width. Only what changed is sent to the game.
@@ -108,8 +146,10 @@ function RoleBox.Rows(T, b, name, o)
     end
     local function Top() return title and not strip and PAD + TITLE_H or PAD end
 
+    local PlaceBar, SetBar
     -- In a column the name ends where the value begins; in a strip the rows stand side by side.
     local function PlaceRow(i)
+        PlaceBar(i)
         local row, before = rows[i], rows[i - 1]
         local name, info = row.name.label, row.info.label
         name:ClearAnchors()
@@ -136,7 +176,6 @@ function RoleBox.Rows(T, b, name, o)
             label:SetDrawLayer(DL_TEXT)
             row[part] = { label = label }
         end
-        T.Tip(row.name.label, function() return Hud.Text(row.tip) end)
         rows[i] = row
         PlaceRow(i)
         return row
@@ -150,15 +189,6 @@ function RoleBox.Rows(T, b, name, o)
         part.color = color
         T.Paint(part.label, color)
     end
-    local function SetBar(row, i, share, color)
-        if share and not row.bar then
-            row.bar = RoleBox.Bar(T, name .. "Bar" .. i, b.box, width - 2 * PAD + 8, ROW_H - 3)
-            row.bar.back:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD - 4, Top() + (i - 1) * ROW_H + 1)
-        end
-        if not row.bar then return end
-        row.bar.SetHidden(share == nil)
-        if share then row.bar.Set(share, color) end
-    end
     local function Hide(row, hidden)
         if row.hidden == hidden then return end
         row.hidden = hidden
@@ -166,6 +196,10 @@ function RoleBox.Rows(T, b, name, o)
         row.info.label:SetHidden(hidden)
         if hidden and row.bar then row.bar.SetHidden(true) end
     end
+    local NoteRows = RoleBox.Ahead(name, function(i)
+        if not rows[i] then Hide(New(i), true) end
+    end)
+    PlaceBar, SetBar = RowBars(T, b, name, rows, width, Top)
 
     function R.Title(text)
         if shownTitle == text then return end
@@ -187,10 +221,10 @@ function RoleBox.Rows(T, b, name, o)
         look = look or NONE
         count = count + 1
         local row = rows[count] or New(count)
+        NoteRows(count)
         Set(row.name, text, look.nameColor or T.SUB)
         Set(row.info, info or "", look.color or T.GOOD)
-        if (row.tip ~= nil) ~= (look.tip ~= nil) then row.name.label:SetMouseEnabled(look.tip ~= nil) end
-        row.tip = look.tip
+        SetTip(T, row, look.tip)
         SetBar(row, count, look.share, look.barColor or T.SELECT)
         Hide(row, false)
         return row

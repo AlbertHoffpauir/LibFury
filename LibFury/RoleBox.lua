@@ -77,6 +77,22 @@ function RoleBox.Label(T, name, parent, size, color, align)
     return label
 end
 
+-- Making controls in a fight costs frames. So as many parts as a box ever used are made ahead, out of combat:
+-- Make(i) makes part i, hidden, unless it is there. Returns Note(i): the box uses i parts now.
+function RoleBox.Ahead(name, Make)
+    L.sv.boxParts = L.sv.boxParts or {}
+    local parts, i = L.sv.boxParts, 0
+    L.Prebuild({ function()
+        i = i + 1
+        if i > (parts[name] or 0) then return end
+        Make(i)
+        return true
+    end })
+    return function(count)
+        if count > (parts[name] or 0) then parts[name] = count end
+    end
+end
+
 -- A bar: a dim back and a fill. bar.Set(share, color, aim); aim = a thin mark at that share.
 function RoleBox.Bar(T, name, parent, w, h)
     local bar = { w = w }
