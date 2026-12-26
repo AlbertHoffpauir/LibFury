@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.26.03
+- **Open the fight when it ends** is now in the **All role toolsets** box too, under Fights: tick Tank, Healer or DPS to pick the roles in which the Fights tab opens after a fight. The switch in each toolset's own Fights box is the same list. What you had on stays on.
+
 ## 2026.12.26.02
 - **No hitch at the start of a fight.** The rows of the role boxes (Battle Box, Group buffs, Enemy debuffs and the others) were made the first time a fight needed them. LibFury now remembers how many each box used and makes them ahead, a few at a time, while you are out of combat. The first fight after this update still makes them once.
 - Rows without a tip no longer get mouse handlers.
