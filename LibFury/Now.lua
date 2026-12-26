@@ -70,7 +70,8 @@ local function NewFight(startMs)
         startMs = startMs, endMs = nil, over = false, zone = zo_strformat("<<1>>", GetUnitZone("player")), boss = nil,
         all = { dmg = 0 }, onBoss = { dmg = 0 },
         healing = 0, overheal = 0, shielded = 0, oh = N.NewOverheal(),
-        taken = 0, healed = 0, shield = 0, base = 0, hits = 0, blocks = 0, biggest = 0,
+        taken = 0, healed = 0, shield = 0, base = 0, hits = 0, biggest = 0,
+        blocks = 0, canBlock = 0, unblocked = {},    -- unblocked: [attack] = hits, of attacks you have not blocked yet
         recentTaken = NewRecent(), recentHealed = NewRecent(),
         miss = { count = 0, biggest = 0, last = 0, lastMs = 0, recent = {} }, missOver = 0,
         samples = 0, blockSamples = 0, level = { health = 0, stamina = 0, magicka = 0 }, low = { health = 0, stamina = 0, magicka = 0 },
@@ -156,9 +157,27 @@ local function Missed(now, abilityName, value)
     miss.recent[MISSES + 1] = nil
 end
 
+-- Hits blocked: also those that a shield soaked up whole. An attack counts once you have blocked it, with the hits before.
+local function CountBlock(name, blocked)
+    if not blockable[name] then
+        local before = C.unblocked[name] or 0
+        if not blocked then
+            C.unblocked[name] = before + 1
+            return
+        end
+        blockable[name], C.canBlock = true, C.canBlock + before
+    end
+    C.canBlock = C.canBlock + 1
+    if blocked then C.blocks = C.blocks + 1 end
+end
+
 local function OnHitOnYou(result, isError, abilityName, _, _, _, sourceType, _, _, hitValue, _, damageType)
     -- The killing blow, which can land just after you died, still counts.
-    if isError or C.bossDown or hitValue <= 0 or (C.endMs and not IsUnitDead("player")) then return end
+    if isError or C.bossDown or (C.endMs and not IsUnitDead("player")) then return end
+    local kind = DAMAGE[result]
+    local isAttack = kind and kind ~= "dot" and sourceType ~= COMBAT_UNIT_TYPE_PLAYER and sourceType ~= COMBAT_UNIT_TYPE_PLAYER_PET
+    if isAttack then CountBlock(Clean(abilityName), kind == "blocked") end
+    if hitValue <= 0 then return end
     local now = GetFrameTimeMilliseconds()
     if HEAL[result] then
         C.healed = C.healed + hitValue
@@ -169,21 +188,13 @@ local function OnHitOnYou(result, isError, abilityName, _, _, _, sourceType, _, 
         C.shield, C.base = C.shield + hitValue, C.base + hitValue / left
         return
     end
-    local kind = DAMAGE[result]
     if not kind then return end
     C.taken = C.taken + hitValue
     C.base = C.base + hitValue / math.max(left * (kind == "blocked" and active.block or 1), 0.05)
     AddRecent(C.recentTaken, now, hitValue)
-    if kind == "dot" or sourceType == COMBAT_UNIT_TYPE_PLAYER or sourceType == COMBAT_UNIT_TYPE_PLAYER_PET then
-        return
-    end
+    if not isAttack then return end
     C.hits, C.biggest = C.hits + 1, math.max(C.biggest, hitValue)
-    if kind == "blocked" then
-        C.blocks = C.blocks + 1
-        blockable[Clean(abilityName)] = true
-    elseif hitValue >= C.missOver then
-        Missed(now, abilityName, hitValue)
-    end
+    if kind ~= "blocked" and hitValue >= C.missOver then Missed(now, abilityName, hitValue) end
 end
 
 -- Your skills

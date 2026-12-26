@@ -1378,6 +1378,10 @@ The numbers of the fight you are in, counted once for every box of every role. `
 a toolset needs (`Want("taunts")`, `"levels"`, `"keep"`, `"healing"`, `"casts"`, ...); with no part wanted, nothing listens. The game's
 overheal number and the synergies you take are read here too. After a fight the last numbers stay until the next one.
 
+Hits blocked: the game sends a blocked hit with a value of 0 when a shield took all of it, so these are counted before the
+values are looked at. Whether an attack can be blocked is not told to addons. An attack counts from the first time you block
+it (kept until you log out or reload); its earlier hits in the same fight are added then.
+
 ## Skills.lua
 
 What your slotted skills and worn sets give, read from the game's own skill and set text, so there is no list of skills

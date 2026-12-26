@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.26.07
+- **Hits blocked** counts the right hits. A blocked hit that your shields soaked up whole now counts, and attacks you have never blocked since you logged in are left out, because most of them can't be blocked. A tank who blocked nearly everything could read 40%.
+- A big hit of an attack that you had only blocked behind a full shield can now show as a late block in Missed blocks.
+
 ## 2026.12.26.06
 - **A boss fight's numbers stop when the boss dies.** Adds that keep you in combat after that no longer count: not in the time, the damage, the healing, the taunts or the share of time an effect was up, in Tank, Healer and DPS Toolset. Before, they made a boss fight look longer and every per-second number lower. With several bosses the last one counts. A boss that only leaves for a phase is not dead. When a boss comes back or another one joins, the same fight goes on.
 - **What you keep up** no longer lists a set as "off 0%" when what the set gives has a name of its own. Spell Power Cure shows as Major Courage. "What to fix" does not name such a set any more either.

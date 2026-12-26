@@ -55,9 +55,9 @@ local LINES = {
         value = function(c, now, T) return Total(c, now, T, c.healed, true) end },
     { key = "blocked", role = "tank", name = SI_LIBFURY_LINE_BLOCKED, tip = SI_LIBFURY_LINE_BLOCKED_TIP, needs = { "taken" },
         value = function(c)
-            if c.hits == 0 then return "-", "MUTED" end
-            local share, color = Share(c.blocks / c.hits, 0.7, 0.4)
-            return string.format("%d / %d (%s)", c.blocks, c.hits, share), color
+            if c.canBlock == 0 then return "-", "MUTED" end
+            local share, color = Share(c.blocks / c.canBlock, 0.7, 0.4)
+            return string.format("%d / %d (%s)", c.blocks, c.canBlock, share), color
         end },
     { key = "missed", role = "tank", name = SI_LIBFURY_LINE_MISSED, tip = SI_LIBFURY_LINE_MISSED_TIP, needs = { "taken" },
         value = function(c, now, T)
