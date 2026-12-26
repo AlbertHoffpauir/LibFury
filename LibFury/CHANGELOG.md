@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.25.07
+- **Share your fight numbers with your group**, the same way in Tank, Healer and DPS Toolset. Turn on **Share my fight numbers** in the settings of your toolset (Share with your group). Group members who share too show up in your Battle Box during the fight, and the Fights tab gets a **Your group** part. A tank sends damage taken and how long the taunts held, a healer sends healing, shields and overheal, a damage dealer sends damage and boss damage. Nobody is ranked.
+- It needs LibGroupBroadcast. With LibGroupCombatStats you also see the healing and damage that players share from other addons, with no switch to turn on, and with the switch on they see yours. Both are optional: without them everything else works as before.
+- Restart the game once after this update: there is a new file.
+- Size: the message, its reader, the lines and the texts in 7 languages.
+
 ## 2026.12.25.06
 - A cast counts once, when the skill goes off. Until now every press the game reported counted, so pressing a skill again while it waited for the one before it added casts. Skills a minute, light attacks between skills and time casting in the Rhythm box, and what you keep up, now go by real casts.
 - For addon authors, the fight reader has a new feed `cast` (slot, bar, ability id, slot name).

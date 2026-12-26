@@ -7,7 +7,8 @@ local Roles = L.Roles
 local MIXED = -1                 -- the drop-down's value when the boxes are not all set the same
 
 -- What else can be on in a role than its boxes: saved field, name.
-local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY } }
+local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY },
+    { "shareOn", SI_LIBFURY_SHARE_NAME } }
 
 local function Refresh() Roles.Refresh() end
 

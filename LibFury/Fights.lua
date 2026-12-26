@@ -111,6 +111,8 @@ function Roles.Fights(A, def)
     local last                  -- the last fight, also when the rules did not keep it
     A.Fights = FG
     AddLog(A)
+    def.parts[#def.parts + 1] = Roles.Share.Part(A)
+    A.defaults.shareOn = false
 
     local own = {}
     for _, part in ipairs(def.parts) do own[o.key .. "." .. part.key] = true end
@@ -155,6 +157,7 @@ function Roles.Fights(A, def)
     -- A fight ended. rec = its record, made with LibFury.Fight.Record.
     function FG.Ended(rec)
         last, at = rec, 1
+        rec.shared = Roles.Share.List()
         local keeper = Keeper()
         local rules = keeper and keeper.SV()
         if not rules or A.Test.Running() then return A.RefreshPage("fights") end

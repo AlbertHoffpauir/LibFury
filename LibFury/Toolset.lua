@@ -421,6 +421,7 @@ local function AddLoad(A, o)
                 sv[key] = value
             end
         end
+        Roles.Share.Load(A, o)
         sv.moving = false
         A.Theme.AddMover(A.SetMoving)
         if o.loaded then o.loaded() end

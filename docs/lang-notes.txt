@@ -657,3 +657,17 @@ SI_LIBFURY_ROLE_SH6_KNOW	Start here guide, plain line or small line under a cont
 SI_LIBFURY_ROLE_SH7_WINDOW	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
 SI_LIBFURY_ROLE_SH7_WHAT_EACH	Start here guide, plain line or small line under a control | wraps | plain words a child can read, short sentences
 SI_LIBFURY_SH_VIDEO	Start here guide, button on the first and last step | ~30 chars | opens YouTube
+SI_LIBFURY_OTHER_TANKS	Battle Box line list | ~30 chars | other players with the tank role
+SI_LIBFURY_OTHER_HEALERS	Battle Box line list | ~30 chars | other players with the healer role
+SI_LIBFURY_OTHER_DPS	Battle Box line list | ~30 chars | other players with the damage role
+SI_LIBFURY_OTHERS_TIP	tooltip | wraps | the three lines above
+SI_LIBFURY_SHARE_TAKEN	Fights tab, column heading | ~18 chars | damage taken a second
+SI_LIBFURY_SHARE_NAME	settings box title and part title | ~35 chars | sharing your fight numbers with the group
+SI_LIBFURY_SHARE_SWITCH	settings switch | ~40 chars | turns on sending and seeing
+SI_LIBFURY_SHARE_TIP	tooltip of the switch | wraps | what the switch does
+SI_LIBFURY_SHARE_TEXT	settings text | wraps | what each role sends; keep the lines and library names
+SI_LIBFURY_NO_SHIELDS	Battle Box, small line under a healer | ~25 chars | their addon sends no shields
+SI_LIBFURY_SHARED	Fights tab, heading and part name | ~25 chars | the numbers the group shared
+SI_LIBFURY_SHARED_NOTE	Fights tab, small line | wraps | all numbers are per second
+SI_LIBFURY_SHARED_YOU	Fights tab, row name | ~4 chars after the name | %s = your account
+SI_LIBFURY_SHARED_NO_SHIELDS	Fights tab, small line under the healers | wraps | why a row has a dash

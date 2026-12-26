@@ -1477,3 +1477,30 @@ The first settings box. A part is one or more saved fields (o.fields); a list of
 Set, Start } that says for one toolset whether it has the thing and turns it on or off there. The choices are
 filled in at the first login screen (A.RolesReady), when it is known which toolsets are installed; then the
 switch of a shared part in a toolset's own box becomes the same list. Start here keeps the plain switch.
+
+## Share.lua
+
+Each player's own totals of a fight, sent to the group by whoever turned `shareOn` on. Only who shares reads it. Sent every
+5 seconds in a fight, and once more when it is over (`last`).
+
+The message, 96 bits, in this order. Every client must declare it the same way, so nothing here may move:
+
+| Field | Bits | What |
+|---|---|---|
+| version | 3 | 1 |
+| role | 2 | 0 tank, 1 healer, 2 damage dealer, 3 free |
+| last | 1 | the fight is over for the sender |
+| seconds | 12 | what the totals are about |
+| a, b, c | 22 each | totals in steps of 100, up to 419 million |
+| spare | 12 | for later: a later version may only use these bits |
+
+- Tank: a = damage taken, b = taunt uptime x milliseconds of the fight. Healer: a = healing, b = shields, c = overheal.
+  Damage dealer: a = damage, b = damage on bosses, seconds since the first hit.
+- `minValue = 0` has to be given: with a number of bits and a maximum alone, LibGroupBroadcast moves the lowest value.
+- Totals, not rates: a lost message costs nothing, the next one has it all.
+- Someone who dies out of combat and comes back starts from zero. The reader adds what they had before.
+- LibGroupCombatStats: `RegisterAddon(name, {})` only reads; naming HPS or DPS starts sending, and only a reload ends it.
+  Its `overheal` is healing with the overheal in it. It has no shields. It is read whenever a box or the Fights tab shows
+  the group, also with the switch off. A damage dealer who has it does not send our message as well. A healer does: its
+  whole thousands a second are too coarse for landed healing.
+- Both libraries are optional. The message id must stand as LibFury's in the list on the ESOUI wiki (LibGroupBroadcast IDs).
