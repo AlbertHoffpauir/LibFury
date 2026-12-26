@@ -33,7 +33,7 @@ local SYN_AFTER = 3000          -- a synergy's hit can come this long after its 
 -- Which events each part needs.
 local PARTS = {
     damage = { "playerDamage", "petDamage" }, healing = { "playerHeal" }, taken = { "hitOnPlayer" },
-    casts = { "slotUsed" }, keep = { "slotUsed", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
+    casts = { "slotUsed", "cast" }, keep = { "cast", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
     time = {},
 }
 
@@ -188,10 +188,10 @@ end
 
 -- Your skills
 local function OnSlot(slot)
-    if slot == 1 or slot == 2 then C.weapon = true return end   -- a light or heavy attack
-    if slot < L.FIRST_SKILL_SLOT or slot > L.ULT_SLOT then return end
-    local id = L.Loadout.Slot(slot, GetActiveHotbarCategory())
-    if id == 0 then return end
+    if slot == 1 or slot == 2 then C.weapon = true end   -- a light or heavy attack
+end
+
+local function OnCast(slot, _, id)
     local now = GetFrameTimeMilliseconds()
     if wants.keep then S.Cast(C.sk, id, now) end
     if C.readyAt then C.lostMs = C.lostMs + math.max(0, now - C.readyAt) end
@@ -319,7 +319,7 @@ end
 local users, listeners, wantFns = {}, {}, {}
 local on = {}                  -- feed -> true
 local HANDLERS = { playerDamage = OnDamage, petDamage = OnDamage, playerHeal = OnHeal, hitOnPlayer = OnHitOnYou,
-    slotUsed = OnSlot, bars = Rescan }
+    slotUsed = OnSlot, cast = OnCast, bars = Rescan }
 
 -- fn(Want) says which parts this user needs in your role now: Want("damage"), Want("taken", <big hit, % of max
 -- health>)... It returns true when it can need one in another role: then the start of a fight is watched.
@@ -358,7 +358,7 @@ local function Attach()
     for part in pairs(C.over and {} or wants) do
         for _, feed in ipairs(PARTS[part]) do need[feed] = true end
     end
-    if (need.slotUsed or wants.keep) and not C.over then Rescan() end
+    if need.cast and not C.over then Rescan() end
     for feed, fn in pairs(HANDLERS) do Listen(feed, need[feed], fn) end
     WatchSynergies(wants.took == true)
     -- Also between fights: a shield can be up before the first hit

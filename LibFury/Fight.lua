@@ -62,6 +62,7 @@ local FEEDS = {
         filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, DAMAGE_RESULTS) },
     combat = { event = EVENT_PLAYER_COMBAT_STATE },
     slotUsed = { event = EVENT_ACTION_SLOT_ABILITY_USED },
+    cooldowns = { event = EVENT_ACTION_UPDATE_COOLDOWNS },
     death = { event = EVENT_UNIT_DEATH_STATE_CHANGED },
     bars = { event = EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED },
     worn = { event = EVENT_INVENTORY_SINGLE_SLOT_UPDATE, filters = { { REGISTER_FILTER_BAG_ID, BAG_WORN } } },
@@ -123,7 +124,7 @@ end
 
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms).
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true }
 local fightStart, outToken = nil, 0
 
 function FR.InFight() return fightStart ~= nil end
@@ -186,6 +187,40 @@ end
 local SHIELD_FEEDS = { ownEffect = OnOwnEffect, absorbed = OnAbsorbed, fight = DropEnded }
 local SHIELDS = NAME .. "Shields"
 
+-- The "cast" feed: a skill of yours that went off. The game's own event comes with every press, also of a skill that
+-- then waits for the one before it. A skill that goes off starts the short pause all skills share.
+local PRESS_MS = 2000       -- a press older than this did nothing
+local SAME_PAUSE_MS = 300   -- two readings of one pause can end this far apart
+local press                 -- the last press that has not gone off yet
+local pauseEnds = 0
+
+local function OnPause()
+    if not press then return end
+    local now = GetFrameTimeMilliseconds()
+    if now - press.at > PRESS_MS then
+        press = nil
+        return
+    end
+    local remain, _, shared = GetSlotCooldownInfo(press.slot, press.bar)
+    if not shared or remain <= 0 or now + remain - pauseEnds < SAME_PAUSE_MS then return end
+    pauseEnds = now + remain
+    local cast = press
+    press = nil
+    Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name)
+end
+
+local function OnPress(slot)
+    if slot < LF.FIRST_SKILL_SLOT or slot > LF.ULT_SLOT then return end
+    local bar = GetActiveHotbarCategory()
+    local id = LF.Loadout.Slot(slot, bar)
+    if id == 0 then return end
+    press = { slot = slot, bar = bar, id = id, name = GetSlotName(slot, bar), at = GetFrameTimeMilliseconds() }
+    OnPause()
+end
+
+local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause }
+local CASTS = NAME .. "Casts"
+
 -- Subscribe and unsubscribe
 function FR.On(owner, feed, fn)
     if not OWN_FEEDS[feed] and not FEEDS[feed] then return false end
@@ -213,6 +248,8 @@ function FR.On(owner, feed, fn)
         end
     elseif feed == "shieldGiven" and new then
         for name, handler in pairs(SHIELD_FEEDS) do FR.On(SHIELDS, name, handler) end
+    elseif feed == "cast" and new then
+        for name, handler in pairs(CAST_FEEDS) do FR.On(CASTS, name, handler) end
     elseif FEEDS[feed] and not live[feed] then
         Register(feed)
     end
@@ -236,6 +273,9 @@ function FR.Off(owner, feed)
     elseif feed == "shieldGiven" then
         for name in pairs(SHIELD_FEEDS) do FR.Off(SHIELDS, name) end
         given = {}
+    elseif feed == "cast" then
+        for name in pairs(CAST_FEEDS) do FR.Off(CASTS, name) end
+        press = nil
     elseif live[feed] then
         Unregister(feed)
     end

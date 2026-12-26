@@ -69,6 +69,9 @@ Feeds (a feed's arguments are the game event's, after the event code):
   worn          EVENT_INVENTORY_SINGLE_SLOT_UPDATE, worn gear only
   playerHeal    EVENT_COMBAT_EVENT: your heals (heal, critical heal, heal over time ticks)
   playerHit     EVENT_COMBAT_EVENT: every result you are the source of
+  cooldowns     EVENT_ACTION_UPDATE_COOLDOWNS (no arguments)
+  cast          a skill of yours that went off: slot, bar, ability id, slot name. slotUsed comes with every press
+                (also of a skill that waits, or never goes off); cast waits for the pause all skills share to start
   castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
   playerEffect  EVENT_EFFECT_CHANGED on you
   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)

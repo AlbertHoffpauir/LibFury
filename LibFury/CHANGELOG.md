@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.25.06
+- A cast counts once, when the skill goes off. Until now every press the game reported counted, so pressing a skill again while it waited for the one before it added casts. Skills a minute, light attacks between skills and time casting in the Rhythm box, and what you keep up, now go by real casts.
+- For addon authors, the fight reader has a new feed `cast` (slot, bar, ability id, slot name).
+
 ## 2026.12.25.05
 - For addon authors, `LibFury.Cut(text, size, tail)` shortens a text between two letters, never inside one (a Russian letter is 2 bytes, a Japanese one 3).
 
