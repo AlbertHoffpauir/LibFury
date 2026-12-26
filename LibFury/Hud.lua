@@ -8,7 +8,7 @@ local Hud = { pieces = {}, byKey = {} }
 Roles.Pieces = Hud
 
 local ROLE_KEYS = { "tank", "healer", "dps" }
-local HEADS = { tank = SI_LIBFURY_LINES_TANK, healer = SI_LIBFURY_LINES_HEALER, dps = SI_LIBFURY_LINES_DPS }
+local HEADS = { tank = SI_LIBFURY_LINES_TANK, healer = SI_LIBFURY_LINES_HEALER, dps = SI_LIBFURY_LINES_DPS, group = SI_LIBFURY_SHARED }
 local PAD, ROW_H, TITLE_H, WIDTH, STRIP_GAP = 10, 20, 22, 260, 18
 
 function Hud.Add(piece)
@@ -261,7 +261,7 @@ function Hud.Play(key, times)
 end
 
 -- Lines: what a box can show, and the list each role ticks
--- The lines in the order of the list: everyone's, the role's own, then the other roles'.
+-- The lines in the order of the list: everyone's, the role's own, then the other roles', the group's last.
 local function InOrder(lines, own)
     local list, heads = {}, {}
     local function Add(role)
@@ -279,6 +279,7 @@ local function InOrder(lines, own)
     for _, role in ipairs(ROLE_KEYS) do
         if role ~= own then Add(role) end
     end
+    Add("group")
     return list, heads
 end
 

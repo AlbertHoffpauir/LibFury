@@ -255,10 +255,13 @@ function SH.Rows(R, T, key)
     end
 end
 
+-- Their own role "group": a toolset that keeps its role's lines with a fight must not get these, the fight has
+-- its own part for the group. value is there because every line of a box has one.
+local function NoValue() return "-", "MUTED" end
 SH.LINES = {}
 for _, key in ipairs(ORDER) do
-    SH.LINES[#SH.LINES + 1] = { key = key .. "Others", role = key, name = ROLE[key].line, tip = SI_LIBFURY_OTHERS_TIP,
-        needs = { "time" }, rows = function(R, T) SH.Rows(R, T, key) end }
+    SH.LINES[#SH.LINES + 1] = { key = key .. "Others", role = "group", name = ROLE[key].line, tip = SI_LIBFURY_OTHERS_TIP,
+        needs = { "time" }, value = NoValue, rows = function(R, T) SH.Rows(R, T, key) end }
 end
 
 -- The part of a fight on the Fights tab: a table for each role, your own role first, a row for each player.

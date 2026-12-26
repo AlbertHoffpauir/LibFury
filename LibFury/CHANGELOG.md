@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.25.08
+- Tank Toolset keeps its fights again. With .07 a fight ended in a Lua error and did not get onto the Fights tab, because the fight record could not read the three new Battle Box lines.
+- **Other tanks**, **Other healers** and **Other damage dealers** now stand under their own heading, **Your group**, at the end of the list of lines and of the box.
+
 ## 2026.12.25.07
 - **Share your fight numbers with your group**, the same way in Tank, Healer and DPS Toolset. Turn on **Share my fight numbers** in the settings of your toolset (Share with your group). Group members who share too show up in your Battle Box during the fight, and the Fights tab gets a **Your group** part. A tank sends damage taken and how long the taunts held, a healer sends healing, shields and overheal, a damage dealer sends damage and boss damage. Nobody is ranked.
 - It needs LibGroupBroadcast. With LibGroupCombatStats you also see the healing and damage that players share from other addons, with no switch to turn on, and with the switch on they see yours. Both are optional: without them everything else works as before.
