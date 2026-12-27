@@ -34,8 +34,11 @@ end
 
 -- What the game answers, as a failure that names your skill, when something stops a cast before it goes off.
 -- Seen in the game: staggered. The others are the same kind of answer and count only under the same conditions.
-local STOP_RESULTS = { ACTION_RESULT_STAGGERED, ACTION_RESULT_INTERRUPT, ACTION_RESULT_STUNNED, ACTION_RESULT_KNOCKBACK,
-    ACTION_RESULT_FEARED, ACTION_RESULT_DISORIENTED, ACTION_RESULT_SILENCED, ACTION_RESULT_PACIFIED, ACTION_RESULT_LEVITATED }
+local STOP_RESULTS = {
+    [ACTION_RESULT_STAGGERED] = true, [ACTION_RESULT_INTERRUPT] = true, [ACTION_RESULT_STUNNED] = true,
+    [ACTION_RESULT_KNOCKBACK] = true, [ACTION_RESULT_FEARED] = true, [ACTION_RESULT_DISORIENTED] = true,
+    [ACTION_RESULT_SILENCED] = true, [ACTION_RESULT_PACIFIED] = true, [ACTION_RESULT_LEVITATED] = true,
+}
 
 -- The eight status effects: the ids the game gives their effect on an enemy.
 FR.STATUS = {
@@ -82,8 +85,9 @@ local FEEDS = {
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
     ownBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN,
         REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
-    ownStopped = { event = EVENT_COMBAT_EVENT,
-        filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, STOP_RESULTS) },
+    -- what the game refused you: a handful an action at most, so one registration reads them all
+    ownFailed = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_IS_ERROR, true,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
     ownEffect = { event = EVENT_EFFECT_CHANGED, filters = {
@@ -318,9 +322,9 @@ local function OnBegin(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
     if went and abilityId == went.id then went = nil end
 end
 
-local function OnStopped(_, isError, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+local function OnFailed(result, isError, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
     local cast = went
-    if not cast or not isError or abilityId ~= cast.id then return end
+    if not cast or not isError or not STOP_RESULTS[result] or abilityId ~= cast.id then return end
     went = nil
     if GetFrameTimeMilliseconds() - cast.at > STOP_MS then return end
     Dispatch("castStopped", cast.slot, cast.bar, cast.id, cast.name)
@@ -335,7 +339,7 @@ local function OnPress(slot)
     OnPause()
 end
 
-local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownStopped = OnStopped }
+local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownFailed = OnFailed }
 local CASTS = NAME .. "Casts"
 
 -- Subscribe and unsubscribe
