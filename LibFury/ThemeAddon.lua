@@ -103,6 +103,7 @@ Inner.AddPart(function(T, K)
     function T.SavedVars(svName)
         local old = _G[svName]
         local newInstall = old == nil or next(old) == nil
+        -- check-ok saved-data-servers: one set for both servers, on purpose
         local saved = ZO_SavedVars:NewAccountWide(svName, 1, nil, nil, nil, "$AllAccounts")
         for key, value in pairs(old or {}) do
             if key ~= "Default" then
