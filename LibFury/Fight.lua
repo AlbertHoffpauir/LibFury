@@ -32,6 +32,11 @@ local function PerResult(unitFilter, unitType, ...)
     return filters
 end
 
+-- What the game answers, as a failure that names your skill, when something stops a cast before it goes off.
+-- Seen in the game: staggered. The others are the same kind of answer and count only under the same conditions.
+local STOP_RESULTS = { ACTION_RESULT_STAGGERED, ACTION_RESULT_INTERRUPT, ACTION_RESULT_STUNNED, ACTION_RESULT_KNOCKBACK,
+    ACTION_RESULT_FEARED, ACTION_RESULT_DISORIENTED, ACTION_RESULT_SILENCED, ACTION_RESULT_PACIFIED, ACTION_RESULT_LEVITATED }
+
 -- The eight status effects: the ids the game gives their effect on an enemy.
 FR.STATUS = {
     [18084] = true, [21929] = true, [95134] = true, [95136] = true,         -- Burning, Poisoned, Concussion, Chill
@@ -75,6 +80,10 @@ local FEEDS = {
     } },
     playerHit = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
+    ownBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
+    ownStopped = { event = EVENT_COMBAT_EVENT,
+        filters = PerResult(REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, STOP_RESULTS) },
     playerEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG, "player" } } },
     groupEffect = { event = EVENT_EFFECT_CHANGED, filters = { { REGISTER_FILTER_UNIT_TAG_PREFIX, "group" } } },
     ownEffect = { event = EVENT_EFFECT_CHANGED, filters = {
@@ -125,7 +134,7 @@ end
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
 -- the last boss that died, or a boss that came back.
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true }
 local fightStart, outToken = nil, 0
 
 -- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
@@ -281,7 +290,9 @@ local SHIELDS = NAME .. "Shields"
 -- then waits for the one before it. A skill that goes off starts the short pause all skills share.
 local PRESS_MS = 2000       -- a press older than this did nothing
 local SAME_PAUSE_MS = 300   -- two readings of one pause can end this far apart
+local STOP_MS = 500         -- the game says this soon after the pause begins that the cast was stopped
 local press                 -- the last press that has not gone off yet
+local went                  -- the last cast told, while it can still turn out stopped
 local pauseEnds = 0
 
 local function OnPause()
@@ -296,7 +307,23 @@ local function OnPause()
     pauseEnds = now + remain
     local cast = press
     press = nil
+    cast.at, went = now, cast
     Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name)
+end
+
+-- The "castStopped" feed: the cast just told did not go off after all (a stagger, a stun, an interrupt). The game
+-- starts the shared pause first and then answers with a failure that names the skill. A skill that began is past
+-- that point: what stops it later cuts it short, and it stays a cast. Comes only to readers of "cast".
+local function OnBegin(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+    if went and abilityId == went.id then went = nil end
+end
+
+local function OnStopped(_, isError, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId)
+    local cast = went
+    if not cast or not isError or abilityId ~= cast.id then return end
+    went = nil
+    if GetFrameTimeMilliseconds() - cast.at > STOP_MS then return end
+    Dispatch("castStopped", cast.slot, cast.bar, cast.id, cast.name)
 end
 
 local function OnPress(slot)
@@ -308,7 +335,7 @@ local function OnPress(slot)
     OnPause()
 end
 
-local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause }
+local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownStopped = OnStopped }
 local CASTS = NAME .. "Casts"
 
 -- Subscribe and unsubscribe
@@ -366,7 +393,7 @@ function FR.Off(owner, feed)
         given = {}
     elseif feed == "cast" then
         for name in pairs(CAST_FEEDS) do FR.Off(CASTS, name) end
-        press = nil
+        press, went = nil, nil
     elseif live[feed] then
         Unregister(feed)
     end

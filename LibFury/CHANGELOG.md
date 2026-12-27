@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.05
+- A cast the game stopped before it went off (a stagger, a stun, an interrupt) no longer counts as a cast in the charge lines of **What to fix**. A Fatecarver beam that an enemy staggered used to count as one more cast at full Crux. If the charges did go with it, it still counts.
+
 ## 2026.12.27.04
 - Rows of numbers in the role toolset windows (Your numbers, Enemy debuffs, Damage you take and the like) now have every second row shaded, so a name is easy to follow across to its number.
 

@@ -76,6 +76,11 @@ Feeds (a feed's arguments are the game event's, after the event code):
   cast          a skill of yours that went off: slot, bar, ability id, slot name. slotUsed comes with every press
                 (also of a skill that waits, or never goes off); cast waits for the pause all skills share to start
   castBegin     EVENT_COMBAT_EVENT: ACTION_RESULT_BEGIN (anyone starting a cast)
+  castStopped   fn(slot, bar, id, name): the cast just told on "cast" did not go off after all. Comes only to
+                readers of "cast", at most 500 ms after it. Seen in the game (Dec 27, 2026 recording): the shared
+                pause begins, 75 ms later the game answers ACTION_RESULT_STAGGERED with isError, naming the skill,
+                and no ACTION_RESULT_BEGIN follows; the charges stay. Stun, interrupt and the like are read the
+                same way but were not seen yet. A skill that began and is cut short later stays a cast.
   playerEffect  EVENT_EFFECT_CHANGED on you
   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
   ownEffect     EVENT_EFFECT_CHANGED on you and your group, only effects that you gave

@@ -193,11 +193,12 @@ local function SpenderOf(st, cast)
     return by
 end
 
-local function Tally(st, cast)
+-- one = 1 counts a cast, -1 takes it out again.
+local function Tally(st, cast, one)
     local by, had = SpenderOf(st, cast), math.min(cast.had, st.full)
-    by.n, by.at[had + 1] = by.n + 1, (by.at[had + 1] or 0) + 1
-    if had < st.full then by.weak = by.weak + 1 end
-    if had == 0 then by.zero = by.zero + 1 end
+    by.n, by.at[had + 1] = by.n + one, (by.at[had + 1] or 0) + one
+    if had < st.full then by.weak = by.weak + one end
+    if had == 0 then by.zero = by.zero + one end
 end
 
 -- A cast's damage is known once the next one starts: what the missing charges would have added.
@@ -213,7 +214,7 @@ end
 local function Learn(st, id)
     if Spends(st.kind, id) then return end
     learned[id] = true
-    for _, cast in ipairs(st.maybe[id] or {}) do Tally(st, cast) end
+    for _, cast in ipairs(st.maybe[id] or {}) do Tally(st, cast, 1) end
     st.maybe[id] = nil
 end
 
@@ -223,6 +224,13 @@ local function Fell(st, from, now, natural)
     if IsUnitDead("player") then return end
     local cast = st.cast
     if cast and now - cast.at <= AFTER_MS then return Learn(st, cast.id) end
+    -- a cast the game stopped that took the charges with it all the same: it spent them, so it counts again
+    local stopped = st.stopped
+    st.stopped = nil
+    if stopped and now - stopped.at <= AFTER_MS then
+        Learn(st, stopped.id)
+        return Tally(st, stopped, 1)
+    end
     if natural then
         st.expired, st.expiries = st.expired + from, st.expiries + 1
         return
@@ -263,11 +271,11 @@ local function CastOf(st, id, name, now)
     local fall = st.fall
     st.fall = nil
     local spent = fall ~= nil and now - fall.at <= BEFORE_MS
-    local cast = { id = id, name = Clean(name), at = now, had = spent and fall.from or st.cur, dmg = 0 }
-    st.cast = cast
+    local cast = { id = id, name = Clean(name), at = now, had = spent and fall.from or st.cur, dmg = 0, spent = spent }
+    st.cast, st.stopped = cast, nil
     if spent then Learn(st, id) end
     if Spends(st.kind, id) then
-        Tally(st, cast)
+        Tally(st, cast, 1)
     else
         st.maybe[id] = st.maybe[id] or {}
         table.insert(st.maybe[id], cast)
@@ -284,6 +292,25 @@ local function OnCast(_, _, id, name)
     for _, st in ipairs(F.list) do
         if Relates(st.kind, id) then CastOf(st, id, name, now) end
     end
+end
+
+-- The cast just counted was stopped before it went off: it leaves the counts, unless the charges already went.
+local function StopOf(st, id)
+    local cast = st.cast
+    if not cast or cast.id ~= id or cast.spent then return end
+    st.cast, st.stopped = nil, cast
+    if st.open == cast then st.open = nil end
+    local maybe = st.maybe[id]
+    if maybe and maybe[#maybe] == cast then
+        maybe[#maybe] = nil
+        return
+    end
+    Tally(st, cast, -1)
+end
+
+local function OnCastStopped(_, _, id)
+    if not F then return end
+    for _, st in ipairs(F.list) do StopOf(st, id) end
 end
 
 local function OnDamage(_, isError, abilityName, _, _, _, _, _, targetType, hitValue, _, _, _, _, _, abilityId)
@@ -335,6 +362,7 @@ local function Begin()
         Watch(a.kind, true)
     end
     FR.On(NAME, "cast", OnCast)
+    FR.On(NAME, "castStopped", OnCastStopped)
     if #F.gainful > 0 then FR.On(NAME, "playerDamage", OnDamage) end
     Loop(true)
 end
@@ -346,7 +374,7 @@ local function KindReport(st, total, now)
     local spenders = {}
     for _, by in pairs(st.by) do
         by.lost = zo_round(by.lost)
-        spenders[#spenders + 1] = by
+        if by.n > 0 then spenders[#spenders + 1] = by end
     end
     if #spenders == 0 and st.sum == 0 then return nil end
     table.sort(spenders, function(a, b) return a.name < b.name end)
@@ -359,6 +387,7 @@ local function Finish()
     if not F then return end
     Loop(false)
     FR.Off(NAME, "cast")
+    FR.Off(NAME, "castStopped")
     FR.Off(NAME, "playerDamage")
     local now = GetFrameTimeMilliseconds()
     local report = {}
