@@ -694,3 +694,4 @@ SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL	detail under it | wraps | spend before they ex
 SI_LIBFURY_CHG_FIX_CAP	What to fix; name, percent of the fight | one line | time spent at the most charges
 SI_LIBFURY_CHG_FIX_CAP_DETAIL	detail under it | wraps | attacks add nothing while full
 SI_LIBFURY_TRK_STACKS	Your trackers box, name of an effect and how many of it are stacked | name + ~4 chars | x3 = three stacks
+SI_LIBFURY_CHG_FIX_GIVES	What to fix, tank and healer; skill or passive, percent it gave on average, percent at the most charges, name of the charge, average held, most | one line | what the charges you held were worth

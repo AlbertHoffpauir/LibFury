@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.02
+- **What to fix** now says what the Crux you held was worth, for tanks and healers. Each skill on your bars and each passive you bought that counts the Crux you hold gets its own line, for example "Runic Sunder: 3.6% of a possible 6% (Crux held: 1.8 of 3 on average)", with the game's own sentence about it underneath. Runic Jolt, Runemend, Runeblades and their morphs and the Healing Tides passive are found this way. English game only for now: in other languages the line still says how much Crux you held.
+
 ## 2026.12.27.01
 - **Charges.** Tank, Healer and DPS Toolset now read the charges you build up and then spend on a skill: Crux, Molten Whip (Seething Fury), Bound Armaments and Grim Focus with its morphs. Nothing is read unless one of these skills is on your bars.
 - **What you keep up** has a new line, **Charges**: one row for each of these skills on your bars with how many you have ("Crux 2 / 3"), green when there are enough for a full cast. It starts unticked.

@@ -928,6 +928,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s. Each charge adds to what the skill does. An early
 SI_LIBFURY_CHG_FIX_PLAIN = "%s. Each charge adds to what the skill does.",
 SI_LIBFURY_CHG_FIX_HELD = "%s held: %s of %d on average",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "Some skills and passives do more for each one you hold. Spend them when it counts.",
+SI_LIBFURY_CHG_FIX_GIVES = "%s: %s%% of a possible %d%% (%s held: %s of %d on average)",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s ran out unused %d times (%d charges)",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "Charges only last a short time. Spend them before they are gone.",
 SI_LIBFURY_CHG_FIX_CAP = "%s was full %d%% of the fight",

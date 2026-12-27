@@ -1401,8 +1401,14 @@ Damage lost: the hits that carry the cast's name are added up until the next suc
 (1 + gain x n) and a full one would have done (1 + gain x f). The time it takes to make a charge is not counted.
 Corpses of the Necromancer are no effect and can't be read. Power Lash (Flame Lash) is not in: its id is not confirmed.
 
+What held charges are worth (`Gives`): a slotted skill or bought class passive whose text has a sentence with "active
+Crux" ("per active Crux", "for each active Crux") counts the Crux you hold; the first percent of that sentence is its
+rate, and the sentence itself is shown under the line. English only: the other languages' words are not known here.
+Each such effect is its own multiplier on damage taken, so it is shown alone and not added into Defense.lua.
+
 `Charges.Report()` is what `Fight.Record` puts in `rec.charges`: per kind { key, name, full, most, looks, sum, cap,
-expired, expiries, total, by = { { name, n, weak, zero, dmg, lost, at = { casts with 0, 1, 2... charges } } } }.
+expired, expiries, total, by = { { name, n, weak, zero, dmg, lost, at = { casts with 0, 1, 2... charges } } },
+gives = { { name, rate, text } } }.
 `Charges.Fixes(Add, T, rec.charges, role)` adds the lines of "What to fix"; `Charges.Draw(R, T)` is the line of What you
 keep up, read from the effects on you, so it also shows outside a fight.
 

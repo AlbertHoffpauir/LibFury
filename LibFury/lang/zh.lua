@@ -922,6 +922,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s。每层充能都会增强技能效果。紧急时
 SI_LIBFURY_CHG_FIX_PLAIN = "%s。每层充能都会增强技能效果。",
 SI_LIBFURY_CHG_FIX_HELD = "持有的 %s：平均 %s / %d",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "有些技能和被动会随你持有的层数变强。在关键时刻再用掉。",
+SI_LIBFURY_CHG_FIX_GIVES = "%s：%s%%，最高可达 %d%%（持有的 %s：平均 %s / %d）",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s 未使用就消失了 %d 次（%d 层）",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "充能只持续很短时间。在消失前用掉。",
 SI_LIBFURY_CHG_FIX_CAP = "%s 在 %d%% 的战斗时间里是满的",

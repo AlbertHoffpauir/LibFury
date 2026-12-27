@@ -922,6 +922,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s. Chaque charge ajoute à ce que fait la compétenc
 SI_LIBFURY_CHG_FIX_PLAIN = "%s. Chaque charge ajoute à ce que fait la compétence.",
 SI_LIBFURY_CHG_FIX_HELD = "%s en réserve : %s sur %d en moyenne",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "Certaines compétences et certains passifs font plus pour chacune que vous gardez. Dépensez-les quand cela compte.",
+SI_LIBFURY_CHG_FIX_GIVES = "%s : %s%% sur %d%% possibles (%s en réserve : %s sur %d en moyenne)",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s a expiré sans être utilisé %d fois (%d charges)",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "Les charges ne durent que peu de temps. Dépensez-les avant qu'elles ne disparaissent.",
 SI_LIBFURY_CHG_FIX_CAP = "%s était plein pendant %d%% du combat",

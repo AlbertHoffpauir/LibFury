@@ -922,6 +922,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s. Каждый заряд усиливает дей
 SI_LIBFURY_CHG_FIX_PLAIN = "%s. Каждый заряд усиливает действие умения.",
 SI_LIBFURY_CHG_FIX_HELD = "%s в запасе: в среднем %s из %d",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "Некоторые умения и пассивные способности дают больше за каждый, что у вас есть. Тратьте их, когда это важно.",
+SI_LIBFURY_CHG_FIX_GIVES = "%s: %s%% из возможных %d%% (%s в запасе: в среднем %s из %d)",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s истекло неиспользованным %d раз (%d зарядов)",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "Заряды держатся недолго. Тратьте их, пока они не пропали.",
 SI_LIBFURY_CHG_FIX_CAP = "%s было заполнено %d%% боя",

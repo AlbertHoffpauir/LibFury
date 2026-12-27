@@ -922,6 +922,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s. Cada carga suma a lo que hace la habilidad. Un la
 SI_LIBFURY_CHG_FIX_PLAIN = "%s. Cada carga suma a lo que hace la habilidad.",
 SI_LIBFURY_CHG_FIX_HELD = "%s en reserva: %s de %d de media",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "Algunas habilidades y pasivas hacen más por cada una que guardas. Gástalas cuando importe.",
+SI_LIBFURY_CHG_FIX_GIVES = "%s: %s%% de un %d%% posible (%s en reserva: %s de %d de media)",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s se agotó sin usarse %d veces (%d cargas)",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "Las cargas duran poco. Gástalas antes de que desaparezcan.",
 SI_LIBFURY_CHG_FIX_CAP = "%s estuvo lleno el %d%% del combate",

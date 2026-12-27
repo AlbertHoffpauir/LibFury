@@ -14,6 +14,7 @@ local BEFORE_MS = 400            -- charges that went this long before a skill's
 local AFTER_MS = 800             -- ... or this long after it
 local NATURAL_S = 0.5            -- an effect that fades this close to its own end ran out
 local SPEND_WORD = "consum"      -- English skill texts say so of the skills that spend
+local HOLD_WORD = "active "       -- ... and "per active Crux" of what counts the charges you hold
 local HELD_LOW = 1.5             -- fewer charges held than this, on average, is worth a line
 local CAP_SHARE = 0.2            -- full for more than this share of a fight is worth a line
 local LOST_BAD = 0.05            -- this share of your damage lost is a red line
@@ -66,6 +67,59 @@ end
 local function Gains(kind, id)
     if not kind.gain then return false end
     return kind.skills ~= nil or (Spends(kind, id) and string.find(TextOf(id), GAIN_TEXT) ~= nil)
+end
+
+-- What a skill or passive gives for each charge you hold: { rate = the percent, text = the game's own sentence },
+-- or false. Found by the words of the English skill texts ("per active Crux"), so only there.
+local holds = {}
+local function ReadHold(kind, id)
+    local mark = HOLD_WORD .. zo_strlower(EffectName(kind))
+    local plain = string.gsub(string.gsub(GetAbilityDescription(id, nil, "player"), "|c%x%x%x%x%x%x", ""), "|r", "")
+    for sentence in string.gmatch(plain, "[^%.]+") do
+        local rate = string.find(zo_strlower(sentence), mark, 1, true) and tonumber(string.match(sentence, "(%d+)%%"))
+        if rate then return { rate = rate, text = zo_strtrim(sentence) .. "." } end
+    end
+    return false
+end
+
+local function Holds(kind, id)
+    local known = holds[id]
+    if known == nil then
+        known = L.LANG == "en" and Relates(kind, id) and ReadHold(kind, id)
+        holds[id] = known
+    end
+    return known
+end
+
+-- Calls fn(id) for each passive you bought in your class lines, subclass lines and class mastery.
+local function LinePassives(line, fn)
+    for index = 1, GetNumSkillAbilities(SKILL_TYPE_CLASS, line) do
+        local _, _, _, passive, _, purchased = GetSkillAbilityInfo(SKILL_TYPE_CLASS, line, index)
+        if passive and purchased then fn(GetSkillAbilityId(SKILL_TYPE_CLASS, line, index, false)) end
+    end
+end
+local function EachPassive(fn)
+    local classId = GetUnitClassId("player")
+    for line = 1, GetNumSkillLines(SKILL_TYPE_CLASS) do
+        local _, _, isActive, _, _, _, isClassMastery = GetSkillLineDynamicInfo(SKILL_TYPE_CLASS, line)
+        local mine = isActive or (isClassMastery and GetSkillLineClassId(SKILL_TYPE_CLASS, line) == classId)
+        if mine then LinePassives(line, fn) end
+    end
+end
+
+-- Everything on your bars and among your passives that counts the charges you hold: { { name, rate, text } }.
+local function Gives(kind)
+    local list, seen = {}, {}
+    local function Look(id)
+        local hold = Holds(kind, id)
+        local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
+        if not hold or seen[name] then return end
+        seen[name] = true
+        list[#list + 1] = { name = name, rate = hold.rate, text = hold.text }
+    end
+    L.Loadout.EachSkill(Look)
+    EachPassive(Look)
+    return list
 end
 
 -- The kinds your two bars use: { kind, name, full }, read again when the bars change.
@@ -251,7 +305,7 @@ local function Begin()
     for _, a in ipairs(active) do
         local have, ends = Have(a.kind)
         local st = { kind = a.kind, name = a.name, cur = have, full = a.full, ends = ends, looks = 0, sum = 0, cap = 0,
-            expired = 0, expiries = 0, by = {}, maybe = {} }
+            expired = 0, expiries = 0, by = {}, maybe = {}, gives = a.kind.held and Gives(a.kind) or nil }
         F.kinds[a.kind.key], F.list[#F.list + 1] = st, st
         if a.kind.gain then F.gainful[#F.gainful + 1] = st end
         Watch(a.kind, true)
@@ -274,7 +328,7 @@ local function KindReport(st, total, now)
     table.sort(spenders, function(a, b) return a.name < b.name end)
     local kind = st.kind
     return { key = kind.key, name = st.name, full = st.full, most = kind.most, looks = st.looks, sum = st.sum, cap = st.cap,
-        expired = st.expired, expiries = st.expiries, total = total, by = spenders }
+        expired = st.expired, expiries = st.expiries, total = total, by = spenders, gives = st.gives }
 end
 
 local function Finish()
@@ -338,14 +392,24 @@ local function SpenderFix(Add, T, k, by)
     Add("warn", title, Say(byKey[k.key].soft and SI_LIBFURY_CHG_FIX_SOFT or SI_LIBFURY_CHG_FIX_PLAIN, breakdown))
 end
 
+-- What the charges you held were worth: a line for each skill and passive that counts them, with the game's own
+-- sentence under it. With none found, how many you held.
+local function HeldFixes(Add, T, k)
+    local held = k.sum / k.looks
+    local level, average = held < HELD_LOW and "warn" or "good", T.Fmt("%.1f", held)
+    if #(k.gives or {}) == 0 then
+        return Add(level, Say(SI_LIBFURY_CHG_FIX_HELD, k.name, average, k.most), GetString(SI_LIBFURY_CHG_FIX_HELD_DETAIL))
+    end
+    for _, g in ipairs(k.gives) do
+        local got = T.Fmt("%.1f", held * g.rate)
+        Add(level, Say(SI_LIBFURY_CHG_FIX_GIVES, g.name, got, g.rate * k.most, k.name, average, k.most), g.text)
+    end
+end
+
 local function KindFixes(Add, T, k, role)
     for _, by in ipairs(k.by) do SpenderFix(Add, T, k, by) end
     if k.looks == 0 then return end
-    local held = k.sum / k.looks
-    if byKey[k.key].held and role ~= "dps" then
-        Add(held < HELD_LOW and "warn" or "good", Say(SI_LIBFURY_CHG_FIX_HELD, k.name, T.Fmt("%.1f", held), k.most),
-            GetString(SI_LIBFURY_CHG_FIX_HELD_DETAIL))
-    end
+    if byKey[k.key].held and role ~= "dps" then HeldFixes(Add, T, k) end
     if k.expiries > 0 then
         Add("warn", Say(SI_LIBFURY_CHG_FIX_RAN_OUT, k.name, k.expiries, k.expired), GetString(SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL))
     end

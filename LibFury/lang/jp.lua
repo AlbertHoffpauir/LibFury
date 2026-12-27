@@ -922,6 +922,7 @@ SI_LIBFURY_CHG_FIX_SOFT = "%s。チャージごとにスキルの効果が増え
 SI_LIBFURY_CHG_FIX_PLAIN = "%s。チャージごとにスキルの効果が増えます。",
 SI_LIBFURY_CHG_FIX_HELD = "%s の保持数: 平均 %s / %d",
 SI_LIBFURY_CHG_FIX_HELD_DETAIL = "保持している数だけ強くなるスキルやパッシブがあります。ここぞという時に使いましょう。",
+SI_LIBFURY_CHG_FIX_GIVES = "%s: %s%% (最大 %d%%、%s の保持数: 平均 %s / %d)",
 SI_LIBFURY_CHG_FIX_RAN_OUT = "%s が使われずに %d 回切れました (%d チャージ)",
 SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL = "チャージは短時間しか持ちません。消える前に使いましょう。",
 SI_LIBFURY_CHG_FIX_CAP = "%s は戦闘の %d%% の間満タンでした",
