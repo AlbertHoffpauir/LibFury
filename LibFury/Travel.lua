@@ -138,11 +138,11 @@ do
         friend = function(name) JumpToFriend(name) end,
         guild = function(name) JumpToGuildMember(name) end,
     }
-    local Jump
+    local Trip = {}
 
     -- reason: the game's own text for a refused jump, nil when the travel never started. The same refusal twice in
     -- a row is about you (combat, a travel cooldown), not about them, so the trip stops.
-    local function JumpFailed(t, reason)
+    function Trip.Failed(t, reason)
         StopListening()
         t.token = nil
         if reason == "" then reason = nil end
@@ -157,7 +157,7 @@ do
             if trip ~= t then return end
             if t.index < #t.ways and t.tries < MAX_TRIES then
                 t.index = t.index + 1
-                Jump(t)
+                Trip.Jump(t)
             else
                 trip = nil
                 t.NoWay()
@@ -165,7 +165,7 @@ do
         end, RETRY_DELAY_MS)
     end
 
-    Jump = function(t)
+    function Trip.Jump(t)
         local way = t.ways[t.index]
         t.tries = t.tries + 1
         local token = {}
@@ -174,7 +174,8 @@ do
         StopListening()
         -- A refused jump comes back as a social error; a load screen means it worked.
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_SOCIAL_ERROR, function(_, result)
-            if trip == t and t.token == token then JumpFailed(t, GetString("SI_SOCIALACTIONRESULT", result)) end
+            if trip ~= t or t.token ~= token then return end
+            Trip.Failed(t, GetString("SI_SOCIALACTIONRESULT", result))
         end)
         EVENT_MANAGER:RegisterForEvent(EVENTS, EVENT_PLAYER_DEACTIVATED, function()
             if trip == t and t.token == token then
@@ -184,7 +185,7 @@ do
         end)
         JUMP[way.kind](way.name)
         zo_callLater(function()
-            if trip == t and t.token == token then JumpFailed(t) end
+            if trip == t and t.token == token then Trip.Failed(t) end
         end, TRAVEL_TIMEOUT_MS)
     end
 
@@ -198,6 +199,6 @@ do
             return
         end
         trip = t
-        Jump(t)
+        Trip.Jump(t)
     end
 end
