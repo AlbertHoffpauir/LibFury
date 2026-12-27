@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.09
+- The one-time note of an addon that is still being tested is now called "Beta test". Healer Toolset and DPS Toolset use it.
+
 ## 2026.12.27.08
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
 - Tidied up the code: long files and functions are split by job. Nothing you see or do changes.

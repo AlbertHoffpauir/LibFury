@@ -324,7 +324,7 @@ local function AddGuide(A, o)
 end
 
 -- The toolset's window. The first time it opens, Start here opens over it; in an addon that is still
--- being tested the Alpha note comes before that, once.
+-- being tested the Beta note comes before that, once.
 local function AddFirstOpen(A, o)
     local function StartHere()
         if A.SV().walkthroughPending then A.ShowWalkthrough() end
