@@ -463,6 +463,8 @@ end
 local function NewRow(T, name, win)
     local row = WINDOW_MANAGER:CreateControl(name, win.child, CT_CONTROL)
     row:SetDimensions(win.lineWidth, ROW_H)
+    row.stripe = T.Rect(name .. "Stripe", row, T.STRIPE)
+    row.stripe:SetAnchorFill(row)
     local function Cell(suffix, width, align)
         local label = RoleBox.Label(T, name .. suffix, row, 18, T.TEXT, align)
         label:SetFont(T.Font(L.FONT_18))
@@ -484,12 +486,29 @@ local function NewRow(T, name, win)
     return row
 end
 
+-- values = up to three, each a text, { text, kind } or false for none; tip = what the name means; onClick = the
+-- row can be clicked.
+local function FillRow(T, row, name, values, tip, onClick)
+    row.label:SetText(name)
+    for i = 1, #ROW_COLUMNS do
+        local value = values[i] or ""
+        local text, kind = value, nil
+        if type(value) == "table" then text, kind = value[1], value[2] end
+        row[i]:SetText(text)
+        T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
+    end
+    row.furyTip, row.furyClick = tip, onClick
+    T.Paint(row.label, onClick and T.BLUE or T.TEXT)
+    row:SetMouseEnabled(tip ~= nil or onClick ~= nil)
+end
+
 -- Fills a RoleBox.Window's scrolling body from the top: lines.Add(text, kind, gap, url) for a text
 -- (kind = a name in LINE_COLOR or nil, url = the line opens a page), lines.Row and lines.Heads for numbers in
 -- columns, lines.Control(control, gap) for your own control, and lines.Done() to hide what an earlier fill left over.
 function RoleBox.Lines(T, win)
     local prefix = win:GetName() .. "Line"
     local index, rows, previous = 0, 0, nil
+    local run = 0   -- rows in a row so far: every second one is shaded, so the eye can follow a line across
     local lines, placed = { win = win }, {}
     win.extras = win.extras or {}
     win.lineRun = (win.lineRun or 0) + 1
@@ -507,6 +526,7 @@ function RoleBox.Lines(T, win)
     end
 
     function lines.Control(control, gap)
+        run = 0
         Place(control, gap or 8)
         win.extras[control] = index
         control.furyLineRun = win.lineRun
@@ -514,7 +534,7 @@ function RoleBox.Lines(T, win)
 
     -- tip = what the line means, shown when you point at it.
     function lines.Add(text, kind, gap, url, tip)
-        index = index + 1
+        index, run = index + 1, 0
         local label = WINDOW_MANAGER:GetControlByName(prefix .. index)
             or WINDOW_MANAGER:CreateControl(prefix .. index, win.child, CT_LABEL)
         label:SetWidth(win.lineWidth)
@@ -528,29 +548,20 @@ function RoleBox.Lines(T, win)
         Place(label, gap or (kind == "title" and 16 or kind == "head" and 10 or 4))
     end
 
-    -- values = up to three, each a text, { text, kind } or false for none; tip = what the name means; onClick = the
-    -- row can be clicked.
     function lines.Row(name, values, tip, onClick)
-        rows = rows + 1
+        rows, run = rows + 1, run + 1
         local row = WINDOW_MANAGER:GetControlByName(prefix .. "Row" .. rows) or NewRow(T, prefix .. "Row" .. rows, win)
-        row.label:SetText(name)
-        for i = 1, #ROW_COLUMNS do
-            local value = values[i] or ""
-            local text, kind = value, nil
-            if type(value) == "table" then text, kind = value[1], value[2] end
-            row[i]:SetText(text)
-            T.Paint(row[i], T[LINE_COLOR[kind] or "TEXT"])
-        end
-        row.furyTip, row.furyClick = tip, onClick
-        T.Paint(row.label, onClick and T.BLUE or T.TEXT)
-        row:SetMouseEnabled(tip ~= nil or onClick ~= nil)
+        FillRow(T, row, name, values, tip, onClick)
+        row.stripe:SetHidden(run % 2 == 1)
         Place(row, 0)
+        return row
     end
     -- What the columns of the rows under it are.
     function lines.Heads(...)
         local values = { ... }
         for i, text in ipairs(values) do values[i] = { text, "head" } end
-        lines.Row("", values)
+        lines.Row("", values).stripe:SetHidden(true)
+        run = 0
     end
 
     -- From the top of the first line to the bottom of the last one. Added up: the game places the controls

@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.04
+- Rows of numbers in the role toolset windows (Your numbers, Enemy debuffs, Damage you take and the like) now have every second row shaded, so a name is easy to follow across to its number.
+
 ## 2026.12.27.03
 - **Damage you take** now counts skills that cut damage taken for each Crux you hold, such as Runic Jolt and its morphs (2% per Crux while slotted). Each one is its own multiplier on top of Protection and champion stars, and it follows the Crux you hold at that moment. This changes the damage stopped and effective health numbers and "If base only" in the tank fight numbers. English game only for now.
 
