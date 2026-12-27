@@ -69,6 +69,7 @@ local LINES = {
     { key = "own", name = SI_LIBFURY_KEEP_OWN, tip = SI_LIBFURY_KEEP_OWN_TIP, needs = { "keep" }, Draw = Kind("own") },
     { key = "debuffs", name = SI_LIBFURY_KEEP_DEBUFFS, tip = SI_LIBFURY_KEEP_DEBUFFS_TIP, needs = { "keep" }, Draw = Kind("debuff") },
     { key = "sets", name = SI_LIBFURY_KEEP_SETS, tip = SI_LIBFURY_KEEP_SETS_TIP, needs = { "keep" }, Draw = Kind("set") },
+    { key = "charges", name = SI_LIBFURY_CHG_LINE, tip = SI_LIBFURY_CHG_LINE_TIP, Draw = function(R, T) Roles.Charges.Draw(R, T) end },
     { key = "took", name = SI_LIBFURY_KEEP_TOOK, tip = SI_LIBFURY_KEEP_TOOK_TIP, needs = { "took" }, Draw = Took },
     { key = "hots", role = "healer", name = SI_LIBFURY_KEEP_HOTS, tip = SI_LIBFURY_KEEP_HOTS_TIP, needs = { "keep" }, Draw = Kind("hot") },
     { key = "buffs", role = "healer", name = SI_LIBFURY_KEEP_BUFFS, tip = SI_LIBFURY_KEEP_BUFFS_TIP, needs = { "keep" },

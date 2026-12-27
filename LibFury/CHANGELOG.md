@@ -1,5 +1,13 @@
 # LibFury changelog
 
+## 2026.12.27.01
+- **Charges.** Tank, Healer and DPS Toolset now read the charges you build up and then spend on a skill: Crux, Molten Whip (Seething Fury), Bound Armaments and Grim Focus with its morphs. Nothing is read unless one of these skills is on your bars.
+- **What you keep up** has a new line, **Charges**: one row for each of these skills on your bars with how many you have ("Crux 2 / 3"), green when there are enough for a full cast. It starts unticked.
+- **What to fix** after a fight says how often a skill went off below full charges, with how many charges each time. For Fatecarver, Tentacular Dread and Molten Whip it also says about how much damage the missing charges would have added, worked out from the hits of those casts. It counts only the weaker casts, not the time it takes to make the last charge.
+- **What to fix** also says when charges ran out unused, when Bound Armaments or Grim Focus sat full for more than a fifth of the fight, and, for tanks and healers, how much Crux you held on average.
+- **Your trackers**: an effect that stacks shows its count after its name ("x3").
+- Size: one more file, and a fight with one of these skills on your bars looks at your charges twice a second.
+
 ## 2026.12.26.07
 - **Hits blocked** counts the right hits. A blocked hit that your shields soaked up whole now counts, and attacks you have never blocked since you logged in are left out, because most of them can't be blocked. A tank who blocked nearly everything could read 40%.
 - A big hit of an attack that you had only blocked behind a full shield can now show as a late block in Missed blocks.

@@ -478,6 +478,7 @@ end
 function FR.Record(rec, ms, zone, boss)
     rec.ended, rec.ms, rec.zone, rec.boss = GetTimeStamp(), ms, zone, boss
     rec.build = LF.Roles.Build()
+    rec.charges = LF.Roles.Charges.Report()
     return rec
 end
 

@@ -238,10 +238,10 @@ local function AddReading(A, TR)
         local e = Match(L.Fight.Buffs(tag), t)
         if not e then return false, 0, 0 end
         local ending = e.ending or 0
-        if ending <= 0 then return true, 1, 0 end
+        if ending <= 0 then return true, 1, 0, nil, e.stacks end
         local left = math.max(0, ending - GetGameTimeSeconds())
         local whole = ending - (e.started or ending)
-        return true, whole > 0 and left / whole or 1, left
+        return true, whole > 0 and left / whole or 1, left, nil, e.stacks
     end
 
     -- Triggers: the skills on both of your bars by name, each with the seconds and the whole time the game
@@ -436,7 +436,10 @@ local function AddBox(A, TR, o)
     end
 
     -- Fits a drawn row to the box's look and adds its trigger.
-    local function FinishRow(row, t, skills, narrow)
+    local function FinishRow(row, t, skills, narrow, stacks)
+        if (stacks or 0) > 1 then
+            row.name:SetText(string.format(GetString(SI_LIBFURY_TRK_STACKS), t.name, stacks))
+        end
         Place(row, (narrow and "narrow") or (t.trig and "trigger") or "plain")
         if narrow then row.name:SetHidden(true) end
         if t.trig and not narrow then row.name:SetWidth(TRIG_NAME_W) end
@@ -475,14 +478,14 @@ local function AddBox(A, TR, o)
             if n >= MAX then break end
             if not t.combat or fighting then
                 local key = TR.Key(t.side, t.name)
-                local up, share, a, total = TR.Read(t)
+                local up, share, a, total, stacks = TR.Read(t)
                 -- Sound when it drops: only in a fight, once per drop.
                 if t.sound and fighting and wasUp[key] and up == false then Sound() end
                 wasUp[key] = up == true
                 if not (t.missing and up ~= false) then
                     n = n + 1
                     DrawRow(n, t, up, share, a, total)
-                    FinishRow(rows[n], t, skills, narrow)
+                    FinishRow(rows[n], t, skills, narrow, stacks)
                 end
             end
         end

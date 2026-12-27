@@ -677,3 +677,20 @@ SI_LIBFURY_SHARED	Fights tab, heading and part name | ~25 chars | the numbers th
 SI_LIBFURY_SHARED_NOTE	Fights tab, small line | wraps | all numbers are per second
 SI_LIBFURY_SHARED_YOU	Fights tab, row name | ~4 chars after the name | %s = your account
 SI_LIBFURY_SHARED_NO_SHIELDS	Fights tab, small line under the healers | wraps | why a row has a dash
+SI_LIBFURY_CHG_LINE	What you keep up > Lines list | ~25 chars | charges you build up and spend (Crux, Grim Focus...)
+SI_LIBFURY_CHG_LINE_TIP	tip of that line | long, wraps | names of skills stay as the game writes them
+SI_LIBFURY_CHG_OF	value of a charges row: have / most | ~8 chars | numbers only
+SI_LIBFURY_CHG_WORD	stands where a charge has no name of its own, after a number: '3 charges' | one word | What to fix
+SI_LIBFURY_CHG_WITH	one part of a list: casts made with this many charges; first %d = charges, second = casts | short | What to fix detail
+SI_LIBFURY_CHG_FIX_FULL	What to fix, good line; skill name, number, name of the charge | one line | every cast was full
+SI_LIBFURY_CHG_FIX_WEAK	What to fix; skill, charges of a full cast, name of the charge, weak casts, all casts | one line | casts below full
+SI_LIBFURY_CHG_FIX_LOST	detail under it; damage number, percent number, then the list 'with 2: 3 · with 1: 1' | long, wraps | damage the missing charges would have added
+SI_LIBFURY_CHG_FIX_SOFT	detail when no damage is involved and an early cast can be right; %s = the list | long, wraps | healer and tank skills
+SI_LIBFURY_CHG_FIX_PLAIN	detail when no damage could be measured; %s = the list | wraps | What to fix
+SI_LIBFURY_CHG_FIX_HELD	What to fix, tank and healer; name of the charge, average (one decimal), most | one line | charges held on average
+SI_LIBFURY_CHG_FIX_HELD_DETAIL	detail under it | wraps | why holding matters
+SI_LIBFURY_CHG_FIX_RAN_OUT	What to fix; name, how many times, how many charges | one line | charges that ran out unused
+SI_LIBFURY_CHG_FIX_RAN_OUT_DETAIL	detail under it | wraps | spend before they expire
+SI_LIBFURY_CHG_FIX_CAP	What to fix; name, percent of the fight | one line | time spent at the most charges
+SI_LIBFURY_CHG_FIX_CAP_DETAIL	detail under it | wraps | attacks add nothing while full
+SI_LIBFURY_TRK_STACKS	Your trackers box, name of an effect and how many of it are stacked | name + ~4 chars | x3 = three stacks

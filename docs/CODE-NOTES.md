@@ -1382,6 +1382,30 @@ Hits blocked: the game sends a blocked hit with a value of 0 when a shield took 
 values are looked at. Whether an attack can be blocked is not told to addons. An attack counts from the first time you block
 it (kept until you log out or reload); its earlier hits in the same fight are added then.
 
+## Charges.lua
+
+Effects you build up and then spend on a skill. `KINDS` lists them with the ids of their effect on you: Crux 184220,
+Seething Fury 122658 (Molten Whip 20805), Bound Armaments 203447 (skill 24165), Grim Focus 122585, 122586, 122587
+(skills 61902, 61919, 61927; the last fires at 4). The same ids Quality of Life's stack tracker uses.
+
+Which skills have to do with Crux is not listed: a skill whose own text names the effect (`GetAbilityName(184220)`)
+does. Which of them spend it: in English the text says "consume"; in every language a skill is learned as a spender
+the first time charges go down around its cast. Until then its casts wait in `maybe` and are counted when it is learned.
+A skill whose text has the number 33 in the game's number color, and that spends, does damage per charge (`gain`).
+
+The game tells the effect's change and the cast in no fixed order, so charges that fall up to 400 ms before a cast or
+800 ms after it were spent by it. A fade is looked at one frame later, because an effect can fade and come back to
+change its count. A fade within half a second of the effect's own end ran out. Nothing counts while you are dead.
+
+Damage lost: the hits that carry the cast's name are added up until the next such cast; a cast with n of f charges did
+(1 + gain x n) and a full one would have done (1 + gain x f). The time it takes to make a charge is not counted.
+Corpses of the Necromancer are no effect and can't be read. Power Lash (Flame Lash) is not in: its id is not confirmed.
+
+`Charges.Report()` is what `Fight.Record` puts in `rec.charges`: per kind { key, name, full, most, looks, sum, cap,
+expired, expiries, total, by = { { name, n, weak, zero, dmg, lost, at = { casts with 0, 1, 2... charges } } } }.
+`Charges.Fixes(Add, T, rec.charges, role)` adds the lines of "What to fix"; `Charges.Draw(R, T)` is the line of What you
+keep up, read from the effects on you, so it also shows outside a fight.
+
 ## Skills.lua
 
 What your slotted skills and worn sets give, read from the game's own skill and set text, so there is no list of skills
