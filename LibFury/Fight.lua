@@ -351,11 +351,9 @@ end
 local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownFailed = OnFailed }
 local CASTS = NAME .. "Casts"
 
--- The opener. A skill pressed outside a fight starts the fight only when it lands, and the game tells the hit
--- before it tells the fight, so that cast is over before a fight's readers listen. While somebody reads fights,
--- the last skill pressed outside one is kept ("pressOut" tells it: slot, bar, id, name), and so is whether damage
--- of yours with its name came after. A fight that starts within OPENER_MS of such a press gets it as a "cast" right
--- after its "start", with a fifth value: the time of the press. A press that hit nothing is no opener.
+-- The opener: a skill that starts a fight is over before a fight's readers listen, because the game tells the hit
+-- first. So the last press outside a fight is kept ("pressOut"), and a fight that starts within OPENER_MS of one
+-- whose damage landed gets it as a "cast" right after its "start", with the time of the press as fifth value.
 local OPENER_MS = 1500
 local OPENER = NAME .. "Opener"
 local IS_DAMAGE = {}
@@ -373,7 +371,8 @@ end
 
 local function OnDoneOut(result, _, abilityName, _, _, _, _, _, targetType)
     local cast = opener
-    if not cast or cast.hit or fightStart or not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if not cast or cast.hit or fightStart then return end
+    if not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
     cast.hit = abilityName == cast.name
         or zo_strformat(SI_ABILITY_NAME, abilityName) == zo_strformat(SI_ABILITY_NAME, cast.name)
 end

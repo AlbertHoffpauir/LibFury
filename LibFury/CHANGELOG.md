@@ -3,6 +3,7 @@
 ## 2026.12.27.06
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
 - The skill that starts a fight now counts as a cast. The game only says you are in combat after that skill's first hit, so it was missed before. It is counted with the Crux or charges you held when you pressed it, and never as a missed light attack.
+- Size: 2 more listeners outside a fight (your presses and your hits), only while a role toolset reads fights.
 - Code tidy: LibFury's biggest file, 5,800 lines, is now 39 small ones, one per job. Nothing looks or works differently. Which file holds what is in docs/CODE-NOTES.md on GitHub.
 
 ## 2026.12.27.05
