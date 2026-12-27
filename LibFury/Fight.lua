@@ -85,6 +85,9 @@ local FEEDS = {
     castBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN } } },
     ownBegin = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BEGIN,
         REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
+    -- all you did that the game did not refuse. Read only outside a fight, to see an opener land.
+    ownDone = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_IS_ERROR, false,
+        REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
     -- what the game refused you: a handful an action at most, so one registration reads them all
     ownFailed = { event = EVENT_COMBAT_EVENT, filters = { { REGISTER_FILTER_IS_ERROR, true,
         REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER } } },
@@ -138,7 +141,7 @@ end
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
 -- the last boss that died, or a boss that came back.
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true }
 local fightStart, outToken = nil, 0
 
 -- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
@@ -206,10 +209,15 @@ function FR.KeepWhole(on) whole = on end
 function FR.InFight() return fightStart ~= nil end
 function FR.StartMs() return fightStart end
 
+local Opener        -- set below: tells the cast that started this fight
+local OpenerWatch   -- set below: on = look for the next opener (outside a fight only)
+
 local function Begin(startMs, name)
     fightStart, boss, foes, downAt = startMs, name, {}, nil
     Watch(true)
     Dispatch("fight", "start", startMs)
+    Opener(startMs)
+    OpenerWatch(false)
 end
 
 -- The trash ends now. The boss's fight begins two frames later, because a toolset may finish its record one frame on.
@@ -248,6 +256,7 @@ local function OnCombat(inCombat)
         local start = fightStart
         fightStart = nil
         Watch(false)
+        OpenerWatch(true)
         Dispatch("fight", "end", start, downAt or leftAt, nil, leftAt)
     end, OUT_GRACE)
 end
@@ -342,6 +351,49 @@ end
 local CAST_FEEDS = { slotUsed = OnPress, cooldowns = OnPause, ownBegin = OnBegin, ownFailed = OnFailed }
 local CASTS = NAME .. "Casts"
 
+-- The opener. A skill pressed outside a fight starts the fight only when it lands, and the game tells the hit
+-- before it tells the fight, so that cast is over before a fight's readers listen. While somebody reads fights,
+-- the last skill pressed outside one is kept ("pressOut" tells it: slot, bar, id, name), and so is whether damage
+-- of yours with its name came after. A fight that starts within OPENER_MS of such a press gets it as a "cast" right
+-- after its "start", with a fifth value: the time of the press. A press that hit nothing is no opener.
+local OPENER_MS = 1500
+local OPENER = NAME .. "Opener"
+local IS_DAMAGE = {}
+for _, result in ipairs(DAMAGE_RESULTS) do IS_DAMAGE[result] = true end
+local opener                -- the last press outside a fight: { slot, bar, id, name, at, hit }
+
+local function OnPressOut(slot)
+    if fightStart or slot < LF.FIRST_SKILL_SLOT or slot > LF.ULT_SLOT then return end
+    local bar = GetActiveHotbarCategory()
+    local id = LF.Loadout.Slot(slot, bar)
+    if id == 0 then return end
+    opener = { slot = slot, bar = bar, id = id, name = GetSlotName(slot, bar), at = GetFrameTimeMilliseconds() }
+    Dispatch("pressOut", slot, bar, id, opener.name)
+end
+
+local function OnDoneOut(result, _, abilityName, _, _, _, _, _, targetType)
+    local cast = opener
+    if not cast or cast.hit or fightStart or not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    cast.hit = abilityName == cast.name
+        or zo_strformat(SI_ABILITY_NAME, abilityName) == zo_strformat(SI_ABILITY_NAME, cast.name)
+end
+
+Opener = function(startMs)
+    local cast = opener
+    opener = nil
+    if not cast or not cast.hit or startMs - cast.at > OPENER_MS then return end
+    Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name, cast.at)
+end
+
+OpenerWatch = function(on)
+    if on then
+        FR.On(OPENER, "slotUsed", OnPressOut)
+        FR.On(OPENER, "ownDone", OnDoneOut)
+    else
+        FR.Off(OPENER, "ownDone")
+    end
+end
+
 -- Subscribe and unsubscribe
 function FR.On(owner, feed, fn)
     if not OWN_FEEDS[feed] and not FEEDS[feed] then return false end
@@ -358,6 +410,7 @@ function FR.On(owner, feed, fn)
     end
     subs[feed][owner] = fn
     if feed == "fight" then
+        if new and #order.fight == 1 and not fightStart then OpenerWatch(true) end
         FR.On(NAME, "combat", OnCombat)
         -- Subscribed mid-fight: the fight starts now for this reader.
         if not fightStart and IsUnitInCombat("player") then
@@ -389,7 +442,9 @@ function FR.Off(owner, feed)
     if #list > 0 then return end
     if feed == "fight" then
         FR.Off(NAME, "combat")
-        fightStart = nil
+        FR.Off(OPENER, "slotUsed")
+        FR.Off(OPENER, "ownDone")
+        fightStart, opener = nil, nil
         outToken = outToken + 1
         Watch(false)
     elseif feed == "shieldGiven" then
