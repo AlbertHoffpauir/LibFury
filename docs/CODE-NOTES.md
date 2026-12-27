@@ -211,6 +211,8 @@ that was looked at. items: what G.OwnedItems() gave (nil: read now, with the ban
 target.noNear: exact copies only.
 ```
 
+## GearMoves.lua
+
 Above `local ANSWER_MS, LOOK_MS = 3000, 50`:
 
 ```text

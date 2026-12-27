@@ -132,21 +132,9 @@ local function SetTip(T, row, tip)
     row.tip = tip
 end
 
--- Rows: the look every box shares
--- A title, then rows: a dim name, a value on the right, and a bar behind them when a share is known.
--- o: title, width. Only what changed is sent to the game.
-function RoleBox.Rows(T, b, name, o)
-    local R, rows, count = {}, {}, 0
-    local width, strip = o.width or WIDTH, false
-    local title, shownTitle
-    if o.title then
-        title, shownTitle = RoleBox.Label(T, name .. "Title", b.box, 16, T.BLUE), o.title
-        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD - 3)
-        title:SetText(o.title)
-    end
-    local function Top() return title and not strip and PAD + TITLE_H or PAD end
-
-    local PlaceBar, SetBar
+-- How the rows of a box are made, placed and hidden.
+local function AddRowParts(T, b, name, rows, width, Top, P)
+    local PlaceBar
     -- In a column the name ends where the value begins; in a strip the rows stand side by side.
     local function PlaceRow(i)
         PlaceBar(i)
@@ -154,7 +142,7 @@ function RoleBox.Rows(T, b, name, o)
         local name, info = row.name.label, row.info.label
         name:ClearAnchors()
         info:ClearAnchors()
-        if strip then
+        if P.strip then
             if before then
                 name:SetAnchor(TOPLEFT, before.info.label, TOPRIGHT, STRIP_GAP, 0)
             else
@@ -199,7 +187,27 @@ function RoleBox.Rows(T, b, name, o)
     local NoteRows = RoleBox.Ahead(name, function(i)
         if not rows[i] then Hide(New(i), true) end
     end)
-    PlaceBar, SetBar = RowBars(T, b, name, rows, width, Top)
+    PlaceBar, P.SetBar = RowBars(T, b, name, rows, width, Top)
+
+    P.PlaceRow, P.New, P.Set, P.Hide, P.NoteRows = PlaceRow, New, Set, Hide, NoteRows
+end
+
+-- Rows: the look every box shares
+-- A title, then rows: a dim name, a value on the right, and a bar behind them when a share is known.
+-- o: title, width. Only what changed is sent to the game.
+function RoleBox.Rows(T, b, name, o)
+    local P = {}
+    local R, rows, count = {}, {}, 0
+    local width = o.width or WIDTH
+    P.strip = false
+    local title, shownTitle
+    if o.title then
+        title, shownTitle = RoleBox.Label(T, name .. "Title", b.box, 16, T.BLUE), o.title
+        title:SetAnchor(TOPLEFT, b.box, TOPLEFT, PAD, PAD - 3)
+        title:SetText(o.title)
+    end
+    local function Top() return title and not P.strip and PAD + TITLE_H or PAD end
+    AddRowParts(T, b, name, rows, width, Top, P)
 
     function R.Title(text)
         if shownTitle == text then return end
@@ -207,10 +215,10 @@ function RoleBox.Rows(T, b, name, o)
         title:SetText(text)
     end
     function R.Strip(on)
-        if strip == on then return end
-        strip = on
+        if P.strip == on then return end
+        P.strip = on
         if title then title:SetHidden(on) end
-        for i = 1, #rows do PlaceRow(i) end
+        for i = 1, #rows do P.PlaceRow(i) end
     end
     function R.Begin() count = 0 end
     function R.Count() return count end
@@ -220,20 +228,20 @@ function RoleBox.Rows(T, b, name, o)
     function R.Add(text, info, look)
         look = look or NONE
         count = count + 1
-        local row = rows[count] or New(count)
-        NoteRows(count)
-        Set(row.name, text, look.nameColor or T.SUB)
-        Set(row.info, info or "", look.color or T.GOOD)
+        local row = rows[count] or P.New(count)
+        P.NoteRows(count)
+        P.Set(row.name, text, look.nameColor or T.SUB)
+        P.Set(row.info, info or "", look.color or T.GOOD)
         SetTip(T, row, look.tip)
-        SetBar(row, count, look.share, look.barColor or T.SELECT)
-        Hide(row, false)
+        P.SetBar(row, count, look.share, look.barColor or T.SELECT)
+        P.Hide(row, false)
         return row
     end
     -- A small heading between rows.
     function R.Head(text) return R.Add(text, nil, { nameColor = T.BLUE }) end
 
     local function Size()
-        if not strip then return width, Top() + math.max(count, title and 0 or 1) * ROW_H + PAD - 2 end
+        if not P.strip then return width, Top() + math.max(count, title and 0 or 1) * ROW_H + PAD - 2 end
         local sum = 2 * PAD - STRIP_GAP
         for i = 1, count do
             local name, info = rows[i].name, rows[i].info
@@ -245,7 +253,7 @@ function RoleBox.Rows(T, b, name, o)
     -- Hides the rows left over and sizes the box. shown = the box has something to say.
     local lastW, lastH
     function R.Done(shown)
-        for i = count + 1, #rows do Hide(rows[i], true) end
+        for i = count + 1, #rows do P.Hide(rows[i], true) end
         local w, h = Size()
         if w ~= lastW or h ~= lastH then
             lastW, lastH = w, h

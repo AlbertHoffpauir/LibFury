@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.27.08
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
 ## 2026.12.27.07
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
 - Code that several Fury addons each had a copy of is now here once: putting a saved look back on, free trips to a trader, guild trader weeks, the lists and the export text of the big windows, pop-up frames, the slow glow around a button. Nothing looks or works differently, and a fix now reaches every addon at once.

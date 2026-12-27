@@ -130,24 +130,8 @@ local function NameDialog(A, rec)
     ZO_Dialogs_ShowDialog(dialog, { rec = rec })
 end
 
-function Roles.Fights(A, def)
-    local o, FG = A.about, { parts = def.parts }
-    local only = "fights" .. o.only
-    local at = 1                -- the fight on the tab, 1 = the newest
-    local last                  -- the last fight, also when the rules did not keep it
-    A.Fights = FG
-    AddLog(A)
-    def.parts[#def.parts + 1] = Roles.Share.Part(A)
-    A.defaults.shareOn = false
-
-    local own = {}
-    for _, part in ipairs(def.parts) do own[o.key .. "." .. part.key] = true end
-    for field, value in pairs({ fightsOn = false, fightsOpen = false, fightsBossOnly = true, fightsMinSeconds = 20, fightsMax = 10,
-        [only] = false, fightsLines = own, fights = {} }) do
-        A.defaults[field] = value
-    end
-
-    -- Which fights are kept
+-- Which fights are kept.
+local function AddKeeping(A, def, o, FG, only, P)
     -- Does another role's tab show one of our parts?
     local function AskedBy(other)
         local sv = other.SV()
@@ -182,7 +166,7 @@ function Roles.Fights(A, def)
 
     -- A fight ended. rec = its record, made with LibFury.Fight.Record.
     function FG.Ended(rec)
-        last, at = rec, 1
+        P.last, P.at = rec, 1
         rec.shared = Roles.Share.List()
         local keeper = Keeper()
         local rules = keeper and keeper.SV()
@@ -196,7 +180,10 @@ function Roles.Fights(A, def)
             if not IsUnitInCombat("player") and not IsUnitDead("player") then A.ShowPage("fights") end
         end, OPEN_AFTER)
     end
+end
 
+-- The fights on the tab, and finding one by its time.
+local function AddList(A, def, FG, P)
     -- The fight that goes on, for a toolset that can tell about it (def.live).
     local live, liveAt
     local function Live()
@@ -212,23 +199,23 @@ function Roles.Fights(A, def)
     -- The fights on the tab, newest first: the one that goes on or the last one, then the kept ones.
     local function All()
         local fights = A.SV().fights
-        local first = Live() or last
+        local first = Live() or P.last
         if not first or IndexOf(fights, first) then return fights end
         return { first, unpack(fights) }
     end
     function FG.Count() return #All() end
     function FG.Shown()
         local list = All()
-        at = zo_clamp(at, 1, math.max(#list, 1))
-        return list[at]
+        P.at = zo_clamp(P.at, 1, math.max(#list, 1))
+        return list[P.at]
     end
     function FG.Index()
         FG.Shown()
-        return at
+        return P.at
     end
-    function FG.Step(by) at = at + by end
+    function FG.Step(by) P.at = P.at + by end
     -- Does the tab show a fight that goes on? Then it is drawn again every second.
-    function FG.Live() return at == 1 and Live() ~= nil end
+    function FG.Live() return P.at == 1 and Live() ~= nil end
 
     -- Our record of the fight that ended about then (a time stamp).
     function FG.At(stamp)
@@ -247,12 +234,18 @@ function Roles.Fights(A, def)
         local list = All()
         local rec = Roles.Pick(list, from, to, "ended")
         if not rec then return false end
-        at = IndexOf(list, rec)
+        P.at = IndexOf(list, rec)
         A.ShowPage("fights")
         return true
     end
 
-    -- The row of buttons
+    P.All = All
+end
+
+-- The row of buttons.
+local function AddButtons(A, def, o, FG, P)
+    local All = P.All
+
     local function Redraw() A.RefreshPage("fights") end
 
     local function ToggleKeep(rec)
@@ -282,7 +275,7 @@ function Roles.Fights(A, def)
             local fights = A.SV().fights
             local index = IndexOf(fights, rec)
             if index then table.remove(fights, index) end
-            if last == rec then last = nil end
+            if P.last == rec then P.last = nil end
             Redraw()
         end)
     end
@@ -321,7 +314,7 @@ function Roles.Fights(A, def)
         row.rec = rec
         A.Theme.SetDrop(row.pick, { prefix = GetString(SI_LIBFURY_FIGHT_PICK), choices = Choices(), value = FG.Index(),
             min = 260, max = 300, tip = GetString(SI_LIBFURY_FIGHT_PICK_TIP), onPick = function(index)
-                at = index
+                P.at = index
                 Redraw()
             end })
         row.keep:SetText(GetString(rec.kept and SI_LIBFURY_CARD_UNKEEP or SI_LIBFURY_CARD_KEEP))
@@ -330,7 +323,13 @@ function Roles.Fights(A, def)
         lines.Control(row, 10)
     end
 
-    -- The tab
+    P.AddRow = AddRow
+end
+
+-- What the tab says about a fight.
+local function AddDrawing(A, def, o, FG, P)
+    local All, AddRow = P.All, P.AddRow
+
     function FG.Head(lines, rec)
         lines.Add(def.head(rec), "sub")
         if rec.kept then
@@ -383,6 +382,28 @@ function Roles.Fights(A, def)
             if other ~= A then DrawOther(lines, rec, other) end
         end)
     end
+end
+
+function Roles.Fights(A, def)
+    local P = {}   -- what the parts below share: the fight on the tab, the last one
+    local o, FG = A.about, { parts = def.parts }
+    local only = "fights" .. o.only
+    P.at = 1                -- the fight on the tab, 1 = the newest
+    A.Fights = FG
+    AddLog(A)
+    def.parts[#def.parts + 1] = Roles.Share.Part(A)
+    A.defaults.shareOn = false
+
+    local own = {}
+    for _, part in ipairs(def.parts) do own[o.key .. "." .. part.key] = true end
+    for field, value in pairs({ fightsOn = false, fightsOpen = false, fightsBossOnly = true, fightsMinSeconds = 20, fightsMax = 10,
+        [only] = false, fightsLines = own, fights = {} }) do
+        A.defaults[field] = value
+    end
+    AddKeeping(A, def, o, FG, only, P)
+    AddList(A, def, FG, P)
+    AddButtons(A, def, o, FG, P)
+    AddDrawing(A, def, o, FG, P)
 
     -- "Parts of a fight": every part of every installed role, filled once all toolsets are loaded.
     function FG.PartsOption()
