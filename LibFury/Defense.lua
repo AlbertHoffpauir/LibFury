@@ -156,27 +156,28 @@ function Defense.Read()
     if s.buffs[L.Roles.EffectName("Minor Protection")] then protection = protection + MINOR_PROTECTION end
     s.protection = protection
     s.cp = ReadChampion()
+    s.otherLeft, s.others = L.Roles.Charges.TakenLess()
     return s
 end
 
--- Fraction of a hit stopped: resistance, then the "damage taken" bonuses (Major/Minor Protection
--- and the champion stars, added together as the game adds them), and block on top when blocking.
--- kind is "physical" or "spell".
+-- Fraction of a hit stopped: resistance, then the "damage taken" bonuses (Major/Minor Protection and the champion
+-- stars, added together as the game adds them), then what the charges you hold cut (each its own multiplier),
+-- and block on top when blocking. kind is "physical" or "spell".
 function Defense.Taken(kind, s, blocking)
     local reduction = s.protection + s.cp.hit + s.cp[kind]
-    local left = (1 - ResistFraction(s[kind])) * (1 - math.min(reduction, 0.95))
+    local left = (1 - ResistFraction(s[kind])) * (1 - math.min(reduction, 0.95)) * s.otherLeft
     if blocking then left = left * (1 - math.min(s.block, Defense.BLOCK_CAP) / 100) end
     return 1 - left
 end
 
--- What is left of a hit after Protection and champion stars, per kind, and after block. The damage you
+-- What is left of a hit after Protection, champion stars and held charges, per kind, and after block. The damage you
 -- took divided by these is what it would have been with your resistance only ("If base only").
 local activeLeft = { physical = 1, spell = 1, block = 1 }   -- filled again, not made new
 function Defense.ActiveLeft()
     local s = Defense.Read()
     local base = s.protection + s.cp.hit
-    activeLeft.physical = 1 - math.min(base + s.cp.physical, 0.95)
-    activeLeft.spell = 1 - math.min(base + s.cp.spell, 0.95)
+    activeLeft.physical = (1 - math.min(base + s.cp.physical, 0.95)) * s.otherLeft
+    activeLeft.spell = (1 - math.min(base + s.cp.spell, 0.95)) * s.otherLeft
     activeLeft.block = 1 - math.min(s.block, Defense.BLOCK_CAP) / 100
     return activeLeft
 end

@@ -14,6 +14,7 @@ local BEFORE_MS = 400            -- charges that went this long before a skill's
 local AFTER_MS = 800             -- ... or this long after it
 local NATURAL_S = 0.5            -- an effect that fades this close to its own end ran out
 local SPEND_WORD = "consum"      -- English skill texts say so of the skills that spend
+local TAKEN_WORD = "damage taken" -- ... in the sentence of one that cuts the damage you take
 local HOLD_WORD = "active "       -- ... and "per active Crux" of what counts the charges you hold
 local HELD_LOW = 1.5             -- fewer charges held than this, on average, is worth a line
 local CAP_SHARE = 0.2            -- full for more than this share of a fight is worth a line
@@ -77,7 +78,8 @@ local function ReadHold(kind, id)
     local plain = string.gsub(string.gsub(GetAbilityDescription(id, nil, "player"), "|c%x%x%x%x%x%x", ""), "|r", "")
     for sentence in string.gmatch(plain, "[^%.]+") do
         local rate = string.find(zo_strlower(sentence), mark, 1, true) and tonumber(string.match(sentence, "(%d+)%%"))
-        if rate then return { rate = rate, text = zo_strtrim(sentence) .. "." } end
+        local taken = string.find(zo_strlower(sentence), TAKEN_WORD, 1, true) ~= nil
+        if rate then return { rate = rate, text = zo_strtrim(sentence) .. ".", taken = taken } end
     end
     return false
 end
@@ -115,7 +117,7 @@ local function Gives(kind)
         local name = zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
         if not hold or seen[name] then return end
         seen[name] = true
-        list[#list + 1] = { name = name, rate = hold.rate, text = hold.text }
+        list[#list + 1] = { name = name, rate = hold.rate, text = hold.text, taken = hold.taken }
     end
     L.Loadout.EachSkill(Look)
     EachPassive(Look)
@@ -144,6 +146,28 @@ local function Have(kind)
         if byEffect[e.id] == kind then return e.stacks, e.ending end
     end
     return 0, 0
+end
+
+-- What cuts the damage you take for each charge you hold: { { kind, name, rate } }, read again when the bars change.
+local TakenList = L.Loadout.Cached(function()
+    local list = {}
+    for _, a in ipairs(Active()) do
+        for _, g in ipairs(a.kind.held and Gives(a.kind) or {}) do
+            if g.taken then list[#list + 1] = { kind = a.kind, name = g.name, rate = g.rate } end
+        end
+    end
+    return list
+end)
+
+-- The damage taken that the charges you hold now cut: what is left of a hit (1 = all of it) and the list, each
+-- entry with its value now. Every such effect is its own multiplier, on top of Protection and champion stars.
+function Ch.TakenLess()
+    local left, list = 1, TakenList()
+    for _, g in ipairs(list) do
+        g.value = g.rate / 100 * Have(g.kind)
+        left = left * (1 - g.value)
+    end
+    return left, list
 end
 
 -- The line of What you keep up: one row per kind your bars use.

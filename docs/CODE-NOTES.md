@@ -1406,6 +1406,10 @@ Crux" ("per active Crux", "for each active Crux") counts the Crux you hold; the 
 rate, and the sentence itself is shown under the line. English only: the other languages' words are not known here.
 Each such effect is its own multiplier on damage taken, so it is shown alone and not added into Defense.lua.
 
+`Charges.TakenLess()` gives Defense.lua what the held charges cut from damage taken right now (the `Gives` entries
+whose sentence says "damage taken"): the part of a hit left, and the list with each value. Defense.Read keeps them as
+`otherLeft` and `others`; Taken and ActiveLeft multiply by `otherLeft`.
+
 `Charges.Report()` is what `Fight.Record` puts in `rec.charges`: per kind { key, name, full, most, looks, sum, cap,
 expired, expiries, total, by = { { name, n, weak, zero, dmg, lost, at = { casts with 0, 1, 2... charges } } },
 gives = { { name, rate, text } } }.

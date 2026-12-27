@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.03
+- **Damage you take** now counts skills that cut damage taken for each Crux you hold, such as Runic Jolt and its morphs (2% per Crux while slotted). Each one is its own multiplier on top of Protection and champion stars, and it follows the Crux you hold at that moment. This changes the damage stopped and effective health numbers and "If base only" in the tank fight numbers. English game only for now.
+
 ## 2026.12.27.02
 - **What to fix** now says what the Crux you held was worth, for tanks and healers. Each skill on your bars and each passive you bought that counts the Crux you hold gets its own line, for example "Runic Sunder: 3.6% of a possible 6% (Crux held: 1.8 of 3 on average)", with the game's own sentence about it underneath. Runic Jolt, Runemend, Runeblades and their morphs and the Healing Tides passive are found this way. English game only for now: in other languages the line still says how much Crux you held.
 
