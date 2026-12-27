@@ -701,25 +701,7 @@ local editor
 local function AdEditor(T)
     if editor then return editor end
     local name = "LibFury_InviteAdEditor"
-    local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-    win:SetDrawTier(T.POPUP_TIER)
-    win:SetDrawLevel(T.POPUP_LEVEL)
-    win:SetDrawLayer(DL_OVERLAY)
-    win:SetMouseEnabled(true)
-    win:SetClampedToScreen(true)
-    win:SetWidth(ED_W)
-    win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
-    win:SetHidden(true)
-    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(win)
-    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
-    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
-    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_BACKGROUND, 2)
-    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
-    line:SetHeight(2)
-
+    local win = T.PopupWindow(name, ED_W, -80)
     local e = { win = win }
     e.title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
     e.title:SetFont(T.FONT_SECTION)

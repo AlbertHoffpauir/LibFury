@@ -43,18 +43,8 @@ Inner.AddPart(function(_, K)
     K.GameConfirm = GameConfirm
 end)
 
--- The panel with its title and text.
+-- The title and the text.
 local function DrawConfirm(T, win, name)
-    local edge = T.Rect(name .. "Edge", win, T.EDGE, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(win)
-    local fill = T.Rect(name .. "Fill", win, T.PANEL, DL_BACKGROUND, 1)
-    fill:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    fill:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -1, -1)
-    local line = T.Rect(name .. "Line", win, T.VIOLET, DL_BACKGROUND, 2)
-    line:SetAnchor(TOPLEFT, win, TOPLEFT, 1, 1)
-    line:SetAnchor(TOPRIGHT, win, TOPRIGHT, -1, 1)
-    line:SetHeight(2)
-
     local title = WINDOW_MANAGER:CreateControl(name .. "Title", win, CT_LABEL)
     title:SetFont(T.FONT_SECTION)
     title:SetWidth(CONFIRM_W - 2 * CONFIRM_PAD)
@@ -104,17 +94,7 @@ Inner.AddPart(function(T, K)
     local function ConfirmWindow()
         if confirm then return confirm end
         local name = ADDON_NAME .. "FuryConfirm"
-        local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
-        -- The game's pop-up layer (medium, level 20, like ZO_Dialogs), over the Fury windows and under
-        -- the game's menus and tooltips.
-        win:SetDrawTier(T.POPUP_TIER)
-        win:SetDrawLevel(T.POPUP_LEVEL)
-        win:SetDrawLayer(DL_OVERLAY)
-        win:SetMouseEnabled(true)
-        win:SetClampedToScreen(true)
-        win:SetWidth(CONFIRM_W)
-        win:SetAnchor(CENTER, GuiRoot, CENTER, 0, -80)
-        win:SetHidden(true)
+        local win = T.PopupWindow(name, CONFIRM_W, -80)
         local title, text = DrawConfirm(T, win, name)
 
         local yes = T.Button(name .. "Yes", win, "", function() ConfirmAnswer(true) end, GetString(SI_LIBFURY_DO_IT_ENTER), "main")
@@ -126,15 +106,7 @@ Inner.AddPart(function(T, K)
         no:SetAnchor(RIGHT, yes, LEFT, -10, 0)
 
         -- Enter and Esc: an invisible text box holds the keyboard while the pop-up is open.
-        local keys = WINDOW_MANAGER:CreateControl(name .. "Keys", win, CT_EDITBOX)
-        keys:SetFont(T.FONT_BODY)
-        keys:SetDimensions(1, 1)
-        keys:SetAlpha(0)
-        keys:SetAnchor(TOPLEFT, win, TOPLEFT, 0, 0)
-        keys:SetHandler("OnEnter", function() ConfirmAnswer(true) end)
-        keys:SetHandler("OnEscape", function() ConfirmAnswer(false) end)
-        keys:SetHandler("OnTextChanged", function(self) if self:GetText() ~= "" then self:SetText("") end end)
-        win:SetHandler("OnMouseUp", function() keys:TakeFocus() end)
+        local keys = T.KeyCatcher(name .. "Keys", win, function() ConfirmAnswer(true) end, function() ConfirmAnswer(false) end)
 
         confirm = { win = win, title = title, text = text, yes = yes, no = no, keys = keys }
         T.FadeIn(win)

@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.27.07
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
+- Code that several Fury addons each had a copy of is now here once: putting a saved look back on, free trips to a trader, guild trader weeks, the lists and the export text of the big windows, pop-up frames, the slow glow around a button. Nothing looks or works differently, and a fix now reaches every addon at once.
+
 ## 2026.12.27.06
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
 - The skill that starts a fight now counts as a cast. The game only says you are in combat after that skill's first hit, so it was missed before. It is counted with the Crux or charges you held when you pressed it, and never as a missed light attack.

@@ -40,16 +40,7 @@ local function MakePanel(T, win, name)
     panel:SetDrawLevel(win:GetDrawLevel())
     panel:SetHidden(win:IsHidden())
     win.furyCCPanel = panel
-    local edge = T.Rect(name .. "Edge", panel, T.EDGE, DL_BACKGROUND, 0)
-    edge:SetAnchorFill(panel)
-    local fill = T.Rect(name .. "Fill", panel, T.PANEL, DL_BACKGROUND, 1)
-    fill:SetAnchor(TOPLEFT, panel, TOPLEFT, 1, 1)
-    fill:SetAnchor(BOTTOMRIGHT, panel, BOTTOMRIGHT, -1, -1)
-    local line = T.Rect(name .. "Line", panel, T.VIOLET, DL_BACKGROUND, 2)
-    line:SetAnchor(TOPLEFT, panel, TOPLEFT, 1, 1)
-    line:SetAnchor(TOPRIGHT, panel, TOPRIGHT, -1, 1)
-    line:SetHeight(2)
-    return panel
+    return T.PanelFrame(panel, name)
 end
 
 -- The panel's words and buttons, one under the other. Sets its height.

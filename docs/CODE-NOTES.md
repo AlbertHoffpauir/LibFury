@@ -251,6 +251,7 @@ LibFury.lua was one file of 5,800 lines until December 2026. Its files load righ
 - `ThemeGuide.lua`: Start here guides: the parts a guide's steps are made of, and T.WalkAway, which puts a guide away and brings it back.
 - `ThemeLists.lua`: Lists: one way to filter, search, sort and pick rows in every Fury list.
 - `ThemeCenterPanel.lua`: The panel for players without the Command Center.
+- `ThemePieces.lua`: Window pieces several addons draw the same way: T.PanelFrame and T.PopupWindow (a pop-up and its frame), T.KeyCatcher (Enter and Esc), T.CopySource (the hidden box a copy is taken from), T.Glow, T.DropButton.
 - `ThemeAddon.lua`: What each addon needs beside its windows: the Theme box, slash commands, saved settings, the way back to the game, and its place in Fury's Command Center.
 - `MoveWindows.lua`: Move my windows: one screen to place every Fury window.
 - `Roster.lua`: Your characters, one list for every Fury addon.
@@ -263,6 +264,9 @@ LibFury.lua was one file of 5,800 lines until December 2026. Its files load righ
 - `SelfCheck.lua`: /fcheck, a self-test of the whole set.
 - `Login.lua`: What LibFury does once at add-on loaded and once when you arrive in the world.
 - `Travel.lua`: Travel: who you could jump to and what a wayshrine costs, for the addons that take you to a trader.
+- `TraderWeeks.lua`: Guild trader weeks: L.TraderWeeks.Anchor / StartOf (when a week begins) and CountGold (one line of bank gold history added to a week).
+- `ListWindow.lua`: What a window with tabs and long lists needs: L.ListWindow.Tabs (for zo_mixin), FooterButtons, Rows, LooksNumeric, PlainWidth, HeaderSort, ShownLine, ExportParts.
+- `LookQueue.lua`: Putting a saved look back on, one collectible at a time: L.Look.Queue, and Title, PickTitle, ActiveHidden.
 
 How they fit together:
 
