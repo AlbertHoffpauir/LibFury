@@ -266,12 +266,14 @@ local function OnEffect(_, changeType, _, _, _, _, endTime, stackCount, _, _, _,
     if count < from then Fell(st, from, now, false) end
 end
 
-local function CastOf(st, id, name, now)
+-- had = for the cast that started the fight: the charges you had when you pressed it.
+local function CastOf(st, id, name, now, had)
     Settle(st, now)
     local fall = st.fall
     st.fall = nil
     local spent = fall ~= nil and now - fall.at <= BEFORE_MS
-    local cast = { id = id, name = Clean(name), at = now, had = spent and fall.from or st.cur, dmg = 0, spent = spent }
+    if had then spent = had > st.cur end
+    local cast = { id = id, name = Clean(name), at = now, had = had or (spent and fall.from or st.cur), dmg = 0, spent = spent }
     st.cast, st.stopped = cast, nil
     if spent then Learn(st, id) end
     if Spends(st.kind, id) then
@@ -286,11 +288,25 @@ local function CastOf(st, id, name, now)
     end
 end
 
-local function OnCast(_, _, id, name)
+-- A skill pressed outside a fight may turn out to be the cast that starts one: what you had then is kept for it.
+local pressed
+
+local function OnPressOut(_, _, id)
+    pressed = nil
+    for _, a in ipairs(Active()) do
+        if Relates(a.kind, id) then
+            pressed = pressed or { id = id, had = {} }
+            pressed.had[a.kind.key] = Have(a.kind)
+        end
+    end
+end
+
+local function OnCast(_, _, id, name, pressedAt)
     if not F or N.Fight().bossDown then return end
     local now = GetFrameTimeMilliseconds()
+    local seen = pressedAt and pressed and pressed.id == id and pressed.had or nil
     for _, st in ipairs(F.list) do
-        if Relates(st.kind, id) then CastOf(st, id, name, now) end
+        if Relates(st.kind, id) then CastOf(st, id, name, now, seen and seen[st.kind.key]) end
     end
 end
 
@@ -397,6 +413,8 @@ local function Finish()
     end
     F, last = nil, #report > 0 and report or nil
 end
+
+FR.On(NAME, "pressOut", OnPressOut)
 
 N.OnFight(function(what)
     if what == "start" then

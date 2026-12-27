@@ -81,6 +81,16 @@ Feeds (a feed's arguments are the game event's, after the event code):
                 pause begins, 75 ms later the game answers ACTION_RESULT_STAGGERED with isError, naming the skill,
                 and no ACTION_RESULT_BEGIN follows; the charges stay. Stun, interrupt and the like are read the
                 same way but were not seen yet. A skill that began and is cut short later stays a cast.
+                THE OPENER: the cast that starts a fight comes right after the fight's "start", with a fifth
+                value, the time of its press (ms). Seen in the game (Dec 27, 2026 recording and encounter log): a
+                skill pressed outside a fight goes off, its first hit lands, and only 88 ms after that hit the game
+                says "in combat", so without this the fight's readers miss that cast. While somebody reads "fight"
+                and no fight runs, the last skill pressed is kept, and whether damage of yours with its name
+                followed (instant skills send no ACTION_RESULT_BEGIN, so the hit is the proof). A fight starting
+                within 1.5 s of such a press gets it. A press that hit nothing is no opener.
+  pressOut      fn(slot, bar, id, name): a skill pressed outside a fight, while somebody reads "fight". Charges.lua
+                notes the charges held then, for the opener.
+  ownDone       EVENT_COMBAT_EVENT: all you are the source of that is no error. Registered only outside a fight.
   playerEffect  EVENT_EFFECT_CHANGED on you
   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)
   ownEffect     EVENT_EFFECT_CHANGED on you and your group, only effects that you gave

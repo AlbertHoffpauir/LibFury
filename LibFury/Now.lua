@@ -202,14 +202,16 @@ local function OnSlot(slot)
     if slot == 1 or slot == 2 then C.weapon = true end   -- a light or heavy attack
 end
 
-local function OnCast(slot, _, id)
+-- pressedAt = set for the cast that started the fight (see Fight.lua, the opener): it went off back then, and
+-- nothing could be woven before it.
+local function OnCast(slot, _, id, _, pressedAt)
     local now = GetFrameTimeMilliseconds()
     if wants.keep then S.Cast(C.sk, id, now) end
     if C.bossDown then return end
     if C.readyAt then C.lostMs = C.lostMs + math.max(0, now - C.readyAt) end
-    if not C.weapon then C.misses = C.misses + 1 end
+    if not C.weapon and not pressedAt then C.misses = C.misses + 1 end
     C.weapon, C.firstCast, C.casts = false, C.firstCast or now, C.casts + 1
-    C.readyAt = now + S.Info(C.sk, id, slot).busyMs
+    C.readyAt = (pressedAt or now) + S.Info(C.sk, id, slot).busyMs
 end
 
 -- Bars or gear changed: a new scan that keeps the timers of what is still there.
