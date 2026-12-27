@@ -210,9 +210,63 @@ each(n) after every move, done(stopped) at the end: stopped "closed", "slow" or 
 alive() says whether the run is still wanted.
 ```
 
-## LibFury.lua
+## The library's own files: LibFury.lua, Theme*, Settings* and the rest
 
-The last parts of this file now live in files of their own, loaded right after it: Invite.lua (Auto invite), Ready.lua (Before the pull), Roles.lua (role toolsets, test cards, clock), Characters.lua (All characters / This character only), RoleBox.lua (Enemy debuffs and Set timers boxes) and Compare.lua (Compare gear). Their notes below still apply.
+LibFury.lua was one file of 5,800 lines until December 2026. Its files load right after it, in this order (each one may use the ones before it while it loads):
+
+- `LibFury.lua`: Texts, numbers, fonts, the lists of addons, and LibFury:New, which runs every part for an addon.
+- `Controls.lua`: The handlers of LibFury's own control templates (Gear.xml): grips, buttons and rows.
+- `Prebuild.lua`: Work done ahead of time or a little later: windows built before they are first opened, and jobs that wait until you have arrived.
+- `ThemeChoice.lua`: Which theme each Fury addon uses, and whether opening one window closes the others.
+- `ThemeColors.lua`: The colors of an addon's helpers: Fury Night, or the game's own in the ESO theme.
+- `ThemeFonts.lua`: The fonts of an addon's helpers (ESO's own faces only), and the ESO theme for controls made in XML.
+- `ThemePaint.lua`: Drawing: plain rectangles, fades, and the worn, soft-edged panel behind every Fury window.
+- `ThemeButtons.lua`: Buttons: the flat Fury Night ones, and the game's stone ones in the ESO theme.
+- `ThemeResize.lua`: Windows you can resize: T.Resizable puts grips on a window's edges and corners, T.KeepSize also remembers the size.
+- `ThemeEdit.lua`: Text boxes in Fury Night, and T.SkinAll for whole windows made in XML.
+- `ThemeWindow.lua`: A Fury window: its frame and title, its place in front, its fade, the Start here and settings buttons, tabs, and the text an empty list shows.
+- `ThemeFloating.lua`: What sits over the game world: the look of a floating panel (T.Hud) and the big alerts (T.Alert, T.Note).
+- `ThemeTips.lua`: Hover tips.
+- `ThemeNumbers.lua`: Numbers, gold, dates and times: the same way in every Fury addon.
+- `ThemeChat.lua`: Chat lines and notices, and how much of them shows.
+- `ThemeConfirm.lua`: Confirm pop-up: a title, a text, a button that does it and Cancel.
+- `ThemeBoxes.lua`: The settings page in the game's menu (LibAddonMenu): every feature in a box that opens and closes, sorted, and the page's own title.
+- `ThemeMore.lua`: More from Fury: the other public Fury addons, in the same words everywhere, and what they do together.
+- `SettingsWords.lua`: The settings window, part 1: what an option list says.
+- `SettingsRows.lua`: The settings window, part 2: one row of a page.
+- `SettingsPage.lua`: The settings window, part 3: a whole page: notes, recaps, words and headings, what the feature does, and its rows (SettingsRows.lua).
+- `SettingsMenu.lua`: The settings window, part 4: the left side: the search box, the Jump to links and the menu with one line per page.
+- `SettingsWalk.lua`: The settings window, part 5: the same pages as a first-time walkthrough, one step at a time, with Back, Next and Skip.
+- `SettingsWindow.lua`: The settings window: makes it and opens it.
+- `ThemeGuide.lua`: Start here guides: the parts a guide's steps are made of, and T.WalkAway, which puts a guide away and brings it back.
+- `ThemeLists.lua`: Lists: one way to filter, search, sort and pick rows in every Fury list.
+- `ThemeCenterPanel.lua`: The panel for players without the Command Center.
+- `ThemeAddon.lua`: What each addon needs beside its windows: the Theme box, slash commands, saved settings, the way back to the game, and its place in Fury's Command Center.
+- `MoveWindows.lua`: Move my windows: one screen to place every Fury window.
+- `Roster.lua`: Your characters, one list for every Fury addon.
+- `Stealth.lua`: Stealth mode: one switch for classes, streams and screen sharing.
+- `ChatLevels.lua`: Chat messages levels, saved once per PC.
+- `KeysPage.lua`: The "Fury's Addons" page in the game's Controls menu.
+- `JumpIcons.lua`: The installed Fury addons, and the row of their icons in a window's title bar for when there is no Command Center to draw it.
+- `FuryCommand.lua`: /fury without the Command Center, and one welcome line for several new addons.
+- `AlertStack.lua`: The alert stack: the alerts of every Fury addon in one place.
+- `SelfCheck.lua`: /fcheck, a self-test of the whole set.
+- `Login.lua`: What LibFury does once at add-on loaded and once when you arrive in the world.
+- `Travel.lua`: Travel: who you could jump to and what a wayshrine costs, for the addons that take you to a trader.
+
+How they fit together:
+
+```text
+LibFury:New(cfg) makes an addon's set of helpers, T (the addon's Theme table). Each Theme and Settings
+file adds its helpers with LibFury.inner.AddPart(function(T, K) ... end); the parts run in load order for
+every addon, so a part may use what an earlier part put on T. K = what the parts share about that addon:
+cfg, CHAT, GLYPH, MENU_NAME, PRIVATE, MenuOpen, MenuSettings, ADDON_NAME, and a few helpers of the parts.
+LibFury.inner is for LibFury's own files: an addon must never use it, so what is in it may change.
+In the settings window's files W = one window (T, sw, opts, win ...), P = the page being built.
+ThemeAddon.lua hands the addon to the Command Center, so it runs after the parts the Command Center uses.
+```
+
+## LibFury.lua
 
 Above `LibFury = {}`:
 
@@ -240,8 +294,8 @@ asks for its own set of these helpers once, while it loads:
 
 Each call gets its own set, named after that addon, so the addons never get in each other's
 way: it works exactly as the copies did. The library keeps no saved settings of its own.
-Stealth mode: one switch for classes, streams and screen sharing. See the end
-of this file.
+Stealth mode: one switch for classes, streams and screen sharing. See
+Stealth.lua.
 The Fury sidebar comes from Fury's Command Center, which is optional: without it there is no
 sidebar, no /fury and no title-bar icons, and the addons work as before.
 
@@ -272,6 +326,18 @@ language. L.Num(n) is the game's ZO_CommaDelimitNumber with the game's own group
 the English marks, for code that sorts by or reads a number out of a cell: never read a shown
 number without it. Texts another player's addon may read back (guild notes) stay English.
 ```
+
+Above `function L:SetHost(host)`:
+
+```text
+The library no longer looks for any addon by name. An addon that wants to list the
+others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
+  host:Register(entry)        called once per addon, with its { name, glyph, open, settings, private }
+  host:TitleIcons(win, opts)  draws the other addons' icons in a window's title bar
+  host.Clock24()              true when times are written on a 24-hour clock
+```
+
+## Prebuild.lua
 
 Above `do`:
 
@@ -309,15 +375,7 @@ keyboard only then; any other pop-up is answered with the mouse, or with Enter a
 click on it. The click time is noted at add-on loaded (EVENT_GLOBAL_MOUSE_DOWN).
 ```
 
-Above `function L:SetHost(host)`:
-
-```text
-The library no longer looks for any addon by name. An addon that wants to list the
-others (Fury's Command Center does) hands itself over here while it loads. `host` needs:
-  host:Register(entry)        called once per addon, with its { name, glyph, open, settings, private }
-  host:TitleIcons(win, opts)  draws the other addons' icons in a window's title bar
-  host.Clock24()              true when times are written on a 24-hour clock
-```
+## ThemeChoice.lua
 
 Above `local function LookSaved()`:
 
@@ -340,59 +398,7 @@ Pop-ups, copy windows and panels over the game never close. Nothing is hooked un
 these is set to "close".
 ```
 
-Above `T.PRIVATE = PRIVATE`:
-
-```text
-Stealth mode, the same in every addon. All of it does nothing while Stealth is off.
-  T.Stealth()          true while Stealth mode is on
-  T.HiddenAccount(n)   true when `n` (an @name, or text that starts with one) is hidden now
-  T.Account(n)         `n`, or "Hidden" while it is hidden
-  T.Scrub(text)        text with every hidden account and character written as "Hidden"
-  T.Secret(text)       `text`, or the mask while gold amounts are hidden (for gold written
-                       without T.Gold)
-  T.OnStealth(fn)      fn(on) runs each time Stealth mode is turned on or off
-```
-
-Above `function T.ChatLevel(feature)`:
-
-```text
-Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
-Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
-the player's level for its feature, then for this addon, then for all Fury addons
-(All / Important only / None). A line without a kind (the answer to a command you typed or a
-button you clicked) always shows. With "Important notices as pop-ups" on, an important line
-also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
-kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
-```
-
-Above `function T.SlashWord(word)`:
-
-```text
-The same words after every Fury
-command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
-know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
-"settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
-when it did something.
-```
-
-Above `function T.SavedVars(svName)`:
-
-```text
-Saved settings, the standard way: call it in the addon's EVENT_ADD_ON_LOADED (never before) with
-the name from the manifest's ## SavedVariables line. One set for the whole PC, as before.
-Builds up to November 2026 kept their settings at the top of the file: they are moved into
-place the first time, so nothing is lost. The second result is true on a brand-new install.
-```
-
-Above `local confirmNames, confirmCount = {}, 0`:
-
-```text
-Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the
-UI, logs out or can't be undone runs without one. `yes` is the text on the first button
-(default "Confirm"); onNo is optional and runs on Cancel. Drawn in Fury Night colors,
-Enter answers yes and Esc cancels; kind "danger" paints the yes button red (kick, delete).
-In gamepad mode the game's own pop-up is used, as before.
-```
+## ThemeFonts.lua
 
 Above `function T.ThemeXml(addonName, xmlLook, rowLook, look)`:
 
@@ -404,6 +410,8 @@ by the returned function, once per row made from that template. look is optional
 addon's own function(control, font, colorKey, alpha) in place of the plain one.
 ```
 
+## ThemePaint.lua
+
 Above `local WORN = "LibFury/Art/Worn.dds"`:
 
 ```text
@@ -412,6 +420,8 @@ game over its last pixels on every side, and a worn, grainy texture of our own l
 It reaches SOFT_OUT pixels past the window and is solid from SOFT_IN pixels inside it.
 One copy of the window texture, in the library (each addon carried its own before).
 ```
+
+## ThemeButtons.lua
 
 Above `local function C(hex) return ZO_ColorDef:New(hex) end`:
 
@@ -448,7 +458,9 @@ T.Tip did: if an addon later gives the button its own unnamed OnMouseEnter/OnMou
 T.Tip on it), that handler wins and this tip stays quiet, as when it replaced T.Tip's handler.
 ```
 
-Above `local GRIP_OUT, GRIP_IN = SOFT_OUT, 0`:
+## ThemeResize.lua
+
+Above `local GRIP_OUT, GRIP_IN = Inner.SOFT_OUT, 0`:
 
 ```text
 T.Resizable(win, opts) lets a window be
@@ -475,6 +487,8 @@ through; only its grips, in the faded border, take it. Nothing reaches inside th
 The grips are made the first time the window shows.
 ```
 
+## ThemeEdit.lua
+
 Above `function T.SkinAll(control, kinds)`:
 
 ```text
@@ -483,6 +497,8 @@ and every text box its dark field, for windows whose buttons are made in XML. Bu
 text (close, gear, check boxes) and tabs are left alone. `kinds` is optional:
 { [button] = "main" or "danger" } for the buttons that aren't "normal".
 ```
+
+## ThemeWindow.lua
 
 Above `local TOP_BASE = 20`:
 
@@ -503,6 +519,32 @@ roster, mail) are LOW; its pop-ups (ZO_Dialogs) and the chat box are MEDIUM; men
 lists and tooltips are HIGH. Fury windows were HIGH, so they covered every game pop-up.
 Now they sit in the game windows' tier, and Fury's own pop-ups in the game pop-ups' place.
 ```
+
+Above `function T.Window(win, opts)`:
+
+```text
+Window frame: opaque indigo-edged panel, title glow, accent line, glyph, Prose Antique title.
+Call once after the XML is loaded. Options (all optional):
+  bg     name of the Backdrop child (default "Bg")
+  title  name of the title Label child (default "Title")
+  bar    height of the title area, where the violet line goes (default 46)
+  center true for a centered title (no glyph, title stays where the XML put it)
+  font   title font (default T.FONT_TITLE)
+  plain  true for colors and title font only: no glow, line or glyph (alerts and dialogs)
+  small  true for a small window: a lower title bar, smaller title and glyph
+  still  true for no fade when it opens
+```
+
+Above `T.VERSION_COLOR = "|c" .. T.HEX.MUTED`:
+
+```text
+The same window header in every Fury addon, as in the Guild Toolset:
+  [glyph] Title  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
+The version sits right after the title in muted violet, Start here right after the version,
+the settings gear left of the close button, and every one of them has a hover tip.
+```
+
+## ThemeFloating.lua
 
 Above `T.HUD_ALPHA = 0.85`:
 
@@ -538,29 +580,7 @@ top, three lines at most, each with its addon's icon and name. An addon's later 
 replaces its own earlier one. Before, each addon drew its own alert at the same spot.
 ```
 
-Above `function T.Window(win, opts)`:
-
-```text
-Window frame: opaque indigo-edged panel, title glow, accent line, glyph, Prose Antique title.
-Call once after the XML is loaded. Options (all optional):
-  bg     name of the Backdrop child (default "Bg")
-  title  name of the title Label child (default "Title")
-  bar    height of the title area, where the violet line goes (default 46)
-  center true for a centered title (no glyph, title stays where the XML put it)
-  font   title font (default T.FONT_TITLE)
-  plain  true for colors and title font only: no glow, line or glyph (alerts and dialogs)
-  small  true for a small window: a lower title bar, smaller title and glyph
-  still  true for no fade when it opens
-```
-
-Above `T.VERSION_COLOR = "|c" .. T.HEX.MUTED`:
-
-```text
-The same window header in every Fury addon, as in the Guild Toolset:
-  [glyph] Title  v1.2.3  [Start here]  . . .  [search]  [gear]  [X]
-The version sits right after the title in muted violet, Start here right after the version,
-the settings gear left of the close button, and every one of them has a hover tip.
-```
+## ThemeTips.lua
 
 Above `local function TipEnter(self)`:
 
@@ -570,6 +590,8 @@ The tip is kept on the control and shown by one shared
 handler (control.libFuryTip). Calling T.Tip again on the same control (a list redrawn) only changes the text, with
 no new handlers, unless something else took the control's mouse-over handlers since.
 ```
+
+## ThemeNumbers.lua
 
 Above `T.COIN = "|t16:16:EsoUI/Art/currency/currency_gold.dds|t"`:
 
@@ -604,6 +626,47 @@ game (SI_GREGORIANCALENDAR...), %a/%b from SI_LIBFURY_DAYS_SHORT/MONTHS_SHORT,
 %p from SI_LIBFURY_AM/PM. Other codes go to os.date as they are.
 ```
 
+## ThemeChat.lua
+
+Above `T.PRIVATE = PRIVATE`:
+
+```text
+Stealth mode, the same in every addon. All of it does nothing while Stealth is off.
+  T.Stealth()          true while Stealth mode is on
+  T.HiddenAccount(n)   true when `n` (an @name, or text that starts with one) is hidden now
+  T.Account(n)         `n`, or "Hidden" while it is hidden
+  T.Scrub(text)        text with every hidden account and character written as "Hidden"
+  T.Secret(text)       `text`, or the mask while gold amounts are hidden (for gold written
+                       without T.Gold)
+  T.OnStealth(fn)      fn(on) runs each time Stealth mode is turned on or off
+```
+
+Above `function T.ChatLevel(feature)`:
+
+```text
+Chat: every line an addon prints starts with its name in violet, "[Guild Toolset] text".
+Chat messages levels. A line with a `kind` ("imp" for important, "minor") follows
+the player's level for its feature, then for this addon, then for all Fury addons
+(All / Important only / None). A line without a kind (the answer to a command you typed or a
+button you clicked) always shows. With "Important notices as pop-ups" on, an important line
+also shows as a small pop-up. `feature` is a short id the addon picks ("food", "bank").
+kind "alert" is an important line that the addon already shows on screen itself (no pop-up).
+```
+
+## ThemeConfirm.lua
+
+Above `local confirmNames, confirmCount = {}, 0`:
+
+```text
+Confirm pop-up: a title, a text, a button that does it and Cancel. Nothing that reloads the
+UI, logs out or can't be undone runs without one. `yes` is the text on the first button
+(default "Confirm"); onNo is optional and runs on Cancel. Drawn in Fury Night colors,
+Enter answers yes and Esc cancels; kind "danger" paints the yes button red (kick, delete).
+In gamepad mode the game's own pop-up is used, as before.
+```
+
+## ThemeBoxes.lua
+
 Above `local BOX_TIP = GetString(SI_LIBFURY_CLICK_TO_OPEN_OR_CLOSE_THIS)`:
 
 ```text
@@ -631,6 +694,8 @@ one opens its settings. `before` runs first (closes the window the drop-down is 
 while fewer than two addons are listed. Fill it again with button.Fill().
 ```
 
+## ThemeMore.lua
+
 Above `local TOGETHER = {`:
 
 ```text
@@ -641,7 +706,41 @@ Fury addon add to each other, with a ticked box when both are installed. Only li
 work today are listed. An addon with no ESOUI page yet is only listed once it is installed.
 ```
 
-Above `local SW_W, SW_H, SW_MENU, SW_PAD, SW_ROW = 900, 660, 250, 18, 30`:
+## SettingsRows.lua
+
+Above `if W.walk and option.type == "checkbox" and (Suggested(option) or`:
+
+```text
+"suggested" after the name, in a walkthrough only. A word, not a color alone.
+Set before the row is measured, so a name that wraps gets its full height.
+A suggestion that can change is measured with the word on it, so the
+row is tall enough either way; the check box's refresh sets the real text.
+```
+
+## SettingsMenu.lua
+
+Above `local MENU_FIRST = 16`:
+
+```text
+The menu rows you see first are made at once, the rest (below the fold) a few
+per frame. Before, every row was made in the click that opened the window.
+The rest are made one row per step by a LibAsync task, which does as many steps in
+a frame as this computer has time for. A row made that way stays hidden until the
+last one is made; Filter then lays them all out.
+```
+
+Above `local function JumpLink(W, parent, text`:
+
+```text
+A menu with 3 or more group headings
+gets a "Jump to" row under the search box, one text link per group, the same look as the
+Jump to row on the game's settings page. A click scrolls the menu so that group's
+heading sits at the top. A search that hides the group is cleared first.
+```
+
+## SettingsWindow.lua
+
+Above `function T.SettingsWindow(options, opts)`:
 
 ```text
 Settings window: the addon's whole settings page in a Fury window of its own, with a
@@ -688,33 +787,7 @@ T.Guide: Text, List, Word, Know, Heads, Remember, Welcome(title, idea, will, mor
   short name.
 ```
 
-Above `if walk and option.type == "checkbox" and (Suggested(option) or type(option.suggested) == "function"`:
-
-```text
-"suggested" after the name, in a walkthrough only. A word, not a color alone.
-Set before the row is measured, so a name that wraps gets its full height.
-A suggestion that can change is measured with the word on it, so the
-row is tall enough either way; the check box's refresh sets the real text.
-```
-
-Above `local function JumpLink(parent, text, font, color, tip, onClick)`:
-
-```text
-A menu with 3 or more group headings
-gets a "Jump to" row under the search box, one text link per group, the same look as the
-Jump to row on the game's settings page. A click scrolls the menu so that group's
-heading sits at the top. A search that hides the group is cleared first.
-```
-
-Above `local MENU_FIRST = 16`:
-
-```text
-The menu rows you see first are made at once, the rest (below the fold) a few
-per frame. Before, every row was made in the click that opened the window.
-The rest are made one row per step by a LibAsync task, which does as many steps in
-a frame as this computer has time for. A row made that way stays hidden until the
-last one is made; Filter then lays them all out.
-```
+## ThemeLists.lua
 
 Above `T.ARROW = "  |t14:14:EsoUI/Art/Miscellaneous/list_sortDown.dds|t"`:
 
@@ -771,6 +844,27 @@ selection stays while the list is scrolled, sorted or searched.
   if sel:Click(key, keysInTheOrderShown) then Redraw() end   -- true: Ctrl or Shift was held
 ```
 
+## ThemeAddon.lua
+
+Above `function T.SlashWord(word)`:
+
+```text
+The same words after every Fury
+command: settings, start, help, move. An addon calls T.SlashWord for a word it doesn't
+know itself: `if T.SlashWord(word) then return end`. "move" opens Move my windows;
+"settings", "options" and "config" open the addon's settings (cfg.settings). Returns true
+when it did something.
+```
+
+Above `function T.SavedVars(svName)`:
+
+```text
+Saved settings, the standard way: call it in the addon's EVENT_ADD_ON_LOADED (never before) with
+the name from the manifest's ## SavedVariables line. One set for the whole PC, as before.
+Builds up to November 2026 kept their settings at the top of the file: they are moved into
+place the first time, so nothing is lost. The second result is true on a brand-new install.
+```
+
 Above `function T.BackToGame()`:
 
 ```text
@@ -787,7 +881,7 @@ Above `function T.AddMover(set) L:AddMover(ADDON_NAME, set) end`:
 
 ```text
 Move my windows: one screen for every Fury window on the game screen, shared
-by all Fury addons. See LibFury:AddMover below.
+by all Fury addons. See LibFury:AddMover in MoveWindows.lua.
   T.AddMover(set)     once while the addon loads; set(on) unlocks (true) or locks (false)
                       every window this addon has on the game screen
   T.StartMoving(back) the "Move my windows" button; back() runs after Done or Esc
@@ -812,6 +906,8 @@ name and its version. `rightOf` is the leftmost control on the right side of the
 did not make it. Call it after T.SetTitle. The Command Center draws them when it is installed;
 without it the library draws them itself (before, the title stayed as it was).
 ```
+
+## MoveWindows.lua
 
 Above `L.movers = {}     -- { id, set } per addon, in load order`:
 
@@ -853,6 +949,26 @@ same change again, over and over (call depth error, then Error 318 from the curs
 Never show a scene from inside a scene's StateChange callback.
 ```
 
+## Roster.lua
+
+Above `local Chars = {}`:
+
+```text
+Characters, one list for every Fury addon.
+The game only tells an addon about the characters of the account you are on. The library reads
+that list once at login and keeps it in its saved settings, so every Fury addon reads the same
+list, and the characters of your other accounts are known from their last login on this PC.
+  LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
+                                game's order: { { id = "<character id>", name =, gender =,
+                                level =, classId =, raceId =, alliance = }, ... }. Read only.
+  LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
+  LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
+  LibFury.Chars.Name(id)        its name, or nil
+Rule for this part: only add.
+```
+
+## Stealth.lua
+
 Above `L.MASK = "•••"`:
 
 ```text
@@ -871,21 +987,7 @@ What you list is kept only in this library's saved settings, on your PC.
 Off means off: until Stealth is first turned on, nothing here is built and nothing runs.
 ```
 
-Above `local Chars = {}`:
-
-```text
-Characters, one list for every Fury addon.
-The game only tells an addon about the characters of the account you are on. The library reads
-that list once at login and keeps it in its saved settings, so every Fury addon reads the same
-list, and the characters of your other accounts are known from their last login on this PC.
-  LibFury.Chars.List(account)   the characters of "@account" (yours when left out), in the
-                                game's order: { { id = "<character id>", name =, gender =,
-                                level =, classId =, raceId =, alliance = }, ... }. Read only.
-  LibFury.Chars.Accounts()      every "@account" seen on this PC, A to Z
-  LibFury.Chars.Find(id)        that character's entry and its "@account", or nil
-  LibFury.Chars.Name(id)        its name, or nil
-Rule for this part: only add.
-```
+## KeysPage.lua
 
 Above `local KEYS_PAGE = "Fury's Addons"`:
 
@@ -897,16 +999,7 @@ pages. Built the way libAddonKeybinds builds its page: one more Controls panel t
 game's own keybindings list, filtered.
 ```
 
-Above `-- The installed Fury addons, A to Z, without the ones hiding in Stealth mode and without 'skip'.`:
-
-```text
-One product
-
-What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
-addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
-The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
-icons and /fury are its own, as before.
-```
+## JumpIcons.lua
 
 Above `local JUMP_ICON, JUMP_GAP = 30, 2`:
 
@@ -917,6 +1010,19 @@ built the first time the window shows. Left-click opens the addon, right-click i
 opts as for a host's TitleIcons: skip, label, version, rightOf, reserve, start.
 ```
 
+Above `-- The installed Fury addons, A to Z`:
+
+```text
+One product
+
+What used to need Fury's Command Center, or was done once per addon, for any two or more Fury
+addons: the row of jump icons in a title bar, /fury, one welcome line and one stack of alerts.
+The Command Center stays the upgrade (strip, Bridge, inbox, tiles): with it installed, the
+icons and /fury are its own, as before.
+```
+
+## AlertStack.lua
+
 Above `local ALERT_ID = "LibFuryAlerts"`:
 
 ```text
@@ -925,6 +1031,8 @@ full size, up to three lines, each with its addon's icon and name. Older lines s
 smaller and fainter; a fourth alert pushes the oldest out; an addon's new alert replaces its
 own earlier one. One position for all, moved in Move my windows. The mouse goes through it.
 ```
+
+## SelfCheck.lua
 
 Above `local function CheckVersion(n)`:
 
@@ -936,6 +1044,8 @@ and what each of those is missing (a library that is not installed, turned off, 
 a Lua error in its first lines looks like. In Stealth mode the private addons are left out.
 LibFury:Check() returns the rows and the number of problems for an addon that wants to show them.
 ```
+
+## Invite.lua
 
 Above `local I = { hosts = {}, panels = {}, watchers = {} }`:
 
@@ -982,6 +1092,8 @@ control of our own, only anchored to the game's list and shown with its fragment
 parented to or changed in the game's window.
 ```
 
+## Ready.lua
+
 Above `local R = {}`:
 
 ```text
@@ -1001,23 +1113,7 @@ anniversary cake, the three Crown experience scrolls, Mythic Aetherial Ambrosia,
 Ambrosia, and the Jester's Festival experience pie.
 ```
 
-Above `local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }`:
-
-```text
-Role toolsets: Fury's Tank, Healer and DPS Toolset tell the library that they
-are here, so two or three of them can act as one.
-  LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
-                                      def = { show = function() end, hide = function() end,
-                                              refresh = function() end }
-  LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
-                                      when two or more toolsets are here: a click on another role
-                                      puts this window away and opens that toolset's window.
-                                      "Follow my group role" sits at its end.
-  LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
-                                      toolsets are here: every toolset then shows its boxes only
-                                      while your group role is its role.
-Rule for this part: only add.
-```
+## Roles.lua
 
 Above `function Roles.Pick(fights, from, to, field)`:
 
@@ -1080,6 +1176,26 @@ keeps what is its own: its key, what it packs into a code, its checks and its ca
     .Read(code, account) -> a, number   or   nil, "length" | "letter" | "mismatch"
 ```
 
+Above `local Roles = { order = { "tank", "healer", "dps" }, list = {}, rows = {} }`:
+
+```text
+Role toolsets: Fury's Tank, Healer and DPS Toolset tell the library that they
+are here, so two or three of them can act as one.
+  LibFury.Roles.Register(role, def)   role = "tank", "healer" or "dps"
+                                      def = { show = function() end, hide = function() end,
+                                              refresh = function() end }
+  LibFury.Roles.Row(T, win, role)     a row of role tabs on top of a toolset's window, made only
+                                      when two or more toolsets are here: a click on another role
+                                      puts this window away and opens that toolset's window.
+                                      "Follow my group role" sits at its end.
+  LibFury.Roles.Follow()              true when "Follow my group role" is on and two or more
+                                      toolsets are here: every toolset then shows its boxes only
+                                      while your group role is its role.
+Rule for this part: only add.
+```
+
+## Characters.lua
+
 Above `local CHAR_SKIP = { charSettings = true, version = true, dataVersion = true, moving = true }`:
 
 ```text
@@ -1094,6 +1210,8 @@ one piece for every addon that offers the choice.
   chars.Controls() = the two settings rows (drop-down and "Copy to all characters").
 Rule for this part: only add.
 ```
+
+## RoleBox.lua
 
 Above `local RoleBox = { want = {}, claims = {} }`:
 
@@ -1119,6 +1237,8 @@ toolsets, drawn by this one piece, and shown once however many toolsets have the
           top left corner instead of its middle }. Show it with grip:SetHidden(not moving).
 Rule for this part: only add.
 ```
+
+## Compare.lua
 
 Above `local Compare = { rows = {} }`:
 

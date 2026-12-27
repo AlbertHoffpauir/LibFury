@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.27.06
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files when it starts.
+- Code tidy: LibFury's biggest file, 5,800 lines, is now 39 small ones, one per job. Nothing looks or works differently. Which file holds what is in docs/CODE-NOTES.md on GitHub.
+
 ## 2026.12.27.05
 - A cast the game stopped before it went off (a stagger, a stun, an interrupt) no longer counts as a cast in the charge lines of **What to fix**. A Fatecarver beam that an enemy staggered used to count as one more cast at full Crux. If the charges did go with it, it still counts.
 
