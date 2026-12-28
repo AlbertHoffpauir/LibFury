@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.27.11
+- The bright button that does the main job of a window now looks grey like the others while it can't be pressed. Before, its grey word could not be read.
+- Settings windows: a group heading on the left that needs two lines no longer runs into the row above it.
+
 ## 2026.12.27.10
 - Fixed: a charge skill such as Stampede was counted as an interrupted cast by the role toolsets, so its casts, the casting time and the missed weaves were wrong. Only an answer of the game that was seen to stop a cast counts as one now (a stagger).
 

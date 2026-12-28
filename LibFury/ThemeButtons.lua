@@ -34,7 +34,11 @@ Inner.AddPart(function(T, K)
         -- A skinned edit box marks itself with furySkin = true (no button skin to light).
         if type(skin) ~= "table" then return end
         local style = skin.style
-        if button:GetState() == BSTATE_DISABLED then on = false end
+        if button:GetState() == BSTATE_DISABLED then
+            on = false
+            -- grey words can't be read on the bright button
+            if style == T.BUTTON.main then style = T.BUTTON.normal end
+        end
         T.Fade(skin.fill, on and style.topOn or style.top, on and style.bottomOn or style.bottom)
         skin.edge:SetColor((on and style.edgeOn or style.edge):UnpackRGBA())
     end
@@ -87,7 +91,20 @@ Inner.AddPart(function(T, K)
             button:SetHandler("OnEffectivelyShown", FitButton, "FuryFit")
         end
     end
-    K.FitButton, K.WatchFit = FitButton, WatchFit
+    -- A main button is only bright while it can be pressed, so it is painted again when that changes.
+    local STATE_METHODS = { "SetEnabled", "SetState" }
+    local function WatchState(button)
+        if button.furyStateWatched then return end
+        button.furyStateWatched = true
+        for _, method in ipairs(STATE_METHODS) do
+            local original = button[method]
+            button[method] = function(self, ...)
+                original(self, ...)
+                LightButton(self, false)
+            end
+        end
+    end
+    K.FitButton, K.WatchFit, K.WatchState = FitButton, WatchFit, WatchState
 end)
 
 -- The ESO theme keeps the game's own stone button and its text colors; a "danger" button keeps its
@@ -112,7 +129,7 @@ local function GameButton(T, button, kind)
 end
 
 Inner.AddPart(function(T, K)
-    local LightButton, FitButton, WatchFit = T.LightButton, K.FitButton, K.WatchFit
+    local LightButton, FitButton, WatchFit, WatchState = T.LightButton, K.FitButton, K.WatchFit, K.WatchState
 
     -- A Fury-skinned T.Button keeps its tip in button.furyButtonTip and shows it from the hover-light
     -- handlers it already has, instead of two more handlers per button (each SetHandler is costly when
@@ -162,6 +179,7 @@ Inner.AddPart(function(T, K)
             WatchFit(button)
         end
         skin.style = style
+        if style == T.BUTTON.main then WatchState(button) end
         FitButton(button)
         button:SetDrawLayer(DL_CONTROLS)
         button:SetDrawLevel(5)

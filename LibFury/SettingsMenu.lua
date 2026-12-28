@@ -58,10 +58,12 @@ local function GroupRow(W, entry, index)
     -- With Jump to links on top, every group heading but the first also has a small "Back to
     -- top" link on its right (like the settings page's headings).
     if sw.jump and entry ~= sw.firstGroup then
-        label:SetWidth(MENU_W - 24 - 84)
         local top = JumpLink(W, row, GetString(SI_LIBFURY_BACK_TO_TOP), T.FONT_SMALL, T.SUB,
             GetString(SI_LIBFURY_SCROLLS_THIS_LIST_BACK_TO_THE), function() ZO_Scroll_ResetToTop(W.menu) end)
         top:SetAnchor(BOTTOMRIGHT, row, BOTTOMRIGHT, -6, -4)
+        label:SetWidth(MENU_W - 24 - top:GetWidth() - 8)
+        -- a heading that needs two lines makes its row taller
+        row:SetHeight(zo_max(32, label:GetTextHeight() + 12))
     end
     function row.Refresh() end
     row.entry = entry
