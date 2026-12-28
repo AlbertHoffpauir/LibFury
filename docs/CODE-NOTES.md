@@ -1738,6 +1738,10 @@ on your bars in the order they are due. Each file has one job:
   tile that moves what comes after it to the right, since a swap takes no time of its own), RotationBox.lua ties it together (`A.Rotation`), RotationOptions.lua has the settings and the
   edges to drag, RotationSetup.lua, RotationSkills.lua and RotationGroups.lua are the My skills window (`Rot.Show(A)`).
 
+The synergy and the potion (`Track.Extras`, off at first) are { what, name, icon, at, key, before }: they stand before
+coming cast number `before` and, like a bar swap, cost no time. Albert, Dec 28, 2026: a potion can be drunk at any time,
+even in a channel; a synergy can be pressed during a skill and goes off when it ends; then light attack, then skill.
+
 setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or nil), executeShare, ultAt (a number or
 "off"), chargesAt, healAt, beforePull }.
 skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs

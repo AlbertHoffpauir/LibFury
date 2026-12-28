@@ -10,6 +10,7 @@ local ICON, CARD_Y, PAD, STRIP_H = 46, 24, 8, 5
 local LEAD_MS = 150             -- the light attack mark stands this long before its skill
 local SMALL = 18                -- the marks on and between the cards
 local FUTURE_CARDS, PAST_CARDS = 11, 9
+local EXTRA_CARDS = 2           -- the synergy and the potion
 local LIT, DIM, PAST = 1, 0.6, 0.45
 local BIG_SIZES = { 60, 48, 38, 30, 24, 19, 16, 13, 11 }     -- a key is written as large as its name fits on the skill
 local KEY_SIZE = BIG_SIZES[1]
@@ -90,7 +91,7 @@ local function SetWord(label, text)
     if text then label:SetText(text) end
 end
 
--- look: x (its place), lead (the width of the swap before it; the light attack stands between them), alpha, key, step,
+-- look: x (its place), lead (the width of what stands before it; the light attack is its last part), alpha, key, step,
 -- light ("mark", "miss" or nil), swap, bash, gap (width of the time lost before it).
 local function DrawCard(T, card, parent, skill, look)
     card.hidden = false
@@ -111,7 +112,7 @@ local function DrawCard(T, card, parent, skill, look)
     end
     card.light:SetHidden(look.light == nil)
     if look.light then
-        At(card.light, parent, look.lead and x - SMALL + 2 or x - Px(LEAD_MS) - SMALL / 2, middle)
+        At(card.light, parent, (look.lead or 0) > 0 and x - SMALL + 2 or x - Px(LEAD_MS) - SMALL / 2, middle)
         card.light:SetTexture(look.light == "miss" and MISSED or MOUSE)
         T.Paint(card.light, look.light == "miss" and T.WARN or T.TEXT)
     end
@@ -225,21 +226,107 @@ local function AddStill(T, name, box, B)
     end
 end
 
+-- The synergy and the potion. One that comes before the next skill moves by itself: it goes to the line when it can be
+-- used, even in the middle of a cast. Returns S: Draw(extras, i, x) = how far the ones before cast i push it to the
+-- right, Hide(from), Slide(now, middle, shift).
+local function Beside(T, name, parent, clip)
+    local cards, near, S = {}, {}, {}
+    for n = 1, EXTRA_CARDS do
+        local holder = WINDOW_MANAGER:CreateControl(name .. n .. "Holder", parent, CT_CONTROL)
+        holder:SetDimensions(1, 1)
+        cards[n] = { holder = holder, card = NewCard(T, name .. n, holder) }
+    end
+    function S.Draw(extras, i, x)
+        local wide = 0
+        for n, extra in ipairs(extras) do
+            if extra.before == i then
+                local c = cards[n]
+                extra.busyMs = 0
+                At(c.holder, parent, x + wide, 0)
+                local look = { x = 0, alpha = i == 1 and LIT or DIM, gap = 0, key = extra.key }
+                DrawCard(T, c.card, c.holder, extra, look)
+                near[n] = i == 1 and { at = extra.at, x = wide } or nil
+                wide = wide + SECOND
+            end
+        end
+        return wide
+    end
+    function S.Hide(from)
+        for n = from, EXTRA_CARDS do
+            near[n] = nil
+            HideCard(cards[n].card)
+        end
+    end
+    function S.Slide(now, middle, shift)
+        for n, extra in pairs(near) do
+            local x = math.min(math.max(extra.x, Px(extra.at - now)), shift + extra.x)
+            cards[n].holder:ClearAnchors()
+            cards[n].holder:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + x, 0)
+        end
+    end
+    return S
+end
+
+-- What comes next: B.Future draws it, B.Slide moves both sides with every frame.
+local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
+    local cards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
+    local beside, swaps, firstLead = Beside(T, name .. "X", B.future, clip), Swaps(T, name, B.future), 0
+
+    -- What stands before a skill takes no time: a synergy, a potion, a swap. They touch, the light attack comes after
+    -- them, and all of it pushes the rest to the right.
+    function B.Future(list, o, extras)
+        local tiles, moved, swapKey = 0, 0, SwapKey()
+        beside.Hide(#extras + 1)
+        for i, card in ipairs(cards) do
+            local cast = list[i]
+            local x = moved + (cast and Px(cast.at - list[1].at) or 0)
+            local lead = beside.Draw(extras, i, x)
+            if cast and cast.swap then
+                tiles = tiles + 1
+                swaps.Put(tiles, x + lead + 2, swapKey)
+                lead = lead + SWAP_W
+            end
+            local light = o.lightMarks and cast and not cast.skill.heavy
+            if light and lead > 0 then lead = lead + SMALL end
+            moved = moved + lead
+            if i == 1 then firstLead = lead end
+            if cast then
+                local look = { x = x + lead, alpha = i == 1 and LIT or DIM, gap = 0, key = KeyOf(cast.skill, cast.bar),
+                    step = cast.step, lead = lead, light = light and "mark" or nil }
+                DrawCard(T, card, B.future, cast.skill, look)
+            else
+                HideCard(card)
+            end
+        end
+        for i = tiles + 1, SWAP_TILES do swaps.Put(i) end
+        swaps.Flash(list[1] ~= nil and list[1].swap and o.flashSwap)
+    end
+
+    -- Every frame: both sides move, nothing else is drawn. first = when the first coming skill stands at the line.
+    -- A swap before it comes to the line first and waits there: you can swap while the last skill still holds you up.
+    function B.Slide(now, first)
+        local middle = B.nowX - PAD
+        local shift = math.max(0, Px(first - now) - firstLead)
+        B.past:ClearAnchors()
+        B.future:ClearAnchors()
+        B.past:SetAnchor(TOPLEFT, clip, TOPLEFT, middle - Px(now - B.epoch), 0)
+        B.future:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + shift, 0)
+        beside.Slide(now, middle, shift)
+    end
+end
+
 -- KeyOf(skill, bar) = the key's name. Returns B: Size(past, future) in seconds, Past(casts, now, o),
--- Future(list, now, o), Slide(now, first), Count, Word and Immune.
+-- Future(list, o, extras), Slide(now, first), Count, Word and Immune.
 -- SwapKey() = the name of the key that swaps bars.
 function Rot.NewBar(T, b, name, KeyOf, SwapKey)
-    local B = { nowX = 0 }
+    local B = { nowX = 0, epoch = 0 }
     local clip = WINDOW_MANAGER:CreateControl(name .. "Clip", b.box, CT_SCROLL)
     B.past = WINDOW_MANAGER:CreateControl(name .. "Past", clip, CT_CONTROL)
     B.future = WINDOW_MANAGER:CreateControl(name .. "Future", clip, CT_CONTROL)
     B.past:SetDimensions(1, 1)
     B.future:SetDimensions(1, 1)
     local pastCards = Cards(T, name .. "P", B.past, PAST_CARDS)
-    local futureCards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
-    local epoch = 0
     AddStill(T, name, b.box, B)
-    local swaps, firstLead = Swaps(T, name, B.future), 0
 
     function B.Size(past, future)
         local wide = (past + future) * SECOND
@@ -253,12 +340,12 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
     end
 
     function B.Past(casts, now, o)
-        epoch = now
+        B.epoch = now
         for i, card in ipairs(pastCards) do
             local cast = casts[i]
             if cast then
                 local missed = cast.light and cast.light ~= "hit"
-                local look = { x = Px(cast.at - epoch), alpha = PAST, gap = Px(cast.lost), swap = cast.swap,
+                local look = { x = Px(cast.at - B.epoch), alpha = PAST, gap = Px(cast.lost), swap = cast.swap,
                     light = o.lightMarks and (missed and "miss" or "mark") or nil, bash = o.bashMarks and cast.bash }
                 DrawCard(T, card, B.past, cast.skill, look)
             else
@@ -266,43 +353,6 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
             end
         end
     end
-
-    function B.Future(list, o)
-        local tiles, moved, swapKey = 0, 0, SwapKey()
-        firstLead = 0
-        for i, card in ipairs(futureCards) do
-            local cast = list[i]
-            if cast then
-                local x = Px(cast.at - list[1].at) + moved
-                local light = o.lightMarks and not cast.skill.heavy
-                -- a swap takes no time: its tile, the light attack and the skill touch, and push the rest to the right
-                local lead = cast.swap and SWAP_W + (light and SMALL or 0) or nil
-                if lead then
-                    tiles = tiles + 1
-                    swaps.Put(tiles, x + 2, swapKey)
-                    x, moved = x + lead, moved + lead
-                    firstLead = i == 1 and lead or firstLead
-                end
-                local look = { x = x, alpha = i == 1 and LIT or DIM, gap = 0,
-                    key = KeyOf(cast.skill, cast.bar), step = cast.step, lead = lead,
-                    light = light and "mark" or nil }
-                DrawCard(T, card, B.future, cast.skill, look)
-            else
-                HideCard(card)
-            end
-        end
-        for i = tiles + 1, SWAP_TILES do swaps.Put(i) end
-        swaps.Flash(firstLead > 0 and o.flashSwap)
-    end
-
-    -- Every frame: both sides move, nothing else is drawn. first = when the first coming skill stands at the line.
-    -- A swap before it comes to the line first and waits there: you can swap while the last skill still holds you up.
-    function B.Slide(now, first)
-        local middle = B.nowX - PAD
-        B.past:ClearAnchors()
-        B.future:ClearAnchors()
-        B.past:SetAnchor(TOPLEFT, clip, TOPLEFT, middle - Px(now - epoch), 0)
-        B.future:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + math.max(0, Px(first - now) - firstLead), 0)
-    end
+    AddFuture(T, name, clip, B, KeyOf, SwapKey)
     return B
 end

@@ -8,6 +8,9 @@ local ULT_SECOND = 8            -- ultimate gained a second
 local MISS_EVERY = 7            -- every so many casts one light attack is left out, to show the mark
 local LATE_EVERY, LATE_MS = 9, 400
 local KEEP_PAST = 12
+local POTION_MS = 45000         -- between two potions
+local OFFER_EVERY, OFFER_AT, OFFER_MS = 15000, 5000, 3000       -- a made-up synergy: how often, when, how long
+local OFFER_ICON = "/esoui/art/icons/ability_undaunted_004.dds"
 
 local Preview = {}
 Preview.__index = Preview
@@ -16,6 +19,7 @@ function Rot.NewPreview(now) return setmetatable({ startAt = now }, Preview):Res
 
 function Preview:Restart(now)
     self.startAt, self.readyAt, self.n, self.casts, self.step, self.slips = now, now + 1000, 0, {}, 1, 0
+    self.potionAt = now
     self.made = { now = now, combat = true, ends = {}, charges = {}, on = {}, ult = 0, opener = 1, share = 1, fall = 1 / FIGHT_MS,
         bar = HOTBAR_CATEGORY_PRIMARY }
     return self
@@ -43,12 +47,26 @@ function Preview:Cast(setup, now)
         lost = before and math.max(0, now - self.readyAt) or 0, light = self.n % MISS_EVERY == 0 and "notPressed" or "hit" })
     self.casts[KEEP_PAST + 1] = nil
     state.bar, self.readyAt = bar, now + skill.busyMs
+    if self.potionAt <= now then self.potionAt = now + POTION_MS end
     if skill.dur > 0 then state.ends[skill.key] = now + skill.dur end
     if skill.job == "ult" then state.ult = 0 end
     if skill.job == "toggle" then state.on[skill.key] = true end
     if skill.charge then state.charges[skill.charge.key] = 0 end
     local builds = skill.builds
     if builds then state.charges[builds.key] = math.min(builds.most, (state.charges[builds.key] or 0) + 1) end
+end
+
+function Preview:Extras(now, look)
+    local list, into = {}, (now - self.startAt) % OFFER_EVERY
+    if look.synergy and into >= OFFER_AT and into < OFFER_AT + OFFER_MS then
+        list[1] = { what = "synergy", name = GetString(SI_BINDING_NAME_USE_SYNERGY), icon = OFFER_ICON, at = now }
+    end
+    local potion = look.potion and Rot.Track.Potion(now)
+    if potion then
+        potion.at = math.max(now, self.potionAt)
+        list[#list + 1] = potion
+    end
+    return list
 end
 
 function Preview:ReadyAt(now) return math.max(self.readyAt, now) end

@@ -15,6 +15,8 @@ local function Shows(A, off)
         A.Switch("rotLight", GetString(SI_LIBFURY_ROT_LIGHT), GetString(SI_LIBFURY_ROT_LIGHT_TIP), off),
         A.Switch("rotWords", GetString(SI_LIBFURY_ROT_WORDS), GetString(SI_LIBFURY_ROT_WORDS_TIP), off),
         A.Switch("rotSwap", GetString(SI_LIBFURY_ROT_SWAP_ON), GetString(SI_LIBFURY_ROT_SWAP_TIP), off),
+        A.Switch("rotSynergy", GetString(SI_LIBFURY_ROT_SYNERGY), GetString(SI_LIBFURY_ROT_SYNERGY_TIP), off),
+        A.Switch("rotPotion", GetString(SI_LIBFURY_ROT_POTION), GetString(SI_LIBFURY_ROT_POTION_TIP), off),
         A.Switch("rotCountdown", GetString(SI_LIBFURY_ROT_COUNTDOWN), GetString(SI_LIBFURY_ROT_COUNTDOWN_TIP), off),
         A.Switch("rotBash", GetString(SI_LIBFURY_ROT_BASH), GetString(SI_LIBFURY_ROT_BASH_TIP), off),
         A.Switch("rotImmune", GetString(SI_LIBFURY_ROT_IMMUNE_ON), GetString(SI_LIBFURY_ROT_IMMUNE_TIP), off) }

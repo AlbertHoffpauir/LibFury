@@ -15,6 +15,7 @@ local IMMUNE_MS = 1000          -- a light attack the enemy was immune to tells 
 local KEEP_PAST = 20            -- casts kept for the past side of the bar
 local GCD_MS = 1000
 local LIGHT_SLOT = 1
+local WHEEL = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 
 local HasWord, Plain = L.Text.HasWord, L.Text.Plain
 local light = Rot.NewLight()
@@ -168,6 +169,30 @@ function Track.Lost(now)
     return math.max(0, now - readyAt)
 end
 
+-- The potion in your quickslot and when you can drink it: { what, name, icon, at }, or nil without one.
+function Track.Potion(now)
+    local slot = GetCurrentQuickslot()
+    local link = GetSlotItemLink(slot, WHEEL)
+    if link == "" or GetItemLinkItemType(link) ~= ITEMTYPE_POTION then return nil end
+    if (GetSlotItemCount(slot, WHEEL) or 0) == 0 then return nil end
+    local left, _, shared = GetSlotCooldownInfo(slot, WHEEL)
+    return { what = "potion", name = zo_strformat("<<1>>", GetItemLinkName(link)), icon = GetSlotTexture(slot, WHEEL),
+        at = now + (shared and 0 or left) }
+end
+
+-- What you can use beside your skills: the synergy you are offered, and in a fight your potion.
+function Track.Extras(now, look)
+    local list = {}
+    if look.synergy then
+        local has, name, icon = GetCurrentSynergyInfo()
+        if has then
+            list[1] = { what = "synergy", name = zo_strformat("<<1>>", name), icon = icon, at = now }
+        end
+    end
+    if look.potion and state.combat then list[#list + 1] = Track.Potion(now) end
+    return list
+end
+
 -- What you do
 
 -- cast(mark) with every skill that went off, over() when the fight ends; no cast = this toolset listens no more.
@@ -235,9 +260,18 @@ end
 local FEEDS = { cast = OnCast, castStopped = OnStopped, slotUsed = OnSlot, playerDamage = OnHit, playerMiss = OnMiss,
     bash = OnBash, fight = OnFight }
 
+-- Goes up with every change of the synergy you are offered, so the bar is drawn again at once.
+Track.offers = 0
+local function OnOffer() Track.offers = Track.offers + 1 end
+
 function Track.Run(on)
     if on == running then return end
     running = on
+    if on then
+        EVENT_MANAGER:RegisterForEvent(NAME, EVENT_SYNERGY_ABILITY_CHANGED, OnOffer)
+    else
+        EVENT_MANAGER:UnregisterForEvent(NAME, EVENT_SYNERGY_ABILITY_CHANGED)
+    end
     for feed, fn in pairs(FEEDS) do
         if on then FR.On(NAME, feed, fn) else FR.Off(NAME, feed) end
     end

@@ -836,6 +836,10 @@ SI_LIBFURY_ROT_WORDS_TIP	rotation bar: switch tip
 SI_LIBFURY_ROT_SWAP_NOW	rotation bar: on the tile that stands for a bar swap; one short word in capitals
 SI_LIBFURY_ROT_SWAP_ON	rotation bar: switch; the tile of ROT_SWAP_NOW flashes
 SI_LIBFURY_ROT_SWAP_TIP	rotation bar: switch tip; names the word of ROT_SWAP_NOW
+SI_LIBFURY_ROT_SYNERGY	rotation bar: switch
+SI_LIBFURY_ROT_SYNERGY_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_POTION	rotation bar: switch
+SI_LIBFURY_ROT_POTION_TIP	rotation bar: switch tip
 SI_LIBFURY_ROT_COUNTDOWN	rotation bar: switch
 SI_LIBFURY_ROT_COUNTDOWN_TIP	rotation bar: switch tip
 SI_LIBFURY_ROT_BASH	rotation bar: switch

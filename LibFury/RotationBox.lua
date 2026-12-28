@@ -25,6 +25,11 @@ function Rot.KeyOf(skill, bar)
     local gamepad = IsInGamepadPreferredMode()
     return KeyName((gamepad and "GAMEPAD_" or "") .. "ACTION_BUTTON_" .. slot, gamepad)
 end
+local EXTRA_KEYS = { synergy = "USE_SYNERGY", potion = "ACTION_BUTTON_9" }
+local function ExtraKey(what)
+    local gamepad = IsInGamepadPreferredMode()
+    return KeyName((gamepad and "GAMEPAD_" or "") .. EXTRA_KEYS[what], gamepad)
+end
 function Rot.SwapKey() return KeyName("SPECIAL_MOVE_WEAPON_SWAP", IsInGamepadPreferredMode()) end
 
 -- Your choices, as the order wants them.
@@ -65,7 +70,7 @@ end
 
 -- One driver for each toolset: its setup, its plan, and what was drawn last.
 local function NewDriver(A)
-    local D = { planAt = 0, slips = 0, step = 1, tickedFor = 0 }
+    local D = { planAt = 0, slips = 0, step = 1, tickedFor = 0, extras = {} }
 
     -- Your skills with their jobs, made again after a change of the bars or of a setting.
     function D.Setup()
@@ -104,6 +109,10 @@ local FIRST_WORDS = { heal = SI_LIBFURY_ROT_SAY_HEAL, refill = SI_LIBFURY_ROT_SA
 local function WordFor(D, state, first, now)
     if D.heldText and now < D.heldUntil then return D.heldText end
     if state.immune then return "" end
+    local extra = D.extras[1]
+    if extra and extra.before == 1 and extra.at <= now then
+        return Say(SI_LIBFURY_ROT_SAY, extra.key or "-", extra.name)
+    end
     if not first then
         return GetString(state.combat and SI_LIBFURY_ROT_SAY_NONE or SI_LIBFURY_ROT_SAY_WAITING)
     end
@@ -116,28 +125,47 @@ end
 
 -- A text that is new when the picture of what comes next is.
 local parts = {}
-local function Signature(list)
+local function Signature(list, extras)
     local n = 0
     for _, cast in ipairs(list) do
         parts[n + 1], parts[n + 2], parts[n + 3] = cast.skill.key, cast.bar, cast.at - list[1].at
         parts[n + 4], parts[n + 5] = cast.step or 0, cast.swap and 1 or 0
         n = n + 5
     end
+    for _, extra in ipairs(extras) do
+        parts[n + 1], parts[n + 2], parts[n + 3] = extra.before, extra.icon, extra.key or ""
+        n = n + 3
+    end
     return table.concat(parts, ",", 1, n)
 end
 
 local function PlanMs() return GetGroupSize() >= BIG_GROUP and PLAN_BIG_MS or PLAN_MS end
 
--- Plans again when it is time or you swapped bars, and draws what became different.
+-- The synergy and the potion get their place among the coming casts: before the first one that is not earlier.
+-- They cost no time. One that is ready only after the last cast is left out.
+local function Extras(source, look, list, now)
+    local all = source == Track and Track.Extras(now, look) or source:Extras(now, look)
+    local shown = {}
+    for _, extra in ipairs(all) do
+        local before = 1
+        while list[before] and list[before].at < extra.at do before = before + 1 end
+        extra.before, extra.key = before, ExtraKey(extra.what)
+        if list[before] or extra.at <= now then shown[#shown + 1] = extra end
+    end
+    return shown
+end
+
+-- Plans again when it is time, you swapped bars or the synergy you are offered changed, and draws what became different.
 local function Plan(D, bar, look, source, state, now)
-    if now - D.planAt < PlanMs() and state.bar == D.bar then return end
-    D.planAt, D.bar = now, state.bar
+    if now - D.planAt < PlanMs() and state.bar == D.bar and D.offers == Track.offers then return end
+    D.planAt, D.bar, D.offers = now, state.bar, Track.offers
     local at = source.ReadyAt == Track.ReadyAt and Track.ReadyAt(now) or source:ReadyAt(now)
     D.list = Rot.Ahead(D.setup, state, at, at + look.future * 1000)
-    local sign = Signature(D.list)
+    D.extras = Extras(source, look, D.list, now)
+    local sign = Signature(D.list, D.extras)
     if sign ~= D.drawn then
         D.drawn = sign
-        bar.Future(D.list, look)
+        bar.Future(D.list, look, D.extras)
     end
     bar.Word(look.words and WordFor(D, state, D.list[1], now) or "")
 end
@@ -182,7 +210,7 @@ end
 
 local function LookOf(sv)
     return { past = sv.rotPast, future = sv.rotFuture, countdown = sv.rotCountdown, lightMarks = sv.rotLight, bashMarks = sv.rotBash,
-        words = sv.rotWords, flashSwap = sv.rotSwap }
+        words = sv.rotWords, flashSwap = sv.rotSwap, synergy = sv.rotSynergy, potion = sv.rotPotion }
 end
 
 local function InPvp() return IsPlayerInAvAWorld() or IsActiveWorldBattleground() end
@@ -191,7 +219,7 @@ local rotBox = {
     key = "rot", title = SI_LIBFURY_ROT_TITLE, tip = SI_LIBFURY_ROT_TIP,
     openName = SI_LIBFURY_ROT_WINDOW, openTip = SI_LIBFURY_ROT_OPEN_TIP, first = { -210, 190 }, group = 1, low = 50, high = 200,
     defaults = { rotPast = 3, rotFuture = 5, rotCountdown = true, rotLight = true, rotBash = false, rotWords = true, rotSwap = true,
-        rotImmune = true, rotSound = Hud.NO_SOUND, rotFirst = "time",
+        rotSynergy = false, rotPotion = false, rotImmune = true, rotSound = Hud.NO_SOUND, rotFirst = "time",
         rotExecute = 0, rotUlt = "ready", rotCharges = 0, rotHeal = 40, rotBefore = false,
         rotPvp = false, rotScope = "all", rotHoldLight = false, rotHoldGround = false, rotHoldDue = false,
         rotSetups = { by = {}, order = {} } },
