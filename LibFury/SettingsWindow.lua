@@ -24,6 +24,7 @@ local function FillEntries(W, options)
     if W.walk then
         sw.entries = {}
         if opts.video and opts.video ~= "" then S.AddVideo(opts.steps, opts.video) end
+        S.AddSite(opts.steps, W.T)
         for index, step in ipairs(opts.steps) do
             sw.entries[index] = { title = S.Value(step.title), note = S.Value(step.note), intro = step.intro,
                                   idea = S.Value(step.idea), controls = step.controls or {}, words = "" }

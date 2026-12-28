@@ -8,34 +8,34 @@ local Paint = Inner.Paint
 local MORE = {
     { global = "FurysAccountSync", name = "Fury's Account Sync", short = "Account Sync",
       about = GetString(SI_LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS),
-      url = "https://www.esoui.com/downloads/info5106.html" },
+      url = "https://www.esoui.com/downloads/info5106.html", page = "accountsync" },
     { global = "FurysArmory", name = "Fury's Armory Toolset", short = "Armory Toolset",
       about = GetString(SI_LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS),
-      url = "https://www.esoui.com/downloads/info5236-FurysArmory.html" },
+      url = "https://www.esoui.com/downloads/info5236-FurysArmory.html", page = "armory" },
     { global = "FurysCharacterTracker", name = "Fury's Character Toolset", short = "Character Toolset",
       about = GetString(SI_LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL),
-      url = "https://www.esoui.com/downloads/info5078.html" },
+      url = "https://www.esoui.com/downloads/info5078.html", page = "character" },
     { global = "FurysCommandCenter", name = "Fury's Command Center", short = "Command Center",
       about = GetString(SI_LIBFURY_ONE_SMALL_STRIP_AND_ONE_PAGE),
-      url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html" },
+      url = "https://www.esoui.com/downloads/info5131-FurysCommandCenter.html", page = "commandcenter" },
     { global = "FurysDPSToolset", name = "Fury's DPS Toolset", short = "DPS Toolset",
       about = GetString(SI_LIBFURY_FOR_DAMAGE_DEALERS),
-      url = "https://www.esoui.com/downloads/info5271-FurysDPSToolset.html" },
+      url = "https://www.esoui.com/downloads/info5271-FurysDPSToolset.html", page = "dps" },
     { global = "FurysGuildToolset", name = "Fury's Guild Toolset", short = "Guild Toolset",
       about = GetString(SI_LIBFURY_AN_OFFICER_S_TOOLKIT_BANK_ALERTS),
-      url = "https://www.esoui.com/downloads/info5063.html" },
+      url = "https://www.esoui.com/downloads/info5063.html", page = "guild" },
     { global = "FurysHealerToolset", name = "Fury's Healer Toolset", short = "Healer Toolset",
       about = GetString(SI_LIBFURY_FOR_HEALERS_WHAT_YOU_KEEP_UP),
-      url = "https://www.esoui.com/downloads/info5265.html" },
+      url = "https://www.esoui.com/downloads/info5265.html", page = "healer" },
     { global = "FurysInventoryLedger", name = "Fury's Inventory Toolset", short = "Inventory Toolset",
       about = GetString(SI_LIBFURY_EVERY_ITEM_YOU_OWN_IN_ONE),
-      url = "https://www.esoui.com/downloads/info5099.html" },
+      url = "https://www.esoui.com/downloads/info5099.html", page = "inventory" },
     { global = "FurysQualityOfLife", name = "Fury's Quality of Life", short = "Quality of Life",
       about = GetString(SI_LIBFURY_SMALL_COMFORTS_FOR_EVERYDAY_PLAY_SELECT),
-      url = "https://www.esoui.com/downloads/info5115.html" },
+      url = "https://www.esoui.com/downloads/info5115.html", page = "qol" },
     { global = "FurysTankTools", name = "Fury's Tank Toolset", short = "Tank Toolset",
       about = GetString(SI_LIBFURY_FOR_TANKS_A_WARNING_WHEN_YOUR),
-      url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html" },
+      url = "https://www.esoui.com/downloads/info5134-FurysTankTools.html", page = "tank" },
 }
 
 local TOGETHER = {
@@ -55,6 +55,7 @@ local TOGETHER = {
     { "Fury's DPS Toolset", "Fury's Guild Toolset", SI_LIBFURY_BT_GT_PULL },
 }
 local HOST_NAME = "Fury's Command Center"
+local SITE_URL = "https://toolset.furyous.me/"
 
 Inner.AddPart(function(T, K)
     local MENU_NAME = K.MENU_NAME
@@ -72,13 +73,23 @@ Inner.AddPart(function(T, K)
         return list
     end
 
-    -- One "Name: what it does" line per addon, then where to get them.
+    -- Opens the website at this addon's own page; an addon without one gets the home page.
+    function T.OpenSite()
+        local url = SITE_URL
+        for _, entry in ipairs(MORE) do
+            if entry.name == MENU_NAME then url = SITE_URL .. "addons/" .. entry.page .. ".html" end
+        end
+        RequestOpenUnsafeURL(url)
+    end
+
+    -- One "Name: what it does" line per addon, then where to get them and the website.
     function T.MoreLines()
         local lines = {}
         for _, entry in ipairs(T.More()) do
             lines[#lines + 1] = entry.name .. ": " .. entry.about
         end
         lines[#lines + 1] = T.MORE_FOOT
+        lines[#lines + 1] = GetString(SI_LIBFURY_SITE_LINE)
         return lines
     end
 
@@ -114,14 +125,16 @@ Inner.AddPart(function(T, K)
         return lines
     end
 
-    -- Adds the section to the end of a LibAddonMenu options list: the lines, and a button per addon
-    -- that opens its ESOUI page (the game asks before it opens a web page).
+    -- Adds the section to the end of a LibAddonMenu options list: the lines, a button for the website, and one
+    -- per addon that opens its ESOUI page (the game asks before it opens a web page).
     function T.MoreOptions(options)
         options[#options + 1] = { type = "header", name = GetString(SI_LIBFURY_BT_TITLE) }
         -- read when the page is drawn: by then every addon has loaded
         options[#options + 1] = { type = "description", text = function() return table.concat(T.TogetherLines(), "\n") end }
         options[#options + 1] = { type = "header", name = T.MORE_TITLE }
         options[#options + 1] = { type = "description", text = table.concat(T.MoreLines(), "\n") }
+        options[#options + 1] = { type = "button", name = GetString(SI_LIBFURY_SITE), func = T.OpenSite,
+            tooltip = GetString(SI_LIBFURY_SITE_TIP) }
         for _, entry in ipairs(T.More()) do
             local function Open() RequestOpenUnsafeURL(entry.url) end
             options[#options + 1] = { type = "button", name = entry.short, width = "half", func = Open,

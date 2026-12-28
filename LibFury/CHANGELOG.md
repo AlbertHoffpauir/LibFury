@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.12
+- Fury's addons have a website: toolset.furyous.me, with guides, videos and what's new. A button for it is under **More from Fury** at the end of every Fury addon's settings and on the last step of every Start here guide. It opens the page of the addon you are in; the game asks first.
+
 ## 2026.12.27.11
 - The bright button that does the main job of a window now looks grey like the others while it can't be pressed. Before, its grey word could not be read.
 - Settings windows: a group heading on the left that needs two lines no longer runs into the row above it.

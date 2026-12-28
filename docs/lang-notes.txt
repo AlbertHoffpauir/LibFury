@@ -37,6 +37,9 @@ SI_LIBFURY_BOX_NAME_OFF	settings box title, %s is the box name, then a colored o
 SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS	tooltip of a settings box (LAM submenu), %s is the box name | long | settings layout
 SI_LIBFURY_MORE_FROM_FURY	section title at end of Start here and settings page | one line ~30 chars | other Fury addons
 SI_LIBFURY_ALL_FREE_ON_ESOUI_AND_IN	footer text under the More from Fury list | wraps | other Fury addons
+SI_LIBFURY_SITE	button in More from Fury and on the last step of a guide | ~30 chars | opens the website
+SI_LIBFURY_SITE_TIP	hover tip and hint of that button | wraps | the website
+SI_LIBFURY_SITE_LINE	last line of More from Fury | one line ~80 chars | keep the address as it is
 SI_LIBFURY_MAKE_YOUR_OTHER_ACCOUNTS_ON_THIS	addon blurb after its name, More from Fury list | wraps | Account Sync addon
 SI_LIBFURY_MORE_BUILDS_THAN_THE_ARMORY_HAS	addon blurb after its name, More from Fury list | wraps | Armory Toolset addon, armory builds
 SI_LIBFURY_EVERY_CHARACTER_ON_ONE_BOARD_SKILL	addon blurb after its name, More from Fury list | wraps | Character Tracker addon, crafting

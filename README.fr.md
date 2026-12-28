@@ -2,6 +2,8 @@
 
 [English](README.md) | [Deutsch](README.de.md) | **Français** | [Español](README.es.md) | [Русский](README.ru.md) | [日本語](README.jp.md) | [简体中文](README.zh.md)
 
+**Site web :** guides, vidéos et nouveautés. [toolset.furyous.me](https://toolset.furyous.me/addons/libfury.html) (en anglais)
+
 *Traduction automatique du README anglais. En cas de différence, l'original anglais fait foi.*
 
 Le code de cette bibliothèque a été écrit avec l'aide d'un assistant de programmation IA (Claude d'Anthropic), à partir de mes conceptions et instructions. Je teste chaque version en jeu dans mes propres guildes et sur mes propres personnages avant sa sortie, et je la maintiens. Merci de signaler tout problème dans les commentaires.

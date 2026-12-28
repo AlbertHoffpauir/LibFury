@@ -2,6 +2,8 @@
 
 [English](README.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Español](README.es.md) | [Русский](README.ru.md) | **日本語** | [简体中文](README.zh.md)
 
+**ウェブサイト:** ガイド、動画、更新情報。[toolset.furyous.me](https://toolset.furyous.me/addons/libfury.html) (英語)
+
 *英語版READMEの機械翻訳です。内容が異なる場合は英語版が優先されます。*
 
 このライブラリのコードは、私の設計と指示に基づき、AIコーディングアシスタント(AnthropicのClaude)の助けを借りて書かれました。公開前に、自分のギルドと自分のキャラクターでゲーム内テストを行い、保守も私が行っています。問題があればコメントでお知らせください。

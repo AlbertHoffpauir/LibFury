@@ -111,4 +111,13 @@ local function AddVideo(steps, url)
     end
 end
 
+-- The website: the last button of a guide's last step.
+local function AddSite(steps, T)
+    local last = steps[#steps]
+    last.controls = last.controls or {}
+    last.controls[#last.controls + 1] = { type = "button", name = GetString(SI_LIBFURY_SITE),
+        hint = SI_LIBFURY_SITE_TIP, func = T.OpenSite }
+end
+
 S.Value, S.Plain, S.Entries, S.Suggested, S.TipOf, S.Off, S.AddVideo = Value, Plain, Entries, Suggested, TipOf, Off, AddVideo
+S.AddSite = AddSite
