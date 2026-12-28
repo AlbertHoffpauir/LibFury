@@ -14,8 +14,6 @@ local LIT, DIM, PAST = 1, 0.6, 0.45
 local BIG_SIZES = { 60, 48, 38, 30, 24, 19, 16, 13, 11 }     -- a key is written as large as its name fits on the skill
 local KEY_SIZE = BIG_SIZES[1]
 local SWAP_TILES, SWAP_W, SWAP_WORD, SWAP_KEY, FLASH_MS = 6, 56, 19, 38, 280
--- A swap takes no time: its tile touches its skill, and what comes after moves this far to the right.
-local SWAP_STEP = SWAP_W
 local MOUSE = "EsoUI/Art/Miscellaneous/icon_LMB.dds"
 local MISSED = "EsoUI/Art/Buttons/decline_up.dds"
 local SHIELD = "EsoUI/Art/LFG/LFG_tank_up.dds"
@@ -92,7 +90,7 @@ local function SetWord(label, text)
     if text then label:SetText(text) end
 end
 
--- look: x (its place), lead (the width of the swap before it; the light attack comes before that), alpha, key, step,
+-- look: x (its place), lead (the width of the swap before it; the light attack stands between them), alpha, key, step,
 -- light ("mark", "miss" or nil), swap, bash, gap (width of the time lost before it).
 local function DrawCard(T, card, parent, skill, look)
     card.hidden = false
@@ -113,7 +111,7 @@ local function DrawCard(T, card, parent, skill, look)
     end
     card.light:SetHidden(look.light == nil)
     if look.light then
-        At(card.light, parent, x - (look.lead or 0) - Px(LEAD_MS) - SMALL / 2, middle)
+        At(card.light, parent, look.lead and x - SMALL + 2 or x - Px(LEAD_MS) - SMALL / 2, middle)
         card.light:SetTexture(look.light == "miss" and MISSED or MOUSE)
         T.Paint(card.light, look.light == "miss" and T.WARN or T.TEXT)
     end
@@ -241,7 +239,7 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
     local futureCards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
     local epoch = 0
     AddStill(T, name, b.box, B)
-    local swaps, firstSwap = Swaps(T, name, B.future), false
+    local swaps, firstLead = Swaps(T, name, B.future), 0
 
     function B.Size(past, future)
         local wide = (past + future) * SECOND
@@ -270,28 +268,31 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
     end
 
     function B.Future(list, o)
-        local tiles, swapKey = 0, SwapKey()
-        firstSwap = list[1] ~= nil and list[1].swap
+        local tiles, moved, swapKey = 0, 0, SwapKey()
+        firstLead = 0
         for i, card in ipairs(futureCards) do
             local cast = list[i]
             if cast then
-                local x = Px(cast.at - list[1].at) + tiles * SWAP_STEP
-                local lead = cast.swap and SWAP_STEP or nil
+                local x = Px(cast.at - list[1].at) + moved
+                local light = o.lightMarks and not cast.skill.heavy
+                -- a swap takes no time: its tile, the light attack and the skill touch, and push the rest to the right
+                local lead = cast.swap and SWAP_W + (light and SMALL or 0) or nil
                 if lead then
                     tiles = tiles + 1
                     swaps.Put(tiles, x + 2, swapKey)
-                    x = x + lead
+                    x, moved = x + lead, moved + lead
+                    firstLead = i == 1 and lead or firstLead
                 end
                 local look = { x = x, alpha = i == 1 and LIT or DIM, gap = 0,
                     key = KeyOf(cast.skill, cast.bar), step = cast.step, lead = lead,
-                    light = o.lightMarks and not cast.skill.heavy and "mark" or nil }
+                    light = light and "mark" or nil }
                 DrawCard(T, card, B.future, cast.skill, look)
             else
                 HideCard(card)
             end
         end
         for i = tiles + 1, SWAP_TILES do swaps.Put(i) end
-        swaps.Flash(firstSwap and o.flashSwap)
+        swaps.Flash(firstLead > 0 and o.flashSwap)
     end
 
     -- Every frame: both sides move, nothing else is drawn. first = when the first coming skill stands at the line.
@@ -301,7 +302,7 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
         B.past:ClearAnchors()
         B.future:ClearAnchors()
         B.past:SetAnchor(TOPLEFT, clip, TOPLEFT, middle - Px(now - epoch), 0)
-        B.future:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + math.max(0, Px(first - now) - (firstSwap and SWAP_STEP or 0)), 0)
+        B.future:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + math.max(0, Px(first - now) - firstLead), 0)
     end
     return B
 end

@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.09
+- Rotation bar: the light attack mark stands between the swap and the skill: swap, light attack, skill.
+
 ## 2026.12.28.08
 - Rotation bar: a swap and its skill are one block now, with nothing between them, because a swap takes no time. The light attack mark stands before the swap. Once you swap, the skill moves to the line at once.
 
