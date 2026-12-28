@@ -20,6 +20,7 @@ local DEBUFF_WORDS = {
 
 -- Major and Minor effects (and Powerful Assault): English name, an ability id that carries it, is it a debuff.
 Roles.EFFECTS = {
+    { "Major Aegis", 93123 }, { "Minor Aegis", 76618 },
     { "Major Berserk", 61745 }, { "Minor Berserk", 61744 },
     { "Major Brutality", 61665 }, { "Minor Brutality", 61662 },
     { "Major Courage", 109966 }, { "Minor Courage", 121878 },
@@ -35,7 +36,7 @@ Roles.EFFECTS = {
     { "Major Protection", 61722 }, { "Minor Protection", 61721 },
     { "Major Resolve", 86224 }, { "Minor Resolve", 185913 },
     { "Major Savagery", 61667 }, { "Minor Savagery", 61666 },
-    { "Major Slayer", 93109 }, { "Minor Slayer", 76618 },
+    { "Major Slayer", 93109 }, { "Minor Slayer", 76617 },
     { "Major Sorcery", 92507 }, { "Minor Sorcery", 61685 },
     { "Major Vitality", 61713 }, { "Minor Vitality", 61549 },
     { "Minor Toughness", 88490 }, { "Powerful Assault", 61771 },

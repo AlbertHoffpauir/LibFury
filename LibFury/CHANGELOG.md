@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.27.13
+- Tank Toolset's numbers for the damage you take now multiply every reduction, as the game does. Before, Major/Minor Protection and the champion stars were added together, which made a tank look a little tougher than they are.
+- They also count Major/Minor Aegis and the 10% less damage that every character takes. Aegis works against the monsters of dungeons, trials and arenas only, so a fight elsewhere leaves it out of "If base only".
+- Fixed: Minor Slayer was looked up under Minor Aegis's number, so in the other languages the role toolsets read one as the other.
+
 ## 2026.12.27.12
 - Fury's addons have a website: toolset.furyous.me, with guides, videos and what's new. A button for it is under **More from Fury** at the end of every Fury addon's settings and on the last step of every Start here guide. It opens the page of the addon you are in; the game asks first.
 

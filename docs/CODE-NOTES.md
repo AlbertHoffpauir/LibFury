@@ -1579,6 +1579,12 @@ the fight too, by the rules of the toolset that keeps it. Fights are found again
 Your mitigation: resistance and the cap, block, the champion stars and the Major and Minor effects, for the Meter, the
 Setup check and the Tank test.
 
+Every part is its own multiplier (2026.12.27.13). Measured in an encounter log of Dec 6 2026: with Major Protection up,
+Minor Protection cuts a hit by exactly 5% more (5342 to 5075, 3002 to 2852); added together it would be 5.6% or more. The
+10% every player character has comes from the game's patch notes (Update 29, hard coded in Update 45). It is always on, so
+no fight can show it. Aegis works against the monsters of dungeons, trials and arenas only: the page and the meter count
+it everywhere, ActiveLeft ("If base only") only there. s.protection and s.aegis are plain sums; use the ...Left values.
+
 Above `local CP_STARS = {`:
 
 ```text
