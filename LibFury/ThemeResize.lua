@@ -65,6 +65,7 @@ local function Start(handle, sx, sy, cursor)
         left = win:GetLeft(), top = win:GetTop(), right = win:GetRight(), bottom = win:GetBottom() }
     WINDOW_MANAGER:SetMouseCursor(_G[cursor])
     local nextLayout = 0
+    -- check-ok timer-every-frame: follows the mouse only while a window edge is dragged
     EVENT_MANAGER:RegisterForUpdate(handle.updateName, 0, function(now)
         Move(handle)
         if opts.onSize and now >= nextLayout then

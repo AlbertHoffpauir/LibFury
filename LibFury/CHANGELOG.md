@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.01
+- Fixed: the line about charges that ran out unused could read "1 times (2 charges)". It now reads "1x (charges lost: 2)".
+- Three timers that run on every frame for a short while now say why in the code. Nothing works differently.
+
 ## 2026.12.27.13
 - Tank Toolset's numbers for the damage you take now multiply every reduction, as the game does. Before, Major/Minor Protection and the champion stars were added together, which made a tank look a little tougher than they are.
 - They also count Major/Minor Aegis and the 10% less damage that every character takes. Aegis works against the monsters of dungeons, trials and arenas only, so a fight elsewhere leaves it out of "If base only".

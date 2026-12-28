@@ -624,6 +624,7 @@ function FR.Every(ms, fn)
             if other ~= loop then list[#list + 1] = other end
         end
         if on then list[#list + 1] = loop end
+        -- check-ok timer-every-frame: one shared clock for every loop of a fight; it is taken off when no loop runs
         if #running == 0 then EVENT_MANAGER:RegisterForUpdate(TIMER, 0, Step) end
         if #list == 0 then EVENT_MANAGER:UnregisterForUpdate(TIMER) end
         running = list

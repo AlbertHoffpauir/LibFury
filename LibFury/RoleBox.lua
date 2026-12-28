@@ -165,6 +165,7 @@ function RoleBox.SizeGrip(T, win, o)
         if type(corner) == "function" then corner = corner() end
         if corner then x, y = win:GetLeft(), win:GetTop() end
         drag = { x = x, y = y, size = o.get(), away = zo_max(Away(x, y), 10) }
+        -- check-ok timer-every-frame: follows the mouse only while the grip is held down
         EVENT_MANAGER:RegisterForUpdate(name, 0, Follow)
     end)
     grip:SetHandler("OnMouseUp", Stop)
