@@ -508,9 +508,12 @@ end
 -- A.Trk, the trackers of a toolset. o.trkSound(), if it is there, is the sound of a tracker that drops.
 -- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat, trig, trigIcon = the
 -- trigger: a skill, or with trigSide an effect of yours } }.
+local function OpenTab(A) A.ShowPage("trackers") end
+
 local trkBox = {
     key = "trk", title = SI_LIBFURY_TRK_TITLE, tip = SI_LIBFURY_TRK_TIP, first = { 610, 260 },
     defaults = { trackers = {}, trkLook = "rows" }, walk = { "trkLook" },
+    Open = OpenTab, openName = SI_LIBFURY_TRK_PICK, openTip = SI_LIBFURY_SH_BOX_TRK,
 }
 
 function trkBox.Make(A, _, o)

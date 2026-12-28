@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.11
+- Battle HUD: the card of **Your trackers** names the effects you picked and has a button that opens the Trackers tab to pick them.
+
 ## 2026.12.28.10
 - The settings pages of Tank, Healer and DPS Toolset are much shorter: the sections of the HUD boxes are gone from them. Every box is set up in **Battle HUD** now, and nothing you had set is changed.
 - **Open Battle HUD** is the first button on each settings page and the first, highlighted button on the Overview tab.

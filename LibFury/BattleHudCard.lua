@@ -173,6 +173,14 @@ local function Lines(A, piece)
     return list
 end
 
+-- The trackers box has no lines to tick: the card names the effects you picked.
+local function Tracked(A)
+    local names = {}
+    for _, tracker in ipairs(A.SV().trackers or {}) do names[#names + 1] = tracker.name end
+    if #names == 0 then return GetString(SI_LIBFURY_SH_BOX_TRK) end
+    return table.concat(names, ", ")
+end
+
 local function DrawLines(A, piece)
     local lines = Lines(A, piece)
     for i, line in ipairs(lines) do
@@ -186,7 +194,7 @@ local function DrawLines(A, piece)
     end
     for i = #lines + 1, #rows do rows[i]:SetHidden(true) end
     note:SetHidden(#lines > 0)
-    note:SetText(GetString(piece.key == "trk" and SI_LIBFURY_SH_BOX_TRK or SI_LIBFURY_BH_NO_LINES))
+    note:SetText(piece.key == "trk" and Tracked(A) or GetString(SI_LIBFURY_BH_NO_LINES))
 end
 
 function Card.Draw()
