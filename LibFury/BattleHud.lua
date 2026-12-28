@@ -301,10 +301,13 @@ local function Build(A)
     B.shelf = BuildShelf(T, win)
     local left = PAD + SHELF_W + GAP
     local right = PAD + CARD_W + GAP
-    B.Screen.Build(T, win, left, COLUMN_TOP, WIDTH - left - right)
+    B.Screen.Build(T, win, left, COLUMN_TOP, right)
     B.Card.Build(T, win, CARD_W, COLUMN_TOP, PAD)
     B.Rules.Build(T, win, CARD_W, COLUMN_TOP, PAD)
-    T.KeepSize(win, { sides = "height" })
+    T.KeepSize(win, { onSize = function()
+        B.Screen.Layout()
+        B.Redraw()
+    end })
 end
 
 function B.Redraw()

@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.14
+- Battle HUD: drag any edge of the window to make it wider or taller. The picture of your screen grows with it, and the size is remembered.
+
 ## 2026.12.28.13
 - Rotation bar: two new switches, both off until you turn them on. **Show the synergy** puts a synergy you are offered first in the line, with its key. **Show the potion** puts the potion in your quickslot in the line, with its key, at the moment you can drink it in a fight. Both come to the line at once, even while a skill or a channel still runs: you can drink at any time, and a synergy waits and goes off when the skill ends. The light attack mark comes after them: synergy, light attack, skill.
 - Size: 4 texts and two cards. Nothing new is read while both are off.

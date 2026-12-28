@@ -14,7 +14,9 @@ local GUESS_W, GUESS_TOP, GUESS_ROW, GUESS_ROWS = 260, 32, 20, 10
 local GUESS_MIDDLE = { 120, 60 }   -- a box that grows from its middle and was not made yet
 local BUTTON_W, BUTTON_H = 170, 30
 
-local T, picture, edge, caption, none
+local BELOW = 150                  -- room under the picture for its caption, buttons and help
+
+local T, picture, edge, caption, none, help, window, leftOf, topOf, rightOf
 local width, height, scale = 0, 0, 1
 local marks, drag = {}, nil
 
@@ -146,34 +148,42 @@ local function BuildButtons(parent)
     end)
     reset:SetDimensions(BUTTON_W, BUTTON_H)
     reset:SetAnchor(LEFT, move, RIGHT, 10, 0)
-    local help = RoleBox.Label(T, NAME .. "Help", parent, 16, T.SUB)
-    help:SetWidth(width)
+    help = RoleBox.Label(T, NAME .. "Help", parent, 16, T.SUB)
     help:SetAnchor(TOPLEFT, move, BOTTOMLEFT, 0, 16)
     help:SetText(GetString(SI_LIBFURY_BH_HELP))
 end
 
--- left, top: where the picture starts in the window; room: how wide it may be.
-function Screen.Build(theme, win, left, top, room)
-    T = theme
+-- The picture is as big as the window lets it be: as wide as the room between the shelf and the card, and no
+-- taller than what is left above its caption and buttons. Called again when the window is resized.
+function Screen.Layout()
     local rootW, rootH = GuiRoot:GetDimensions()
-    scale = (room - 2 * EDGE) / rootW
+    local room = window:GetWidth() - leftOf - rightOf - 2 * EDGE
+    local roomH = window:GetHeight() - topOf - BELOW - 2 * EDGE
+    scale = math.min(room / rootW, roomH / rootH)
     width, height = rootW * scale, rootH * scale
+    edge:SetDimensions(width + 2 * EDGE, height + 2 * EDGE)
+    picture:SetDimensions(width, height)
+    none:SetWidth(width - 60)
+    caption:SetWidth(room)
+    help:SetWidth(room)
+end
+
+-- left, top: where the picture starts in the window; right: what the card takes on the other side.
+function Screen.Build(theme, win, left, top, right)
+    T, window, leftOf, topOf, rightOf = theme, win, left, top, right
     edge = T.Rect(NAME .. "Edge", win, T.EDGE, DL_BACKGROUND, 2)
     edge:SetAnchor(TOPLEFT, win, TOPLEFT, left, top)
-    edge:SetDimensions(width + 2 * EDGE, height + 2 * EDGE)
     picture = WINDOW_MANAGER:CreateControl(NAME, win, CT_CONTROL)
     picture:SetAnchor(TOPLEFT, edge, TOPLEFT, EDGE, EDGE)
-    picture:SetDimensions(width, height)
     local back = T.Rect(NAME .. "Back", picture, T.VOID, DL_BACKGROUND, 3)
     back:SetAnchorFill(picture)
     none = RoleBox.Label(T, NAME .. "None", picture, 17, T.MUTED, TEXT_ALIGN_CENTER)
     none:SetAnchor(CENTER, picture, CENTER, 0, 0)
-    none:SetWidth(width - 60)
     none:SetText(GetString(SI_LIBFURY_BH_NONE_ON))
     caption = RoleBox.Label(T, NAME .. "Caption", win, 16, T.SUB)
     caption:SetAnchor(TOPLEFT, edge, BOTTOMLEFT, 0, 8)
-    caption:SetWidth(width)
     BuildButtons(win)
+    Screen.Layout()
 end
 
 function Screen.Draw()
