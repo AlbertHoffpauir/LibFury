@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.02
+- The welcome of a newly installed Fury addon is now a small pop-up at the top right with a button that opens the addon, in place of a line in chat. It shows once, waits until you are out of combat and out of menus, and closes by itself after 30 seconds. Several new addons share one pop-up.
+- Size: the pop-up's 13 window parts are made only on the one login where a new addon says hello, never after.
+
 ## 2026.12.28.01
 - Fixed: the line about charges that ran out unused could read "1 times (2 charges)". It now reads "1x (charges lost: 2)".
 - Three timers that run on every frame for a short while now say why in the code. Nothing works differently.
