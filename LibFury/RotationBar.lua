@@ -14,7 +14,8 @@ local LIT, DIM, PAST = 1, 0.6, 0.45
 local BIG_SIZES = { 60, 48, 38, 30, 24, 19, 16, 13, 11 }     -- a key is written as large as its name fits on the skill
 local KEY_SIZE = BIG_SIZES[1]
 local SWAP_TILES, SWAP_W, SWAP_WORD, SWAP_KEY, FLASH_MS = 6, 56, 19, 38, 280
-local SWAP_STEP = SWAP_W + 4    -- a swap takes no time, so what comes after it moves this far to the right
+-- A swap takes no time: its tile touches its skill, and what comes after moves this far to the right.
+local SWAP_STEP = SWAP_W
 local MOUSE = "EsoUI/Art/Miscellaneous/icon_LMB.dds"
 local MISSED = "EsoUI/Art/Buttons/decline_up.dds"
 local SHIELD = "EsoUI/Art/LFG/LFG_tank_up.dds"
@@ -91,7 +92,8 @@ local function SetWord(label, text)
     if text then label:SetText(text) end
 end
 
--- look: x (its place), alpha, key, step, light ("mark", "miss" or nil), swap, bash, gap (width of the time lost before it).
+-- look: x (its place), lead (the width of the swap before it; the light attack comes before that), alpha, key, step,
+-- light ("mark", "miss" or nil), swap, bash, gap (width of the time lost before it).
 local function DrawCard(T, card, parent, skill, look)
     card.hidden = false
     local x, middle = look.x, CARD_Y + ICON / 2 - SMALL / 2
@@ -111,7 +113,7 @@ local function DrawCard(T, card, parent, skill, look)
     end
     card.light:SetHidden(look.light == nil)
     if look.light then
-        At(card.light, parent, x - Px(LEAD_MS) - SMALL / 2, middle)
+        At(card.light, parent, x - (look.lead or 0) - Px(LEAD_MS) - SMALL / 2, middle)
         card.light:SetTexture(look.light == "miss" and MISSED or MOUSE)
         T.Paint(card.light, look.light == "miss" and T.WARN or T.TEXT)
     end
@@ -274,13 +276,14 @@ function Rot.NewBar(T, b, name, KeyOf, SwapKey)
             local cast = list[i]
             if cast then
                 local x = Px(cast.at - list[1].at) + tiles * SWAP_STEP
-                if cast.swap then
+                local lead = cast.swap and SWAP_STEP or nil
+                if lead then
                     tiles = tiles + 1
                     swaps.Put(tiles, x + 2, swapKey)
-                    x = x + SWAP_STEP
+                    x = x + lead
                 end
                 local look = { x = x, alpha = i == 1 and LIT or DIM, gap = 0,
-                    key = KeyOf(cast.skill, cast.bar), step = cast.step,
+                    key = KeyOf(cast.skill, cast.bar), step = cast.step, lead = lead,
                     light = o.lightMarks and not cast.skill.heavy and "mark" or nil }
                 DrawCard(T, card, B.future, cast.skill, look)
             else

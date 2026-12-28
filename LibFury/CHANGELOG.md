@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.08
+- Rotation bar: a swap and its skill are one block now, with nothing between them, because a swap takes no time. The light attack mark stands before the swap. Once you swap, the skill moves to the line at once.
+
 ## 2026.12.28.07
 - Rotation bar: the key now fills the whole skill it is on, as large as its name fits.
 - Rotation bar: a bar swap is now a step of its own in the line: a **SWAP** tile with its key, before the skill on your other bar. It flashes while it is next and goes away once you have swapped. A switch turns the flashing off.

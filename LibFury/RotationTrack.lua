@@ -139,10 +139,10 @@ local function ReadYou(setup)
     state.onlyBar = locked and state.bar or nil
 end
 
--- The state the order is made from, read again at most every LOOK_MS.
+-- The state the order is made from, read again at most every LOOK_MS, and at once after a swap.
 local readAt = 0
 function Track.Read(setup, saved, now)
-    if now - readAt < LOOK_MS then return state end
+    if now - readAt < LOOK_MS and state.bar == GetActiveHotbarCategory() then return state end
     readAt = now
     ReadYou(setup)
     ReadEnemy(now)
