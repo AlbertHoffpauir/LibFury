@@ -1730,7 +1730,8 @@ on your bars in the order they are due. Each file has one job:
 - RotationHold.lua: the three switches that drop a key press. The game's ZO_ActionBar_CanUseActionSlots is hooked the
   first time one is on. The game does not say which key it is asked for; the call's own trail has its name.
 - RotationPreview.lua: a made-up fight for the Preview button.
-- RotationBar.lua draws, RotationBox.lua ties it together (`A.Rotation`), RotationOptions.lua has the settings and the
+- RotationBar.lua draws (a key is written in the largest of BIG_SIZES that fits the icon; a bar swap is a
+  tile that moves what comes after it to the right, since a swap takes no time of its own), RotationBox.lua ties it together (`A.Rotation`), RotationOptions.lua has the settings and the
   edges to drag, RotationSetup.lua, RotationSkills.lua and RotationGroups.lua are the My skills window (`Rot.Show(A)`).
 
 setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or nil), executeShare, ultAt (a number or

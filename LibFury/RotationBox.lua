@@ -13,16 +13,19 @@ local HELD_MS = 900             -- how long the word stays that says why a key w
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
 
--- The name of the key a skill is on.
-function Rot.KeyOf(skill, bar)
-    local slot = skill.where[bar]
-    if not slot then return nil end
-    local gamepad = IsInGamepadPreferredMode()
-    local action = (gamepad and "GAMEPAD_" or "") .. "ACTION_BUTTON_" .. slot
+-- The name of an action's key: a skill's, and the one that swaps bars.
+local function KeyName(action, gamepad)
     local key, mod1, mod2, mod3, mod4 = GetHighestPriorityActionBindingInfoFromName(action, gamepad)
     if key == KEY_INVALID then return nil end
     return ZO_Keybindings_GetBindingStringFromKeys(key, mod1, mod2, mod3, mod4)
 end
+function Rot.KeyOf(skill, bar)
+    local slot = skill.where[bar]
+    if not slot then return nil end
+    local gamepad = IsInGamepadPreferredMode()
+    return KeyName((gamepad and "GAMEPAD_" or "") .. "ACTION_BUTTON_" .. slot, gamepad)
+end
+function Rot.SwapKey() return KeyName("SPECIAL_MOVE_WEAPON_SWAP", IsInGamepadPreferredMode()) end
 
 -- Your choices, as the order wants them.
 local function OptionsOf(sv)
@@ -117,18 +120,18 @@ local function Signature(list)
     local n = 0
     for _, cast in ipairs(list) do
         parts[n + 1], parts[n + 2], parts[n + 3] = cast.skill.key, cast.bar, cast.at - list[1].at
-        parts[n + 4] = cast.step or 0
-        n = n + 4
+        parts[n + 4], parts[n + 5] = cast.step or 0, cast.swap and 1 or 0
+        n = n + 5
     end
     return table.concat(parts, ",", 1, n)
 end
 
 local function PlanMs() return GetGroupSize() >= BIG_GROUP and PLAN_BIG_MS or PLAN_MS end
 
--- Plans again when it is time, and draws what became different.
+-- Plans again when it is time or you swapped bars, and draws what became different.
 local function Plan(D, bar, look, source, state, now)
-    if now - D.planAt < PlanMs() then return end
-    D.planAt = now
+    if now - D.planAt < PlanMs() and state.bar == D.bar then return end
+    D.planAt, D.bar = now, state.bar
     local at = source.ReadyAt == Track.ReadyAt and Track.ReadyAt(now) or source:ReadyAt(now)
     D.list = Rot.Ahead(D.setup, state, at, at + look.future * 1000)
     local sign = Signature(D.list)
@@ -179,7 +182,7 @@ end
 
 local function LookOf(sv)
     return { past = sv.rotPast, future = sv.rotFuture, countdown = sv.rotCountdown, lightMarks = sv.rotLight, bashMarks = sv.rotBash,
-        words = sv.rotWords }
+        words = sv.rotWords, flashSwap = sv.rotSwap }
 end
 
 local function InPvp() return IsPlayerInAvAWorld() or IsActiveWorldBattleground() end
@@ -187,8 +190,9 @@ local function InPvp() return IsPlayerInAvAWorld() or IsActiveWorldBattleground(
 local rotBox = {
     key = "rot", title = SI_LIBFURY_ROT_TITLE, tip = SI_LIBFURY_ROT_TIP,
     openName = SI_LIBFURY_ROT_WINDOW, openTip = SI_LIBFURY_ROT_OPEN_TIP, first = { -210, 190 }, group = 1, low = 50, high = 200,
-    defaults = { rotPast = 3, rotFuture = 5, rotCountdown = true, rotLight = true, rotBash = false, rotWords = true, rotImmune = true,
-        rotSound = Hud.NO_SOUND, rotFirst = "time", rotExecute = 0, rotUlt = "ready", rotCharges = 0, rotHeal = 40, rotBefore = false,
+    defaults = { rotPast = 3, rotFuture = 5, rotCountdown = true, rotLight = true, rotBash = false, rotWords = true, rotSwap = true,
+        rotImmune = true, rotSound = Hud.NO_SOUND, rotFirst = "time",
+        rotExecute = 0, rotUlt = "ready", rotCharges = 0, rotHeal = 40, rotBefore = false,
         rotPvp = false, rotScope = "all", rotHoldLight = false, rotHoldGround = false, rotHoldDue = false,
         rotSetups = { by = {}, order = {} } },
 }
@@ -224,7 +228,7 @@ function rotBox.Make(A, piece, o)
     local function Shows() return D.preview ~= nil or (A.BoxShows(key) and not (A.SV().rotPvp and InPvp())) end
     A.LiveBox(key, FRAME_MS, function()
         b = A.MakeBox(name, key)
-        bar = Rot.NewBar(A.Theme, b, name, Rot.KeyOf)
+        bar = Rot.NewBar(A.Theme, b, name, Rot.KeyOf, Rot.SwapKey)
         Edges = Rot.Edges(A, name, b.box, function() return Rot.SECOND * A.PlaceOf(key).Size() / 100 end)
         return b
     end, function()

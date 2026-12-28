@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.28.07
+- Rotation bar: the key now fills the whole skill it is on, as large as its name fits.
+- Rotation bar: a bar swap is now a step of its own in the line: a **SWAP** tile with its key, before the skill on your other bar. It flashes while it is next and goes away once you have swapped. A switch turns the flashing off.
+- Size: 3 texts and one animation, which only runs while a swap is next.
+
 ## 2026.12.28.06
 - Rotation bar: a new job, **Charge builder**, for a skill that builds what another one spends (Crux). It comes up until you have as many charges as your spender waits for. Without a spammable on your bars it fills the gaps too. A skill that already has a job keeps it: pick the new one in My skills.
 - Rotation bar: a new job, **Resource builder**. It goes first when your Magicka or Stamina is low; only a heal goes before it. You choose which of the two it is for, and under how many percent.
