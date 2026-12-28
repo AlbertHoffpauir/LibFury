@@ -85,7 +85,7 @@ local function Overview(A, o, def, lines, line)
     lines.Add((def.card and def.card(card) .. " · " or "") .. A.Theme.DateTime(card.time or card.when), "sub")
 end
 
--- The buttons every role window has, by tab: { tab, key, text, tip, width, onClick, whether it can be clicked }.
+-- The buttons every role window has, by tab: { tab, key, text, tip, width, onClick, whether it can be clicked, kind }.
 local function SharedButtons(A, o, Fill)
     local function Cards() A.Test.ShowList() end
     local function Step(by)
@@ -98,7 +98,7 @@ local function SharedButtons(A, o, Fill)
         A.ShowText(GetString(SI_LIBFURY_TAB_SETUP), GetString(SI_LIBFURY_COPY_HINT), A.Check.Text(A.Setup.Fill), true)
     end
     return {
-        { "overview", "Hud", SI_LIBFURY_BH_TITLE, SI_LIBFURY_BH_OPEN_TIP, 140, function() A.ShowBattleHud() end },
+        { "overview", "Hud", SI_LIBFURY_BH_OPEN, SI_LIBFURY_BH_OPEN_TIP, 200, function() A.ShowBattleHud() end, nil, "main" },
         { "overview", "Fights", SI_LIBFURY_FIGHTS, o.fightsTip, 130, function() A.PageTab("fights") end },
         { "overview", "Cards", SI_LIBFURY_MY_CARDS, SI_LIBFURY_MY_CARDS_TIP, 130, Cards },
         { "overview", "Move", SI_LIBFURY_TOOL_MOVE, SI_LIBFURY_TOOL_MOVE_TIP, 170, function() A.Theme.StartMoving() end },
@@ -119,7 +119,7 @@ local function MakeButtons(A, win, rows)
     local buttons, lastOf = {}, {}
     for _, r in ipairs(rows) do
         local tab, tip = r[1], type(r[4]) == "string" and r[4] or GetString(r[4])
-        local button = A.Theme.Button(win:GetName() .. r[2], win, GetString(r[3]), r[6], tip)
+        local button = A.Theme.Button(win:GetName() .. r[2], win, GetString(r[3]), r[6], tip, r[8])
         button:SetDimensions(r[5], BUTTON_H)
         if lastOf[tab] then
             button:SetAnchor(LEFT, lastOf[tab], RIGHT, BUTTON_GAP, 0)

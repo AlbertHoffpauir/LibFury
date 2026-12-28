@@ -92,7 +92,8 @@ end)
 local function NamePicks(option, text, drop)
     function drop:RefreshSelectedItemText()
         local picked, names = {}, {}
-        for _, item in ipairs(self:GetSelectedItemData()) do picked[item.name] = true end
+        -- Nothing is picked while the list is being made (the game refreshes the text before it has its picks).
+        for _, item in ipairs(self:GetSelectedItemData() or {}) do picked[item.name] = true end
         for _, choice in ipairs(option.choices) do
             if picked[choice] then names[#names + 1] = choice end
         end

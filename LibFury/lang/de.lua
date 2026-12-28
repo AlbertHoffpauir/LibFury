@@ -1343,5 +1343,7 @@ SI_LIBFURY_BH_KIT_YES = "Einschalten",
 SI_LIBFURY_BH_RULES = "Regeln für alle Boxen",
 SI_LIBFURY_BH_RULES_TEXT = "Einmal einstellen, für alle Boxen. Ein leuchtendes Symbol heißt: in dieser Rolle an. Eine Box, die abweichen soll, hat eigene Schalter unter Weitere Optionen.",
 SI_LIBFURY_BH_RULES_TIP = "Wann die Boxen erscheinen, wie sie aussehen und was von einem Kampf behalten wird: ein Ort für alle Boxen und Rollen.",
+SI_LIBFURY_BH_MORE_BOX_TIP = "Alles andere, was diese Box als %s kann: Töne, Farben, wann sie erscheint. Öffnet sich in einem eigenen Fenster.",
+SI_LIBFURY_BH_MOVED = "Die Boxen auf deinem Bildschirm werden im Battle HUD eingerichtet: in welchen Rollen sie erscheinen, was sie anzeigen, wo sie sitzen, wie groß sie sind und alle weiteren Optionen.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

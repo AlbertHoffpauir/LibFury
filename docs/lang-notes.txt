@@ -877,3 +877,5 @@ SI_LIBFURY_BH_KIT_YES	Battle HUD: yes button of that pop-up
 SI_LIBFURY_BH_RULES	Battle HUD: row and title of the rules for all boxes
 SI_LIBFURY_BH_RULES_TEXT	Battle HUD: text under that title; names More options as BH_MORE
 SI_LIBFURY_BH_RULES_TIP	Battle HUD: hover text of the rules row
+SI_LIBFURY_BH_MORE_BOX_TIP	Battle HUD: hover text of More options; %s role name
+SI_LIBFURY_BH_MOVED	settings page of a role toolset: where the HUD boxes are set up now

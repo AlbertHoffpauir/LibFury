@@ -1343,5 +1343,7 @@ SI_LIBFURY_BH_KIT_YES = "Les activer",
 SI_LIBFURY_BH_RULES = "Règles pour toutes les boîtes",
 SI_LIBFURY_BH_RULES_TEXT = "À régler une fois, pour toutes les boîtes. Une icône allumée signifie activé dans ce rôle. Une boîte qui doit différer a ses propres réglages sous Plus d'options.",
 SI_LIBFURY_BH_RULES_TIP = "Quand les boîtes s'affichent, leur apparence et ce qui est gardé d'un combat : un seul endroit pour toutes les boîtes et tous les rôles.",
+SI_LIBFURY_BH_MORE_BOX_TIP = "Tout ce que cette boîte sait faire d'autre en tant que %s : sons, couleurs, quand elle s'affiche. S'ouvre dans sa propre fenêtre.",
+SI_LIBFURY_BH_MOVED = "Les boîtes à l'écran se règlent dans Battle HUD : dans quels rôles elles s'affichent, ce qu'elles disent, où elles sont, leur taille et toutes leurs autres options.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

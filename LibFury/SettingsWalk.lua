@@ -37,6 +37,7 @@ local function GoTo(W, index)
     Select(W, sw.entries[index])
     if W.opts.dots then PaintDots(W) end
     W.stepLabel:SetText(string.format(GetString(SI_LIBFURY_STEP_OF), index, #sw.entries))
+    W.stepLabel:SetHidden(W.opts.plain == true)
     W.back:SetHidden(index == 1)
     W.skip:SetHidden(index == #sw.entries)
     W.nextButton:SetText(index == #sw.entries and (GetString(SI_DIALOG_CLOSE)) or GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT))

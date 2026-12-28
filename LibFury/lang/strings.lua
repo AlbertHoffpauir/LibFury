@@ -1349,5 +1349,7 @@ SI_LIBFURY_BH_KIT_YES = "Turn them on",
 SI_LIBFURY_BH_RULES = "Rules for every box",
 SI_LIBFURY_BH_RULES_TEXT = "Set once, for all boxes. A lit icon means on in that role. A box that should differ has its own switches under More options.",
 SI_LIBFURY_BH_RULES_TIP = "When the boxes show, how they look and what is kept of a fight: one place for every box and every role.",
+SI_LIBFURY_BH_MORE_BOX_TIP = "Everything else this box can do as %s: sounds, colors, when it shows. It opens in a window of its own.",
+SI_LIBFURY_BH_MOVED = "The boxes on your screen are set up in Battle HUD: which roles they show in, what they say, where they sit, how big they are, and every other option they have.",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

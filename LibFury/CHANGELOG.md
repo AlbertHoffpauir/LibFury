@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.28.10
+- The settings pages of Tank, Healer and DPS Toolset are much shorter: the sections of the HUD boxes are gone from them. Every box is set up in **Battle HUD** now, and nothing you had set is changed.
+- **Open Battle HUD** is the first button on each settings page and the first, highlighted button on the Overview tab.
+- Battle HUD: **More options** on a box's card opens a window with every option of that box (sounds, colors, when it shows) and brings you back to Battle HUD when you close it.
+- Fixed: a list to tick in a Fury settings window could give an error while the window was being made.
+
 ## 2026.12.28.09
 - Rotation bar: the light attack mark stands between the swap and the skill: swap, light attack, skill.
 

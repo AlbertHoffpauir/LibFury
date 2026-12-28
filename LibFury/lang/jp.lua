@@ -1343,5 +1343,7 @@ SI_LIBFURY_BH_KIT_YES = "オンにする",
 SI_LIBFURY_BH_RULES = "すべてのボックスのルール",
 SI_LIBFURY_BH_RULES_TEXT = "すべてのボックスに一度で設定します。点灯したアイコンはそのロールでオンという意味です。別にしたいボックスは「その他のオプション」に専用のスイッチがあります。",
 SI_LIBFURY_BH_RULES_TIP = "ボックスの表示タイミング、見た目、戦闘の記録: すべてのボックスとロールを一か所で。",
+SI_LIBFURY_BH_MORE_BOX_TIP = "%sとしてこのボックスができるその他のこと: 音、色、表示タイミング。専用のウィンドウで開きます。",
+SI_LIBFURY_BH_MOVED = "画面上のボックスは Battle HUD で設定します: どのロールで表示するか、何を表示するか、位置、大きさ、その他すべてのオプション。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

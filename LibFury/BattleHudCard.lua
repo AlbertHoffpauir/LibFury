@@ -67,11 +67,27 @@ local function BuildSize()
     track:SetEdgeColor(T.VIOLET:UnpackRGBA())
 end
 
+-- "More options": the box's whole settings section, as a window of its own. Closing it brings Battle HUD back.
+local windows = {}
+
+local function BoxOptions(A, key)
+    for i, piece in ipairs(Roles.Pieces.pieces) do
+        if piece.key == key then return A.hudBoxes and A.hudBoxes[i] end
+    end
+end
+
 local function OpenSettings()
     local A = B.Viewed()
-    if not A then return end
+    local box = A and BoxOptions(A, B.sel)
+    if not box then return end
+    local id = A.about.key .. B.sel
+    if not windows[id] then
+        local name = B.Title(Roles.Pieces.byKey[B.sel])
+        windows[id] = A.Theme.SettingsWindow(nil, { title = name, version = A.title, name = "FuryBox" .. B.sel, plain = true,
+            steps = { { title = name, controls = box.controls } }, onDone = function() B.Show(A) end })
+    end
     B.Hide()
-    A.OpenSettings()
+    windows[id]:Show(1)
 end
 
 -- A box can have a window of its own (piece.Open, openName, openTip): a button for it stands under "More options".
@@ -107,7 +123,7 @@ function Card.Build(theme, win, cardWidth, top, pad)
     Under(size, combat)
     more = T.Button(NAME .. "More", child, GetString(SI_LIBFURY_BH_MORE), OpenSettings, function()
         local A = B.Viewed()
-        return A and string.format(GetString(SI_LIBFURY_BH_MORE_TIP), A.title) or nil
+        return A and string.format(GetString(SI_LIBFURY_BH_MORE_BOX_TIP), Roles.Name(B.view)) or nil
     end)
     more:SetDimensions(width, 28)
     Under(more, size, 10)

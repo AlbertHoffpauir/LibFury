@@ -1343,5 +1343,7 @@ SI_LIBFURY_BH_KIT_YES = "开启",
 SI_LIBFURY_BH_RULES = "所有方框的规则",
 SI_LIBFURY_BH_RULES_TEXT = "为所有方框设置一次。亮起的图标表示在该职责中开启。需要不同设置的方框在“更多选项”中有自己的开关。",
 SI_LIBFURY_BH_RULES_TIP = "方框何时显示、外观如何、保留战斗的哪些内容：所有方框和职责都在这一处。",
+SI_LIBFURY_BH_MORE_BOX_TIP = "此方框作为%s的其他功能：声音、颜色、何时显示。在独立窗口中打开。",
+SI_LIBFURY_BH_MOVED = "屏幕上的方框在 Battle HUD 中设置：在哪些职责中显示、显示什么、位置、大小以及其他所有选项。",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

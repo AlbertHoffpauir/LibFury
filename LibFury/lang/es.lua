@@ -1343,5 +1343,7 @@ SI_LIBFURY_BH_KIT_YES = "Activarlos",
 SI_LIBFURY_BH_RULES = "Reglas para todas las cajas",
 SI_LIBFURY_BH_RULES_TEXT = "Se ajusta una vez, para todas las cajas. Un icono encendido significa activado en ese rol. Una caja que deba ser distinta tiene sus propios interruptores en Más opciones.",
 SI_LIBFURY_BH_RULES_TIP = "Cuándo se muestran las cajas, cómo se ven y qué se guarda de un combate: un lugar para todas las cajas y roles.",
+SI_LIBFURY_BH_MORE_BOX_TIP = "Todo lo demás que puede hacer esta caja como %s: sonidos, colores, cuándo se muestra. Se abre en su propia ventana.",
+SI_LIBFURY_BH_MOVED = "Las cajas de tu pantalla se configuran en Battle HUD: en qué roles se muestran, qué dicen, dónde están, su tamaño y todas sus demás opciones.",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

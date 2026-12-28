@@ -24,7 +24,7 @@ local function FillEntries(W, options)
     if W.walk then
         sw.entries = {}
         if opts.video and opts.video ~= "" then S.AddVideo(opts.steps, opts.video) end
-        S.AddSite(opts.steps, W.T)
+        if not opts.plain then S.AddSite(opts.steps, W.T) end
         for index, step in ipairs(opts.steps) do
             sw.entries[index] = { title = S.Value(step.title), note = S.Value(step.note), intro = step.intro,
                                   idea = S.Value(step.idea), controls = step.controls or {}, words = "" }
@@ -246,7 +246,7 @@ Inner.AddPart(function(T, K)
         local sw = { pages = {}, rows = {} }
         -- W = this window for the Settings files; sw = the same window for the addon that asked for it.
         local W = { T = T, sw = sw, opts = opts, walk = walk, count = 0, dots = {}, ADDON_NAME = K.ADDON_NAME,
-            MENU_NAME = K.MENU_NAME, name = K.ADDON_NAME .. (walk and "FuryWalk" or "FurySettings"),
+            MENU_NAME = K.MENU_NAME, name = K.ADDON_NAME .. (opts.name or (walk and "FuryWalk" or "FurySettings")),
             width = walk and (S.GUIDE_W - 2 * PAD - 28) or (WINDOW_W - MENU_W - 3 * PAD - 28) }   -- 28: the scroll bar
         function W.Changed() Changed(W) end
         FillEntries(W, options)
