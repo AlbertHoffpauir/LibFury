@@ -735,6 +735,7 @@ SI_LIBFURY_ROT_JOB_DOT	rotation bar: job of a skill, drop-down ~24 chars; damage
 SI_LIBFURY_ROT_JOB_SPAM	rotation bar: job, ~24 chars; the skill you repeat
 SI_LIBFURY_ROT_JOB_EXECUTE	rotation bar: job, ~24 chars
 SI_LIBFURY_ROT_JOB_BUFF	rotation bar: job, ~24 chars
+SI_LIBFURY_ROT_JOB_BUILD	rotation bar: job, ~24 chars; builds up charges (Crux)
 SI_LIBFURY_ROT_JOB_CHARGE	rotation bar: job, ~24 chars; spends built-up charges
 SI_LIBFURY_ROT_JOB_HEAL	rotation bar: job, ~24 chars
 SI_LIBFURY_ROT_JOB_NEVER	rotation bar: job, ~24 chars
@@ -742,6 +743,7 @@ SI_LIBFURY_ROT_JOB_DOT_TEXT	rotation bar: one line under the group, ~60 chars
 SI_LIBFURY_ROT_JOB_SPAM_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_EXECUTE_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_BUFF_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_BUILD_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_CHARGE_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_ULT_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_HEAL_TEXT	rotation bar: one line under the group
@@ -749,6 +751,7 @@ SI_LIBFURY_ROT_JOB_NEVER_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_TIP	rotation bar: drop-down tip
 SI_LIBFURY_ROT_WHY_TIMER	rotation bar: line at the bottom, %s = skill
 SI_LIBFURY_ROT_WHY_ULTIMATE	rotation bar: line at the bottom, %s = skill
+SI_LIBFURY_ROT_WHY_BUILDS	rotation bar: line at the bottom, %s = skill
 SI_LIBFURY_ROT_WHY_CHARGES	rotation bar: line at the bottom, %s = skill
 SI_LIBFURY_ROT_IS_IN	rotation bar: line at the bottom, skill, job
 SI_LIBFURY_ROT_EXE_TEXT	rotation bar: choice, ~26 chars
@@ -804,6 +807,17 @@ SI_LIBFURY_ROT_SAY	rotation bar: over the bar; key, skill
 SI_LIBFURY_ROT_SAY_SWAP	rotation bar: over the bar; key, skill
 SI_LIBFURY_ROT_SAY_HEAL	rotation bar: over the bar; key, skill
 SI_LIBFURY_ROT_SAY_HEAVY	rotation bar: over the bar
+SI_LIBFURY_ROT_JOB_TOGGLE	rotation bar: job, ~24 chars; a skill you switch on and off
+SI_LIBFURY_ROT_JOB_REFILL	rotation bar: job, ~24 chars; gives Magicka or Stamina back
+SI_LIBFURY_ROT_JOB_TOGGLE_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_REFILL_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_WHY_TOGGLE	rotation bar: line at the bottom, %s = skill
+SI_LIBFURY_ROT_REFILL_ANY	rotation bar: drop-down, ~22 chars, %d = percent
+SI_LIBFURY_ROT_REFILL_MAGICKA	rotation bar: drop-down, ~22 chars, %d = percent
+SI_LIBFURY_ROT_REFILL_STAMINA	rotation bar: drop-down, ~22 chars, %d = percent
+SI_LIBFURY_ROT_REFILL_TIP	rotation bar: hover text
+SI_LIBFURY_ROT_SAY_REFILL	rotation bar: words over the bar, key: skill
+SI_LIBFURY_ROT_SAY_TOGGLE	rotation bar: words over the bar, key: skill
 SI_LIBFURY_ROT_SAY_NONE	rotation bar: over the bar
 SI_LIBFURY_ROT_SAY_WAITING	rotation bar: over the bar, outside a fight
 SI_LIBFURY_ROT_IMMUNE	rotation bar: big sign word while the enemy can't be hurt, ~12 chars

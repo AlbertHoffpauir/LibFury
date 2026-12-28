@@ -1720,9 +1720,10 @@ One more box of the HUD (key `rot`, so every role toolset has it), off at first.
 on your bars in the order they are due. Each file has one job:
 
 - RotationOrder.lua decides, asks the game nothing and draws nothing. `Rot.Pick(setup, state, at)` = the next skill and
-  why; `Rot.Ahead` plays that forward to get the coming casts. The order: heal when low, your opener, buffs before the
-  pull, what runs out within a second, ultimate, full charges, execute, the first spammable, a heavy attack when
-  nothing can be paid. In the execute only the execute skill and the ones marked "also" count.
+  why; `Rot.Ahead` plays that forward to get the coming casts. The order: heal when low, a resource
+  builder when dry, a toggle that is off, your opener, buffs before the
+  pull, what runs out within a second, ultimate, full charges, execute, a charge builder while
+  the spender has too few charges, the first spammable (or a builder without one), a heavy attack when nothing can be paid. In the execute only the execute skill and the ones marked "also" count.
 - RotationJobs.lua: the first guess of a skill's job, what a job can't be, your saved setup, the opener's steps.
 - RotationLight.lua: was there a light attack before a skill: hit, no hit, dropped (pushed out) or not pressed.
 - RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
@@ -1737,7 +1738,8 @@ setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or 
 skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs
 (until the next skill can go off), line (its own execute share), cost (ultimate), charge = { key, full, most }, builds =
 { key, most }, also, free (never held back), ground, corpse }.
-state: { now, combat, bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy
+A resource builder has refill = { pool ("any", "magicka", "stamina"), share }, a toggle has toggle = true and no timer.
+state: { now, combat, magicka and stamina (shares), on = { [key] = true } (toggles), bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy
 health), fall (share lost per ms), low, immune, broke = { [key] = true } (can't be cast now), opener (step) }.
 A cast mark: { skill, at, bar, lost (ms with nothing going), light, bash, swap, step }.
 Saved, in rotSetups: by = { [all, a character id, or the ids on both bars] = { jobs, order, also, free, seconds, opener,

@@ -18,7 +18,7 @@ function Hold.Why(o, state, skill, now)
     if state.immune or not state.combat then return nil end
     local cast = Track.CastAt(skill.key)
     if o.ground and skill.ground and cast and now - cast < GROUND_MS then return "ground" end
-    if skill.ult or skill.job == "heal" or skill.job == "never" or skill.free then return nil end
+    if skill.ult or Rot.ALWAYS[skill.job] or skill.free then return nil end
     if o.light and state.share and not Track.LightDone() then return "light" end
     if o.due and Rot.NotDue(o.setup, state, skill, now) then return "due" end
     return nil

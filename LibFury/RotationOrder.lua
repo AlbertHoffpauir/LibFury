@@ -59,6 +59,40 @@ local function ChargesFull(setup, state, skill)
     return charge ~= nil and (state.charges[charge.key] or 0) >= (setup.chargesAt or charge.full)
 end
 
+-- Does a builder still have something to build? Up to what your spender waits for, or all the charges without one.
+local function Wanting(setup, state, skill)
+    local builds = skill.builds
+    if not builds then return false end
+    local want = builds.most
+    for _, other in ipairs(setup.skills) do
+        local charge = other.job == "charge" and other.charge
+        if charge and charge.key == builds.key then want = setup.chargesAt or charge.full end
+    end
+    return (state.charges[builds.key] or 0) < want
+end
+
+-- Is the resource a builder is for under its line? Not while an earlier cast of it still runs.
+local function RunsDry(state, skill, at)
+    if (state.ends[skill.key] or 0) > at then return false end
+    local refill = skill.refill
+    local magicka, stamina = state.magicka or 1, state.stamina or 1
+    if refill.pool == "magicka" then return magicka < refill.share end
+    if refill.pool == "stamina" then return stamina < refill.share end
+    return math.min(magicka, stamina) < refill.share
+end
+
+-- What goes before the order, in a fight or not: a heal, a resource builder, a toggle that is off.
+local function Urgent(setup, state, at, Usable)
+    local heal = state.low and FirstOf(setup, "heal", Usable)
+    if heal then return heal, "heal" end
+    local refill = FirstOf(setup, "refill", function(skill) return Usable(skill) and RunsDry(state, skill, at) end)
+    if refill then return refill, "refill" end
+    local toggle = FirstOf(setup, "toggle", function(skill)
+        return Usable(skill) and state.on ~= nil and not state.on[skill.key]
+    end)
+    if toggle then return toggle, "toggle" end
+end
+
 -- Before the fight: only the buffs that don't run.
 local function BeforeFight(setup, state, at, May)
     if not setup.beforePull then return nil end
@@ -71,8 +105,8 @@ function Rot.Pick(setup, state, at)
         if state.onlyBar and not skill.where[state.onlyBar] then return false end
         return not (state.broke and state.broke[skill.key])
     end
-    local heal = state.low and FirstOf(setup, "heal", Usable)
-    if heal then return heal, "heal" end
+    local first, why = Urgent(setup, state, at, Usable)
+    if first then return first, why end
     local step = setup.opener[state.opener]
     if step and Usable(step) then return step, "opener" end
     if not state.combat then return BeforeFight(setup, state, at, Usable), "before" end
@@ -86,14 +120,20 @@ function Rot.Pick(setup, state, at)
     if spender then return spender, "charge" end
     local execute = executing and FirstOf(setup, "execute", Usable)
     if execute then return execute, "execute" end
-    local filler = FirstOf(setup, "spam", May)
+    local builder = FirstOf(setup, "build", function(skill) return May(skill) and Wanting(setup, state, skill) end)
+    if builder then return builder, "build" end
+    local filler = FirstOf(setup, "spam", May) or FirstOf(setup, "build", May)
     if filler then return filler, "spam" end
     return state.broke and next(state.broke) and Rot.HEAVY or nil, "heavy"
 end
 
+local CALM = { before = true, heal = true, refill = true, toggle = true }     -- none of these starts a fight
+
 -- What a cast changes, as far as it can be known ahead.
 local function After(state, skill, at, why)
     if why == "heal" then state.low = false end
+    if why == "refill" then state.magicka, state.stamina = nil, nil end
+    if why == "toggle" then state.on[skill.key] = true end
     if why == "opener" then state.opener = state.opener + 1 end
     if skill.dur and skill.dur > 0 then state.ends[skill.key] = at + skill.dur end
     if skill.job == "ult" then state.ult = 0 end
@@ -102,7 +142,7 @@ local function After(state, skill, at, why)
     if builds then
         state.charges[builds.key] = math.min(builds.most, (state.charges[builds.key] or 0) + (builds.count or 1))
     end
-    state.combat = state.combat or why ~= "before"
+    state.combat = state.combat or not CALM[why]
     state.broke = nil           -- what you can pay later is not known
 end
 
@@ -122,7 +162,7 @@ end
 -- A stretch with nothing to cast is left out: the next timed skill then stands where it is due.
 function Rot.Ahead(setup, state, at, untilMs)
     local sim = CopyOf(state)
-    sim.ends, sim.charges = CopyOf(state.ends), CopyOf(state.charges)
+    sim.ends, sim.charges, sim.on = CopyOf(state.ends), CopyOf(state.charges), state.on and CopyOf(state.on)
     local list, bar = {}, state.bar
     for _ = 1, MOST do
         if at > untilMs then break end
@@ -157,7 +197,8 @@ function Rot.NextDue(setup, state, at)
 end
 
 -- May this key be held back? The skill that is next, and what must always work, never is.
-local ALWAYS = { ult = true, heal = true, never = true }
+local ALWAYS = { ult = true, toggle = true, heal = true, refill = true, never = true }
+Rot.ALWAYS = ALWAYS
 function Rot.NotDue(setup, state, skill, at)
     if ALWAYS[skill.job] or skill.free then return false end
     local up = Rot.Pick(setup, state, at)

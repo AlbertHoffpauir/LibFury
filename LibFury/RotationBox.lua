@@ -95,6 +95,8 @@ local function NewDriver(A)
     return D
 end
 
+local FIRST_WORDS = { heal = SI_LIBFURY_ROT_SAY_HEAL, refill = SI_LIBFURY_ROT_SAY_REFILL, toggle = SI_LIBFURY_ROT_SAY_TOGGLE }
+
 -- What stands above the bar.
 local function WordFor(D, state, first, now)
     if D.heldText and now < D.heldUntil then return D.heldText end
@@ -104,7 +106,8 @@ local function WordFor(D, state, first, now)
     end
     if first.skill.heavy then return GetString(SI_LIBFURY_ROT_SAY_HEAVY) end
     local key = Rot.KeyOf(first.skill, first.bar) or "-"
-    if first.why == "heal" then return Say(SI_LIBFURY_ROT_SAY_HEAL, key, first.skill.name) end
+    local words = FIRST_WORDS[first.why]
+    if words then return Say(words, key, first.skill.name) end
     return Say(first.swap and SI_LIBFURY_ROT_SAY_SWAP or SI_LIBFURY_ROT_SAY, key, first.skill.name)
 end
 

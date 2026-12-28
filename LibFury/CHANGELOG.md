@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.28.06
+- Rotation bar: a new job, **Charge builder**, for a skill that builds what another one spends (Crux). It comes up until you have as many charges as your spender waits for. Without a spammable on your bars it fills the gaps too. A skill that already has a job keeps it: pick the new one in My skills.
+- Rotation bar: a new job, **Resource builder**. It goes first when your Magicka or Stamina is low; only a heal goes before it. You choose which of the two it is for, and under how many percent.
+- Rotation bar: a new job, **Toggle**, for a skill you switch on and off. It comes up while the skill is off, in or out of a fight, and its key is never held back.
+- Fixed: the drop-downs in My skills showed no text until you opened them.
+
 ## 2026.12.28.05
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has a new file.
 - Battle HUD: a **Starter kit** on top of the boxes. Pick Starting out, Dungeons or Trials for the role you are looking at, see the list, and say yes to turn those boxes on. Nothing is turned off, and nothing turns on before you say yes.

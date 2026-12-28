@@ -22,7 +22,7 @@ local casts, castAt, tells = {}, {}, {}
 local readyAt, bashed, immuneUntil, openerAt = 0, false, 0, 1
 local trend = {}
 local running = false
-local state = { ends = {}, charges = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
+local state = { ends = {}, charges = {}, on = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
 Track.casts, Track.state = casts, state
 
 -- Your skills
@@ -34,8 +34,9 @@ local function IsGround(id)
 end
 
 local function NewSkill(sk, id, slot, bar)
-    local info = S.Info(sk, id, slot)
-    local skill = { key = id, name = info.name, icon = info.icon, where = {}, dur = info.dur, ownDur = info.dur,
+    local info, toggle = S.Info(sk, id, slot), IsAbilityDurationToggled(id, "player") == true
+    local dur = toggle and 0 or info.dur
+    local skill = { key = id, name = info.name, icon = info.icon, where = {}, dur = dur, ownDur = dur, toggle = toggle,
         busyMs = info.busyMs, line = info.line and info.line / 100, ult = info.ult, channeled = info.channeled,
         charge = Ch.SpendBy(id), builds = Ch.BuildBy(id), ground = IsGround(id),
         corpse = HasWord(zo_strlower(Plain(GetAbilityDescription(id, nil, "player"))), SI_LIBFURY_MATCH_CORPSE) }
@@ -60,8 +61,9 @@ end)
 -- What the first guess of a skill's job is made from.
 function Track.Facts(skill)
     local low = zo_strlower(Plain(GetAbilityDescription(skill.key, nil, "player")))
-    local facts = { ult = skill.ult, charge = skill.charge, line = skill.line, dur = skill.ownDur, channeled = skill.channeled,
-        enemy = HasWord(low, SI_LIBFURY_MATCH_ENEMY), heals = S.Kinds(skill.key) ~= nil, overTime = S.OverTime(low) }
+    local facts = { ult = skill.ult, toggle = skill.toggle, charge = skill.charge, builds = skill.builds,
+        line = skill.line, dur = skill.ownDur, channeled = skill.channeled, enemy = HasWord(low, SI_LIBFURY_MATCH_ENEMY),
+        heals = S.Kinds(skill.key) ~= nil, overTime = S.OverTime(low) }
     return facts
 end
 
@@ -113,7 +115,22 @@ local function ReadEnemy(now)
     state.immune = (value or 0) > 0 or now < immuneUntil
 end
 
+local function ShareOf(power)
+    local now, most = GetUnitPower("player", power)
+    return most > 0 and now / most or nil
+end
+
+-- Is a toggle on? Just after its key it counts as on: the game needs a moment, and a second press turns it off.
+local function IsOn(skill, now)
+    if now - (castAt[skill.key] or -TELL_MS) < TELL_MS then return true end
+    for bar, slot in pairs(skill.where) do
+        if IsSlotToggled(slot, bar) then return true end
+    end
+    return false
+end
+
 local function ReadYou(setup)
+    state.magicka, state.stamina = ShareOf(COMBAT_MECHANIC_FLAGS_MAGICKA), ShareOf(COMBAT_MECHANIC_FLAGS_STAMINA)
     local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
     state.low = setup.healAt ~= nil and most > 0 and health / most < setup.healAt
     state.ult = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
@@ -133,6 +150,7 @@ function Track.Read(setup, saved, now)
     state.now, state.opener, state.broke = now, openerAt, nil
     for _, skill in ipairs(setup.skills) do
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
+        if skill.toggle then state.on[skill.key] = IsOn(skill, now) end
         if skill.charge then state.charges[skill.charge.key] = Ch.Held(skill.charge.key) end
         if not CanUse(skill) then
             state.broke = state.broke or {}

@@ -14,9 +14,11 @@ local NEW_RETRY = 2000
 W.NAME, W.WIDTH = NAME, WIDTH - 2 * PAD - 20
 
 W.JOB = { dot = SI_LIBFURY_ROT_JOB_DOT, spam = SI_LIBFURY_ROT_JOB_SPAM, execute = SI_LIBFURY_ROT_JOB_EXECUTE,
-    buff = SI_LIBFURY_ROT_JOB_BUFF, charge = SI_LIBFURY_ROT_JOB_CHARGE, ult = SI_LIBFURY_ULTIMATE,
-    heal = SI_LIBFURY_ROT_JOB_HEAL, never = SI_LIBFURY_ROT_JOB_NEVER }
-local WHY = { timer = SI_LIBFURY_ROT_WHY_TIMER, ultimate = SI_LIBFURY_ROT_WHY_ULTIMATE, charges = SI_LIBFURY_ROT_WHY_CHARGES }
+    buff = SI_LIBFURY_ROT_JOB_BUFF, build = SI_LIBFURY_ROT_JOB_BUILD, charge = SI_LIBFURY_ROT_JOB_CHARGE, ult = SI_LIBFURY_ULTIMATE,
+    toggle = SI_LIBFURY_ROT_JOB_TOGGLE, heal = SI_LIBFURY_ROT_JOB_HEAL, refill = SI_LIBFURY_ROT_JOB_REFILL,
+    never = SI_LIBFURY_ROT_JOB_NEVER }
+local WHY = { timer = SI_LIBFURY_ROT_WHY_TIMER, ultimate = SI_LIBFURY_ROT_WHY_ULTIMATE, charges = SI_LIBFURY_ROT_WHY_CHARGES,
+    builds = SI_LIBFURY_ROT_WHY_BUILDS, toggle = SI_LIBFURY_ROT_WHY_TOGGLE }
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
 W.Say = Say
@@ -54,7 +56,7 @@ local MOST_CHARGES = 10
 local function Numbers(list, zero, text)
     local choices = {}
     for i, n in ipairs(list) do
-        choices[i] = { id = n, text = n == 0 and GetString(zero) or Say(text, n) }
+        choices[i] = { id = n, label = n == 0 and GetString(zero) or Say(text, n) }
     end
     return choices
 end
@@ -63,6 +65,19 @@ local function ChargeNumbers(skill)
     local list = { 0 }
     for n = 1, math.min(skill.charge and skill.charge.most or 0, MOST_CHARGES) do list[#list + 1] = n end
     return list
+end
+
+-- Which resource, and under how many percent: "any30", "magicka20" ...
+local POOLS = { { "any", SI_LIBFURY_ROT_REFILL_ANY }, { "magicka", SI_LIBFURY_ROT_REFILL_MAGICKA },
+    { "stamina", SI_LIBFURY_ROT_REFILL_STAMINA } }
+local function RefillChoices()
+    local choices = {}
+    for _, pool in ipairs(POOLS) do
+        for percent = 20, 60, 10 do
+            choices[#choices + 1] = { id = pool[1] .. percent, label = Say(pool[2], percent) }
+        end
+    end
+    return choices
 end
 
 local function ChoicesOf(skill)
@@ -74,11 +89,19 @@ local function ChoicesOf(skill)
     if job == "heal" then return Numbers(SHARES.heal, ZERO.heal, SI_LIBFURY_ROT_HEAL_UNDER) end
     if job == "charge" then return Numbers(ChargeNumbers(skill), ZERO.charge, SI_LIBFURY_ROT_CHARGES_AT) end
     if job ~= "ult" then return nil end
-    return { { id = "ready", text = GetString(SI_LIBFURY_ROT_ULT_READY) }, { id = "250", text = Say(SI_LIBFURY_ROT_ULT_AT, 250) },
-        { id = "500", text = Say(SI_LIBFURY_ROT_ULT_AT, 500) }, { id = "off", text = GetString(SI_LIBFURY_ROT_ULT_OFF) } }
+    return { { id = "ready", label = GetString(SI_LIBFURY_ROT_ULT_READY) }, { id = "250", label = Say(SI_LIBFURY_ROT_ULT_AT, 250) },
+        { id = "500", label = Say(SI_LIBFURY_ROT_ULT_AT, 500) }, { id = "off", label = GetString(SI_LIBFURY_ROT_ULT_OFF) } }
 end
 
 function W.Choice(skill)
+    if skill.job == "refill" then
+        local saved = W.Saved()
+        return { choices = RefillChoices(), value = saved.refill and saved.refill[skill.key] or Rot.REFILL, onPick = function(value)
+            saved.refill = saved.refill or {}
+            saved.refill[skill.key] = value
+            W.Changed()
+        end }
+    end
     local choices = ChoicesOf(skill)
     if not choices then return nil end
     local field = FIELD[skill.job]
@@ -101,7 +124,7 @@ function W.More(control, skill)
     local function Item(on, onText, offText, fn)
         AddMenuItem(GetString(on and onText or offText), fn)
     end
-    if skill.job ~= "execute" and skill.job ~= "heal" and skill.job ~= "never" then
+    if not Rot.NO_ALSO[skill.job] then
         Item(saved.also[key], SI_LIBFURY_ROT_ALSO_NO, SI_LIBFURY_ROT_ALSO_YES, function()
             Rot.SetAlso(saved, key, not saved.also[key])
             W.Changed()

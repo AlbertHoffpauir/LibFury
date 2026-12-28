@@ -67,7 +67,7 @@ local function JobChoices(skill)
     local choices = {}
     for _, job in ipairs(Rot.JOBS) do
         if job == skill.job or not Rot.Refuses(skill, job) then
-            choices[#choices + 1] = { id = job, text = W.JobName(job) }
+            choices[#choices + 1] = { id = job, label = W.JobName(job) }
         end
     end
     return choices
@@ -92,7 +92,8 @@ local function DrawSkill(row, skill, saved, damage)
 end
 
 W.CHOICE_TIP = { dot = SI_LIBFURY_ROT_TIME_TIP, buff = SI_LIBFURY_ROT_TIME_TIP, execute = SI_LIBFURY_ROT_EXE_TIP,
-    charge = SI_LIBFURY_ROT_CHARGES_TIP, ult = SI_LIBFURY_ROT_ULT_TIP, heal = SI_LIBFURY_ROT_HEAL_TIP }
+    charge = SI_LIBFURY_ROT_CHARGES_TIP, ult = SI_LIBFURY_ROT_ULT_TIP, heal = SI_LIBFURY_ROT_HEAL_TIP,
+    refill = SI_LIBFURY_ROT_REFILL_TIP }
 
 W.pages[#W.pages + 1] = { key = "skills", name = SI_LIBFURY_ROT_WINDOW, Draw = function(child)
     local skills, saved, damage = W.Skills(), W.Saved(), W.Damage()
@@ -137,11 +138,11 @@ end
 W.pages[#W.pages + 1] = { key = "opener", name = SI_LIBFURY_ROT_OPENER, Draw = function(child)
     if not head then BuildOpener(child) end
     local opener, byKey, n = W.Saved().opener, {}, 0
-    local choices = { { id = 0, text = GetString(SI_LIBFURY_ROT_OPENER_PICK) } }
+    local choices = { { id = 0, label = GetString(SI_LIBFURY_ROT_OPENER_PICK) } }
     for _, skill in ipairs(W.Skills()) do
         byKey[skill.key] = skill
         if skill.job ~= "never" and skill.job ~= "heal" then
-            choices[#choices + 1] = { id = skill.key, text = skill.name }
+            choices[#choices + 1] = { id = skill.key, label = skill.name }
         end
     end
     for i, key in ipairs(opener) do

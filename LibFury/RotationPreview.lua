@@ -16,7 +16,7 @@ function Rot.NewPreview(now) return setmetatable({ startAt = now }, Preview):Res
 
 function Preview:Restart(now)
     self.startAt, self.readyAt, self.n, self.casts, self.step, self.slips = now, now + 1000, 0, {}, 1, 0
-    self.made = { now = now, combat = true, ends = {}, charges = {}, ult = 0, opener = 1, share = 1, fall = 1 / FIGHT_MS,
+    self.made = { now = now, combat = true, ends = {}, charges = {}, on = {}, ult = 0, opener = 1, share = 1, fall = 1 / FIGHT_MS,
         bar = HOTBAR_CATEGORY_PRIMARY }
     return self
 end
@@ -45,6 +45,7 @@ function Preview:Cast(setup, now)
     state.bar, self.readyAt = bar, now + skill.busyMs
     if skill.dur > 0 then state.ends[skill.key] = now + skill.dur end
     if skill.job == "ult" then state.ult = 0 end
+    if skill.job == "toggle" then state.on[skill.key] = true end
     if skill.charge then state.charges[skill.charge.key] = 0 end
     local builds = skill.builds
     if builds then state.charges[builds.key] = math.min(builds.most, (state.charges[builds.key] or 0) + 1) end

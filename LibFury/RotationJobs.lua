@@ -4,32 +4,44 @@
 local Rot = LibFury.Roles.Rotation
 
 -- The jobs in the order of the list.
-Rot.JOBS = { "dot", "spam", "execute", "buff", "charge", "ult", "heal", "never" }
+Rot.JOBS = { "dot", "spam", "execute", "buff", "build", "charge", "ult", "toggle", "heal", "refill",
+    "never" }
 Rot.OPENER_MOST = 12
 
--- A first guess. facts: ult, charge, line, enemy (its text is about an enemy), heals, overTime, dur, channeled.
+-- A first guess. facts: ult, toggle, charge, builds, line, enemy (its text is about an enemy), heals, overTime, dur, channeled.
 function Rot.Guess(facts)
     if facts.ult then return "ult" end
+    if facts.toggle then return "toggle" end
     if facts.charge then return "charge" end
     if facts.line then return "execute" end
     if facts.heals and not facts.enemy then return "heal" end
     if facts.dur > 0 and not facts.channeled then
         return facts.enemy and facts.overTime and "dot" or "buff"
     end
+    if facts.builds then return "build" end
     return facts.enemy and "spam" or "never"
 end
 
--- Why a skill can't have a job: "timer", "charges", "ultimate" or nil when it can.
+-- Why a skill can't have a job: "timer", "charges", "builds", "toggle", "ultimate" or nil when it can.
 function Rot.Refuses(skill, job)
     if job == "never" then return nil end
     if (skill.ult == true) ~= (job == "ult") then return "ultimate" end
     if (job == "dot" or job == "buff") and skill.dur <= 0 then return "timer" end
     if job == "charge" and not skill.charge then return "charges" end
+    if job == "build" and not skill.builds then return "builds" end
+    if job == "toggle" and not skill.toggle then return "toggle" end
     return nil
 end
 
 function Rot.NewSaved()
-    return { jobs = {}, order = {}, also = {}, free = {}, seconds = {}, opener = {} }
+    return { jobs = {}, order = {}, also = {}, free = {}, seconds = {}, refill = {}, opener = {} }
+end
+
+-- When a resource builder comes up: which resource ("any", "magicka", "stamina") and under how many percent.
+Rot.REFILL = "any30"
+local function RefillOf(saved, key)
+    local pool, percent = string.match(saved.refill and saved.refill[key] or Rot.REFILL, "^(%a+)(%d+)$")
+    return { pool = pool, share = tonumber(percent) / 100 }
 end
 
 local function PlaceOf(order, key)
@@ -63,6 +75,7 @@ function Rot.Setup(saved, skills, options)
         if skill then
             local seconds = saved.seconds[key]
             skill.job, skill.also, skill.free = saved.jobs[key], saved.also[key], saved.free[key]
+            skill.refill = skill.job == "refill" and RefillOf(saved, key) or nil
             skill.dur = seconds and seconds * 1000 or skill.ownDur
             setup.skills[#setup.skills + 1] = skill
         end
@@ -87,8 +100,9 @@ function Rot.SetJob(saved, skill, job, before)
     return nil
 end
 
--- Which skills are also cast during the execute. The execute skill itself, heals and "never" have no use for it.
-local NO_ALSO = { execute = true, heal = true, never = true }
+-- Which skills are also cast during the execute. These jobs have no use for it.
+local NO_ALSO = { execute = true, toggle = true, heal = true, refill = true, never = true }
+Rot.NO_ALSO = NO_ALSO
 function Rot.SetAlso(saved, key, also)
     if NO_ALSO[saved.jobs[key]] then return false end
     saved.also[key] = also or nil

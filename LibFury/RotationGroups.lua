@@ -12,8 +12,9 @@ local ICON = 30
 local MOVED = 6                 -- a press that moves this far is a drag
 
 local TEXT = { dot = SI_LIBFURY_ROT_JOB_DOT_TEXT, spam = SI_LIBFURY_ROT_JOB_SPAM_TEXT, execute = SI_LIBFURY_ROT_JOB_EXECUTE_TEXT,
-    buff = SI_LIBFURY_ROT_JOB_BUFF_TEXT, charge = SI_LIBFURY_ROT_JOB_CHARGE_TEXT, ult = SI_LIBFURY_ROT_JOB_ULT_TEXT,
-    heal = SI_LIBFURY_ROT_JOB_HEAL_TEXT, never = SI_LIBFURY_ROT_JOB_NEVER_TEXT }
+    buff = SI_LIBFURY_ROT_JOB_BUFF_TEXT, build = SI_LIBFURY_ROT_JOB_BUILD_TEXT, charge = SI_LIBFURY_ROT_JOB_CHARGE_TEXT,
+    ult = SI_LIBFURY_ROT_JOB_ULT_TEXT, toggle = SI_LIBFURY_ROT_JOB_TOGGLE_TEXT,
+    heal = SI_LIBFURY_ROT_JOB_HEAL_TEXT, refill = SI_LIBFURY_ROT_JOB_REFILL_TEXT, never = SI_LIBFURY_ROT_JOB_NEVER_TEXT }
 
 local boxes, chips = {}, {}
 local ghost, drag
@@ -125,10 +126,10 @@ end
 
 -- The skills that could go into a box, for its drop-down.
 local function AddChoices(job, skills)
-    local choices = { { id = 0, text = GetString(SI_LIBFURY_ROT_ADD) } }
+    local choices = { { id = 0, label = GetString(SI_LIBFURY_ROT_ADD) } }
     for _, skill in ipairs(skills) do
         if skill.job ~= job and not Rot.Refuses(skill, job) then
-            choices[#choices + 1] = { id = skill.key, text = skill.name }
+            choices[#choices + 1] = { id = skill.key, label = skill.name }
         end
     end
     return choices
