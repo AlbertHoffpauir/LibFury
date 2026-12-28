@@ -33,12 +33,9 @@ local function PerResult(unitFilter, unitType, ...)
 end
 
 -- What the game answers, as a failure that names your skill, when something stops a cast before it goes off.
--- Seen in the game: staggered. The others are the same kind of answer and count only under the same conditions.
-local STOP_RESULTS = {
-    [ACTION_RESULT_STAGGERED] = true, [ACTION_RESULT_INTERRUPT] = true, [ACTION_RESULT_STUNNED] = true,
-    [ACTION_RESULT_KNOCKBACK] = true, [ACTION_RESULT_FEARED] = true, [ACTION_RESULT_DISORIENTED] = true,
-    [ACTION_RESULT_SILENCED] = true, [ACTION_RESULT_PACIFIED] = true, [ACTION_RESULT_LEVITATED] = true,
-}
+-- Only what was seen in the game is in here: staggered. A charge skill gets the same kind of answer with "knocked back"
+-- while it moves you and goes off all the same (seen with Stampede), so an answer nobody has seen stop a cast stays out.
+local STOP_RESULTS = { [ACTION_RESULT_STAGGERED] = true }
 
 -- The eight status effects: the ids the game gives their effect on an enemy.
 FR.STATUS = {

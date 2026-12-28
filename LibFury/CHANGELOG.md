@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.27.10
+- Fixed: a charge skill such as Stampede was counted as an interrupted cast by the role toolsets, so its casts, the casting time and the missed weaves were wrong. Only an answer of the game that was seen to stop a cast counts as one now (a stagger).
+
 ## 2026.12.27.09
 - The one-time note of an addon that is still being tested is now called "Beta test". Healer Toolset and DPS Toolset use it.
 
