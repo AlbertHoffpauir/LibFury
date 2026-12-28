@@ -1,0 +1,171 @@
+-- The card of Battle HUD: the box you clicked. Which roles it shows in, when, how big, and its lines, each with the
+-- roles it is ticked in. Everything else a box can do stays on the settings page, one click away.
+
+local L = LibFury
+local Roles, RoleBox = L.Roles, L.RoleBox
+local B = Roles.BattleHud
+local Card = B.Card
+
+local NAME = "LibFury_BattleHudCard"
+local ROW_H, GAP = 28, 6
+local SLIDER_STEP = 5
+
+local T, child, width
+local title, tip, showIn, combat, size, head, note, more
+local rows = {}
+
+-- A name on the left and the three role icons on the right.
+local function ChipRow(name, text)
+    local row = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
+    row:SetDimensions(width, ROW_H)
+    row.chips = B.Chips(name .. "Chips", row)
+    row.chips:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+    row.label = RoleBox.Label(T, name .. "Name", row, 17, T.TEXT)
+    row.label:SetAnchor(LEFT, row, LEFT, 0, 0)
+    row.label:SetAnchor(RIGHT, row.chips, LEFT, -8, 0)
+    row.label:SetMaxLineCount(1)
+    row.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    if text then row.label:SetText(GetString(text)) end
+    return row
+end
+
+local function Under(control, above, gap)
+    control:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, gap or GAP)
+    return control
+end
+
+-- The size of the box in the role you look at, the same number its settings page has.
+local function SetSize(_, value, reason)
+    if reason == EVENT_REASON_SOFTWARE then return end
+    local A = B.Viewed()
+    if not A then return end
+    value = zo_round(value / SLIDER_STEP) * SLIDER_STEP
+    size.value:SetText(tostring(value))
+    A.PlaceOf(B.sel).SetSize(value)
+    A.RefreshAll()
+    B.Screen.Draw()
+end
+
+local function BuildSize()
+    local name = NAME .. "Size"
+    size = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
+    size:SetDimensions(width, ROW_H)
+    size.label = RoleBox.Label(T, name .. "Name", size, 17, T.TEXT)
+    size.label:SetAnchor(LEFT, size, LEFT, 0, 0)
+    size.label:SetText(GetString(SI_LIBFURY_W_SIZE))
+    size.value = RoleBox.Label(T, name .. "Value", size, 17, T.TEXT, TEXT_ALIGN_RIGHT)
+    size.value:SetDimensions(40, ROW_H - 6)
+    size.value:SetAnchor(RIGHT, size, RIGHT, 0, 0)
+    size.slider = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Slider", size, "ZO_Slider")
+    size.slider:SetDimensions(150, 16)
+    size.slider:SetAnchor(RIGHT, size.value, LEFT, -10, 0)
+    size.slider:SetValueStep(SLIDER_STEP)
+    size.slider:SetHandler("OnValueChanged", SetSize)
+    if T.ESO then return end
+    local track = size.slider:GetNamedChild("Backdrop")
+    track:SetCenterColor(T.VOID:UnpackRGBA())
+    track:SetEdgeColor(T.VIOLET:UnpackRGBA())
+end
+
+local function OpenSettings()
+    local A = B.Viewed()
+    if not A then return end
+    B.Hide()
+    A.OpenSettings()
+end
+
+function Card.Build(theme, win, cardWidth, top, pad)
+    T, width = theme, cardWidth - pad
+    local scroll = WINDOW_MANAGER:CreateControlFromVirtual(NAME, win, "ZO_ScrollContainer")
+    scroll:SetAnchor(TOPRIGHT, win, TOPRIGHT, -pad, top)
+    scroll:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -pad, -pad)
+    scroll:SetWidth(cardWidth)
+    child = scroll:GetNamedChild("ScrollChild")
+    title = RoleBox.Label(T, NAME .. "Title", child, 22, T.BLUE)
+    title:SetAnchor(TOPLEFT, child, TOPLEFT, 0, 0)
+    title:SetWidth(width)
+    tip = Under(RoleBox.Label(T, NAME .. "Tip", child, 16, T.SUB), title)
+    tip:SetWidth(width)
+    showIn = Under(ChipRow(NAME .. "ShowIn", SI_LIBFURY_SHOW_IN), tip, 12)
+    combat = Under(ChipRow(NAME .. "Combat", SI_LIBFURY_W_ONLY_IN_COMBAT), showIn)
+    BuildSize()
+    Under(size, combat)
+    more = T.Button(NAME .. "More", child, GetString(SI_LIBFURY_BH_MORE), OpenSettings, function()
+        local A = B.Viewed()
+        return A and string.format(GetString(SI_LIBFURY_BH_MORE_TIP), A.title) or nil
+    end)
+    more:SetDimensions(width, 28)
+    Under(more, size, 10)
+    head = Under(RoleBox.Label(T, NAME .. "Head", child, 20, T.BLUE), more, 16)
+    head:SetText(GetString(SI_LIBFURY_WHAT_IT_SHOWS))
+    note = Under(RoleBox.Label(T, NAME .. "Note", child, 16, T.MUTED), head)
+    note:SetWidth(width)
+end
+
+-- The line rows: made as a box needs them, one under the other, and kept.
+local function LineEnter(label)
+    if label.furyTip then T.ShowTip(label, Roles.Pieces.Text(label.furyTip)) end
+end
+local function LineExit() T.HideTip() end
+local LINE_OWN = { OnMouseEnter = LineEnter, OnMouseExit = LineExit }
+
+local function Row(i)
+    local row = rows[i]
+    if row then return row end
+    local name = NAME .. "Line" .. i
+    row = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
+    row:SetDimensions(width, ROW_H)
+    Under(row, rows[i - 1] or head, i == 1 and GAP or 0)
+    row.chips = B.Chips(name .. "Chips", row)
+    row.chips:SetAnchor(RIGHT, row, RIGHT, 0, 0)
+    row.label = L.Make(name .. "Name", row, "Label", LINE_OWN)
+    row.label:SetFont(T.Font(L.FONT_16))
+    row.label:SetAnchor(LEFT, row, LEFT, 0, 0)
+    row.label:SetAnchor(RIGHT, row.chips, LEFT, -8, 0)
+    row.label:SetMaxLineCount(1)
+    row.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    row.label:SetMouseEnabled(true)
+    rows[i] = row
+    return row
+end
+
+-- The lines of the box in the order of the role you look at; with a word in Find, the ones that have it.
+local function Lines(A, piece)
+    local list = {}
+    for _, line in ipairs(piece.lines and A.HudLines(piece.key) or {}) do
+        if B.LineFits(line) then list[#list + 1] = line end
+    end
+    if #list == 0 and piece.lines then return A.HudLines(piece.key) end
+    return list
+end
+
+local function DrawLines(A, piece)
+    local lines = Lines(A, piece)
+    for i, line in ipairs(lines) do
+        local row = Row(i)
+        local name = Roles.Pieces.Text(line.name)
+        row:SetHidden(false)
+        row.label:SetText(name)
+        row.label.furyTip = line.tip
+        T.Paint(row.label, (line.role == nil or line.role == B.view) and T.TEXT or T.SUB)
+        row.chips.Set(B.LineRule(piece.key, line.key), name)
+    end
+    for i = #lines + 1, #rows do rows[i]:SetHidden(true) end
+    note:SetHidden(#lines > 0)
+    note:SetText(GetString(piece.key == "trk" and SI_LIBFURY_SH_BOX_TRK or SI_LIBFURY_BH_NO_LINES))
+end
+
+function Card.Draw()
+    local A, piece = B.Viewed(), Roles.Pieces.byKey[B.sel]
+    if not A or not piece then return end
+    local name = B.Title(piece)
+    title:SetText(name)
+    tip:SetText(Roles.Pieces.Text(piece.tip))
+    showIn.chips.Set(B.FieldRule(piece.key .. "On"), name)
+    combat.chips.Set(B.FieldRule(piece.key .. "CombatOnly"), GetString(SI_LIBFURY_W_ONLY_IN_COMBAT))
+    local place = A.PlaceOf(piece.key)
+    size.slider:SetMinMax(place.low, place.high)
+    size.slider:SetValue(place.Size())
+    size.value:SetText(tostring(place.Size()))
+    DrawLines(A, piece)
+end

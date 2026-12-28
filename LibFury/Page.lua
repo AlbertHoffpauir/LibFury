@@ -98,6 +98,7 @@ local function SharedButtons(A, o, Fill)
         A.ShowText(GetString(SI_LIBFURY_TAB_SETUP), GetString(SI_LIBFURY_COPY_HINT), A.Check.Text(A.Setup.Fill), true)
     end
     return {
+        { "overview", "Hud", SI_LIBFURY_BH_TITLE, SI_LIBFURY_BH_OPEN_TIP, 140, function() A.ShowBattleHud() end },
         { "overview", "Fights", SI_LIBFURY_FIGHTS, o.fightsTip, 130, function() A.PageTab("fights") end },
         { "overview", "Cards", SI_LIBFURY_MY_CARDS, SI_LIBFURY_MY_CARDS_TIP, 130, Cards },
         { "overview", "Move", SI_LIBFURY_TOOL_MOVE, SI_LIBFURY_TOOL_MOVE_TIP, 170, function() A.Theme.StartMoving() end },

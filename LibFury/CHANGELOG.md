@@ -1,5 +1,14 @@
 # LibFury changelog
 
+## 2026.12.28.03
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- New for Tank, Healer and DPS Toolset: **Battle HUD**, one window to set up every box on your screen for each role you play. Open it with the Battle HUD button on the Overview tab, or type /ftank hud, /fheal hud or /fdps hud.
+- The boxes are sorted by what they are for: what tells you what to do now, timers to watch, and your numbers. Each box and each of its lines has an icon for every role you have a toolset for. A lit icon means on in that role, and a click turns it on or off there.
+- A picture of your screen shows the boxes of the role you look at, each in its place and at its size. Drag a box in the picture and it moves on your screen.
+- Click a box to see its card: the roles it shows in, only in combat or not, its size and its lines. Find shows only the boxes and lines that have the word you type.
+- The settings pages are unchanged and say the same as Battle HUD: a change in one shows in the other.
+- Size: three new files and 24 new texts for Battle HUD. Its window is made the first time you open it, never at login.
+
 ## 2026.12.28.02
 - The welcome of a newly installed Fury addon is now a small pop-up at the top right with a button that opens the addon, in place of a line in chat. It shows once, waits until you are out of combat and out of menus, and closes by itself after 30 seconds. Several new addons share one pop-up.
 - Size: the pop-up's 13 window parts are made only on the one login where a new addon says hello, never after.

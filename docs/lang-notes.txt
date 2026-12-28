@@ -698,3 +698,27 @@ SI_LIBFURY_CHG_FIX_CAP	What to fix; name, percent of the fight | one line | time
 SI_LIBFURY_CHG_FIX_CAP_DETAIL	detail under it | wraps | attacks add nothing while full
 SI_LIBFURY_TRK_STACKS	Your trackers box, name of an effect and how many of it are stacked | name + ~4 chars | x3 = three stacks
 SI_LIBFURY_CHG_FIX_GIVES	What to fix, tank and healer; skill or passive, percent it gave on average, percent at the most charges, name of the charge, average held, most | one line | what the charges you held were worth
+SI_LIBFURY_BH_TITLE	window title, button | ~14 chars | Battle HUD, the shared setup window of the role toolsets
+SI_LIBFURY_BH_OPEN	settings button | ~30 chars | opens Battle HUD
+SI_LIBFURY_BH_OPEN_TIP	button tooltip | long, wraps | Battle HUD
+SI_LIBFURY_BH_LOOKING	label before the role tabs | ~14 chars | the role whose screen is shown
+SI_LIBFURY_BH_LOOKING_NOTE	small note after the role tabs | one line ~55 chars | Battle HUD
+SI_LIBFURY_BH_FIND	grey hint in the search box | ~26 chars | Battle HUD
+SI_LIBFURY_BH_FIND_TIP	search box tooltip | long, wraps | Battle HUD
+SI_LIBFURY_BH_FOUND_NONE	line when the search finds nothing | one line | Battle HUD
+SI_LIBFURY_BH_DO_NOW	group heading in the list of boxes | ~32 chars | Battle HUD
+SI_LIBFURY_BH_DO_NOW_TEXT	line under the heading | ~40 chars | Battle HUD
+SI_LIBFURY_BH_TIMERS	group heading | ~32 chars | Battle HUD
+SI_LIBFURY_BH_TIMERS_TEXT	line under the heading | ~40 chars | Battle HUD
+SI_LIBFURY_BH_NUMBERS	group heading | ~32 chars | Battle HUD
+SI_LIBFURY_BH_NUMBERS_TEXT	line under the heading | ~40 chars | Battle HUD
+SI_LIBFURY_BH_CHIP_ON	tooltip of a lit role icon; first %s = box, line or option, second %s = the game's role name | wraps | Battle HUD
+SI_LIBFURY_BH_CHIP_OFF	tooltip of a dim role icon; same two %s | wraps | Battle HUD
+SI_LIBFURY_BH_NO_LINES	note on the card of a box without lines | wraps at 280 | Battle HUD
+SI_LIBFURY_BH_MORE	button on the card | ~30 chars | opens the settings page
+SI_LIBFURY_BH_MORE_TIP	button tooltip, %s = addon title | wraps | Battle HUD
+SI_LIBFURY_BH_CAPTION	line under the picture; %s = role name, %d of %d | one line ~60 chars | Battle HUD
+SI_LIBFURY_BH_MARK_TIP	tooltip of a box in the picture, %s = its name | wraps | Battle HUD
+SI_LIBFURY_BH_NONE_ON	text in the empty picture | wraps at 440 | Battle HUD
+SI_LIBFURY_BH_HELP	help text under the picture | long, wraps at 500 | Battle HUD
+SI_LIBFURY_TOOL_HELP_HUD	chat help line; %s = slash command, hud stays | one line | slash commands

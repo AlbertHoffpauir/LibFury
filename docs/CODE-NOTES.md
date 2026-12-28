@@ -1687,6 +1687,27 @@ Set, Start } that says for one toolset whether it has the thing and turns it on 
 filled in at the first login screen (A.RolesReady), when it is known which toolsets are installed; then the
 switch of a shared part in a toolset's own box becomes the same list. Start here keeps the plain switch.
 
+## BattleHud.lua, BattleHudCard.lua, BattleHudScreen.lua
+
+Battle HUD is one window for every role toolset that is installed: `Roles.BattleHud.Show(A)` (A.ShowBattleHud, the
+`hud` word of each slash command, a button on the Overview tab and in the first settings box). It is made the first
+time it opens, in the theme of the toolset that opened it. Nothing in it has saved fields of its own: it reads and
+writes the same fields the settings pages do, so both always agree.
+
+- The shelf (BattleHud.lua): every piece of Hud.pieces in three groups by what it is for (`piece.group` 1 to 3, or
+  GROUP_OF by key; a piece that names none lands in the last), A to Z inside a group. Find keeps the boxes whose name,
+  tip or one line has the word.
+- Role icons (`B.Chips`): one icon for each of Roles.order, shown only for an installed toolset. `frame.Set(rule, what)`
+  gives them a rule { Has, Get, Set } for one toolset: `B.FieldRule(field)` for an on/off field, `B.LineRule(key, line)`
+  for a line of a box. A click sets it, then Roles.Refresh() and B.Redraw().
+- The card (BattleHudCard.lua): the selected piece in the role you look at (`B.view`): Show it in, Only in combat, its
+  size (the same place.SetSize as the settings slider) and its lines in the order of A.HudLines. What else a box can do
+  is still on the settings page ("More options").
+- The picture (BattleHudScreen.lua): GuiRoot scaled down. A mark for every box that is on in the role you look at, at
+  place.TopLeft and the real size of the box (its window when it was made, else a guess from the ticked lines). A drag
+  ends in `place.MoveTo(x, y, w, h)` (RoleBox.Place), which saves like a drag of the box itself, shared spots included.
+  The marks come from the LibFuryOnDragControl template (mouse down, up and hidden).
+
 ## RoleBox.lua, boxes under each other
 
 Every box of RoleBox.Frame takes part, except the ones that stay on their middle (piece.middle: crosshair, warning). From

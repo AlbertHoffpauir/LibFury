@@ -262,7 +262,9 @@ function Roles.AllBox(A, o)
         local outline = List(OUTLINE, GetString(SI_LIBFURY_GLOW), GetString(SI_LIBFURY_GLOW_TIP))
         local dark = List(FieldRule("boxBg"), GetString(SI_LIBFURY_DARK_BACKGROUND), GetString(SI_LIBFURY_BOX_BG_TIP))
         box = A.OptionBox(GetString(SI_LIBFURY_ROLES_BOX), GetString(SI_LIBFURY_ROLES_BOX_TIP), {
-            { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) } },
+            { { type = "description", text = GetString(SI_LIBFURY_ROLES_BOX_TEXT) },
+              { type = "button", name = GetString(SI_LIBFURY_BH_OPEN), tooltip = GetString(SI_LIBFURY_BH_OPEN_TIP), width = "full",
+                func = function() A.ShowBattleHud() end } },
             { heading = GetString(SI_LIBFURY_TOOL_WHEN),
               { type = "checkbox", name = GetString(SI_LIBFURY_FOLLOW_ROLE), tooltip = GetString(SI_LIBFURY_FOLLOW_ROLE_TIP),
                 default = true, getFunc = Roles.Follow, setFunc = Roles.SetFollow },
