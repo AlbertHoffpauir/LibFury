@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.28.05
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has a new file.
+- Battle HUD: a **Starter kit** on top of the boxes. Pick Starting out, Dungeons or Trials for the role you are looking at, see the list, and say yes to turn those boxes on. Nothing is turned off, and nothing turns on before you say yes.
+- Battle HUD: **Rules for every box**. Only in combat, same places, outline, dark background, keep fights, bosses only, open the page after a fight and share with your group, each with the three role icons; also Follow my group role, After a fight and Show players as. These are the same settings as in the "All role toolsets" box of the settings page.
+- Size: one new file with 9 texts. Nothing new runs while the window is closed.
+
 ## 2026.12.28.04
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
 - New for Tank, Healer and DPS Toolset: the **Rotation bar**. Your own skills slide past a line that stands for now: on the left what you cast, at the line what is due with its key on it, on the right what comes next. It is off until you turn it on.

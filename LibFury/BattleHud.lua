@@ -4,7 +4,7 @@
 
 local L = LibFury
 local Roles, RoleBox = L.Roles, L.RoleBox
-local B = { sel = "alerts", find = "", rules = {}, Card = {}, Screen = {} }
+local B = { sel = "alerts", find = "", rules = {}, Card = {}, Screen = {}, Rules = {}, Kits = {} }
 Roles.BattleHud = B
 
 local NAME = "LibFury_BattleHud"
@@ -208,6 +208,7 @@ local function BuildShelf(T, win)
     shelf.none:SetWidth(SHELF_W - PAD)
     shelf.none:SetText(GetString(SI_LIBFURY_BH_FOUND_NONE))
     shelf.child = child
+    shelf.kits = B.Kits.Build(T, child, SHELF_W - PAD)
     return shelf
 end
 
@@ -237,10 +238,13 @@ local function DrawGroup(shelf, group, y)
     return fits > 0 and y + HEAD_GAP or y
 end
 
+-- The starter kit and the rules stand on top, out of the way while you look for a word.
 local function DrawShelf(shelf)
-    local y = 0
+    local top = Put(shelf, shelf.kits, 0, B.find == "", B.Kits.HEIGHT + HEAD_GAP)
+    local y = top
+    if top > 0 then B.Kits.Draw() end
     for _, group in ipairs(shelf.groups) do y = DrawGroup(shelf, group, y) end
-    Put(shelf, shelf.none, y, y == 0, 0)
+    Put(shelf, shelf.none, y, y == top, 0)
 end
 
 -- The top bar: the role you are looking at, and Find
@@ -299,6 +303,7 @@ local function Build(A)
     local right = PAD + CARD_W + GAP
     B.Screen.Build(T, win, left, COLUMN_TOP, WIDTH - left - right)
     B.Card.Build(T, win, CARD_W, COLUMN_TOP, PAD)
+    B.Rules.Build(T, win, CARD_W, COLUMN_TOP, PAD)
     T.KeepSize(win, { sides = "height" })
 end
 
@@ -308,6 +313,7 @@ function B.Redraw()
     DrawShelf(B.shelf)
     B.Screen.Draw()
     B.Card.Draw()
+    B.Rules.Draw()
 end
 
 function B.Select(key)
@@ -332,8 +338,8 @@ end
 function B.Show(A)
     A.HideGuide()
     A.HidePage()
-    if not win then Build(A) end
     B.view = A.about.key
+    if not win then Build(A) end
     RoleBox.Show(B.T, win)
     B.Redraw()
 end

@@ -1707,6 +1707,12 @@ writes the same fields the settings pages do, so both always agree.
   place.TopLeft and the real size of the box (its window when it was made, else a guess from the ticked lines). A drag
   ends in `place.MoveTo(x, y, w, h)` (RoleBox.Place), which saves like a drag of the box itself, shared spots included.
   The marks come from the LibFuryOnDragControl template (mouse down, up and hidden).
+- Rules and kits (BattleHudRules.lua): `B.Kits` is the block on top of the shelf, hidden while Find has a word. Its
+  drop-down lists A.STEPS of the role you look at; a pick asks (T.Confirm) and then sets every field of that step and
+  the steps before it to true, and sv.step. It never sets anything to false. `B.Rules` is a second scroll at the card's
+  place, shown while `B.sel == "rules"` (the card hides when B.sel is no piece). Its rows come from AllRoles.lua:
+  `Roles.SharedRules()` ({ name, tip, rule } for the role icons), `Roles.SharedAfterFight(o)` and
+  `Roles.SharedNames()` (the settings page's own drop-down options, shown with T.DropDown).
 
 ## The rotation bar: the Rotation*.lua files
 

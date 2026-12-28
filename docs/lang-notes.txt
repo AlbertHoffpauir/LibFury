@@ -851,3 +851,12 @@ SI_LIBFURY_ROT_SCOPE_CHAR	rotation bar: choice
 SI_LIBFURY_ROT_SCOPE_BUILD	rotation bar: choice
 SI_LIBFURY_ROT_PVP	rotation bar: switch
 SI_LIBFURY_ROT_PVP_TIP	rotation bar: switch tip
+SI_LIBFURY_BH_KIT	Battle HUD: label of the starter kit drop-down
+SI_LIBFURY_BH_KIT_PICK	Battle HUD: drop-down text before a kit is picked
+SI_LIBFURY_BH_KIT_NOTE	Battle HUD: help under the starter kit, 2 lines of 300 px at most
+SI_LIBFURY_BH_KIT_TIP	Battle HUD: hover text of the starter kit; step names as in STEP_STARTING_OUT, W_TRIALS
+SI_LIBFURY_BH_KIT_ASK	Battle HUD: pop-up before a kit turns boxes on; %s role, %s list of names
+SI_LIBFURY_BH_KIT_YES	Battle HUD: yes button of that pop-up
+SI_LIBFURY_BH_RULES	Battle HUD: row and title of the rules for all boxes
+SI_LIBFURY_BH_RULES_TEXT	Battle HUD: text under that title; names More options as BH_MORE
+SI_LIBFURY_BH_RULES_TIP	Battle HUD: hover text of the rules row

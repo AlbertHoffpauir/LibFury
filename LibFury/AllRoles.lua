@@ -236,6 +236,25 @@ local function PlaceButtons(A)
             func = function() A.Theme.Confirm(yes, tip, yes, function() FirstPlaces(A) end) end }
 end
 
+-- The same rules for Battle HUD, each asked for one toolset: { name, tip, rule }.
+local function OneToolset(rule)
+    return {
+        Has = function(A) return rule.Has == nil or rule.Has(A, A.about) end,
+        Get = function(A) return rule.Get(A, A.about) end,
+        Set = function(A, on) rule.Set(A, A.about, on) end,
+    }
+end
+
+function Roles.SharedRules()
+    local list = { { SI_LIBFURY_W_ONLY_IN_COMBAT, SI_LIBFURY_ALL_COMBAT_TIP, OneToolset(COMBAT) },
+        { SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP, OneToolset(PLACES) },
+        { SI_LIBFURY_GLOW, SI_LIBFURY_GLOW_TIP, OneToolset(OUTLINE) },
+        { SI_LIBFURY_DARK_BACKGROUND, SI_LIBFURY_BOX_BG_TIP, OneToolset(FieldRule("boxBg")) } }
+    for _, part in ipairs(MORE) do list[#list + 1] = { part[2], nil, OneToolset(FieldRule(part[1])) } end
+    return list
+end
+Roles.SharedAfterFight, Roles.SharedNames = AfterFight, PlayerNames
+
 function Roles.AllBox(A, o)
     local lists, box = {}, nil
     local function List(rule, name, tip)

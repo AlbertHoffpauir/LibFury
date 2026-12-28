@@ -10,7 +10,7 @@ local NAME = "LibFury_BattleHudCard"
 local ROW_H, GAP = 28, 6
 local SLIDER_STEP = 5
 
-local T, child, width
+local T, scroll, child, width
 local title, tip, showIn, combat, size, head, note, more, own
 local rows = {}
 
@@ -91,7 +91,7 @@ end
 
 function Card.Build(theme, win, cardWidth, top, pad)
     T, width = theme, cardWidth - pad
-    local scroll = WINDOW_MANAGER:CreateControlFromVirtual(NAME, win, "ZO_ScrollContainer")
+    scroll = WINDOW_MANAGER:CreateControlFromVirtual(NAME, win, "ZO_ScrollContainer")
     scroll:SetAnchor(TOPRIGHT, win, TOPRIGHT, -pad, top)
     scroll:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -pad, -pad)
     scroll:SetWidth(cardWidth)
@@ -175,6 +175,7 @@ end
 
 function Card.Draw()
     local A, piece = B.Viewed(), Roles.Pieces.byKey[B.sel]
+    scroll:SetHidden(piece == nil)
     if not A or not piece then return end
     local name = B.Title(piece)
     title:SetText(name)
