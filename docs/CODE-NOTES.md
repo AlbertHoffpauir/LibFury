@@ -1708,6 +1708,43 @@ writes the same fields the settings pages do, so both always agree.
   ends in `place.MoveTo(x, y, w, h)` (RoleBox.Place), which saves like a drag of the box itself, shared spots included.
   The marks come from the LibFuryOnDragControl template (mouse down, up and hidden).
 
+## The rotation bar: the Rotation*.lua files
+
+One more box of the HUD (key `rot`, so every role toolset has it), off at first. It never picks skills: it puts the ones
+on your bars in the order they are due. Each file has one job:
+
+- RotationOrder.lua decides, asks the game nothing and draws nothing. `Rot.Pick(setup, state, at)` = the next skill and
+  why; `Rot.Ahead` plays that forward to get the coming casts. The order: heal when low, your opener, buffs before the
+  pull, what runs out within a second, ultimate, full charges, execute, the first spammable, a heavy attack when
+  nothing can be paid. In the execute only the execute skill and the ones marked "also" count.
+- RotationJobs.lua: the first guess of a skill's job, what a job can't be, your saved setup, the opener's steps.
+- RotationLight.lua: was there a light attack before a skill: hit, no hit, dropped (pushed out) or not pressed.
+- RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
+- RotationHold.lua: the three switches that drop a key press. The game's ZO_ActionBar_CanUseActionSlots is hooked the
+  first time one is on. The game does not say which key it is asked for; the call's own trail has its name.
+- RotationPreview.lua: a made-up fight for the Preview button.
+- RotationBar.lua draws, RotationBox.lua ties it together (`A.Rotation`), RotationOptions.lua has the settings and the
+  edges to drag, RotationSetup.lua, RotationSkills.lua and RotationGroups.lua are the My skills window (`Rot.Show(A)`).
+
+setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or nil), executeShare, ultAt (a number or
+"off"), chargesAt, healAt, beforePull }.
+skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs
+(until the next skill can go off), line (its own execute share), cost (ultimate), charge = { key, full, most }, builds =
+{ key, most }, also, free (never held back), ground, corpse }.
+state: { now, combat, bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy
+health), fall (share lost per ms), low, immune, broke = { [key] = true } (can't be cast now), opener (step) }.
+A cast mark: { skill, at, bar, lost (ms with nothing going), light, bash, swap, step }.
+Saved, in rotSetups: by = { [all, a character id, or the ids on both bars] = { jobs, order, also, free, seconds, opener,
+fresh } }, order (oldest first, 40 at most), last (a new one starts as a copy of it).
+
+Measured (recordings, Dec 28, 2026): the wait all skills share is 1000 ms, and a cast or channel longer than that adds
+its own time. A light attack does not start it. A skill pressed up to about 0.19 s early goes off when the wait ends.
+Not measured: the light attack lead of 0.15 s, the drawing cost, immunity on every boss, corpses, gamepad.
+
+Fight.lua feeds for it: `playerMiss` (your hits that missed, were dodged, parried, reflected or met an immune enemy) and
+`bash`. Charges.lua: `Ch.SpendBy(id)`, `Ch.BuildBy(id)`, `Ch.Held(kind)`.
+A piece can have a window of its own: `Open(A)`, `openName`, `openTip` put a button on its Battle HUD card.
+
 ## RoleBox.lua, boxes under each other
 
 Every box of RoleBox.Frame takes part, except the ones that stay on their middle (piece.middle: crosshair, warning). From

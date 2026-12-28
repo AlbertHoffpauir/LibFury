@@ -11,7 +11,7 @@ local ROW_H, GAP = 28, 6
 local SLIDER_STEP = 5
 
 local T, child, width
-local title, tip, showIn, combat, size, head, note, more
+local title, tip, showIn, combat, size, head, note, more, own
 local rows = {}
 
 -- A name on the left and the three role icons on the right.
@@ -74,6 +74,21 @@ local function OpenSettings()
     A.OpenSettings()
 end
 
+-- A box can have a window of its own (piece.Open, openName, openTip): a button for it stands under "More options".
+local function OpenOwn()
+    local A = B.Viewed()
+    if not A then return end
+    B.Hide()
+    Roles.Pieces.byKey[B.sel].Open(A)
+end
+
+local function DrawOwn(piece)
+    own:SetHidden(piece.Open == nil)
+    if piece.Open then own:SetText(GetString(piece.openName)) end
+    head:ClearAnchors()
+    Under(head, piece.Open and own or more, 16)
+end
+
 function Card.Build(theme, win, cardWidth, top, pad)
     T, width = theme, cardWidth - pad
     local scroll = WINDOW_MANAGER:CreateControlFromVirtual(NAME, win, "ZO_ScrollContainer")
@@ -96,7 +111,10 @@ function Card.Build(theme, win, cardWidth, top, pad)
     end)
     more:SetDimensions(width, 28)
     Under(more, size, 10)
-    head = Under(RoleBox.Label(T, NAME .. "Head", child, 20, T.BLUE), more, 16)
+    own = T.Button(NAME .. "Own", child, "", OpenOwn, function() return GetString(Roles.Pieces.byKey[B.sel].openTip) end, "main")
+    own:SetDimensions(width, 28)
+    Under(own, more)
+    head = RoleBox.Label(T, NAME .. "Head", child, 20, T.BLUE)
     head:SetText(GetString(SI_LIBFURY_WHAT_IT_SHOWS))
     note = Under(RoleBox.Label(T, NAME .. "Note", child, 16, T.MUTED), head)
     note:SetWidth(width)
@@ -167,5 +185,6 @@ function Card.Draw()
     size.slider:SetMinMax(place.low, place.high)
     size.slider:SetValue(place.Size())
     size.value:SetText(tostring(place.Size()))
+    DrawOwn(piece)
     DrawLines(A, piece)
 end

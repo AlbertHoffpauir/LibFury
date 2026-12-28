@@ -1,5 +1,14 @@
 # LibFury changelog
 
+## 2026.12.28.04
+- **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
+- New for Tank, Healer and DPS Toolset: the **Rotation bar**. Your own skills slide past a line that stands for now: on the left what you cast, at the line what is due with its key on it, on the right what comes next. It is off until you turn it on.
+- **My skills** (/ftank rotation, /fheal rotation or /fdps rotation) sorts the skills on your bars into jobs: keep up, spam, execute, buff, charges, ultimate, heal, or never show. The first guess is made for you; change it with a drop-down or by dragging. A small pop-up tells you when a new skill is on your bars.
+- During the execute only your execute skill is shown, unless you add others to it. You can also write your own opener, and a preview plays the bar without a fight.
+- The bar marks where the light attack belongs, a light attack that was missed, the wait all skills share, and the time you lost. It can also show bash marks and a sign while the enemy is immune.
+- Three switches, each off at first, hold a key back for a moment: until the light attack is out, a second cast of a ground skill, and a skill that is not due yet. Two quick presses cast the skill anyway, except for the ground skill.
+- Size: one more box with its settings, in twelve new files with 129 texts. Its window is made the first time you open it, and nothing is drawn or listened to while the box is off.
+
 ## 2026.12.28.03
 - **Restart the game once after this update** (a reload of the UI is not enough): LibFury has new files, and the game only finds new files at a start.
 - New for Tank, Healer and DPS Toolset: **Battle HUD**, one window to set up every box on your screen for each role you play. Open it with the Battle HUD button on the Overview tab, or type /ftank hud, /fheal hud or /fdps hud.

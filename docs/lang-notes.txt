@@ -722,3 +722,132 @@ SI_LIBFURY_BH_MARK_TIP	tooltip of a box in the picture, %s = its name | wraps | 
 SI_LIBFURY_BH_NONE_ON	text in the empty picture | wraps at 440 | Battle HUD
 SI_LIBFURY_BH_HELP	help text under the picture | long, wraps at 500 | Battle HUD
 SI_LIBFURY_TOOL_HELP_HUD	chat help line; %s = slash command, hud stays | one line | slash commands
+SI_LIBFURY_MATCH_CORPSE	rotation bar: words of skill texts, commas between, lower case; never shown
+SI_LIBFURY_ROT_TITLE	rotation bar: box name
+SI_LIBFURY_ROT_TIP	rotation bar: hover tip of the box
+SI_LIBFURY_ROT_WINDOW	rotation bar: window title, tab and button, ~20 chars
+SI_LIBFURY_ROT_HELP	rotation bar: chat line, %s = the slash command
+SI_LIBFURY_ROT_BY_GROUP	rotation bar: tab, ~16 chars
+SI_LIBFURY_ROT_OPENER	rotation bar: tab, ~16 chars; the first skills of a fight
+SI_LIBFURY_ROT_OPEN_TIP	rotation bar: button tip
+SI_LIBFURY_ROT_NOTE	rotation bar: line at the bottom of the window
+SI_LIBFURY_ROT_JOB_DOT	rotation bar: job of a skill, drop-down ~24 chars; damage over time
+SI_LIBFURY_ROT_JOB_SPAM	rotation bar: job, ~24 chars; the skill you repeat
+SI_LIBFURY_ROT_JOB_EXECUTE	rotation bar: job, ~24 chars
+SI_LIBFURY_ROT_JOB_BUFF	rotation bar: job, ~24 chars
+SI_LIBFURY_ROT_JOB_CHARGE	rotation bar: job, ~24 chars; spends built-up charges
+SI_LIBFURY_ROT_JOB_HEAL	rotation bar: job, ~24 chars
+SI_LIBFURY_ROT_JOB_NEVER	rotation bar: job, ~24 chars
+SI_LIBFURY_ROT_JOB_DOT_TEXT	rotation bar: one line under the group, ~60 chars
+SI_LIBFURY_ROT_JOB_SPAM_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_EXECUTE_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_BUFF_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_CHARGE_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_ULT_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_HEAL_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_NEVER_TEXT	rotation bar: one line under the group
+SI_LIBFURY_ROT_JOB_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_WHY_TIMER	rotation bar: line at the bottom, %s = skill
+SI_LIBFURY_ROT_WHY_ULTIMATE	rotation bar: line at the bottom, %s = skill
+SI_LIBFURY_ROT_WHY_CHARGES	rotation bar: line at the bottom, %s = skill
+SI_LIBFURY_ROT_IS_IN	rotation bar: line at the bottom, skill, job
+SI_LIBFURY_ROT_EXE_TEXT	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_EXE_UNDER	rotation bar: choice, %d = percent
+SI_LIBFURY_ROT_EXE_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_HEAL_OFF	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_HEAL_UNDER	rotation bar: choice, %d = percent
+SI_LIBFURY_ROT_HEAL_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_CHARGES_FULL	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_CHARGES_AT	rotation bar: choice, %d = number
+SI_LIBFURY_ROT_CHARGES_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_ULT_READY	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_ULT_AT	rotation bar: choice, %d = points of ultimate
+SI_LIBFURY_ROT_ULT_OFF	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_ULT_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_TIME_GAME	rotation bar: choice, ~26 chars
+SI_LIBFURY_ROT_TIME_OWN	rotation bar: choice, %d = seconds
+SI_LIBFURY_ROT_TIME_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_MORE	rotation bar: button in a narrow column, ~10 chars
+SI_LIBFURY_ROT_MORE_TIP	rotation bar: button tip
+SI_LIBFURY_ROT_ALSO_YES	rotation bar: menu
+SI_LIBFURY_ROT_ALSO_NO	rotation bar: menu
+SI_LIBFURY_ROT_ALSO_SHORT	rotation bar: part of the small line under a skill
+SI_LIBFURY_ROT_FREE_YES	rotation bar: menu
+SI_LIBFURY_ROT_FREE_NO	rotation bar: menu
+SI_LIBFURY_ROT_FREE_SHORT	rotation bar: part of the small line under a skill
+SI_LIBFURY_ROT_UP	rotation bar: menu
+SI_LIBFURY_ROT_DOWN	rotation bar: menu
+SI_LIBFURY_ROT_OPENER_ADD	rotation bar: menu
+SI_LIBFURY_ROT_OPENER_ADDED	rotation bar: line at the bottom, skill, its place
+SI_LIBFURY_ROT_OPENER_FULL	rotation bar: line at the bottom, %d = most
+SI_LIBFURY_ROT_OPENER_PICK	rotation bar: drop-down, ~30 chars
+SI_LIBFURY_ROT_OPENER_TEXT	rotation bar: text over the list, wraps, %d = most
+SI_LIBFURY_ROT_NOT_ON_BARS	rotation bar: small line under a skill
+SI_LIBFURY_ROT_STEP_REMOVE	rotation bar: button, ~12 chars
+SI_LIBFURY_ROT_STEP_OUT	rotation bar: button tip
+SI_LIBFURY_ROT_ADD	rotation bar: drop-down in a group, ~24 chars
+SI_LIBFURY_ROT_DRAG_TIP	rotation bar: hover tip
+SI_LIBFURY_ROT_PLACE	rotation bar: small line, bar number, key
+SI_LIBFURY_ROT_PER_CAST	rotation bar: small line, %s = damage
+SI_LIBFURY_ROT_NEW	rotation bar: small line, a skill new on the bars
+SI_LIBFURY_ROT_SORT	rotation bar: button, ~22 chars
+SI_LIBFURY_ROT_SORT_TIP	rotation bar: button tip
+SI_LIBFURY_ROT_SORTED	rotation bar: line at the bottom
+SI_LIBFURY_ROT_PREVIEW	rotation bar: button, ~16 chars
+SI_LIBFURY_ROT_PREVIEW_STOP	rotation bar: button, ~16 chars
+SI_LIBFURY_ROT_PREVIEW_TIP	rotation bar: button tip
+SI_LIBFURY_ROT_NEW_ONE	rotation bar: pop-up, wraps; skill, job
+SI_LIBFURY_ROT_NEW_MANY	rotation bar: pop-up, wraps; %d = 2 or more
+SI_LIBFURY_ROT_NEW_KEEP	rotation bar: button, ~12 chars
+SI_LIBFURY_ROT_NEW_KEEP_TIP	rotation bar: button tip
+SI_LIBFURY_ROT_SAY	rotation bar: over the bar; key, skill
+SI_LIBFURY_ROT_SAY_SWAP	rotation bar: over the bar; key, skill
+SI_LIBFURY_ROT_SAY_HEAL	rotation bar: over the bar; key, skill
+SI_LIBFURY_ROT_SAY_HEAVY	rotation bar: over the bar
+SI_LIBFURY_ROT_SAY_NONE	rotation bar: over the bar
+SI_LIBFURY_ROT_SAY_WAITING	rotation bar: over the bar, outside a fight
+SI_LIBFURY_ROT_IMMUNE	rotation bar: big sign word while the enemy can't be hurt, ~12 chars
+SI_LIBFURY_ROT_HELD_LIGHT	rotation bar: over the bar, %s = skill
+SI_LIBFURY_ROT_HELD_GROUND	rotation bar: over the bar, %s = skill
+SI_LIBFURY_ROT_HELD_DUE	rotation bar: over the bar, %s = skill
+SI_LIBFURY_ROT_PAST	rotation bar: slider
+SI_LIBFURY_ROT_PAST_TIP	rotation bar: slider tip
+SI_LIBFURY_ROT_FUTURE	rotation bar: slider
+SI_LIBFURY_ROT_FUTURE_TIP	rotation bar: slider tip
+SI_LIBFURY_ROT_EDGE_TIP	rotation bar: hover tip while boxes are moved
+SI_LIBFURY_ROT_LIGHT	rotation bar: switch
+SI_LIBFURY_ROT_LIGHT_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_WORDS	rotation bar: switch
+SI_LIBFURY_ROT_WORDS_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_COUNTDOWN	rotation bar: switch
+SI_LIBFURY_ROT_COUNTDOWN_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_BASH	rotation bar: switch
+SI_LIBFURY_ROT_BASH_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_IMMUNE_ON	rotation bar: switch
+SI_LIBFURY_ROT_IMMUNE_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_ORDER	rotation bar: heading
+SI_LIBFURY_ROT_FIRST	rotation bar: drop-down
+SI_LIBFURY_ROT_FIRST_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_FIRST_TIME	rotation bar: choice
+SI_LIBFURY_ROT_FIRST_DOT	rotation bar: choice
+SI_LIBFURY_ROT_FIRST_BUFF	rotation bar: choice
+SI_LIBFURY_ROT_BEFORE	rotation bar: switch
+SI_LIBFURY_ROT_BEFORE_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_SOUND	rotation bar: drop-down
+SI_LIBFURY_ROT_SOUND_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_HOLD	rotation bar: heading
+SI_LIBFURY_ROT_HOLD_TIP	rotation bar: text under the heading, wraps
+SI_LIBFURY_ROT_HOLD_LIGHT	rotation bar: switch
+SI_LIBFURY_ROT_HOLD_LIGHT_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_HOLD_GROUND	rotation bar: switch
+SI_LIBFURY_ROT_HOLD_GROUND_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_HOLD_DUE	rotation bar: switch
+SI_LIBFURY_ROT_HOLD_DUE_TIP	rotation bar: switch tip
+SI_LIBFURY_ROT_KEEP	rotation bar: heading
+SI_LIBFURY_ROT_SCOPE	rotation bar: drop-down
+SI_LIBFURY_ROT_SCOPE_TIP	rotation bar: drop-down tip
+SI_LIBFURY_ROT_SCOPE_ALL	rotation bar: choice
+SI_LIBFURY_ROT_SCOPE_CHAR	rotation bar: choice
+SI_LIBFURY_ROT_SCOPE_BUILD	rotation bar: choice
+SI_LIBFURY_ROT_PVP	rotation bar: switch
+SI_LIBFURY_ROT_PVP_TIP	rotation bar: switch tip

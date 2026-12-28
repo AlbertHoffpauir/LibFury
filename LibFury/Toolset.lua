@@ -357,6 +357,7 @@ local function AddSlash(A, o)
         move = function() A.ToggleMove() end,
         close = function() A.CloseBoxes() end,
         hud = function() A.ShowBattleHud() end,
+        rotation = function() Roles.Rotation.Show(A) end,
         test = function() A.ShowPage("test") end,
         card = function() A.Test.ShowLastCard() end,
         cards = function() A.Test.ShowList() end,
@@ -372,7 +373,8 @@ local function AddSlash(A, o)
     local function Help()
         A.Msg(string.format(GetString(SI_LIBFURY_W_N_VN_COMMANDS_2), A.title, A.version))
         A.Theme.SlashHelp(o.slash, "open", "start", "settings", "move")
-        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_HUD, SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE, SI_LIBFURY_TOOL_HELP_TABS,
+        for _, id in ipairs({ SI_LIBFURY_TOOL_HELP_HUD, SI_LIBFURY_ROT_HELP, SI_LIBFURY_TOOL_HELP_GUIDE, SI_LIBFURY_TOOL_HELP_CLOSE,
+            SI_LIBFURY_TOOL_HELP_TABS,
             SI_LIBFURY_TOOL_HELP_CARD, SI_LIBFURY_TOOL_HELP_VERIFY }) do
             A.Msg(string.format(GetString(id), o.slash))
         end
