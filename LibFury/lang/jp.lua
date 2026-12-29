@@ -1402,6 +1402,8 @@ SI_LIBFURY_ROT_BASH_TIP = "バッシュ直後に使ったスキルに盾の印�
 SI_LIBFURY_ROT_IMMUNE_ON = "敵の無敵表示",
 SI_LIBFURY_ROT_IMMUNE_TIP = "敵にダメージが通らない間、盾が次の表示を覆います。タイマーは進み、時間の損失には数えません。",
 SI_LIBFURY_ROT_ORDER = "順番とタイミング",
+SI_LIBFURY_ROT_GROUP = "切替前にかけ直す（秒）",
+SI_LIBFURY_ROT_GROUP_TIP = "バーの切り替えを求める前に、今のバーにある効果時間付きのスキルのうち、この秒数以内に切れるものを先に表示します。切り替えの回数が減り、一部のスキルは少し早めに使うことになります。残り時間が3分の1を超えるスキルは出ません。0 = オフ。",
 SI_LIBFURY_ROT_FIRST = "複数が切れる時",
 SI_LIBFURY_ROT_FIRST_TIP = "複数のスキルが切れそうな時に優先するもの。",
 SI_LIBFURY_ROT_FIRST_TIME = "残り時間が短い順",

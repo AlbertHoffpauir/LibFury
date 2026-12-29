@@ -1402,6 +1402,8 @@ SI_LIBFURY_ROT_BASH_TIP = "Ein Schild an einer Fähigkeit, die direkt nach einem
 SI_LIBFURY_ROT_IMMUNE_ON = "Zeichen für immunen Gegner",
 SI_LIBFURY_ROT_IMMUNE_TIP = "Ein Schild verdeckt das Kommende, solange der Gegner nicht verletzt werden kann. Deine Zeiten laufen weiter, und keine Zeit gilt als verloren.",
 SI_LIBFURY_ROT_ORDER = "Reihenfolge und Zeit",
+SI_LIBFURY_ROT_GROUP = "Vor dem Wechsel erneuern (Sek.)",
+SI_LIBFURY_ROT_GROUP_TIP = "Bevor die Leiste einen Leistenwechsel verlangt, zeigt sie zuerst eine Fähigkeit mit Laufzeit auf eurer aktuellen Leiste, die innerhalb dieser Sekunden ausläuft. Ihr wechselt seltener, und manche Fähigkeiten kommen etwas früher. Eine Fähigkeit kommt nie, solange mehr als ein Drittel ihrer Zeit übrig ist. 0 = aus.",
 SI_LIBFURY_ROT_FIRST = "Wenn mehrere dran sind",
 SI_LIBFURY_ROT_FIRST_TIP = "Welche Fähigkeit zuerst kommt, wenn mehr als eine gleich ausläuft.",
 SI_LIBFURY_ROT_FIRST_TIME = "Kürzeste Restzeit",

@@ -1752,6 +1752,8 @@ on your bars in the order they are due. Each file has one job:
   builder when dry, a toggle that is off, your opener, buffs before the
   pull, what runs out within a second, ultimate, full charges, execute, a charge builder while
   the spender has too few charges, the first spammable (or a builder without one), a heavy attack when nothing can be paid. In the execute only the execute skill and the ones marked "also" count.
+  When that skill needs a bar swap, a timed skill of the bar you are on that runs out within `groupMs` goes first (saved
+  `rotGroup`, seconds, 0 = off), but never with more than a third of its time left: two short ones would keep you there.
 - RotationJobs.lua: the first guess of a skill's job, what a job can't be, your saved setup, the opener's steps.
 - RotationLight.lua: was there a light attack before a skill: hit, no hit, dropped (pushed out) or not pressed.
 - RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
@@ -1767,7 +1769,7 @@ coming cast number `before` and, like a bar swap, cost no time. Albert, Dec 28, 
 even in a channel; a synergy can be pressed during a skill and goes off when it ends; then light attack, then skill.
 
 setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or nil), executeShare, ultAt (a number or
-"off"), chargesAt, healAt, beforePull }.
+"off"), chargesAt, groupMs, healAt, beforePull }.
 skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs
 (until the next skill can go off), line (its own execute share), cost (ultimate), charge = { key, full, most }, builds =
 { key, most }, also, free (never held back), ground, corpse }.

@@ -8,6 +8,7 @@ Roles.Rotation = Rot
 local DUE_MS = 1000             -- a timed skill comes up when this much of its time is left
 local HEAVY_MS = 1500           -- how wide a heavy attack is drawn
 local EXECUTE_SHARE = 0.25      -- an execute starts here when neither you nor the skill's text says so
+local GROUP_PART = 3            -- before a swap a skill comes early with at most this part of its time left: a third
 local MOST = 24                 -- never look further ahead than this many casts
 
 Rot.HEAVY = { key = "heavy", heavy = true, busyMs = HEAVY_MS, where = {} }
@@ -44,6 +45,20 @@ local function Due(setup, state, at, May)
             local first = skill.job == setup.first
             local better = not best or (first and not bestFirst) or (first == bestFirst and left < bestLeft)
             if better then best, bestLeft, bestFirst = skill, left, first end
+        end
+    end
+    return best
+end
+
+-- Before a swap: the timed skill on the bar you are on that runs out within your seconds, so it needs no swap back.
+-- Never with more than a third of its time left, or short ones would keep you on this bar for good.
+local function BeforeSwap(setup, state, at, May)
+    local best, bestLeft
+    for _, skill in ipairs(setup.skills) do
+        local left = (state.ends[skill.key] or 0) - at
+        local line = math.min(setup.groupMs, (skill.dur or 0) / GROUP_PART)
+        if TIMED[skill.job] and skill.where[state.bar] and left <= line and left < (bestLeft or math.huge) and May(skill) then
+            best, bestLeft = skill, left
         end
     end
     return best
@@ -100,19 +115,8 @@ local function BeforeFight(setup, state, at, May)
     return Due(setup, state, at, function(skill) return skill.job == "buff" and May(skill) end)
 end
 
--- The next skill at a moment. state.low = your health is under your line; state.opener = the place in your opener.
-function Rot.Pick(setup, state, at)
-    local function Usable(skill)
-        if state.onlyBar and not skill.where[state.onlyBar] then return false end
-        return not (state.broke and state.broke[skill.key])
-    end
-    local first, why = Urgent(setup, state, at, Usable)
-    if first then return first, why end
-    local step = setup.opener[state.opener]
-    if step and Usable(step) then return step, "opener" end
-    if not state.combat then return BeforeFight(setup, state, at, Usable), "before" end
-    local executing = Rot.InExecute(setup, state, at)
-    local function May(skill) return Usable(skill) and (not executing or skill.also == true) end
+-- The order in a fight, whichever bar a skill is on.
+local function InFight(setup, state, at, Usable, May, executing)
     local due = Due(setup, state, at, May)
     if due then return due, "due" end
     local ult = FirstOf(setup, "ult", function(skill) return May(skill) and UltReady(setup, state, skill) end)
@@ -126,6 +130,26 @@ function Rot.Pick(setup, state, at)
     local filler = FirstOf(setup, "spam", May) or FirstOf(setup, "build", May)
     if filler then return filler, "spam" end
     return state.broke and next(state.broke) and Rot.HEAVY or nil, "heavy"
+end
+
+-- The next skill at a moment. state.low = your health is under your line; state.opener = the place in your opener.
+function Rot.Pick(setup, state, at)
+    local function Usable(skill)
+        if state.onlyBar and not skill.where[state.onlyBar] then return false end
+        return not (state.broke and state.broke[skill.key])
+    end
+    local first, why = Urgent(setup, state, at, Usable)
+    if first then return first, why end
+    local step = setup.opener[state.opener]
+    if step and Usable(step) then return step, "opener" end
+    if not state.combat then return BeforeFight(setup, state, at, Usable), "before" end
+    local executing = Rot.InExecute(setup, state, at)
+    local function May(skill) return Usable(skill) and (not executing or skill.also == true) end
+    local skill, reason = InFight(setup, state, at, Usable, May, executing)
+    local swaps = skill and not skill.heavy and not skill.where[state.bar]
+    local early = swaps and (setup.groupMs or 0) > 0 and BeforeSwap(setup, state, at, May)
+    if early then return early, "due" end
+    return skill, reason
 end
 
 local CALM = { before = true, heal = true, refill = true, toggle = true }     -- none of these starts a fight

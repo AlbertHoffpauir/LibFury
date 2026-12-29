@@ -1402,6 +1402,8 @@ SI_LIBFURY_ROT_BASH_TIP = "Un bouclier sur une compétence lancée juste après 
 SI_LIBFURY_ROT_IMMUNE_ON = "Signe d'ennemi immunisé",
 SI_LIBFURY_ROT_IMMUNE_TIP = "Un bouclier couvre la suite tant que l'ennemi ne peut pas être blessé. Vos durées continuent et aucun temps ne compte comme perdu.",
 SI_LIBFURY_ROT_ORDER = "Ordre et rythme",
+SI_LIBFURY_ROT_GROUP = "Relancer avant de changer (s)",
+SI_LIBFURY_ROT_GROUP_TIP = "Avant de demander un changement de barre, la barre montre d'abord une compétence à durée de votre barre actuelle qui expire dans ce nombre de secondes. Vous changez moins souvent, et certaines compétences sont lancées un peu tôt. Une compétence ne vient jamais s'il lui reste plus d'un tiers de sa durée. 0 = désactivé.",
 SI_LIBFURY_ROT_FIRST = "Si plusieurs sont à lancer",
 SI_LIBFURY_ROT_FIRST_TIP = "Quelle compétence passe en premier quand plusieurs vont expirer.",
 SI_LIBFURY_ROT_FIRST_TIME = "Le moins de temps restant",
