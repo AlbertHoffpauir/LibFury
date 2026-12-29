@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.16
+- Fixed: the rotation bar asked twice for a skill that lands late, such as Trap Beast and its morphs, which take 1.5 seconds to arm. The time of every skill now counts from your key press. Once the game shows the timer of that cast, the bar follows it, so an effect that ends early still comes up again.
+
 ## 2026.12.28.15
 - Fixed: Shocking Banner and other scribed banners could not be a **Toggle** in the rotation bar, because the game does not mark them as one. Any skill except an ultimate can be a Toggle now, in the drop-down and by dragging. The bar sees that it is on by its effect on you.
 - Rotation bar: a toggle is only asked for on the bar it is on. A banner that sits on one bar goes off when you swap, so it comes up again when you are back on that bar.

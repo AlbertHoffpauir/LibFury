@@ -9,7 +9,7 @@ Rot.Track = Track
 
 local NAME = "LibFury_Rotation"
 local LOOK_MS = 100             -- between two looks at timers and health
-local TELL_MS = 700             -- so long after a cast the game may not show its timer yet
+local TELL_MS = 700             -- a timer has to be gone this long before its effect counts as over
 local TREND_MS = 8000           -- how fast the enemy falls is taken over this long
 local IMMUNE_MS = 1000          -- a light attack the enemy was immune to tells it for this long
 local KEEP_PAST = 20            -- casts kept for the past side of the bar
@@ -19,7 +19,7 @@ local WHEEL = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 
 local HasWord, Plain = L.Text.HasWord, L.Text.Plain
 local light = Rot.NewLight()
-local casts, castAt, tells = {}, {}, {}
+local casts, castAt, shown = {}, {}, {}
 local readyAt, bashed, immuneUntil, openerAt = 0, false, 0, 1
 local trend = {}
 local running = false
@@ -70,20 +70,21 @@ end
 
 -- Reading the game
 
--- When a skill's effect ends. The game's own timer counts; your cast fills in until the game shows it, for a skill
--- it never shows, and for one whose seconds you set yourself.
+-- When a skill's effect ends. It counts from your key: a trap has to arm and other skills land late, and until then
+-- the game shows no timer, the one of the cast before, or a short one. Once it shows this cast's own timer (one that
+-- ends in the second half of the skill's time or later), that one counts, also when it is gone early.
 local function EndOf(skill, saved, now)
-    local cast = castAt[skill.key]
+    local key = skill.key
+    local cast = castAt[key]
     local own = cast and skill.dur > 0 and cast + skill.dur or 0
-    if saved.seconds[skill.key] then return own end
+    if saved.seconds[key] then return own end
     local left = 0
     for bar, slot in pairs(skill.where) do left = math.max(left, GetActionSlotEffectTimeRemaining(slot, bar)) end
-    if left > 0 then
-        tells[skill.key] = true
-        return now + left
-    end
-    if tells[skill.key] and now - (cast or 0) > TELL_MS then return 0 end
-    return own
+    if not cast then return left > 0 and now + left or 0 end
+    if left > 0 and now + left >= own - skill.dur / 2 then shown[key] = { at = now, ends = now + left } end
+    local seen = shown[key]
+    if not seen then return own end
+    return now - seen.at > TELL_MS and 0 or seen.ends
 end
 
 -- Can you cast it now? Not without the resource, and not without a corpse for a skill that takes one. The game
@@ -216,7 +217,7 @@ local function OnCast(_, bar, id, _, pressedAt)
     light:Cast(mark, at)
     table.insert(casts, 1, mark)
     casts[KEEP_PAST + 1] = nil
-    castAt[id], readyAt, bashed, readAt = at, at + skill.busyMs, false, 0
+    castAt[id], shown[id], readyAt, bashed, readAt = at, nil, at + skill.busyMs, false, 0
     for _, listener in pairs(listeners) do listener.cast(mark) end
 end
 
@@ -224,7 +225,7 @@ end
 local function OnStopped(_, _, id)
     if not casts[1] or casts[1].skill.key ~= id then return end
     table.remove(casts, 1)
-    castAt[id], readAt = nil, 0
+    castAt[id], shown[id], readAt = nil, nil, 0
 end
 
 local function OnSlot(slot)
