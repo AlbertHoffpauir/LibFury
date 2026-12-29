@@ -64,6 +64,8 @@ local function NewChip(W, parent, option, word, what, width)
     chip.back:SetAnchorFill(chip)
     chip.label = Label(W, chip, T.Font(L.FONT_16), T.MUTED, width)
     chip.label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
+    chip.label:SetMaxLineCount(1)
+    chip.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     chip.label:SetAnchor(CENTER, chip, CENTER, 0, 0)
     chip.label:SetDrawLayer(DL_TEXT)
     chip.furyT, chip.furyW, chip.furyOption, chip.furyWord, chip.furyWhat = T, W, option, word, what
@@ -162,7 +164,17 @@ local function RowExit(control)
     control.furyT.HideTip()
 end
 
+local NAME_MIN = 200   -- what a row keeps for its name at least
 local ROW_OWN = { OnMouseUp = RowUp, OnMouseEnter = RowEnter, OnMouseExit = RowExit }
+
+-- How wide a row's own small buttons are together.
+local function OwnWidth(columns, row, widths)
+    local used = 0
+    for i, column in ipairs(columns) do
+        if row.chips[column.key] then used = used + widths[i] + CHIP_GAP end
+    end
+    return used
+end
 
 local function NewRow(W, page, row, widths, chipsWidth)
     local T, width = W.T, page.furyWidth
@@ -172,20 +184,25 @@ local function NewRow(W, page, row, widths, chipsWidth)
     control.furyT, control.furyPage, control.furyRow, control.chips = T, page, row, {}
     control.back = T.Rect(NewName(W), control, T.SELECT, DL_BACKGROUND, 2)
     control.back:SetAnchorFill(control)
+    -- Every column keeps its place while all of them fit in half the row. If not, a row packs only its own
+    -- buttons at its end, narrower when they would leave the name less than NAME_MIN.
+    local grid, used = chipsWidth <= width / 2, OwnWidth(page.kind.columns, row, widths)
+    local scale = zo_min(1, (width - NAME_MIN) / zo_max(used, 1))
     local x = -4
     for i = #page.kind.columns, 1, -1 do
         local column = page.kind.columns[i]
         local option = row.chips[column.key]
+        local wide = grid and widths[i] or zo_floor(widths[i] * scale)
         if option then
             local word = Plain(Value(column.title))
             local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
-            local chip = NewChip(W, control, option, word, long .. ": " .. row.title, widths[i])
+            local chip = NewChip(W, control, option, word, long .. ": " .. row.title, wide)
             chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
             control.chips[#control.chips + 1] = chip
         end
-        x = x - widths[i] - CHIP_GAP
+        if option or grid then x = x - wide - CHIP_GAP end
     end
-    control.label = Label(W, control, T.FONT_BODY, T.TEXT, width - chipsWidth - 20)
+    control.label = Label(W, control, T.FONT_BODY, T.TEXT, width + x - 16)
     control.label:SetAnchor(LEFT, control, LEFT, 8, 0)
     control.label:SetMaxLineCount(1)
     control.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)

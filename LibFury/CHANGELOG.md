@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.29.06
+- **Settings window: the small buttons no longer lie over a row's name.** When a page had more kinds of small buttons than fit beside the names (Inventory Toolset: On, Bag, Bank, Guild banks, House storage), a lone On button was drawn at the left over the name and the first of four covered its last word. Such a page now puts each row's own buttons at the end of the row, a little narrower when four of them would crowd the name, and the name always keeps its room. A button's word stays on one line. Pages where every button fits (Quality of Life, Guild Toolset) keep their columns. A reload of the UI is enough.
+
 ## 2026.12.29.05
 - **Rotation bar: SWAP waits for the end of a beam.** After a channel or a skill with a cast time, SWAP comes to the line and flashes only when that is over. It came up to a second and a half early, and a swap then cuts the beam off.
 - **Rotation bar: the potion is at the line when you can drink it, not before,** and stays dim until then. The potion line of the Resources box no longer says ready while the potion still has a moment to wait.
