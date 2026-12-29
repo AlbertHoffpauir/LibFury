@@ -524,6 +524,19 @@ local function AddBoxOptions(A, o)
     end
 end
 
+-- The settings window every Fury addon has (T.BoxWindow): the page's boxes as rows, then the boxes of the HUD as
+-- a kind of their own, each with all its options on the card. The big button that opens it goes first on the page.
+local function BoxWindow(A, page)
+    local T, all, hud = A.Theme, {}, GetString(SI_LIBFURY_BH_TITLE)
+    for _, option in ipairs(page) do all[#all + 1] = option end
+    all[#all + 1] = { type = "header", name = hud, group = true }
+    for _, box in ipairs(A.hudBoxes or {}) do all[#all + 1] = box end
+    T.MoreOptions(all)
+    table.insert(page, 1, T.DoorOption(function() A.OpenSettings() end))
+    return T.BoxWindow(all, { panel = A.settingsPanel, title = A.title, version = A.version,
+        texts = { [hud] = GetString(SI_LIBFURY_BH_MOVED) }, start = function() A.ShowWalkthrough() end })
+end
+
 -- The options of the settings page. Each is also kept by its saved field, so Start here shows the same.
 local function AddOptions(A, o)
     local options = {}
@@ -605,24 +618,11 @@ local function AddOptions(A, o)
         for _, option in ipairs(T.ChatOptions()) do page[#page + 1] = option end
         for _, option in ipairs(T.ThemeOptions()) do page[#page + 1] = option end
         page = T.Boxes(page)
-        A.settingsWindow = A.BoxWindow(page)
-        table.insert(page, 1, T.DoorOption(function() A.OpenSettings() end))
+        A.settingsWindow = BoxWindow(A, page)   -- with its big button first on the page
         T.MoreOptions(page)
         LAM:RegisterOptionControls(id, page)
         T.StylePanel(A.settingsPanel)
         A.settingsOptions = page
-    end
-
-    -- The settings window every Fury addon has (T.BoxWindow): the page's boxes as rows, then the boxes of the
-    -- HUD as a kind of their own, each with all its options on the card.
-    function A.BoxWindow(page)
-        local T, all, hud = A.Theme, {}, GetString(SI_LIBFURY_BH_TITLE)
-        for _, option in ipairs(page) do all[#all + 1] = option end
-        all[#all + 1] = { type = "header", name = hud, group = true }
-        for _, box in ipairs(A.hudBoxes or {}) do all[#all + 1] = box end
-        T.MoreOptions(all)
-        return T.BoxWindow(all, { panel = A.settingsPanel, title = A.title, version = A.version,
-            texts = { [hud] = GetString(SI_LIBFURY_BH_MOVED) }, start = function() A.ShowWalkthrough() end })
     end
 
     function A.OpenSettings()
