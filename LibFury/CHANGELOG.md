@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.26
+- Tank, Healer and DPS Toolset window: the buttons at the bottom of Overview fit the window again ("Reset places" ran past the right edge). "Reset places" is now in Battle HUD and in the settings only.
+
 ## 2026.12.28.25
 - Rotation bar: when you are too low for a skill, the big mouse for a heavy attack now has **HEAVY** over its top and **ATTACK** over its bottom. Without words it looked like a light attack. The line above names what you are short of, and no time counts as lost while it is up.
 - Size: 2 texts.
