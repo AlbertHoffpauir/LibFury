@@ -15,13 +15,28 @@ local title, tip, showIn, combat, size, head, note, more, own, waysHead, choice
 local rows, ways = {}, {}
 local WAY_NAMES = { alerts = SI_LIBFURY_BH_WAY_LINES, warn = SI_LIBFURY_BH_WAY_WORD, cross = SI_LIBFURY_BH_WAY_ICON }
 
+-- A name that says more under the mouse (label.furyTip).
+local function LineEnter(label)
+    if label.furyTip then T.ShowTip(label, Roles.Pieces.Text(label.furyTip)) end
+end
+local function LineExit() T.HideTip() end
+local LINE_OWN = { OnMouseEnter = LineEnter, OnMouseExit = LineExit }
+local function TipLabel(name, parent, font, lineTip)
+    local label = L.Make(name, parent, "Label", LINE_OWN)
+    label:SetFont(T.Font(font))
+    T.Paint(label, T.TEXT)
+    label:SetMouseEnabled(true)
+    label.furyTip = lineTip
+    return label
+end
+
 -- A name on the left and the three role icons on the right.
-local function ChipRow(name, text)
+local function ChipRow(name, text, rowTip)
     local row = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
     row:SetDimensions(width, ROW_H)
     row.chips = B.Chips(name .. "Chips", row)
     row.chips:SetAnchor(RIGHT, row, RIGHT, 0, 0)
-    row.label = RoleBox.Label(T, name .. "Name", row, 17, T.TEXT)
+    row.label = TipLabel(name .. "Name", row, L.FONT_17, rowTip)
     row.label:SetAnchor(LEFT, row, LEFT, 0, 0)
     row.label:SetAnchor(RIGHT, row.chips, LEFT, -8, 0)
     row.label:SetMaxLineCount(1)
@@ -139,7 +154,7 @@ local function BuildSize()
     local name = NAME .. "Size"
     size = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
     size:SetDimensions(width, ROW_H)
-    size.label = RoleBox.Label(T, name .. "Name", size, 17, T.TEXT)
+    size.label = TipLabel(name .. "Name", size, L.FONT_17, SI_LIBFURY_BH_SIZE_TIP)
     size.label:SetAnchor(LEFT, size, LEFT, 0, 0)
     size.label:SetText(GetString(SI_LIBFURY_W_SIZE))
     size.value = RoleBox.Label(T, name .. "Value", size, 17, T.TEXT, TEXT_ALIGN_RIGHT)
@@ -206,9 +221,9 @@ function Card.Build(theme, win, cardWidth, top, pad)
     title:SetWidth(width)
     tip = Under(RoleBox.Label(T, NAME .. "Tip", child, 16, T.SUB), title)
     tip:SetWidth(width)
-    showIn = Under(ChipRow(NAME .. "ShowIn", SI_LIBFURY_SHOW_IN), tip, 12)
+    showIn = Under(ChipRow(NAME .. "ShowIn", SI_LIBFURY_SHOW_IN, SI_LIBFURY_SHOW_IN_TIP), tip, 12)
     BuildWays(tip)
-    combat = Under(ChipRow(NAME .. "Combat", SI_LIBFURY_W_ONLY_IN_COMBAT), showIn)
+    combat = Under(ChipRow(NAME .. "Combat", SI_LIBFURY_W_ONLY_IN_COMBAT, SI_LIBFURY_TOOL_COMBAT_ONLY_TIP), showIn)
     BuildSize()
     BuildChoice()
     more = T.Button(NAME .. "More", child, GetString(SI_LIBFURY_BH_MORE), OpenSettings, function()
@@ -227,12 +242,6 @@ function Card.Build(theme, win, cardWidth, top, pad)
 end
 
 -- The line rows: made as a box needs them, one under the other, and kept.
-local function LineEnter(label)
-    if label.furyTip then T.ShowTip(label, Roles.Pieces.Text(label.furyTip)) end
-end
-local function LineExit() T.HideTip() end
-local LINE_OWN = { OnMouseEnter = LineEnter, OnMouseExit = LineExit }
-
 local function Row(i)
     local row = rows[i]
     if row then return row end
@@ -242,13 +251,11 @@ local function Row(i)
     Under(row, rows[i - 1] or head, i == 1 and GAP or 0)
     row.chips = B.Chips(name .. "Chips", row)
     row.chips:SetAnchor(RIGHT, row, RIGHT, 0, 0)
-    row.label = L.Make(name .. "Name", row, "Label", LINE_OWN)
-    row.label:SetFont(T.Font(L.FONT_16))
+    row.label = TipLabel(name .. "Name", row, L.FONT_16)
     row.label:SetAnchor(LEFT, row, LEFT, 0, 0)
     row.label:SetAnchor(RIGHT, row.chips, LEFT, -8, 0)
     row.label:SetMaxLineCount(1)
     row.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    row.label:SetMouseEnabled(true)
     rows[i] = row
     return row
 end

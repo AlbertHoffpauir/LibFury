@@ -41,7 +41,8 @@ local function Cost(stat) return function(T) return T.Num(select(2, GetAdvancedS
 -- The game's own name of a stat.
 local function Name(stat) return function() return zo_strformat("<<1>>", GetString("SI_DERIVEDSTATS", stat)) end end
 
--- also = a second role whose own line it is; late = everyone's, listed after the role's own lines.
+-- also = a second role whose own line it is; late = everyone's, listed after the role's own lines;
+-- after = the line it stands under.
 Hud.METER_MORE = {
     { key = "pen", role = "dps", name = SI_LIBFURY_PENETRATION, tip = SI_LIBFURY_PENETRATION_TIP,
         value = function(T) return T.Num(OwnPen()), "TEXT" end },
@@ -75,9 +76,12 @@ Hud.METER_MORE = {
         value = Cost(ADVANCED_STAT_DISPLAY_TYPE_DODGE_COST) },
     { key = "breakCost", role = "tank", name = SI_LIBFURY_BREAK_COST, tip = SI_LIBFURY_BREAK_COST_TIP,
         value = Cost(ADVANCED_STAT_DISPLAY_TYPE_CC_BREAK_COST) },
-    { key = "maxMagicka", late = true, name = Name(STAT_MAGICKA_MAX), value = Stat(STAT_MAGICKA_MAX) },
-    { key = "maxStamina", late = true, name = Name(STAT_STAMINA_MAX), value = Stat(STAT_STAMINA_MAX) },
-    { key = "healthRegen", late = true, name = SI_LIBFURY_HEALTH_REGEN, value = Stat(STAT_HEALTH_REGEN_COMBAT) },
+    { key = "maxMagicka", late = true, name = Name(STAT_MAGICKA_MAX), tip = SI_LIBFURY_MAX_MAGICKA_TIP, after = "health",
+        value = Stat(STAT_MAGICKA_MAX) },
+    { key = "maxStamina", late = true, name = Name(STAT_STAMINA_MAX), tip = SI_LIBFURY_MAX_STAMINA_TIP, after = "maxMagicka",
+        value = Stat(STAT_STAMINA_MAX) },
+    { key = "healthRegen", late = true, name = SI_LIBFURY_HEALTH_REGEN, tip = SI_LIBFURY_HEALTH_REGEN_TIP, after = "maxStamina",
+        value = Stat(STAT_HEALTH_REGEN_COMBAT) },
 }
 
 -- What a new install ticks in each role.

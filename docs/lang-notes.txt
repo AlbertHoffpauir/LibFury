@@ -908,6 +908,40 @@ SI_LIBFURY_CRIT_HEALING	Meter line
 SI_LIBFURY_CRIT_HEALING_TIP	its hover text
 SI_LIBFURY_HEALING_TAKEN_TIP	Meter line named by the game (Healing Taken): hover text
 SI_LIBFURY_HEALTH_REGEN	Meter line, like STAMINA_REGEN
+SI_LIBFURY_MAX_MAGICKA_TIP	hover text in Battle HUD
+SI_LIBFURY_MAX_STAMINA_TIP	hover text in Battle HUD
+SI_LIBFURY_HEALTH_REGEN_TIP	hover text in Battle HUD
+SI_LIBFURY_RES_HEALTH_TIP	hover text in Battle HUD
+SI_LIBFURY_RES_POWER_TIP	hover text in Battle HUD
+SI_LIBFURY_RES_ULTIMATE_TIP	hover text in Battle HUD
+SI_LIBFURY_SKILLS_A_MINUTE_TIP	hover text in Battle HUD
+SI_LIBFURY_WITH_LIGHT_TIP	hover text in Battle HUD
+SI_LIBFURY_TIME_CASTING_TIP	hover text in Battle HUD
+SI_LIBFURY_OFF_BALANCE_TIP	hover text in Battle HUD
+SI_LIBFURY_SHOW_IN_TIP	hover text in Battle HUD
+SI_LIBFURY_BH_SIZE_TIP	hover text in Battle HUD
+SI_LIBFURY_EFF_POWER	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_POWER_PCT	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_CRIT	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_RESIST	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_SLAYER	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_CRIT_DAMAGE	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_DAMAGE	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_HEROISM	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_HEALTH	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_PROTECTION	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_EVASION	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_GONE	hover text of a buff the game no longer has; %s = the buff that replaced it, by its English name
+SI_LIBFURY_EFF_BREACH	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_VULNERABILITY	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_MAIM	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_BRITTLE	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_COWARDICE	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_LIFESTEAL	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_MAGICKASTEAL	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_ENERVATION	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_UNCERTAINTY	hover text of a buff or debuff in Battle HUD; %s = the amount
+SI_LIBFURY_EFF_TIMIDITY	hover text of a debuff
 SI_LIBFURY_DODGE_COST	Meter line
 SI_LIBFURY_DODGE_COST_TIP	its hover text
 SI_LIBFURY_BREAK_COST	Meter line

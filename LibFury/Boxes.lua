@@ -162,7 +162,7 @@ local G = { row = 20, name = 156, col = 44, pad = 10, title = 22, head = 20 }
 local GRID_LINES = {}
 for i, buff in ipairs(GRID) do
     local name = Roles.Effect(buff[1])
-    GRID_LINES[i] = { key = buff[1], name = name, short = buff[2] }
+    GRID_LINES[i] = { key = buff[1], name = name, short = buff[2], tip = Roles.EffectTip(buff[1]) }
 end
 Hud.GRID = GRID_LINES
 
@@ -218,7 +218,10 @@ local function AddGridCells(A, name, heads, rows, P)
     local function Head(i)
         if heads[i] then return heads[i] end
         heads[i] = Cell("Head" .. i, 13, A.Theme.BLUE, G.col, Column(i), G.pad + G.title)
-        A.Theme.Tip(heads[i], function() return Hud.Text(heads[i].furyLine.name) end)
+        A.Theme.Tip(heads[i], function()
+            local line = heads[i].furyLine
+            return Hud.Text(line.name) .. "\n" .. Hud.Text(line.tip)
+        end)
         heads[i]:SetMouseEnabled(true)
         return heads[i]
     end
@@ -430,7 +433,13 @@ local METER = {
     { key = "magicka", late = true, name = SI_LIBFURY_MAGICKA_REGEN, tip = SI_LIBFURY_MAGICKA_REGEN_TIP,
         value = Regen(STAT_MAGICKA_REGEN_COMBAT, POWERTYPE_MAGICKA) },
 }
-for _, line in ipairs(Hud.METER_MORE) do METER[#METER + 1] = line end
+local function PlaceUnder(key)
+    for i, line in ipairs(METER) do
+        if line.key == key then return i + 1 end
+    end
+    return #METER + 1
+end
+for _, line in ipairs(Hud.METER_MORE) do table.insert(METER, PlaceUnder(line.after), line) end
 
 -- A box whose lines each say their text and color: line.value(T, A, now).
 -- The ticked lines of a piece as rows of R.
@@ -500,9 +509,9 @@ local function OthersForce()
 end
 
 local RES = {
-    { key = "magicka", name = SI_ATTRIBUTES2, value = Power(POWERTYPE_MAGICKA) },
-    { key = "stamina", name = SI_ATTRIBUTES3, value = Power(POWERTYPE_STAMINA) },
-    { key = "ultimate", name = SI_LIBFURY_ULTIMATE, value = function()
+    { key = "magicka", name = SI_ATTRIBUTES2, tip = SI_LIBFURY_RES_POWER_TIP, value = Power(POWERTYPE_MAGICKA) },
+    { key = "stamina", name = SI_ATTRIBUTES3, tip = SI_LIBFURY_RES_POWER_TIP, value = Power(POWERTYPE_STAMINA) },
+    { key = "ultimate", name = SI_LIBFURY_ULTIMATE, tip = SI_LIBFURY_RES_ULTIMATE_TIP, value = function()
         local current, cost = GetUnitPower("player", POWERTYPE_ULTIMATE), S.Cached().ultCost
         if cost <= 0 then return tostring(current), "TEXT" end
         return current .. " / " .. cost, current >= cost and "GOLD" or "TEXT"
@@ -544,13 +553,14 @@ local function RhythmLine(which, Text)
     end
 end
 local RHYTHM = {
-    { key = "skills", name = SI_LIBFURY_SKILLS_A_MINUTE, needs = { "casts" },
+    { key = "skills", name = SI_LIBFURY_SKILLS_A_MINUTE, tip = SI_LIBFURY_SKILLS_A_MINUTE_TIP, needs = { "casts" },
         value = RhythmLine(2, function(n) return tostring(zo_round(n)) end) },
-    { key = "light", name = SI_LIBFURY_WITH_LIGHT, needs = { "casts" }, value = function(T, A, now)
+    { key = "light", name = SI_LIBFURY_WITH_LIGHT, tip = SI_LIBFURY_WITH_LIGHT_TIP, needs = { "casts" }, value = function(T, A, now)
         if A.SV().heavyBuild then return nil end   -- DPS Toolset: a build played with heavy attacks
         return RhythmLine(1, Pct)(T, A, now)
     end },
-    { key = "casting", name = SI_LIBFURY_TIME_CASTING, needs = { "casts" }, value = RhythmLine(3, Pct) },
+    { key = "casting", name = SI_LIBFURY_TIME_CASTING, tip = SI_LIBFURY_TIME_CASTING_TIP, needs = { "casts" },
+        value = RhythmLine(3, Pct) },
 }
 local RHYTHM_START = { "skills", "light", "casting" }
 local rhythmBox = {

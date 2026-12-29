@@ -20,7 +20,7 @@ local function Under(control, above, gap)
     return control
 end
 
-local function TipEnter(label) T.ShowTip(label, GetString(label.furyTip)) end
+local function TipEnter(label) T.ShowTip(label, Roles.Pieces.Text(label.furyTip)) end
 local function TipExit() T.HideTip() end
 local TIP_OWN = { OnMouseEnter = TipEnter, OnMouseExit = TipExit }
 
@@ -57,7 +57,7 @@ local function DropRow(i, option, above)
     local row = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
     row:SetDimensions(width, ROW_H * 2)
     Under(row, above, 10)
-    local label = Name(name .. "Name", row, option.name)
+    local label = Name(name .. "Name", row, option.name, option.tooltip)
     label:SetAnchor(TOPLEFT, row, TOPLEFT, 0, 0)
     label:SetWidth(width)
     row.button = T.DropDown(name .. "Button", row)

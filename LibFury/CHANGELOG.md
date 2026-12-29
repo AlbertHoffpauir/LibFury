@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.28.22
+- Battle HUD: every line and every row now says what it is when the mouse is on it. New: each buff in Group buffs and each debuff in Enemy debuffs (what it does and how much), Rhythm, Resources and horn, max magicka, max stamina, health regen, "Show it in", "Only in combat", "Size" and all of "Rules for every box". The column heads of Group buffs on your screen say it too.
+- Meter: health regen now stands next to stamina and magicka regen.
+- Size: 34 texts in 7 languages.
+
 ## 2026.12.28.21
 - **Restart the game once after this update** (a reload of the UI is not enough): there are new files.
 - Battle HUD: many new lines under "What it shows", each with the three role icons, so any role can pick any of them. All are off until you turn them on.

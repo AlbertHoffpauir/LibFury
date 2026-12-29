@@ -50,7 +50,7 @@ local function Potion()
 end
 
 Hud.RES_MORE = {
-    { key = "health", name = SI_ATTRIBUTES1, value = function()
+    { key = "health", name = SI_ATTRIBUTES1, tip = SI_LIBFURY_RES_HEALTH_TIP, value = function()
         local current, max = GetUnitPower("player", POWERTYPE_HEALTH)
         local share = max > 0 and current / max or 0
         return zo_round(share * 100) .. "%", share < LOW_HEALTH and "WARN" or "GOOD"

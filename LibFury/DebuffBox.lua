@@ -1,3 +1,4 @@
+-- What each Major and Minor effect does, for the hover texts of Battle HUD, and the box
 -- Enemy debuffs: the Major and Minor ones from anyone, yours, and Off Balance with its wait. Each can be ticked.
 
 local L = LibFury
@@ -8,6 +9,41 @@ local TICK = 250
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
 local function Seconds(left) return Say(SI_LIBFURY_SECONDS_SHORT, math.ceil(left)) end
+
+-- What the effects do: a text and its amount (checked against UESP for Update 51). The game's own text is only there
+-- for an effect that is on you.
+local GONE = SI_LIBFURY_EFF_GONE
+local DOES = {
+    ["Major Courage"] = { SI_LIBFURY_EFF_POWER, 430 }, ["Minor Courage"] = { SI_LIBFURY_EFF_POWER, 215 },
+    ["Powerful Assault"] = { SI_LIBFURY_EFF_POWER, 307 }, ["Major Brutality"] = { SI_LIBFURY_EFF_POWER_PCT, 20 },
+    ["Major Sorcery"] = { GONE, "Major Brutality" }, ["Major Prophecy"] = { GONE, "Major Savagery" },
+    ["Major Savagery"] = { SI_LIBFURY_EFF_CRIT, 2629 },
+    ["Major Resolve"] = { SI_LIBFURY_EFF_RESIST, 5948 }, ["Minor Resolve"] = { SI_LIBFURY_EFF_RESIST, 2974 },
+    ["Major Slayer"] = { SI_LIBFURY_EFF_SLAYER, 10 }, ["Minor Slayer"] = { SI_LIBFURY_EFF_SLAYER, 5 },
+    ["Major Force"] = { SI_LIBFURY_EFF_CRIT_DAMAGE, 20 }, ["Minor Force"] = { SI_LIBFURY_EFF_CRIT_DAMAGE, 10 },
+    ["Major Berserk"] = { SI_LIBFURY_EFF_DAMAGE, 10 }, ["Minor Berserk"] = { SI_LIBFURY_EFF_DAMAGE, 5 },
+    ["Major Heroism"] = { SI_LIBFURY_EFF_HEROISM, 3 }, ["Minor Heroism"] = { SI_LIBFURY_EFF_HEROISM, 1 },
+    ["Minor Toughness"] = { SI_LIBFURY_EFF_HEALTH, 10 }, ["Major Evasion"] = { SI_LIBFURY_EFF_EVASION, 20 },
+    ["Major Protection"] = { SI_LIBFURY_EFF_PROTECTION, 10 }, ["Minor Protection"] = { SI_LIBFURY_EFF_PROTECTION, 5 },
+    ["Major Breach"] = { SI_LIBFURY_EFF_BREACH, 5948 }, ["Minor Breach"] = { SI_LIBFURY_EFF_BREACH, 2974 },
+    ["Major Vulnerability"] = { SI_LIBFURY_EFF_VULNERABILITY, 10 }, ["Minor Vulnerability"] = { SI_LIBFURY_EFF_VULNERABILITY, 5 },
+    ["Major Maim"] = { SI_LIBFURY_EFF_MAIM, 10 }, ["Minor Maim"] = { SI_LIBFURY_EFF_MAIM, 5 },
+    ["Major Brittle"] = { SI_LIBFURY_EFF_BRITTLE, 20 }, ["Minor Brittle"] = { SI_LIBFURY_EFF_BRITTLE, 10 },
+    ["Major Cowardice"] = { SI_LIBFURY_EFF_COWARDICE, 430 }, ["Minor Cowardice"] = { SI_LIBFURY_EFF_COWARDICE, 215 },
+    ["Minor Lifesteal"] = { SI_LIBFURY_EFF_LIFESTEAL, 600 }, ["Minor Magickasteal"] = { SI_LIBFURY_EFF_MAGICKASTEAL, 168 },
+    ["Minor Enervation"] = { SI_LIBFURY_EFF_ENERVATION, 10 }, ["Minor Uncertainty"] = { SI_LIBFURY_EFF_UNCERTAINTY, 1314 },
+    ["Minor Timidity"] = { SI_LIBFURY_EFF_TIMIDITY },
+}
+
+-- The hover text of an effect, for a line in a list; nil for one that is not in the list above.
+function Roles.EffectTip(english)
+    local does = DOES[english]
+    if not does then return nil end
+    return function()
+        local amount = does[1] == GONE and Roles.EffectName(does[2]) or tostring(does[2])
+        return Say(does[1], amount)
+    end
+end
 
 local DEBUFF_ROWS, DEBUFF_LATE = 18, 3
 local OFF_BALANCE, OFF_BALANCE_IMMUNE_ID, OFF_BALANCE_IMMUNE = "Off Balance", 134599, "Off Balance Immunity"
@@ -28,9 +64,12 @@ end
 local OFF_KEY, MINE_KEY = "offBalance", "mine"
 local DEB_LINES = { { key = MINE_KEY, name = SI_LIBFURY_DEB_MINE, tip = SI_LIBFURY_DEB_MINE_TIP } }
 for _, effect in ipairs(Roles.EFFECTS) do
-    if effect[3] then DEB_LINES[#DEB_LINES + 1] = { key = effect[1], name = Roles.Effect(effect[1]) } end
+    if effect[3] then
+        local key = effect[1]
+        DEB_LINES[#DEB_LINES + 1] = { key = key, name = Roles.Effect(key), tip = Roles.EffectTip(key) }
+    end
 end
-DEB_LINES[#DEB_LINES + 1] = { key = OFF_KEY, name = SI_LIBFURY_OFF_BALANCE }
+DEB_LINES[#DEB_LINES + 1] = { key = OFF_KEY, name = SI_LIBFURY_OFF_BALANCE, tip = SI_LIBFURY_OFF_BALANCE_TIP }
 local DEB_START = {}
 for i, line in ipairs(DEB_LINES) do DEB_START[i] = line.key end
 

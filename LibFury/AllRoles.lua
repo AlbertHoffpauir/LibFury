@@ -7,8 +7,9 @@ local Roles = L.Roles
 local MIXED = -1                 -- the drop-down's value when the boxes are not all set the same
 
 -- What else can be on in a role than its boxes: saved field, name.
-local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS }, { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY },
-    { "fightsOpen", SI_LIBFURY_OPEN_AFTER }, { "shareOn", SI_LIBFURY_SHARE_NAME } }
+local MORE = { { "fightsOn", SI_LIBFURY_KEEP_FIGHTS, SI_LIBFURY_KEEP_FIGHTS_TIP },
+    { "fightsBossOnly", SI_LIBFURY_BOSS_ONLY, SI_LIBFURY_BOSS_ONLY_TIP },
+    { "fightsOpen", SI_LIBFURY_OPEN_AFTER, SI_LIBFURY_OPEN_AFTER_TIP }, { "shareOn", SI_LIBFURY_SHARE_NAME, SI_LIBFURY_SHARE_TIP } }
 
 -- Numbers of the Fights box that one slider here sets in every role.
 local SLIDERS = { "fightsMinSeconds", "fightsMax" }
@@ -250,7 +251,7 @@ function Roles.SharedRules()
         { SI_LIBFURY_PLACES_SAME, SI_LIBFURY_PLACES_SAME_TIP, OneToolset(PLACES) },
         { SI_LIBFURY_GLOW, SI_LIBFURY_GLOW_TIP, OneToolset(OUTLINE) },
         { SI_LIBFURY_DARK_BACKGROUND, SI_LIBFURY_BOX_BG_TIP, OneToolset(FieldRule("boxBg")) } }
-    for _, part in ipairs(MORE) do list[#list + 1] = { part[2], nil, OneToolset(FieldRule(part[1])) } end
+    for _, part in ipairs(MORE) do list[#list + 1] = { part[2], part[3], OneToolset(FieldRule(part[1])) } end
     return list
 end
 Roles.SharedAfterFight, Roles.SharedNames = AfterFight, PlayerNames
