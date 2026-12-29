@@ -81,14 +81,15 @@ local function RunsDry(state, skill, at)
     return math.min(magicka, stamina) < refill.share
 end
 
--- What goes before the order, in a fight or not: a heal, a resource builder, a toggle that is off.
+-- What goes before the order, in a fight or not: a heal, a resource builder, a toggle that is off. A toggle counts only
+-- on the bar you are on: one that sits on a single bar goes off with every swap.
 local function Urgent(setup, state, at, Usable)
     local heal = state.low and FirstOf(setup, "heal", Usable)
     if heal then return heal, "heal" end
     local refill = FirstOf(setup, "refill", function(skill) return Usable(skill) and RunsDry(state, skill, at) end)
     if refill then return refill, "refill" end
     local toggle = FirstOf(setup, "toggle", function(skill)
-        return Usable(skill) and state.on ~= nil and not state.on[skill.key]
+        return Usable(skill) and state.on ~= nil and not state.on[skill.key] and skill.where[state.bar] ~= nil
     end)
     if toggle then return toggle, "toggle" end
 end
@@ -171,7 +172,7 @@ function Rot.Ahead(setup, state, at, untilMs)
             local from = Rot.BarOf(skill, bar)
             list[#list + 1] = { skill = skill, at = at, why = why, bar = from, swap = from ~= bar,
                 step = why == "opener" and sim.opener or nil }
-            bar = from
+            bar, sim.bar = from, from
             After(sim, skill, at, why)
             at = at + skill.busyMs
         else

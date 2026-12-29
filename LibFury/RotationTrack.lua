@@ -121,13 +121,14 @@ local function ShareOf(power)
     return most > 0 and now / most or nil
 end
 
--- Is a toggle on? Just after its key it counts as on: the game needs a moment, and a second press turns it off.
+-- Is a toggle on? The game says so for its slot, or its effect runs on you: a scribed banner shows only that way.
+-- Just after its key it counts as on: the game needs a moment, and a second press turns it off.
 local function IsOn(skill, now)
     if now - (castAt[skill.key] or -TELL_MS) < TELL_MS then return true end
     for bar, slot in pairs(skill.where) do
         if IsSlotToggled(slot, bar) then return true end
     end
-    return false
+    return FR.Names("player")[skill.name] == true
 end
 
 local function ReadYou(setup)
@@ -151,7 +152,7 @@ function Track.Read(setup, saved, now)
     state.now, state.opener, state.broke = now, openerAt, nil
     for _, skill in ipairs(setup.skills) do
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
-        if skill.toggle then state.on[skill.key] = IsOn(skill, now) end
+        if skill.job == "toggle" then state.on[skill.key] = IsOn(skill, now) end
         if skill.charge then state.charges[skill.charge.key] = Ch.Held(skill.charge.key) end
         if not CanUse(skill) then
             state.broke = state.broke or {}

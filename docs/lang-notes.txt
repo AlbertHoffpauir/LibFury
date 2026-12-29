@@ -811,7 +811,6 @@ SI_LIBFURY_ROT_JOB_TOGGLE	rotation bar: job, ~24 chars; a skill you switch on an
 SI_LIBFURY_ROT_JOB_REFILL	rotation bar: job, ~24 chars; gives Magicka or Stamina back
 SI_LIBFURY_ROT_JOB_TOGGLE_TEXT	rotation bar: one line under the group
 SI_LIBFURY_ROT_JOB_REFILL_TEXT	rotation bar: one line under the group
-SI_LIBFURY_ROT_WHY_TOGGLE	rotation bar: line at the bottom, %s = skill
 SI_LIBFURY_ROT_REFILL_ANY	rotation bar: drop-down, ~22 chars, %d = percent
 SI_LIBFURY_ROT_REFILL_MAGICKA	rotation bar: drop-down, ~22 chars, %d = percent
 SI_LIBFURY_ROT_REFILL_STAMINA	rotation bar: drop-down, ~22 chars, %d = percent

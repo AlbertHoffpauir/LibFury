@@ -1747,7 +1747,8 @@ setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or 
 skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs
 (until the next skill can go off), line (its own execute share), cost (ultimate), charge = { key, full, most }, builds =
 { key, most }, also, free (never held back), ground, corpse }.
-A resource builder has refill = { pool ("any", "magicka", "stamina"), share }, a toggle has toggle = true and no timer.
+A resource builder has refill = { pool ("any", "magicka", "stamina"), share }, a toggle is any skill with that job: toggle = true only
+means the game marks it as one, for the first guess. It is on when its slot says so or its effect runs on you.
 state: { now, combat, magicka and stamina (shares), on = { [key] = true } (toggles), bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy
 health), fall (share lost per ms), low, immune, broke = { [key] = true } (can't be cast now), opener (step) }.
 A cast mark: { skill, at, bar, lost (ms with nothing going), light, bash, swap, step }.

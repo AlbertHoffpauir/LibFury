@@ -22,14 +22,14 @@ function Rot.Guess(facts)
     return facts.enemy and "spam" or "never"
 end
 
--- Why a skill can't have a job: "timer", "charges", "builds", "toggle", "ultimate" or nil when it can.
+-- Why a skill can't have a job: "timer", "charges", "builds", "ultimate" or nil when it can.
+-- Any skill may be a toggle: the game does not mark every one (a scribed banner).
 function Rot.Refuses(skill, job)
     if job == "never" then return nil end
     if (skill.ult == true) ~= (job == "ult") then return "ultimate" end
     if (job == "dot" or job == "buff") and skill.dur <= 0 then return "timer" end
     if job == "charge" and not skill.charge then return "charges" end
     if job == "build" and not skill.builds then return "builds" end
-    if job == "toggle" and not skill.toggle then return "toggle" end
     return nil
 end
 

@@ -18,7 +18,7 @@ W.JOB = { dot = SI_LIBFURY_ROT_JOB_DOT, spam = SI_LIBFURY_ROT_JOB_SPAM, execute 
     toggle = SI_LIBFURY_ROT_JOB_TOGGLE, heal = SI_LIBFURY_ROT_JOB_HEAL, refill = SI_LIBFURY_ROT_JOB_REFILL,
     never = SI_LIBFURY_ROT_JOB_NEVER }
 local WHY = { timer = SI_LIBFURY_ROT_WHY_TIMER, ultimate = SI_LIBFURY_ROT_WHY_ULTIMATE, charges = SI_LIBFURY_ROT_WHY_CHARGES,
-    builds = SI_LIBFURY_ROT_WHY_BUILDS, toggle = SI_LIBFURY_ROT_WHY_TOGGLE }
+    builds = SI_LIBFURY_ROT_WHY_BUILDS }
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
 W.Say = Say
