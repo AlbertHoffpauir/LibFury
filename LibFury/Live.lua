@@ -134,6 +134,8 @@ function liveBox.Make(A, piece)
                 R.Add(Hud.Text(line.name), text, { color = T[color or "GOOD"], tip = line.tip })
             end
         end
+        local rhythm = Hud.byKey.rhythm
+        if rhythm.Inside(A) and A.RoleOk("rhythm" .. A.about.only) then rhythm.Rows(R, A, now) end
         return R.Count() > 0
     end)
 end

@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.18
+- Rhythm: new choice "Inside the Battle Box" (off at first), per role, on its Battle HUD card and in its options. With it on, the Rhythm lines show under the numbers of the Battle Box instead of in a box of their own.
+
 ## 2026.12.28.17
 - Battle HUD: Alerts, Combat warning and Target warning are one row now. Its card shows the three ways an alert can reach you (lines, a big word, an icon by the crosshair), each with its own role icons, lines, size and options. The three boxes on your screen stay as they are.
 

@@ -886,3 +886,5 @@ SI_LIBFURY_BH_WAYS	Battle HUD card of Alerts: line over the three ways, 280 px w
 SI_LIBFURY_BH_WAY_LINES	Battle HUD: the Alerts box (short lines); one line of about 190 px
 SI_LIBFURY_BH_WAY_WORD	Battle HUD: the Combat warning box (big word); one line of about 190 px
 SI_LIBFURY_BH_WAY_ICON	Battle HUD: the Target warning box (icon by the crosshair); one line of about 190 px
+SI_LIBFURY_RHYTHM_IN_LIVE	Rhythm box: switch and Battle HUD card row; Battle Box as in LIVE_TITLE; one line of about 190 px
+SI_LIBFURY_RHYTHM_IN_LIVE_TIP	its hover text; Rhythm as in RHYTHM

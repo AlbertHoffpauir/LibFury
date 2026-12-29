@@ -192,8 +192,9 @@ function Screen.Draw()
     local sv, on, all = A.SV(), 0, 0
     for _, piece in ipairs(Roles.Pieces.pieces) do
         all = all + 1
-        if sv[piece.key .. "On"] == true then
-            on = on + 1
+        local isOn = sv[piece.key .. "On"] == true
+        if isOn then on = on + 1 end
+        if isOn and not (piece.Inside and piece.Inside(A)) then
             DrawMark(A, piece)
         elseif marks[piece.key] then
             marks[piece.key]:SetHidden(true)

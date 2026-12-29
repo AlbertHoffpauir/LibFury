@@ -535,17 +535,24 @@ local METER = {
 }
 
 -- A box whose lines each say their text and color: line.value(T, A, now).
-local function ValueBox(A, piece, Also)
-    A.RowBox(piece, TICK, function(R, now)
-        local T = A.Theme
-        for _, line in ipairs(piece.lines) do
-            if A.LineOn(piece.key, line.key) then
-                local text, color = line.value(T, A, now)
-                if text then
-                    R.Add(Hud.Text(line.label or line.name), text, { color = T[color or "GOOD"], tip = line.tip })
-                end
+-- The ticked lines of a piece as rows of R.
+local function AddValues(R, A, piece, now)
+    local T = A.Theme
+    for _, line in ipairs(piece.lines) do
+        if A.LineOn(piece.key, line.key) then
+            local text, color = line.value(T, A, now)
+            if text then
+                R.Add(Hud.Text(line.label or line.name), text, { color = T[color or "GOOD"], tip = line.tip })
             end
         end
+    end
+end
+
+-- A piece can show inside another box (piece.Inside(A)): then it has no box of its own.
+local function ValueBox(A, piece, Also)
+    A.RowBox(piece, TICK, function(R, now)
+        if piece.Inside and piece.Inside(A) then return false end
+        AddValues(R, A, piece, now)
         return R.Count() > 0
     end, Also)
 end
@@ -647,11 +654,27 @@ local RHYTHM = {
     { key = "casting", name = SI_LIBFURY_TIME_CASTING, needs = { "casts" }, value = RhythmLine(3, Pct) },
 }
 local RHYTHM_START = { "skills", "light", "casting" }
-Hud.Add({
+local rhythmBox = {
     key = "rhythm", title = SI_LIBFURY_RHYTHM, tip = SI_LIBFURY_RHYTHM_TIP, lines = RHYTHM, first = { 320, 370 },
-    start = { tank = RHYTHM_START, healer = RHYTHM_START, dps = RHYTHM_START },
-    Make = function(A, piece) ValueBox(A, piece) end,
-})
+    start = { tank = RHYTHM_START, healer = RHYTHM_START, dps = RHYTHM_START }, defaults = { rhythmInLive = false },
+    choice = { field = "rhythmInLive", name = SI_LIBFURY_RHYTHM_IN_LIVE, tip = SI_LIBFURY_RHYTHM_IN_LIVE_TIP },
+}
+
+-- Its lines go under the numbers of the Battle Box when you chose that and the Battle Box is on in your role.
+function rhythmBox.Inside(A)
+    local sv = A.SV()
+    return sv.rhythmOn == true and sv.rhythmInLive == true and sv.liveOn == true and A.RoleOk("live" .. A.about.only)
+end
+
+function rhythmBox.Rows(R, A, now) AddValues(R, A, rhythmBox, now) end
+
+function rhythmBox.Make(A, piece) ValueBox(A, piece) end
+
+function rhythmBox.Settings(A, off)
+    return { look = { A.Switch("rhythmInLive", GetString(SI_LIBFURY_RHYTHM_IN_LIVE), GetString(SI_LIBFURY_RHYTHM_IN_LIVE_TIP), off) } }
+end
+
+Hud.Add(rhythmBox)
 
 -- Taunt list
 local LIST_TICK, AREA_SOUND_AT = 100, 3

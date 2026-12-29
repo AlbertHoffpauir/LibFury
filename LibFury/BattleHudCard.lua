@@ -11,7 +11,7 @@ local ROW_H, GAP = 28, 6
 local SLIDER_STEP = 5
 
 local T, scroll, child, width
-local title, tip, showIn, combat, size, head, note, more, own, waysHead
+local title, tip, showIn, combat, size, head, note, more, own, waysHead, choice
 local rows, ways = {}, {}
 local WAY_NAMES = { alerts = SI_LIBFURY_BH_WAY_LINES, warn = SI_LIBFURY_BH_WAY_WORD, cross = SI_LIBFURY_BH_WAY_ICON }
 
@@ -85,6 +85,42 @@ local function DrawWays(piece)
     end
     combat:ClearAnchors()
     Under(combat, shown and ways[#ways] or showIn, shown and 10 or GAP)
+end
+
+-- A box can have one choice of its own on the card (piece.choice = { field, name, tip }), with the role icons.
+local function ChoiceEnter(label)
+    local piece = Roles.Pieces.byKey[B.sel]
+    if piece and piece.choice then T.ShowTip(label, GetString(piece.choice.tip)) end
+end
+local function ChoiceExit() T.HideTip() end
+local CHOICE_OWN = { OnMouseEnter = ChoiceEnter, OnMouseExit = ChoiceExit }
+
+local function BuildChoice()
+    local name = NAME .. "Choice"
+    choice = WINDOW_MANAGER:CreateControl(name, child, CT_CONTROL)
+    choice:SetDimensions(width, ROW_H)
+    choice.chips = B.Chips(name .. "Chips", choice)
+    choice.chips:SetAnchor(RIGHT, choice, RIGHT, 0, 0)
+    choice.label = L.Make(name .. "Name", choice, "Label", CHOICE_OWN)
+    choice.label:SetFont(T.Font(L.FONT_17))
+    choice.label:SetAnchor(LEFT, choice, LEFT, 0, 0)
+    choice.label:SetAnchor(RIGHT, choice.chips, LEFT, -8, 0)
+    choice.label:SetMaxLineCount(1)
+    choice.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    choice.label:SetMouseEnabled(true)
+    T.Paint(choice.label, T.TEXT)
+    Under(choice, combat)
+end
+
+local function DrawChoice(piece)
+    local extra = piece.choice
+    choice:SetHidden(extra == nil)
+    if extra then
+        choice.label:SetText(GetString(extra.name))
+        choice.chips.Set(B.FieldRule(extra.field), GetString(extra.name))
+    end
+    size:ClearAnchors()
+    Under(size, extra and choice or combat)
 end
 
 -- The size of the box in the role you look at, the same number its settings page has.
@@ -174,7 +210,7 @@ function Card.Build(theme, win, cardWidth, top, pad)
     BuildWays(tip)
     combat = Under(ChipRow(NAME .. "Combat", SI_LIBFURY_W_ONLY_IN_COMBAT), showIn)
     BuildSize()
-    Under(size, combat)
+    BuildChoice()
     more = T.Button(NAME .. "More", child, GetString(SI_LIBFURY_BH_MORE), OpenSettings, function()
         local A = B.Viewed()
         return A and string.format(GetString(SI_LIBFURY_BH_MORE_BOX_TIP), Roles.Name(B.view)) or nil
@@ -265,6 +301,7 @@ function Card.Draw()
     size.slider:SetMinMax(place.low, place.high)
     size.slider:SetValue(place.Size())
     size.value:SetText(tostring(place.Size()))
+    DrawChoice(piece)
     DrawOwn(piece)
     DrawLines(A, piece)
 end
