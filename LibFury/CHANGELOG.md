@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.29.01
+- Settings window with kinds of help, for an addon with several settings pages (Guild Toolset is the first): each page can have its own big button (T.DoorOption takes a second value, the page's key), the window can open on a named page (Show takes the page's name), and a column can have a short word on its small button and its whole name in the hover text (column.long).
+
 ## 2026.12.28.32
 - Rotation bar: **no more heavy attack prompt out of nowhere**. After a swap the game locks your bar for a moment. The bar took that for a one-bar build, found nothing to cast there and asked for a heavy attack. It now asks for one only when a skill you cast all the time can't be paid; an ultimate that is not full yet no longer counts
 

@@ -178,7 +178,8 @@ local function NewRow(W, page, row, widths, chipsWidth)
         local option = row.chips[column.key]
         if option then
             local word = Plain(Value(column.title))
-            local chip = NewChip(W, control, option, word, word .. ": " .. row.title, widths[i])
+            local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
+            local chip = NewChip(W, control, option, word, long .. ": " .. row.title, widths[i])
             chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
             control.chips[#control.chips + 1] = chip
         end
@@ -375,8 +376,8 @@ Inner.AddPart(function(T, K)
     end
 
     -- The door: one big button, first on the game's settings page, that opens the addon's own settings window.
-    function T.DoorOption(onClick)
-        local reference = K.ADDON_NAME .. "_Door"
+    function T.DoorOption(onClick, key)
+        local reference = K.ADDON_NAME .. "_Door" .. (key or "")   -- key: for an addon with several pages
         return { type = "custom", width = "full", minHeight = 56, reference = reference, createFunc = function(control)
             local width = control:GetWidth()
             if width < 100 then width = 510 end   -- LibAddonMenu's full-width row

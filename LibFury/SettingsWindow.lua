@@ -170,7 +170,8 @@ local function Build(W, noPage)
     if not noPage then SelectSaved(W) end
 end
 
-local function ShowSettings(W)
+-- title (optional): the page to open on, by its name in the menu.
+local function ShowSettings(W, title)
     local T, sw = W.T, W.sw
     if sw.noteOpen then sw.noteOpen() end   -- notes the opening (L.Prebuild)
     if not W.win then
@@ -179,6 +180,9 @@ local function ShowSettings(W)
         sw.resize:Fit()
     end
     if not sw.current then SelectSaved(W) end   -- made ahead without its page (sw:Prebuild)
+    for _, entry in ipairs(title and sw.entries or {}) do
+        if entry.title == title and not entry.group and sw.selected ~= entry then Select(W, entry) end
+    end
     local win = W.win
     SCENE_MANAGER:ShowTopLevel(win)
     T.OnTop(win)
@@ -209,7 +213,7 @@ local function AddMethods(W)
     local function IsOpen() return W.win ~= nil and not W.win:IsHidden() end
 
     function sw:Show(step)
-        if W.walk then ShowWalk(W, step) else ShowSettings(W) end
+        if W.walk then ShowWalk(W, step) else ShowSettings(W, step) end
     end
 
     function sw:Hide()
