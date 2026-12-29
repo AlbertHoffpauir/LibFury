@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.29.04
+- **Tank, Healer and DPS Toolset have the same settings window as every Fury addon.** Their page under Settings > Addons starts with the big button "Open the settings window". The window lists the page's boxes as short rows with their switch at the end, and the boxes of the Battle HUD as a page of their own: a click on a row shows all of that box's options on the right. The gear on a role window opens it; the gear on the settings window opens the page under Settings > Addons. Battle HUD is unchanged. No setting changed. A reload of the UI is enough.
+
 ## 2026.12.29.03
 - **Rotation bar: the skill it asks for stays put until you cast it.** When you were a moment late, another skill could come due and take its place while you were already reaching for the first one. If you wait more than 4 seconds it looks again.
 - Two skills that have both run out: the one that ran out first comes first.

@@ -605,16 +605,30 @@ local function AddOptions(A, o)
         for _, option in ipairs(T.ChatOptions()) do page[#page + 1] = option end
         for _, option in ipairs(T.ThemeOptions()) do page[#page + 1] = option end
         page = T.Boxes(page)
+        A.settingsWindow = A.BoxWindow(page)
+        table.insert(page, 1, T.DoorOption(function() A.OpenSettings() end))
         T.MoreOptions(page)
         LAM:RegisterOptionControls(id, page)
         T.StylePanel(A.settingsPanel)
         A.settingsOptions = page
     end
 
+    -- The settings window every Fury addon has (T.BoxWindow): the page's boxes as rows, then the boxes of the
+    -- HUD as a kind of their own, each with all its options on the card.
+    function A.BoxWindow(page)
+        local T, all, hud = A.Theme, {}, GetString(SI_LIBFURY_BH_TITLE)
+        for _, option in ipairs(page) do all[#all + 1] = option end
+        all[#all + 1] = { type = "header", name = hud, group = true }
+        for _, box in ipairs(A.hudBoxes or {}) do all[#all + 1] = box end
+        T.MoreOptions(all)
+        return T.BoxWindow(all, { panel = A.settingsPanel, title = A.title, version = A.version,
+            texts = { [hud] = GetString(SI_LIBFURY_BH_MOVED) }, start = function() A.ShowWalkthrough() end })
+    end
+
     function A.OpenSettings()
         A.HideGuide()
         A.HidePage()
-        LibAddonMenu2:OpenToPanel(A.settingsPanel)
+        A.settingsWindow:Show()
     end
 end
 
