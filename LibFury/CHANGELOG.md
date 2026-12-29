@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.28.30
+- **Restart the game once after this update** (a reload of the UI is not enough): the library has one new file, and the game only finds new files at a start.
+- Settings window, for addons with many features (Quality of Life is the first): the features are sorted by **what they do for you**, one kind per menu line. A kind is one page of short rows. The few choices that repeat are **small buttons at the end of every row** (lit with a tick when on, one click turns them on or off), and the rest of the picked row's settings are on a **card** on the right. **Only what is on** at the top right keeps only the rows with something on. The search box keeps only the rows with your word. The menu says how many rows of each kind are on.
+- The game's settings page of such an addon starts with one **big button** that opens this window. Every setting is still on the page, under the same kinds.
+- Size: 15 texts added.
+
 ## 2026.12.28.29
 - Your trackers box: a tracker with a trigger shows its **own** bar and seconds again, like any other tracker. The trigger is now a small icon with its seconds at the end of the row (the box is a little wider for it). Before, the only bar and the last number on the row were the trigger's, which read as the tracker's timer
 - Trackers tab: the **Trigger** drop-down is a tick list, for an effect that several skills or effects bring up. The box shows the trigger with the most time left; the red x comes only when all have run out. Trackers you already set keep their trigger

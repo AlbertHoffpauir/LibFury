@@ -248,6 +248,7 @@ LibFury.lua was one file of 5,800 lines until December 2026. Its files load righ
 - `SettingsRows.lua`: The settings window, part 2: one row of a page.
 - `SettingsPage.lua`: The settings window, part 3: a whole page: notes, recaps, words and headings, what the feature does, and its rows (SettingsRows.lua).
 - `SettingsMenu.lua`: The settings window, part 4: the left side: the search box, the Jump to links and the menu with one line per page.
+- `SettingsKinds.lua`: The settings window, part 6: kinds of help (opts.kinds): one page of short rows per kind, the choices that repeat as small buttons on every row, the picked row's other settings on a card on the right, "Only what is on". Also T.ToggleOf (a small button for a list with one "off" choice or for Chat lines), T.KindOptions (the same kinds as a LibAddonMenu list) and T.DoorOption (the big button on top of the game's settings page). A kind is { title, text, columns = { { key, title } }, rows = { { title, tip, chips = { [key] = check box option }, controls = { options }, state } } }.
 - `SettingsWalk.lua`: The settings window, part 5: the same pages as a first-time walkthrough, one step at a time, with Back, Next and Skip.
 - `SettingsWindow.lua`: The settings window: makes it and opens it.
 - `ThemeGuide.lua`: Start here guides: the parts a guide's steps are made of, and T.WalkAway, which puts a guide away and brings it back.

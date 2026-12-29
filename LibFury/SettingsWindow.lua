@@ -32,6 +32,7 @@ local function FillEntries(W, options)
         return
     end
     sw.entries = S.Entries(options, opts)
+    if opts.kinds then S.AddKinds(sw.entries, opts) end
     -- 3 or more group headings = Jump to links (JumpTo in SettingsMenu.lua)
     local groups = 0
     for _, entry in ipairs(sw.entries) do
@@ -61,7 +62,7 @@ local function MakeWindow(W)
     local T, sw, name = W.T, W.sw, W.name
     local win = WINDOW_MANAGER:CreateTopLevelWindow(name)
     W.win = win
-    win:SetDimensions(WINDOW_W, WINDOW_H)
+    win:SetDimensions(W.windowW, WINDOW_H)
     win:SetDrawTier(T.WINDOW_TIER)
     win:SetMouseEnabled(true)
     win:SetMovable(true)
@@ -136,7 +137,7 @@ local function Build(W, noPage)
     -- Drag the top or bottom edge to make the window taller. The pages are laid out for its
     -- width, so the width stays.
     sw.resize = T.Resizable(win, {
-        minW = WINDOW_W, minH = WINDOW_H, sides = "height",
+        minW = W.windowW, minH = WINDOW_H, sides = "height",
         get = function() return T.saved and T.saved.furySettingsSize end,
         save = function(w, h) if T.saved then T.saved.furySettingsSize = { w = w, h = h } end end,
         moved = function() if T.saved then T.saved.furySettingsPos = { win:GetLeft(), win:GetTop() } end end,
@@ -159,8 +160,10 @@ local function Build(W, noPage)
     W.body:SetAnchor(TOPLEFT, win, TOPLEFT, PAD * 2 + MENU_W, top)
     W.body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -PAD)
     W.bodyChild = W.body:GetNamedChild("ScrollChild")
+    W.bodyTop = top
     sw.holder = WINDOW_MANAGER:CreateControl(name .. "Holder", win, CT_CONTROL)
     sw.holder:SetHidden(true)
+    if W.opts.kinds then S.AddCard(W, top) end
 
     SCENE_MANAGER:RegisterTopLevel(win, false)
     S.Filter(W)
@@ -243,11 +246,12 @@ Inner.AddPart(function(T, K)
     function T.SettingsWindow(options, opts)
         opts = opts or {}
         local walk = opts.steps ~= nil   -- a first-time walkthrough
-        local sw = { pages = {}, rows = {} }
+        local sw = { pages = {}, rows = {}, cards = {} }
         -- W = this window for the Settings files; sw = the same window for the addon that asked for it.
         local W = { T = T, sw = sw, opts = opts, walk = walk, count = 0, dots = {}, ADDON_NAME = K.ADDON_NAME,
             MENU_NAME = K.MENU_NAME, name = K.ADDON_NAME .. (opts.name or (walk and "FuryWalk" or "FurySettings")),
-            width = walk and (S.GUIDE_W - 2 * PAD - 28) or (WINDOW_W - MENU_W - 3 * PAD - 28) }   -- 28: the scroll bar
+            width = walk and (S.GUIDE_W - 2 * PAD - 28) or (WINDOW_W - MENU_W - 3 * PAD - 28),   -- 28: the scroll bar
+            windowW = opts.kinds and S.KINDS_W or WINDOW_W }   -- wider with kinds of help: their card is on the right
         function W.Changed() Changed(W) end
         FillEntries(W, options)
         AddMethods(W)
