@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.28.29
+- Your trackers box: a tracker with a trigger shows its **own** bar and seconds again, like any other tracker. The trigger is now a small icon with its seconds at the end of the row (the box is a little wider for it). Before, the only bar and the last number on the row were the trigger's, which read as the tracker's timer
+- Trackers tab: the **Trigger** drop-down is a tick list, for an effect that several skills or effects bring up. The box shows the trigger with the most time left; the red x comes only when all have run out. Trackers you already set keep their trigger
+- Size: 1 text changed.
+
 ## 2026.12.28.28
 - Rotation bar: a charge builder counts from the cast. The game shows a new Crux about half a second late, so after Cephaliarch's Flail the bar asked for Flail again and then jumped to Fatecarver. Now Fatecarver stands there at once. The same goes for a skill that spends charges.
 

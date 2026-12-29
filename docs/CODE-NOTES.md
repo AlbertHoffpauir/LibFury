@@ -1514,6 +1514,10 @@ ago the set fired, or the shortest gap seen between two procs.
 last fight are one list for all roles (L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
 A tracker's sound is its own (t.soundKey, a key of Hud.Sounds; Hud.SOUND when left out): TrackersTab.lua SetSound draws
 the drop-down while t.sound is on, and ticking or picking plays it.
+A tracker's triggers: the first is t.trig / t.trigIcon / t.trigSide, further ones are t.more = { { trig, icon, side } }
+(TrackersTab.lua PickTrigger always writes a new t.more). TR.TriggerNow(t, skills) returns the state and icon of the one
+with the most time left. In the box a row is the effect's own (bar and seconds); the trigger is an icon and seconds
+after them, in a box TRIG_BOX_W wide.
 
 ### More lines: MeterLines.lua, ResourceLines.lua, AlertLines.lua
 

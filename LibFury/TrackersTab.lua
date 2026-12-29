@@ -101,9 +101,22 @@ local function AddTriggers(A, TR, Redraw, P)
         return A.Theme.SortChoices(found)
     end
 
+    local function IdOf(side, name) return side and TR.Key(side, name) or name end
+
+    -- Every trigger of a tracker: the first one (t.trig) and those in t.more.
+    local function Each(t)
+        local list = {}
+        if t.trig then list[1] = { trig = t.trig, icon = t.trigIcon, side = t.trigSide } end
+        for _, m in ipairs(t.more or {}) do list[#list + 1] = m end
+        return list
+    end
+
+    -- The ticked ids, or "" for none.
     local function TriggerId(t)
-        if not t.trig then return "" end
-        return t.trigSide and TR.Key(t.trigSide, t.trig) or t.trig
+        local set = {}
+        for _, m in ipairs(Each(t)) do set[IdOf(m.side, m.trig)] = true end
+        if next(set) == nil then return "" end
+        return set
     end
 
     local function ById(choices)
@@ -113,7 +126,7 @@ local function AddTriggers(A, TR, Redraw, P)
     end
 
     -- The trigger drop-down: none, the skills on both bars, then the effects. A picked trigger that is in
-    -- neither now stays in the list.
+    -- neither now stays in the list. Several can be ticked.
     local function TriggerChoices(t)
         local choices = { { id = "", label = GetString(SI_LIBFURY_TRK_TRIGGER_NONE) } }
         for name, skill in pairs(TR.BarSkills()) do
@@ -123,17 +136,27 @@ local function AddTriggers(A, TR, Redraw, P)
         for _, side in ipairs(TRIGGER_SIDES) do
             for _, c in ipairs(SideEffects(side)) do choices[#choices + 1] = c end
         end
-        local id = TriggerId(t)
-        if not ById(choices)[id] then
-            choices[#choices + 1] = { id = id, label = t.trigSide and EffectLabel(t.trigSide, t.trig) or t.trig,
-                side = t.trigSide, name = t.trig, icon = t.trigIcon }
+        local known = ById(choices)
+        for _, m in ipairs(Each(t)) do
+            local id = IdOf(m.side, m.trig)
+            if not known[id] then
+                choices[#choices + 1] = { id = id, label = m.side and EffectLabel(m.side, m.trig) or m.trig,
+                    side = m.side, name = m.trig, icon = m.icon }
+            end
         end
         return choices
     end
 
-    local function PickTrigger(t, id)
-        local c = ById(TriggerChoices(t))[id]
-        if c then t.trig, t.trigIcon, t.trigSide = c.name, c.icon, c.side end
+    -- value: the set of ticked ids, or "" for none. t.more is a new table each time (a copied tracker shares it).
+    local function PickTrigger(t, value)
+        local picked = {}
+        for _, c in ipairs(TriggerChoices(t)) do
+            local ticked = type(value) == "table" and value[c.id]
+            if ticked then picked[#picked + 1] = { trig = c.name, icon = c.icon, side = c.side } end
+        end
+        local first = table.remove(picked, 1) or {}
+        t.trig, t.trigIcon, t.trigSide = first.trig, first.icon, first.side
+        t.more = #picked > 0 and picked or nil
         A.RefreshAll()
         Redraw()
     end
@@ -141,9 +164,10 @@ local function AddTriggers(A, TR, Redraw, P)
     P.TriggerId, P.TriggerChoices, P.PickTrigger = TriggerId, TriggerChoices, PickTrigger
 end
 
-local function AddTrackerRows(A, TR, trkRows, Redraw, P)
+-- What a tracker's row sets: its sound, a tick, and its trigger drop-down.
+local function AddRowParts(A, Redraw, P)
     local Hud = Roles.Pieces
-    local Check, Remove, TriggerId, TriggerChoices, PickTrigger = P.Check, P.Remove, P.TriggerId, P.TriggerChoices, P.PickTrigger
+    local TriggerId, TriggerChoices, PickTrigger = P.TriggerId, P.TriggerChoices, P.PickTrigger
 
     -- Which sound a tracker plays when it drops: shown while its sound is on, and picking one plays it.
     local function SetSound(row, t)
@@ -168,6 +192,30 @@ local function AddTrackerRows(A, TR, trkRows, Redraw, P)
         if checked then Hud.Play(tracker.soundKey) end
         Redraw()
     end
+
+    -- Two or more triggers read "2 picked", so the sound drop-down beside it still fits; the tip names them.
+    local function SetTriggerDrop(button, t)
+        local T = A.Theme
+        local choices, value = TriggerChoices(t), TriggerId(t)
+        local tip = GetString(SI_LIBFURY_TRK_TRIGGER_TIP)
+        local names = {}
+        for _, c in ipairs(choices) do
+            if type(value) == "table" and value[c.id] then names[#names + 1] = c.label end
+        end
+        local count = #names
+        if count > 1 then tip = table.concat(names, "\n") .. "\n\n" .. tip end
+        T.SetDrop(button, { prefix = GetString(SI_LIBFURY_TRK_TRIGGER), choices = choices, value = value, allId = "",
+            min = 200, multi = true, tip = tip, onPick = function(picked) PickTrigger(t, picked) end })
+        if count < 2 then return end
+        button:SetText(GetString(SI_LIBFURY_TRK_TRIGGER) .. string.format(GetString(SI_LIBFURY_PICKED), count) .. T.ARROW)
+        T.FitButton(button, 200)
+    end
+
+    P.SetSound, P.Tick, P.SetTriggerDrop = SetSound, Tick, SetTriggerDrop
+end
+
+local function AddTrackerRows(A, TR, trkRows, P)
+    local Check, Remove, SetSound, Tick, SetTriggerDrop = P.Check, P.Remove, P.SetSound, P.Tick, P.SetTriggerDrop
 
     -- One row per tracker: Remove and its four options, then its trigger and its sound.
     local function TrackerRow(win, i, t)
@@ -208,9 +256,7 @@ local function AddTrackerRows(A, TR, trkRows, Redraw, P)
             check.furySide, check.furyName = t.side, t.name
             ZO_CheckButton_SetCheckState(check, t[o.key] == true)
         end
-        T.SetDrop(row.trigger, { prefix = GetString(SI_LIBFURY_TRK_TRIGGER), choices = TriggerChoices(t),
-            value = TriggerId(t), allId = "", min = 200, tip = GetString(SI_LIBFURY_TRK_TRIGGER_TIP),
-            onPick = function(id) PickTrigger(t, id) end })
+        SetTriggerDrop(row.trigger, t)
         SetSound(row, t)
         return row
     end
@@ -468,7 +514,8 @@ local function AddTab(A, TR, o)
     AddCheck(A, P)
     AddChanges(A, TR, Redraw, P)
     AddTriggers(A, TR, Redraw, P)
-    AddTrackerRows(A, TR, trkRows, Redraw, P)
+    AddRowParts(A, Redraw, P)
+    AddTrackerRows(A, TR, trkRows, P)
     AddListParts(A, view, tabRows, Redraw, P)
 
     local function Pct(share) return zo_round((share or 0) * 100) .. "%" end
