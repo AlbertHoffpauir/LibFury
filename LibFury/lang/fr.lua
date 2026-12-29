@@ -1459,5 +1459,8 @@ SI_LIBFURY_KIND_CHAT = "Discussion",
 SI_LIBFURY_KIND_SKIP = "Passer",
 SI_LIBFURY_KIND_SHOW = "Afficher",
 SI_LIBFURY_KIND_HIDE = "Masquer celui du jeu",
+SI_LIBFURY_KIND_FEATURES = "Fonctions",
+SI_LIBFURY_KIND_BOXES_TEXT = "Une ligne par fonction. Les petits boutons en fin de ligne l'activent ou la désactivent. Cliquez sur une ligne pour le reste de ses réglages.",
+SI_LIBFURY_KIND_GEAR_TIP = "Les mêmes réglages dans la page de réglages du jeu",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

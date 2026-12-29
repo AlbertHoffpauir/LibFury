@@ -388,3 +388,145 @@ Inner.AddPart(function(T, K)
         end }
     end
 end)
+
+-- Kinds made from an addon's boxed settings list (T.Boxes): a group heading starts a kind, each box is a row.
+-- Small buttons: On (a check box marked furyOn, or the box's first one when it says what the box's state says),
+-- Chat (its Chat lines list), and an option marked furyChip = <a column key of opts.columns>. docs/CODE-NOTES.md.
+local function ChipKey(box, option, first)
+    if option.furyChatOn then return "chat" end
+    if option.furyChip then return option.furyChip end
+    if option.type ~= "checkbox" or option.furyOn == false then return end
+    local same = first and box.state and (box.state() == true) == (option.getFunc() == true)
+    return (option.furyOn or same) and "on" or nil
+end
+
+local function BoxRow(T, box)
+    local title = Plain(Value(box.furyPlain or box.name))
+    local row = { title = title, chips = {}, controls = {}, state = box.state }
+    local first = true
+    for _, option in ipairs(box.controls or {}) do
+        local key = ChipKey(box, option, first)
+        local text = option.type == "description" or option.type == "header"
+        first = first and text
+        if key and not row.chips[key] then row.chips[key] = T.ToggleOf(option, title) end
+        if row.chips[key or ""] ~= option then row.controls[#row.controls + 1] = option end
+        row.tip = row.tip or (option.type == "description" and option.text) or option.tooltip
+    end
+    return row
+end
+
+local function NewKind(title, opts)
+    local columns = { { key = "on", title = GetString(SI_CHECK_BUTTON_ON) } }
+    for _, column in ipairs(opts.columns or {}) do columns[#columns + 1] = column end
+    columns[#columns + 1] = { key = "chat", title = GetString(SI_LIBFURY_KIND_CHAT) }
+    local text = opts.texts and opts.texts[title] or opts.text or GetString(SI_LIBFURY_KIND_BOXES_TEXT)
+    return { title = title, text = text, columns = columns, rows = {} }
+end
+
+-- A box marked furyRows is a kind of its own: a row for each of its tick boxes. What else it holds is on the
+-- card of a first row with the box's name.
+local function RowsKind(T, box, opts)
+    local title = Plain(Value(box.furyPlain or box.name))
+    local kind = NewKind(title, opts)
+    local top = { title = title, chips = {}, controls = {} }
+    for _, option in ipairs(box.controls or {}) do
+        if option.type == "checkbox" then
+            kind.rows[#kind.rows + 1] = { title = Plain(Value(option.name)), tip = Value(option.tooltip),
+                chips = { on = option }, controls = {} }
+        elseif option.type == "description" and not top.tip then
+            top.tip = option.text
+        elseif option.type ~= "header" then
+            top.controls[#top.controls + 1] = option
+            if option.furyChatOn then top.chips.chat = T.ToggleOf(option, title) end
+        end
+    end
+    kind.text = top.tip or kind.text
+    top.tip = top.tip or kind.text
+    if #top.controls > 0 then table.insert(kind.rows, 1, top) end
+    return kind
+end
+
+-- Only the columns a kind uses, and only the kinds that have rows.
+local function Trim(kinds)
+    local out = {}
+    for _, kind in ipairs(kinds) do
+        local used, columns = {}, {}
+        for _, row in ipairs(kind.rows) do
+            for key in pairs(row.chips) do used[key] = true end
+        end
+        for _, column in ipairs(kind.columns) do
+            if used[column.key] then columns[#columns + 1] = column end
+        end
+        kind.columns = columns
+        if #kind.rows > 0 then out[#out + 1] = kind end
+    end
+    return out
+end
+
+Inner.AddPart(function(T)
+    -- The boxes every addon has are not features: they come back as `rest`, the pages after the kinds, and so do
+    -- a box marked furyRest and what follows a plain heading.
+    local SHARED = { [GetString(SI_LIBFURY_CHAT_MESSAGES)] = true, [GetString(SI_LIBFURY_THEME)] = true,
+        [GetString(SI_LIBFURY_WINDOWS)] = true }
+
+    function T.BoxKinds(options, opts)
+        opts = opts or {}
+        local kinds, rest, kind, tail = {}, {}, nil, false
+        for _, option in ipairs(options) do
+            local name = Plain(Value(option.furyPlain or option.name or ""))
+            local box = option.type == "submenu"
+            if option.type == "header" and option.group then
+                kind = NewKind(name, opts)
+                kinds[#kinds + 1] = kind
+                tail = false
+            elseif box and option.furyRows then
+                kinds[#kinds + 1] = RowsKind(T, option, opts)
+                tail = false
+            elseif box and not SHARED[name] and not option.furyRest then
+                if not kind then
+                    kind = NewKind(opts.kind or GetString(SI_LIBFURY_KIND_FEATURES), opts)
+                    kinds[#kinds + 1] = kind
+                end
+                kind.rows[#kind.rows + 1] = BoxRow(T, option)
+                tail = false
+            elseif box or (option.type == "header" and not option.sub) then
+                rest[#rest + 1] = option
+                tail = not box
+            elseif tail then
+                rest[#rest + 1] = option
+            end
+        end
+        return Trim(kinds), rest
+    end
+
+    -- An addon's settings window from its boxed list, made the first time it opens. opts: as T.SettingsWindow
+    -- and T.BoxKinds. Put T.DoorOption(function() window:Show() end) first on the page.
+    function T.BoxWindow(options, opts)
+        local window = {}
+        -- The gear opens the game's own page of these settings, unless the addon says otherwise.
+        opts.gear = opts.gear or function() LibAddonMenu2:OpenToPanel(opts.panel) end
+        opts.gearTip = opts.gearTip or GetString(SI_LIBFURY_KIND_GEAR_TIP)
+        local function Made()
+            if not window.sw then
+                local kinds, rest = T.BoxKinds(options, opts)
+                opts.kinds = kinds
+                window.sw = T.SettingsWindow(rest, opts)
+            end
+            return window.sw
+        end
+        function window:Show(title) Made():Show(title) end
+        function window:Toggle() Made():Toggle() end
+        function window:Hide() if self.sw then self.sw:Hide() end end
+        function window:IsShown() return self.sw ~= nil and self.sw:IsShown() end
+        function window:Refresh() if self.sw then self.sw:Refresh() end end
+        return window
+    end
+
+    -- The same, with the big button that opens it put first on the page: call it on the finished list, right
+    -- before LibAddonMenu gets it.
+    function T.BoxDoor(options, opts)
+        local window = T.BoxWindow(options, opts)
+        table.insert(options, 1, T.DoorOption(function() window:Show() end))
+        return window
+    end
+end)

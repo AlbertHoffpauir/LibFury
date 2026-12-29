@@ -1465,5 +1465,8 @@ SI_LIBFURY_KIND_CHAT = "Chat",
 SI_LIBFURY_KIND_SKIP = "Skip it",
 SI_LIBFURY_KIND_SHOW = "Show",
 SI_LIBFURY_KIND_HIDE = "Hide the game's",
+SI_LIBFURY_KIND_FEATURES = "Features",
+SI_LIBFURY_KIND_BOXES_TEXT = "One row per feature. The small buttons at the end of a row turn it on or off. Click a row for the rest of its settings.",
+SI_LIBFURY_KIND_GEAR_TIP = "The same settings in the game's settings page",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

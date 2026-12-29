@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.29.02
+- **Every Fury addon can now have the same settings window** from the boxes it already has on its page under Settings > Addons: T.BoxDoor(options, opts) makes the window the first time it opens and puts the big button that opens it first on the page. Each box is one short row with small buttons (On, Chat, and the addon's own); a box marked furyRows is a page of its own with a row for each tick box. Nothing changes for an addon that doesn't call it. A reload of the UI is enough.
+- The settings window can tell its addon when it closes (opts.onHide), and Fury's Command Center can have one too.
+
 ## 2026.12.29.01
 - Settings window with kinds of help, for an addon with several settings pages (Guild Toolset is the first): each page can have its own big button (T.DoorOption takes a second value, the page's key), the window can open on a named page (Show takes the page's name), and a column can have a short word on its small button and its whole name in the hover text (column.long).
 

@@ -1459,5 +1459,8 @@ SI_LIBFURY_KIND_CHAT = "Чат",
 SI_LIBFURY_KIND_SKIP = "Пропустить",
 SI_LIBFURY_KIND_SHOW = "Показать",
 SI_LIBFURY_KIND_HIDE = "Скрыть игровое",
+SI_LIBFURY_KIND_FEATURES = "Функции",
+SI_LIBFURY_KIND_BOXES_TEXT = "Одна строка на функцию. Маленькие кнопки в конце строки включают или выключают её. Нажмите на строку, чтобы увидеть остальные её настройки.",
+SI_LIBFURY_KIND_GEAR_TIP = "Те же настройки на странице настроек игры",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

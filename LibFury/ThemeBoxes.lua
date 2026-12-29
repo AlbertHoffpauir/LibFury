@@ -63,6 +63,7 @@ Inner.AddPart(function(T)
                 header = option
                 box = { type = "submenu", name = option.name, controls = {}, fixed = option.fixed,
                         furyPlain = option.name, state = option.state,   -- for the settings window
+                        furyRows = option.furyRows, furyRest = option.furyRest,
                         tooltip = string.format(GetString(SI_LIBFURY_CLICK_TO_SHOW_OR_HIDE_THE_SETTINGS), option.name)
                             .. (option.tip and (" " .. option.tip) or "") }
                 if option.state then box.name = StateName(option.name, option.state) end

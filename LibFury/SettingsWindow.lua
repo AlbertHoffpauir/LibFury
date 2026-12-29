@@ -77,7 +77,10 @@ local function MakeWindow(W)
     win:SetHandler("OnMoveStop", function(self)
         if T.saved then T.saved.furySettingsPos = { self:GetLeft(), self:GetTop() } end
     end)
-    win:SetHandler("OnHide", function() T.HideTip() end)
+    win:SetHandler("OnHide", function()
+        T.HideTip()
+        if W.opts.onHide then W.opts.onHide() end   -- an addon that asks something after a change
+    end)
 
     local bg = WINDOW_MANAGER:CreateControl(name .. "Bg", win, CT_BACKDROP)
     bg:SetAnchorFill(win)
@@ -111,7 +114,8 @@ local function AddTitleBar(W, close)
         gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS))
     end
     L:NotMain(win)   -- a settings or Start here window is a helper window
-    T.TitleIcons(win, gear or close, start)
+    -- Fury's Command Center is the menu itself: it has no row of icons to the other addons.
+    if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
 end
 
 -- Above the menu, the drop-down that switches to another Fury addon's settings. Returns where the next thing

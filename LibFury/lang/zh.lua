@@ -1459,5 +1459,8 @@ SI_LIBFURY_KIND_CHAT = "聊天",
 SI_LIBFURY_KIND_SKIP = "跳过",
 SI_LIBFURY_KIND_SHOW = "显示",
 SI_LIBFURY_KIND_HIDE = "隐藏游戏自带的",
+SI_LIBFURY_KIND_FEATURES = "功能",
+SI_LIBFURY_KIND_BOXES_TEXT = "每个功能一行。行尾的小按钮用来开启或关闭它。点击一行查看它的其余设置。",
+SI_LIBFURY_KIND_GEAR_TIP = "游戏设置页面中的相同设置",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

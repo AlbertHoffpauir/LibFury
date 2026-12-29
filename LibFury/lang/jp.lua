@@ -1459,5 +1459,8 @@ SI_LIBFURY_KIND_CHAT = "チャット",
 SI_LIBFURY_KIND_SKIP = "スキップ",
 SI_LIBFURY_KIND_SHOW = "表示",
 SI_LIBFURY_KIND_HIDE = "ゲーム側を隠す",
+SI_LIBFURY_KIND_FEATURES = "機能",
+SI_LIBFURY_KIND_BOXES_TEXT = "1つの機能が1行です。行の端の小さなボタンでオンとオフを切り替えます。行をクリックすると残りの設定が表示されます。",
+SI_LIBFURY_KIND_GEAR_TIP = "ゲームの設定ページにある同じ設定",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
