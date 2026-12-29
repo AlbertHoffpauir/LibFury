@@ -978,3 +978,18 @@ SI_LIBFURY_GRID_MAJ_PROTECTION	Group buffs column, 5 to 6 letters
 SI_LIBFURY_GRID_MIN_PROTECTION	Group buffs column, 5 to 6 letters
 SI_LIBFURY_GRID_MIN_HEROISM	Group buffs column, 5 to 6 letters
 SI_LIBFURY_GRID_MAJ_EVASION	Group buffs column, 5 to 6 letters
+SI_LIBFURY_KIND_ONLY_ON	small button top right of a kind page in the settings window | ~30 chars | shows only rows with something on
+SI_LIBFURY_KIND_ONLY_ON_TIP	hover tip of that button | long, wraps | settings window
+SI_LIBFURY_KIND_NONE_ON	line on a kind page when Only what is on leaves no row | one line | settings window
+SI_LIBFURY_KIND_CHIP_ON	last line of a small button's hover tip when it is on | one line | settings window rows
+SI_LIBFURY_KIND_CHIP_OFF	last line of a small button's hover tip when it is off | one line | settings window rows
+SI_LIBFURY_KIND_CARD_HINT	card on the right of the settings window when no row is picked | wraps, 310 px | settings window
+SI_LIBFURY_KIND_DOOR	big button on top of the LAM settings page | ~40 chars | opens the addon's settings window
+SI_LIBFURY_KIND_DOOR_TIP	hover tip of that button, %s is the addon name | long, wraps | settings page
+SI_LIBFURY_KIND_BUTTON	small button on a settings row | ~12 chars, as short as possible | the feature puts a button on the game screen
+SI_LIBFURY_KIND_AUTO	small button on a settings row | ~12 chars, as short as possible | the addon does it by itself
+SI_LIBFURY_KIND_ALERT	small button on a settings row | ~12 chars, as short as possible | the alert is on
+SI_LIBFURY_KIND_CHAT	small button on a settings row | ~12 chars, as short as possible | the feature writes chat lines
+SI_LIBFURY_KIND_SKIP	small button on a settings row | ~12 chars, as short as possible | skips a question of the game
+SI_LIBFURY_KIND_SHOW	small button on a settings row | ~12 chars, as short as possible | shows Fury's window or bar
+SI_LIBFURY_KIND_HIDE	small button on a settings row | ~22 chars, as short as possible | hides the game's own window or bar
