@@ -1402,6 +1402,8 @@ SI_LIBFURY_ROT_BASH_TIP = "Un escudo en la habilidad que lanzaste justo después
 SI_LIBFURY_ROT_IMMUNE_ON = "Señal de enemigo inmune",
 SI_LIBFURY_ROT_IMMUNE_TIP = "Un escudo cubre lo que viene mientras no se puede herir al enemigo. Tus tiempos siguen y no cuenta tiempo perdido.",
 SI_LIBFURY_ROT_ORDER = "Orden y ritmo",
+SI_LIBFURY_ROT_GROUP = "Renovar antes de cambiar (s)",
+SI_LIBFURY_ROT_GROUP_TIP = "Antes de pedir un cambio de barra, la barra muestra primero una habilidad con duración de tu barra actual que se acaba dentro de estos segundos. Cambias menos veces, y algunas habilidades se lanzan un poco antes. Una habilidad nunca sale si le queda más de un tercio de su duración. 0 = desactivado.",
 SI_LIBFURY_ROT_FIRST = "Cuando tocan varias",
 SI_LIBFURY_ROT_FIRST_TIP = "Qué habilidad va primero cuando varias están por acabarse.",
 SI_LIBFURY_ROT_FIRST_TIME = "Menos tiempo restante",

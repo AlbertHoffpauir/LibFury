@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.30
+- Rotation bar: **fewer bar swaps**. Before it asks for a swap, the bar first shows a timed skill on the bar you are on that runs out within 3 seconds, but never one with more than a third of its time left. New slider **Refresh before a swap** (0 to 8 seconds, 0 = as before)
+- Size: 2 new texts.
+
 ## 2026.12.28.29
 - Your trackers box: a tracker with a trigger shows its **own** bar and seconds again, like any other tracker. The trigger is now a small icon with its seconds at the end of the row (the box is a little wider for it). Before, the only bar and the last number on the row were the trigger's, which read as the tracker's timer
 - Trackers tab: the **Trigger** drop-down is a tick list, for an effect that several skills or effects bring up. The box shows the trigger with the most time left; the red x comes only when all have run out. Trackers you already set keep their trigger

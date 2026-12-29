@@ -830,6 +830,8 @@ SI_LIBFURY_ROT_PAST	rotation bar: slider
 SI_LIBFURY_ROT_PAST_TIP	rotation bar: slider tip
 SI_LIBFURY_ROT_FUTURE	rotation bar: slider
 SI_LIBFURY_ROT_FUTURE_TIP	rotation bar: slider tip
+SI_LIBFURY_ROT_GROUP	rotation bar: slider, seconds; swap = changing between your two skill bars | ~40 chars
+SI_LIBFURY_ROT_GROUP_TIP	rotation bar: slider tip | long, wraps
 SI_LIBFURY_ROT_EARLY	rotation bar: slider, ms = milliseconds | ~40 chars
 SI_LIBFURY_ROT_EARLY_TIP	rotation bar: slider tip | long, wraps
 SI_LIBFURY_ROT_EDGE_TIP	rotation bar: hover tip while boxes are moved
