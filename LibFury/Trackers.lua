@@ -441,7 +441,7 @@ end
 local function AddBox(A, TR, o)
     local P = {}
     local NAME = A.name .. "_Trackers"
-    local Sound = o.trkSound or function() PlaySound(SOUNDS.DUEL_BOUNDARY_WARNING) end
+    local Sound = o.trkSound or function(t) Roles.Pieces.Play(t.soundKey) end
     local titled
     local rows = {}
     local wasUp = {}
@@ -481,7 +481,7 @@ local function AddBox(A, TR, o)
                 local key = TR.Key(t.side, t.name)
                 local up, share, a, total, stacks = TR.Read(t)
                 -- Sound when it drops: only in a fight, once per drop.
-                if t.sound and fighting and wasUp[key] and up == false then Sound() end
+                if t.sound and fighting and wasUp[key] and up == false then Sound(t) end
                 wasUp[key] = up == true
                 if not (t.missing and up ~= false) then
                     n = n + 1
@@ -507,7 +507,7 @@ end
 
 -- A.Trk, the trackers of a toolset. o.trkSound(), if it is there, is the sound of a tracker that drops.
 -- trackers = { { side = "self"/"group"/"enemy", name, icon, missing, mine, sound, combat, trig, trigIcon = the
--- trigger: a skill, or with trigSide an effect of yours } }.
+-- trigger: a skill, or with trigSide an effect of yours, soundKey = which sound, Hud.SOUND if left out } }.
 local function OpenTab(A) A.ShowPage("trackers") end
 
 local trkBox = {

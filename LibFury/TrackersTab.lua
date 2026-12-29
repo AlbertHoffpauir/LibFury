@@ -141,10 +141,35 @@ local function AddTriggers(A, TR, Redraw, P)
     P.TriggerId, P.TriggerChoices, P.PickTrigger = TriggerId, TriggerChoices, PickTrigger
 end
 
-local function AddTrackerRows(A, TR, trkRows, P)
+local function AddTrackerRows(A, TR, trkRows, Redraw, P)
+    local Hud = Roles.Pieces
     local Check, Remove, TriggerId, TriggerChoices, PickTrigger = P.Check, P.Remove, P.TriggerId, P.TriggerChoices, P.PickTrigger
 
-    -- One row per tracker: Remove and its four options, then its trigger.
+    -- Which sound a tracker plays when it drops: shown while its sound is on, and picking one plays it.
+    local function SetSound(row, t)
+        row.sound:SetHidden(t.sound ~= true)
+        local names, keys = Hud.Sounds()
+        local choices = {}
+        for k, key in ipairs(keys) do choices[k] = { id = key, label = names[k] } end
+        A.Theme.SetDrop(row.sound, { prefix = GetString(SI_LIBFURY_TRK_SOUND_PICK), choices = choices,
+            value = t.soundKey or Hud.SOUND, allId = Hud.SOUND, min = 160,
+            tip = GetString(SI_LIBFURY_W_WHICH_GAME_SOUND_PLAYS_PICKING_ONE),
+            onPick = function(id)
+                t.soundKey = id
+                Hud.Play(id)
+                Redraw()
+            end })
+    end
+
+    local function Tick(tracker, key, checked)
+        tracker[key] = checked or nil
+        A.RefreshAll()
+        if key ~= "sound" then return end
+        if checked then Hud.Play(tracker.soundKey) end
+        Redraw()
+    end
+
+    -- One row per tracker: Remove and its four options, then its trigger and its sound.
     local function TrackerRow(win, i, t)
         local T = A.Theme
         local row = trkRows[i]
@@ -158,15 +183,14 @@ local function AddTrackerRows(A, TR, trkRows, P)
             row.remove:SetAnchor(TOPLEFT, row, TOPLEFT, 24, 2)
             row.trigger = T.DropDown(name .. "Trigger", row)
             row.trigger:SetAnchor(TOPLEFT, row.remove, BOTTOMLEFT, 0, 6)
+            row.sound = T.DropDown(name .. "Sound", row)
+            row.sound:SetAnchor(LEFT, row.trigger, RIGHT, 8, 0)
             row.checks = {}
             local previous
             for k, o in ipairs(OPTIONS) do
                 local check, label = Check(name .. "Opt" .. k, row, GetString(o.text), GetString(o.tip), function(button, checked)
                     local tracker = TR.List()[TR.Find(button.furySide, button.furyName) or 0]
-                    if tracker then
-                        tracker[o.key] = checked or nil
-                        A.RefreshAll()
-                    end
+                    if tracker then Tick(tracker, o.key, checked) end
                 end)
                 if previous then
                     check:SetAnchor(LEFT, previous, RIGHT, 18, 0)
@@ -187,6 +211,7 @@ local function AddTrackerRows(A, TR, trkRows, P)
         T.SetDrop(row.trigger, { prefix = GetString(SI_LIBFURY_TRK_TRIGGER), choices = TriggerChoices(t),
             value = TriggerId(t), allId = "", min = 200, tip = GetString(SI_LIBFURY_TRK_TRIGGER_TIP),
             onPick = function(id) PickTrigger(t, id) end })
+        SetSound(row, t)
         return row
     end
 
@@ -443,7 +468,7 @@ local function AddTab(A, TR, o)
     AddCheck(A, P)
     AddChanges(A, TR, Redraw, P)
     AddTriggers(A, TR, Redraw, P)
-    AddTrackerRows(A, TR, trkRows, P)
+    AddTrackerRows(A, TR, trkRows, Redraw, P)
     AddListParts(A, view, tabRows, Redraw, P)
 
     local function Pct(share) return zo_round((share or 0) * 100) .. "%" end

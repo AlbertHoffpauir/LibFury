@@ -641,6 +641,7 @@ SI_LIBFURY_TRK_MINE_TIP = "仅当效果是你施加的时才计数，其他玩�
 SI_LIBFURY_TRK_SOUND = "消失时播放声音",
 SI_LIBFURY_TRK_COMBAT_TIP = "仅在战斗中显示这一行。",
 SI_LIBFURY_TRK_TRIGGER = "触发来源：",
+SI_LIBFURY_TRK_SOUND_PICK = "音效：",
 SI_LIBFURY_TRK_TRIGGER_NONE = "无",
 SI_LIBFURY_TRK_TRIGGER_TIP = "触发此效果的来源：你技能栏上的技能，或你在上一场战斗中的效果。被动技能请选择效果，例如触发它的状态效果。其图标和剩余秒数显示在效果旁边：少于2秒为金色，结束后为红色 x，技能不在技能栏上或没有可读取的敌人时为“-”。",
 SI_LIBFURY_TRK_LOOK_TIP = "完整行显示名称和进度条。窄列只显示图标和数字。",

@@ -641,6 +641,7 @@ SI_LIBFURY_TRK_MINE_TIP = "Zählt den Effekt nur, wenn du ihn gewirkt hast, nich
 SI_LIBFURY_TRK_SOUND = "Ton, wenn er endet",
 SI_LIBFURY_TRK_COMBAT_TIP = "Die Zeile erscheint nur im Kampf.",
 SI_LIBFURY_TRK_TRIGGER = "Auslöser: ",
+SI_LIBFURY_TRK_SOUND_PICK = "Ton: ",
 SI_LIBFURY_TRK_TRIGGER_NONE = "Keiner",
 SI_LIBFURY_TRK_TRIGGER_TIP = "Was diesen Effekt auslöst: eine Fähigkeit auf deinen Leisten oder ein Effekt von dir aus deinem letzten Kampf. Wähle einen Effekt für eine passive Fähigkeit, etwa den Statuseffekt, der sie auslöst. Symbol und verbleibende Sekunden stehen neben dem Effekt: gold unter 2 Sekunden, ein rotes x, wenn er abgelaufen ist, \"-\", wenn die Fähigkeit nicht auf deinen Leisten liegt oder kein Gegner da ist.",
 SI_LIBFURY_TRK_LOOK_TIP = "Volle Zeilen zeigen Namen und Balken. Die schmale Spalte zeigt nur Symbole und Zahlen.",

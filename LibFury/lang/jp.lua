@@ -641,6 +641,7 @@ SI_LIBFURY_TRK_MINE_TIP = "自分が付けた効果だけを数え、ほかの�
 SI_LIBFURY_TRK_SOUND = "切れたら音",
 SI_LIBFURY_TRK_COMBAT_TIP = "戦闘中だけ行を表示します。",
 SI_LIBFURY_TRK_TRIGGER = "発動元: ",
+SI_LIBFURY_TRK_SOUND_PICK = "サウンド: ",
 SI_LIBFURY_TRK_TRIGGER_NONE = "なし",
 SI_LIBFURY_TRK_TRIGGER_TIP = "この効果を発動させるものです。バーにあるスキル、または前回の戦闘での自分の効果を選べます。パッシブには、それを発動させる状態異常などの効果を選んでください。アイコンと残り秒数が効果の横に表示されます。2秒未満は金色、切れると赤い x、スキルがバーにないときや敵がいないときは「-」になります。",
 SI_LIBFURY_TRK_LOOK_TIP = "「行」は名前とバーを表示します。「細い列」はアイコンと数字だけを表示します。",

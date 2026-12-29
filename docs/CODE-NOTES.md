@@ -1512,6 +1512,8 @@ ago the set fired, or the shortest gap seen between two procs.
 
 `Roles.Trackers(A, o)` parts: A.Trk is the box, the tab, what is read in a fight and the settings. The effects seen in the
 last fight are one list for all roles (L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
+A tracker's sound is its own (t.soundKey, a key of Hud.Sounds; Hud.SOUND when left out): TrackersTab.lua SetSound draws
+the drop-down while t.sound is on, and ticking or picking plays it.
 
 ### More lines: MeterLines.lua, ResourceLines.lua, AlertLines.lua
 

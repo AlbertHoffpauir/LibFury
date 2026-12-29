@@ -641,6 +641,7 @@ SI_LIBFURY_TRK_MINE_TIP = "Ne compte l'effet que si c'est vous qui l'avez appliq
 SI_LIBFURY_TRK_SOUND = "Son quand il tombe",
 SI_LIBFURY_TRK_COMBAT_TIP = "La ligne ne s'affiche qu'en combat.",
 SI_LIBFURY_TRK_TRIGGER = "Déclencheur : ",
+SI_LIBFURY_TRK_SOUND_PICK = "Son : ",
 SI_LIBFURY_TRK_TRIGGER_NONE = "Aucun",
 SI_LIBFURY_TRK_TRIGGER_TIP = "Ce qui déclenche cet effet : une compétence de vos barres, ou un de vos effets du dernier combat. Choisissez un effet pour une compétence passive, par exemple l'effet de statut qui la déclenche. Son icône et ses secondes restantes s'affichent à côté de l'effet : en or sous 2 secondes, un x rouge quand c'est terminé, \"-\" si la compétence n'est pas sur vos barres ou s'il n'y a pas d'ennemi à lire.",
 SI_LIBFURY_TRK_LOOK_TIP = "Les lignes complètes affichent les noms et les barres. La colonne étroite n'affiche que les icônes et les chiffres.",

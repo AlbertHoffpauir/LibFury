@@ -325,6 +325,7 @@ SI_LIBFURY_TRK_MINE_TIP	Trackers tab and box | one line | shared by Tank, Healer
 SI_LIBFURY_TRK_SOUND	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_COMBAT_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_TRIGGER	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
+SI_LIBFURY_TRK_SOUND_PICK	Trackers tab and box | one line, short, ends before the name of the sound | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_TRIGGER_NONE	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_TRIGGER_TIP	Trackers tab and box | a tip, any length | shared by Tank, Healer and DPS Toolset
 SI_LIBFURY_TRK_LOOK_TIP	Trackers tab and box | one line | shared by Tank, Healer and DPS Toolset

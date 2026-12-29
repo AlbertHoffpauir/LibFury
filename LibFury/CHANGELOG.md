@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.27
+- Trackers tab of Tank, Healer and DPS Toolset: a tracker with "Sound when it drops" ticked now has a **Sound** drop-down beside its trigger, so each tracker can have its own sound. Ticking the box and picking a sound both play it, so you hear what you chose. Trackers you already had keep the sound they had
+- Size: 1 text.
+
 ## 2026.12.28.26
 - Tank, Healer and DPS Toolset window: the buttons at the bottom of Overview fit the window again ("Reset places" ran past the right edge). "Reset places" is now in Battle HUD and in the settings only.
 

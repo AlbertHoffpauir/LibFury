@@ -641,6 +641,7 @@ SI_LIBFURY_TRK_MINE_TIP = "Cuenta el efecto solo si lo aplicaste tú, no otro ju
 SI_LIBFURY_TRK_SOUND = "Sonido cuando se pierde",
 SI_LIBFURY_TRK_COMBAT_TIP = "La fila solo aparece en combate.",
 SI_LIBFURY_TRK_TRIGGER = "Activador: ",
+SI_LIBFURY_TRK_SOUND_PICK = "Sonido: ",
 SI_LIBFURY_TRK_TRIGGER_NONE = "Ninguno",
 SI_LIBFURY_TRK_TRIGGER_TIP = "Lo que activa este efecto: una habilidad de tus barras o un efecto tuyo de tu último combate. Elige un efecto para una pasiva, como el efecto de estado que la activa. Su icono y sus segundos restantes aparecen junto al efecto: dorado por debajo de 2 segundos, una x roja cuando se ha terminado, \"-\" si la habilidad no está en tus barras o no hay enemigo que leer.",
 SI_LIBFURY_TRK_LOOK_TIP = "Las filas completas muestran nombres y barras. La columna estrecha solo muestra iconos y números.",

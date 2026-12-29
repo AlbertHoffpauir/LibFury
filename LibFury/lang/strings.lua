@@ -647,6 +647,7 @@ SI_LIBFURY_TRK_MINE_TIP = "Counts the effect only when you put it there, not whe
 SI_LIBFURY_TRK_SOUND = "Sound when it drops",
 SI_LIBFURY_TRK_COMBAT_TIP = "The row shows only in a fight.",
 SI_LIBFURY_TRK_TRIGGER = "Trigger: ",
+SI_LIBFURY_TRK_SOUND_PICK = "Sound: ",
 SI_LIBFURY_TRK_TRIGGER_NONE = "None",
 SI_LIBFURY_TRK_TRIGGER_TIP = "What brings this effect up: a skill on your bars, or an effect of yours from your last fight. Pick an effect for a passive, such as the status effect that sets it off. Its icon and seconds left show next to the effect: gold under 2 seconds, a red x when it has run out, \"-\" when the skill is not on your bars or there is no enemy to read.",
 SI_LIBFURY_TRK_LOOK_TIP = "Full rows show names and bars. The narrow column shows only icons and numbers.",
