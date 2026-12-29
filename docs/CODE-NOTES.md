@@ -1786,7 +1786,10 @@ fresh } }, order (oldest first, 40 at most), last (a new one starts as a copy of
 Measured (recordings, Dec 28, 2026): the wait all skills share is 1000 ms, and a cast or channel longer than that adds
 its own time. A light attack does not start it. A skill pressed up to about 0.19 s early goes off when the wait ends.
 A Crux from Cephaliarch's Flail shows 0.45 to 0.5 s after the key, so charges count from the cast for up to 0.9 s (ChargesOf).
-Not measured: the light attack lead of 0.15 s, the drawing cost, immunity on every boss, corpses, gamepad.
+A light attack pressed more than about 0.1 s before the shared wait ends is dropped when the skill's key follows, and a
+skill goes off 0.1 s after its light attack at the earliest (nine kept fights, Dec 29, 2026: 143 such presses, 139
+dropped). So the skill is at the line 50 ms early (rotEarly), with the light attack mark on its front edge.
+Not measured: the drawing cost, immunity on every boss, corpses, gamepad.
 
 Fight.lua feeds for it: `playerMiss` (your hits that missed, were dodged, parried, reflected or met an immune enemy) and
 `bash`. Charges.lua: `Ch.SpendBy(id)`, `Ch.BuildBy(id)`, `Ch.Held(kind)`.

@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.29.07
+- **Rotation bar: light attacks no longer go missing because the bar comes too early.** It brought a skill to the line 0.2 seconds early. The game drops a light attack that is pressed more than about 0.1 seconds early, so weaving in time with the bar lost some. The skill now comes 0.05 seconds early (Press early, 50 ms; the old first value is set back once), and the light attack mark stands on the skill's front edge.
+- The gold end of the countdown under the bar is gone: when the line has run down, it is time for the light attack.
+
 ## 2026.12.29.06
 - **Settings window: the small buttons no longer lie over a row's name.** When a page had more kinds of small buttons than fit beside the names (Inventory Toolset: On, Bag, Bank, Guild banks, House storage), a lone On button was drawn at the left over the name and the first of four covered its last word. Such a page now puts each row's own buttons at the end of the row, a little narrower when four of them would crowd the name, and the name always keeps its room. A button's word stays on one line. Pages where every button fits (Quality of Life, Guild Toolset) keep their columns. A reload of the UI is enough.
 

@@ -7,7 +7,6 @@ local RoleBox, Rot = L.RoleBox, L.Roles.Rotation
 local SECOND = 50               -- the width of one second
 Rot.SECOND = SECOND
 local ICON, CARD_Y, PAD, STRIP_H = 46, 24, 8, 5
-local LEAD_MS = 150             -- the light attack mark stands this long before its skill
 local SMALL = 18                -- the marks on and between the cards
 local FUTURE_CARDS, PAST_CARDS = 11, 9
 local EXTRA_CARDS = 2           -- the synergy and the potion
@@ -93,7 +92,8 @@ local function SetWord(label, text)
 end
 
 -- look: x (its place), lead (the width of what stands before it; the light attack is its last part), alpha, key, step,
--- light ("mark", "miss" or nil), swap, bash, gap (width of the time lost before it).
+-- light ("mark", "miss" or nil; on the skill's front edge: light attack when that is at the line, then the skill),
+-- swap, bash, gap (width of the time lost before it).
 local function DrawCard(T, card, parent, skill, look)
     card.hidden = false
     local x, middle = look.x, CARD_Y + ICON / 2 - SMALL / 2
@@ -113,7 +113,7 @@ local function DrawCard(T, card, parent, skill, look)
     end
     card.light:SetHidden(look.light == nil)
     if look.light then
-        At(card.light, parent, (look.lead or 0) > 0 and x - SMALL + 2 or x - Px(LEAD_MS) - SMALL / 2, middle)
+        At(card.light, parent, (look.lead or 0) > 0 and x - SMALL + 2 or x + 2 - SMALL / 2, middle)
         card.light:SetTexture(look.light == "miss" and MISSED or MOUSE)
         T.Paint(card.light, look.light == "miss" and T.WARN or T.TEXT)
     end
@@ -205,14 +205,12 @@ end
 local function AddStill(T, name, box, B)
     local line = T.Rect(name .. "Now", box, T.GOOD, DL_OVERLAY, 1)
     local wait = T.Rect(name .. "Wait", box, T.BLUE, DL_CONTROLS, 3)
-    local lead = T.Rect(name .. "Lead", box, T.GOLD, DL_CONTROLS, 4)
     local late = T.Rect(name .. "Late", box, T.WARN, DL_CONTROLS, 1)
     local word = RoleBox.Label(T, name .. "Word", box, 17, T.TEXT)
     local sign = T.Rect(name .. "Immune", box, T.TEXT, DL_OVERLAY, 2)
     local signWord = RoleBox.Label(T, name .. "ImmuneWord", box, 17, T.MUTED)
     line:SetDimensions(2, ICON + STRIP_H + 6)
     wait:SetHeight(STRIP_H)
-    lead:SetHeight(STRIP_H)
     late:SetHeight(ICON)
     sign:SetTexture(SHIELD)
     sign:SetDimensions(ICON, ICON)
@@ -224,7 +222,6 @@ local function AddStill(T, name, box, B)
     function B.PlaceStill(nowX)
         At(line, box, nowX, CARD_Y - 2)
         At(wait, box, nowX, CARD_Y + ICON + 2)
-        At(lead, box, nowX, CARD_Y + ICON + 2)
         At(sign, box, nowX + PAD, CARD_Y)
         late:ClearAnchors()
         late:SetAnchor(TOPRIGHT, box, TOPLEFT, nowX, CARD_Y)
@@ -232,9 +229,7 @@ local function AddStill(T, name, box, B)
     -- left = until the next skill can go off, lost = since it could, both in ms.
     function B.Count(left, lost, o)
         wait:SetHidden(not o.countdown or left <= 0)
-        lead:SetHidden(not (o.countdown and o.lightMarks) or left <= 0)
         wait:SetWidth(math.max(1, Px(left)))
-        lead:SetWidth(math.max(1, Px(math.min(left, LEAD_MS))))
         late:SetHidden(lost <= 0)
         late:SetWidth(math.max(1, math.min(Px(lost), B.nowX)))
     end

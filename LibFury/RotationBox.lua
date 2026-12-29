@@ -233,6 +233,14 @@ local function Draw(D, bar, A, now)
     if state.combat and not own then Tick(D, sv, ready - early, now) end
 end
 
+-- 200 ms was the first value: with it you light attack too early, and the game drops that one. Set back once.
+local OLD_EARLY, EARLY = 200, 50
+local function MoveEarly(sv)
+    if sv.rotEarlyMoved then return end
+    sv.rotEarlyMoved = true
+    if sv.rotEarly == OLD_EARLY then sv.rotEarly = EARLY end
+end
+
 local function LookOf(sv)
     return { past = sv.rotPast, future = sv.rotFuture, countdown = sv.rotCountdown, lightMarks = sv.rotLight, bashMarks = sv.rotBash,
         words = sv.rotWords, flashSwap = sv.rotSwap, synergy = sv.rotSynergy, potion = sv.rotPotion,
@@ -245,7 +253,7 @@ local rotBox = {
     key = "rot", title = SI_LIBFURY_ROT_TITLE, tip = SI_LIBFURY_ROT_TIP,
     openName = SI_LIBFURY_ROT_WINDOW, openTip = SI_LIBFURY_ROT_OPEN_TIP, first = { -210, 190 }, group = 1, low = 50, high = 200,
     defaults = { rotPast = 3, rotFuture = 5, rotCountdown = true, rotLight = true, rotBash = false, rotWords = true, rotSwap = true,
-        rotSynergy = false, rotPotion = false, rotImmune = true, rotSound = Hud.NO_SOUND, rotEarly = 200, rotFirst = "time",
+        rotSynergy = false, rotPotion = false, rotImmune = true, rotSound = Hud.NO_SOUND, rotEarly = EARLY, rotFirst = "time",
         rotGroup = 3,
         rotExecute = 0, rotUlt = "ready", rotCharges = 0, rotHeal = 40, rotBefore = false,
         rotPvp = false, rotScope = "all", rotHoldLight = false, rotHoldGround = false, rotHoldDue = false,
@@ -294,6 +302,7 @@ function rotBox.Make(A, piece, o)
     end, function(on)
         local sv = A.SV()
         on = on and b ~= nil and A.RoleOk(key .. o.only)
+        if on then MoveEarly(sv) end
         D.look, D.pastDrawn = LookOf(sv), nil
         D.Changed()
         RunFor(A, on)
