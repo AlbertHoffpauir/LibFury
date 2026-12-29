@@ -114,8 +114,7 @@ local function AddTitleBar(W, close)
         gear = T.Gear(win, close, opts.gear, opts.gearTip or GetString(SI_GAME_MENU_SETTINGS))
     end
     L:NotMain(win)   -- a settings or Start here window is a helper window
-    -- Fury's Command Center is the menu itself: it has no row of icons to the other addons.
-    if T.TitleIcons then T.TitleIcons(win, gear or close, start) end
+    T.TitleIcons(win, gear or close, start)
 end
 
 -- Above the menu, the drop-down that switches to another Fury addon's settings. Returns where the next thing

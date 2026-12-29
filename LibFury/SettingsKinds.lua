@@ -447,7 +447,7 @@ local function RowsKind(T, box, opts)
 end
 
 -- Only the columns a kind uses, and only the kinds that have rows.
-local function Trim(kinds)
+local function UsedOnly(kinds)
     local out = {}
     for _, kind in ipairs(kinds) do
         local used, columns = {}, {}
@@ -496,7 +496,7 @@ Inner.AddPart(function(T)
                 rest[#rest + 1] = option
             end
         end
-        return Trim(kinds), rest
+        return UsedOnly(kinds), rest
     end
 
     -- An addon's settings window from its boxed list, made the first time it opens. opts: as T.SettingsWindow
