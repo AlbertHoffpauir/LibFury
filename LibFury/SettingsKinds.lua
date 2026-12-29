@@ -15,6 +15,7 @@ local ROW_H, ROW_GAP = 32, 2
 local CHIP_H, CHIP_GAP, CHIP_PAD = 24, 6, 10
 local SCROLL_W = 28
 local TICK = "|t16:16:EsoUI/Art/Cadwell/check.dds:inheritcolor|t "
+local NO_ENTRY = {}                                -- a card is not a page of the menu
 
 -- A row has something on when one of its small buttons is lit; a row without buttons says so itself (row.state).
 local function RowOn(row)
@@ -89,7 +90,7 @@ local function BuildCard(W, kind, row)
     local width = CARD_W - SCROLL_W
     card:SetWidth(width)
     card.refresh = {}
-    local P = { T = T, W = W, page = card, width = width, entry = {}, height = 0, stack = true }
+    local P = { T = T, W = W, page = card, width = width, entry = NO_ENTRY, height = 0, stack = true }
     local title = Label(W, card, T.FONT_HEADER, T.BLUE, width)
     title:SetText(row.title)
     Place(P, title, title:GetTextHeight(), 0)
@@ -150,7 +151,9 @@ local function RowEnter(control)
     control.furyHover = true
     control.back:SetHidden(false)
     local row = control.furyRow
-    if row.tip and row.tip ~= "" then control.furyT.ShowTip(control, { title = row.title, text = row.tip }) end
+    if row.tip and row.tip ~= "" then
+        control.furyT.ShowTip(control, { title = row.title, text = row.tip })
+    end
 end
 
 local function RowExit(control)
