@@ -129,7 +129,7 @@ local function InFight(setup, state, at, Usable, May, executing)
     if builder then return builder, "build" end
     local filler = FirstOf(setup, "spam", May) or FirstOf(setup, "build", May)
     if filler then return filler, "spam" end
-    return state.broke and next(state.broke) and Rot.HEAVY or nil, "heavy"
+    return state.dry and Rot.HEAVY or nil, "heavy"
 end
 
 -- The next skill at a moment. state.low = your health is under your line; state.opener = the place in your opener.
@@ -168,7 +168,7 @@ local function After(state, skill, at, why)
         state.charges[builds.key] = math.min(builds.most, (state.charges[builds.key] or 0) + (builds.count or 1))
     end
     state.combat = state.combat or not CALM[why]
-    state.broke = nil           -- what you can pay later is not known
+    state.broke, state.dry = nil, nil       -- what you can pay later is not known
 end
 
 local function CopyOf(list)

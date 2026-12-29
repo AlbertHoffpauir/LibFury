@@ -15,6 +15,7 @@ local TREND_MS = 8000           -- how fast the enemy falls is taken over this l
 local IMMUNE_MS = 1000          -- a light attack the enemy was immune to tells it for this long
 local KEEP_PAST = 20            -- casts kept for the past side of the bar
 local GCD_MS = 1000
+local LOCKED_MS = 3000          -- the game also locks your bar for a moment after every swap: that is no one-bar build
 local LIGHT_SLOT = 1
 local WHEEL = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
 
@@ -88,15 +89,42 @@ local function EndOf(skill, saved, now)
     return now - seen.at > TELL_MS and 0 or seen.ends
 end
 
--- Can you cast it now? Not without the resource, and not without a corpse for a skill that takes one. The game
--- answers that second question only for the bar you are on.
-local function CanUse(skill)
-    local slot = skill.where[state.bar]
-    if slot and skill.corpse and ActionSlotHasNonCostStateFailure(slot, state.bar) then return false end
-    for bar, place in pairs(skill.where) do
-        if not ActionSlotHasCostFailure(place, bar) then return true end
+local function CanPay(skill)
+    for bar, slot in pairs(skill.where) do
+        if not ActionSlotHasCostFailure(slot, bar) then return true end
     end
     return false
+end
+
+-- A skill that takes a corpse can't be cast without one. The game answers that only for the bar you are on.
+local function NoCorpse(skill)
+    local slot = skill.where[state.bar]
+    return slot ~= nil and skill.corpse and ActionSlotHasNonCostStateFailure(slot, state.bar)
+end
+
+-- Skills you want to cast all the time. Only when one of these can't be paid does a heavy attack help: an ultimate
+-- that is not full yet says nothing about your resources.
+local STEADY = { dot = true, buff = true, spam = true, build = true, charge = true, execute = true }
+
+local function ReadUse(skill)
+    local pays = CanPay(skill)
+    if pays and not NoCorpse(skill) then return end
+    state.broke = state.broke or {}
+    state.broke[skill.key] = true
+    if not pays and STEADY[skill.job] then state.dry = true end
+end
+
+local lockedBar, lockedAt
+
+-- The one bar you can use, or nil: only when it stays locked for longer than a swap does.
+local function OnlyBar(now)
+    local _, locked = GetActiveWeaponPairInfo()
+    if not locked then
+        lockedBar = nil
+        return nil
+    end
+    if lockedBar ~= state.bar then lockedBar, lockedAt = state.bar, now end
+    return now - lockedAt >= LOCKED_MS and lockedBar or nil
 end
 
 -- The enemy's health as a share, and how much of it goes each millisecond.
@@ -133,14 +161,13 @@ local function IsOn(skill, now)
     return FR.Names("player")[skill.name] == true
 end
 
-local function ReadYou(setup)
+local function ReadYou(setup, now)
     state.magicka, state.stamina = ShareOf(COMBAT_MECHANIC_FLAGS_MAGICKA), ShareOf(COMBAT_MECHANIC_FLAGS_STAMINA)
     local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
     state.low = setup.healAt ~= nil and most > 0 and health / most < setup.healAt
     state.ult = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     state.bar, state.combat = GetActiveHotbarCategory(), IsUnitInCombat("player")
-    local _, locked = GetActiveWeaponPairInfo()
-    state.onlyBar = locked and state.bar or nil
+    state.onlyBar = OnlyBar(now)
 end
 
 local readAt, told = 0, {}
@@ -161,18 +188,15 @@ end
 function Track.Read(setup, saved, now)
     if now - readAt < LOOK_MS and state.bar == GetActiveHotbarCategory() then return state end
     readAt = now
-    ReadYou(setup)
+    ReadYou(setup, now)
     ReadEnemy(now)
     light:Settle(now)
-    state.now, state.opener, state.broke = now, openerAt, nil
+    state.now, state.opener, state.broke, state.dry = now, openerAt, nil, nil
     for _, skill in ipairs(setup.skills) do
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
         if skill.job == "toggle" then state.on[skill.key] = IsOn(skill, now) end
         if skill.charge then state.charges[skill.charge.key] = ChargesOf(skill.charge.key, now) end
-        if not CanUse(skill) then
-            state.broke = state.broke or {}
-            state.broke[skill.key] = true
-        end
+        ReadUse(skill)
     end
     return state
 end

@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.32
+- Rotation bar: **no more heavy attack prompt out of nowhere**. After a swap the game locks your bar for a moment. The bar took that for a one-bar build, found nothing to cast there and asked for a heavy attack. It now asks for one only when a skill you cast all the time can't be paid; an ultimate that is not full yet no longer counts
+
 ## 2026.12.28.31
 - **Restart the game once after this update** (a reload of the UI is not enough): the library has one new file, and the game only finds new files at a start.
 - Settings window, for addons with many features (Quality of Life is the first): the features are sorted by **what they do for you**, one kind per menu line. A kind is one page of short rows. The few choices that repeat are **small buttons at the end of every row** (lit with a tick when on, one click turns them on or off), and the rest of the picked row's settings are on a **card** on the right. **Only what is on** at the top right keeps only the rows with something on. The search box keeps only the rows with your word. The menu says how many rows of each kind are on.

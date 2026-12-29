@@ -1776,7 +1776,8 @@ skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0
 A resource builder has refill = { pool ("any", "magicka", "stamina"), share }, a toggle is any skill with that job: toggle = true only
 means the game marks it as one, for the first guess. It is on when its slot says so or its effect runs on you.
 state: { now, combat, magicka and stamina (shares), on = { [key] = true } (toggles), bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy
-health), fall (share lost per ms), low, immune, broke = { [key] = true } (can't be cast now), opener (step) }.
+health), fall (share lost per ms), low, immune, broke = { [key] = true } (can't be cast now), dry (a skill you cast all the time can't be paid: only then a heavy
+attack is asked for), opener (step) }. onlyBar waits 3 s, because the game reports a locked bar after every swap too.
 A cast mark: { skill, at, bar, lost (ms with nothing going), light, bash, swap, step }.
 Saved, in rotSetups: by = { [all, a character id, or the ids on both bars] = { jobs, order, also, free, seconds, opener,
 fresh } }, order (oldest first, 40 at most), last (a new one starts as a copy of it).
