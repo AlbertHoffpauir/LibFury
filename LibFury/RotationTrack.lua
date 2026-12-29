@@ -9,6 +9,7 @@ Rot.Track = Track
 
 local NAME = "LibFury_Rotation"
 local LOOK_MS = 100             -- between two looks at timers and health
+local TOLD_MS = 900             -- charges show up to half a second after the cast that changes them
 local TELL_MS = 700             -- a timer has to be gone this long before its effect counts as over
 local TREND_MS = 8000           -- how fast the enemy falls is taken over this long
 local IMMUNE_MS = 1000          -- a light attack the enemy was immune to tells it for this long
@@ -142,8 +143,21 @@ local function ReadYou(setup)
     state.onlyBar = locked and state.bar or nil
 end
 
+local readAt, told = 0, {}
+
+-- Your charges. Just after a cast that builds or spends some, what it will make of them: without that the bar asks for
+-- the builder once more until the game shows the new charge.
+local function ChargesOf(key, now)
+    local held, t = Ch.Held(key), told[key]
+    if not t then return held end
+    if now - t.at > TOLD_MS or (t.spent and held < t.held) then
+        told[key] = nil
+        return held
+    end
+    return t.spent and t.want or math.max(held, t.want)
+end
+
 -- The state the order is made from, read again at most every LOOK_MS, and at once after a swap.
-local readAt = 0
 function Track.Read(setup, saved, now)
     if now - readAt < LOOK_MS and state.bar == GetActiveHotbarCategory() then return state end
     readAt = now
@@ -154,7 +168,7 @@ function Track.Read(setup, saved, now)
     for _, skill in ipairs(setup.skills) do
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
         if skill.job == "toggle" then state.on[skill.key] = IsOn(skill, now) end
-        if skill.charge then state.charges[skill.charge.key] = Ch.Held(skill.charge.key) end
+        if skill.charge then state.charges[skill.charge.key] = ChargesOf(skill.charge.key, now) end
         if not CanUse(skill) then
             state.broke = state.broke or {}
             state.broke[skill.key] = true
@@ -197,6 +211,16 @@ end
 
 -- What you do
 
+-- What a cast does to your charges, before the game shows it. A timed skill may build some too, but later.
+local BUILDS = { build = true, spam = true }
+local function Expect(skill, now)
+    local builds = BUILDS[skill.job] and skill.builds
+    local kind = builds or (skill.job == "charge" and skill.charge)
+    if not kind then return end
+    local want = builds and math.min(kind.most, ChargesOf(kind.key, now) + 1) or 0
+    told[kind.key] = { at = now, held = Ch.Held(kind.key), spent = not builds, want = want }
+end
+
 -- cast(mark) with every skill that went off, over() when the fight ends; no cast = this toolset listens no more.
 local listeners = {}
 function Track.OnCast(owner, cast, over) listeners[owner] = cast and { cast = cast, over = over } or nil end
@@ -218,6 +242,7 @@ local function OnCast(_, bar, id, _, pressedAt)
     table.insert(casts, 1, mark)
     casts[KEEP_PAST + 1] = nil
     castAt[id], shown[id], readyAt, bashed, readAt = at, nil, at + skill.busyMs, false, 0
+    Expect(skill, GetFrameTimeMilliseconds())
     for _, listener in pairs(listeners) do listener.cast(mark) end
 end
 
@@ -225,7 +250,7 @@ end
 local function OnStopped(_, _, id)
     if not casts[1] or casts[1].skill.key ~= id then return end
     table.remove(casts, 1)
-    castAt[id], shown[id], readAt = nil, nil, 0
+    castAt[id], shown[id], readAt, told = nil, nil, 0, {}
 end
 
 local function OnSlot(slot)
@@ -251,7 +276,7 @@ function Track.SetOpener(step) openerAt, readAt = step, 0 end
 
 local function OnFight(what)
     if what == "end" then
-        openerAt, readyAt, trend = 1, 0, {}
+        openerAt, readyAt, trend, told = 1, 0, {}, {}
         for _, listener in pairs(listeners) do listener.over() end
         return
     end

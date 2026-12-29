@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.28
+- Rotation bar: a charge builder counts from the cast. The game shows a new Crux about half a second late, so after Cephaliarch's Flail the bar asked for Flail again and then jumped to Fatecarver. Now Fatecarver stands there at once. The same goes for a skill that spends charges.
+
 ## 2026.12.28.27
 - Trackers tab of Tank, Healer and DPS Toolset: a tracker with "Sound when it drops" ticked now has a **Sound** drop-down beside its trigger, so each tracker can have its own sound. Ticking the box and picking a sound both play it, so you hear what you chose. Trackers you already had keep the sound they had
 - Size: 1 text.
