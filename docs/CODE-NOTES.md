@@ -1715,6 +1715,8 @@ writes the same fields the settings pages do, so both always agree.
   `B.RowOf(key)`). `B.sel` is still the real piece; the card shows the three as rows in the place of "Show it in".
 - A piece inside another box: `piece.Inside(A)` true = no box and no mark of its own (Rhythm with `rhythmInLive`:
   Live.lua adds `rhythmBox.Rows`). `piece.choice = { field, name, tip }` is one extra row with role icons on the card.
+- Start here uses it: `B.Kits.Ask(A, index)` asks and turns a kit on, `B.Window()` is the window once opened (step
+  two of W.Guide in Toolset.lua; Start here has five steps, `def.act` and `def.glance` of a toolset are not shown).
 - Rules and kits (BattleHudRules.lua): `B.Kits` is the block on top of the shelf, hidden while Find has a word. Its
   drop-down lists A.STEPS of the role you look at; a pick asks (T.Confirm) and then sets every field of that step and
   the steps before it to true, and sv.step. It never sets anything to false. `B.Rules` is a second scroll at the card's

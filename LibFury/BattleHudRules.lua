@@ -159,14 +159,19 @@ local function TurnOn(A, index)
     B.Redraw()
 end
 
+-- Names what kit `index` of toolset A turns on, and turns it on after a yes. Start here asks the same way.
+function Kits.Ask(A, index)
+    local yes = GetString(SI_LIBFURY_BH_KIT_YES)
+    local text = string.format(GetString(SI_LIBFURY_BH_KIT_ASK), Roles.Name(A.about.key), KitNames(A, KitFields(A, index)))
+    A.Theme.Confirm(A.STEPS[index].name, text, yes, function() TurnOn(A, index) end)
+end
+
 local function PickKit(key)
     local A = B.Viewed()
     if not A or key == NO_KIT then return end
     for index, step in ipairs(A.STEPS) do
         if step.key == key then
-            local yes = GetString(SI_LIBFURY_BH_KIT_YES)
-            local text = string.format(GetString(SI_LIBFURY_BH_KIT_ASK), Roles.Name(B.view), KitNames(A, KitFields(A, index)))
-            return T.Confirm(step.name, text, yes, function() TurnOn(A, index) end)
+            return Kits.Ask(A, index)
         end
     end
 end

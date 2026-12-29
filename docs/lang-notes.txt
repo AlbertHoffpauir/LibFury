@@ -888,3 +888,6 @@ SI_LIBFURY_BH_WAY_WORD	Battle HUD: the Combat warning box (big word); one line o
 SI_LIBFURY_BH_WAY_ICON	Battle HUD: the Target warning box (icon by the crosshair); one line of about 190 px
 SI_LIBFURY_RHYTHM_IN_LIVE	Rhythm box: switch and Battle HUD card row; Battle Box as in LIVE_TITLE; one line of about 190 px
 SI_LIBFURY_RHYTHM_IN_LIVE_TIP	its hover text; Rhythm as in RHYTHM
+SI_LIBFURY_ROLE_SH2_IDEA_KIT	Start here step 2 of a role toolset: the idea line (replaces ROLE_SH2_IDEA there)
+SI_LIBFURY_ROLE_SH2_HUD	Start here step 2: hint under the Open Battle HUD button
+SI_LIBFURY_ROLE_SH2_KNOW_KIT	Start here step 2: good-to-know line (replaces ROLE_SH2_KNOW there)

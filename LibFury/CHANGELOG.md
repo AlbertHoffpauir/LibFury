@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.20
+- Start here of the Tank, Healer and DPS Toolset has five steps instead of seven. Step two now does the work of three: pick where you play, say yes to turn its boxes on, and open Battle HUD to see and place them.
+- Battle HUD: the row you picked keeps its role icons (the highlight covered them).
+
 ## 2026.12.28.19
 - The Tank, Healer and DPS windows act as one window: click another role on the row above the window and its window opens in the same place, as tall, on the same tab and pinned the same way.
 

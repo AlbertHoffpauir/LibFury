@@ -115,6 +115,7 @@ function B.Chips(name, parent)
         chip:SetDimensions(CHIP, CHIP)
         chip:SetAnchor(LEFT, frame, LEFT, (i - 1) * (CHIP + CHIP_GAP), 0)
         chip:SetTexture(ICONS[role])
+        chip:SetDrawLayer(DL_CONTROLS)      -- over the highlight of a picked row
         chip:SetMouseEnabled(true)
         chip.furyRole = role
         chips[i] = chip
@@ -371,6 +372,9 @@ function B.View(role)
     B.view = role
     B.Redraw()
 end
+
+-- The window, once it was opened.
+function B.Window() return win end
 
 -- The toolset whose role you are looking at.
 function B.Viewed() return Toolset(B.view) end

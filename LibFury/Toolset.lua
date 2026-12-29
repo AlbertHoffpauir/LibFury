@@ -751,26 +751,9 @@ local function AddWalk(A, o)
     end
 end
 
--- What each box shows, in one line.
-local BOX_HINTS = {
-    alerts = SI_LIBFURY_SH_BOX_ALERTS,
-    cross = SI_LIBFURY_SH_BOX_CROSS,
-    deb = SI_LIBFURY_SH_BOX_DEB,
-    grid = SI_LIBFURY_SH_BOX_GRID,
-    keep = SI_LIBFURY_SH_BOX_KEEP,
-    list = SI_LIBFURY_SH_BOX_LIST,
-    live = SI_LIBFURY_SH_BOX_LIVE,
-    meter = SI_LIBFURY_SH_BOX_METER,
-    res = SI_LIBFURY_SH_BOX_RES,
-    rhythm = SI_LIBFURY_SH_BOX_RHYTHM,
-    sets = SI_LIBFURY_SH_BOX_SETS,
-    trk = SI_LIBFURY_SH_BOX_TRK,
-    warn = SI_LIBFURY_SH_BOX_WARN,
-}
-
--- Start here in seven steps, the same in every role toolset. What differs comes in def:
--- { title, idea, will = { ids }, where = id, whereMore = { { field, hint } }, act = { title, boxes, more }, glance =
--- { idea, boxes, others }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open, again, settings } }.
+-- Start here in five steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
+-- where = id, whereMore = { { field, hint } }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open,
+-- again, settings } }. def.act and def.glance are not shown any more: the kit of step two turns the boxes on.
 local function AddGuideSteps(A, o)
     local W = A.Walk
     local G   -- T.Guide; the theme is made after this file ran
@@ -786,15 +769,6 @@ local function AddGuideSteps(A, o)
         return button
     end
 
-    local function Boxes(keys, more)
-        local controls = {}
-        for i, key in ipairs(keys) do
-            controls[i] = Switch(key .. "On", BOX_HINTS[key], Roles.Pieces.byKey[key].title)
-        end
-        for _, each in ipairs(more or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
-        return controls
-    end
-
     -- "See them and place them": the boxes that are on, on the screen, ready to drag.
     function W.Place()
         local function Move(back) A.Theme.StartMoving(back) end
@@ -808,15 +782,21 @@ local function AddGuideSteps(A, o)
     local function Where(def)
         local controls = {}
         for i, step in ipairs(o.steps) do
-            controls[i] = { type = "button", name = step.name, hint = step.text, func = function() A.PickStep(i) end }
+            controls[i] = { type = "button", name = step.name, hint = step.text, func = function()
+                A.PickStep(i)
+                Roles.BattleHud.Kits.Ask(A, i)
+            end }
         end
         controls[#controls + 1] = G.Text(function()
             local step = A.Step()
             return string.format(GetString(SI_LIBFURY_SH_YOUR_PICK), step and step.name or GetString(SI_LIBFURY_SH_NONE_YET))
         end, "GOOD")
         for _, each in ipairs(def.whereMore or {}) do controls[#controls + 1] = Switch(each[1], each[2]) end
-        controls[#controls + 1] = G.Know(SI_LIBFURY_ROLE_SH2_KNOW)
-        return { title = def.where, idea = SI_LIBFURY_ROLE_SH2_IDEA, controls = controls }
+        local function Hud() A.ShowBattleHud() end
+        local function HudWindow() return Roles.BattleHud.Window() end
+        controls[#controls + 1] = Hint(W.Away(nil, SI_LIBFURY_BH_OPEN, SI_LIBFURY_BH_OPEN_TIP, Hud, HudWindow), SI_LIBFURY_ROLE_SH2_HUD)
+        controls[#controls + 1] = G.Know(SI_LIBFURY_ROLE_SH2_KNOW_KIT)
+        return { title = def.where, idea = SI_LIBFURY_ROLE_SH2_IDEA_KIT, controls = controls }
     end
 
     local function Fights(def)
@@ -865,16 +845,6 @@ local function AddGuideSteps(A, o)
             return G.Welcome(def.title, def.idea, def.will, { G.Word(SI_LIBFURY_ROLE_SH1_BOX) })
         end)
         Add(function() return Keep(Where(def)) end)
-        Add(function()
-            local act = def.act
-            return Keep({ title = act.title, idea = SI_LIBFURY_ROLE_SH3_IDEA,
-                controls = W.Add(Boxes(act.boxes, act.more), { W.Place() }) })
-        end)
-        Add(function()
-            local glance = def.glance
-            return Keep({ title = SI_LIBFURY_ROLE_SH4_TITLE, idea = glance.idea,
-                controls = W.Add(Boxes(glance.boxes), { W.Place(), G.Text(glance.others) }) })
-        end)
         Add(function() return Keep(Fights(def)) end)
         Add(function() return Test(def.test) end)
         Add(function() return Done(def.done, made) end)
