@@ -106,6 +106,11 @@ end
 
 local FIRST_WORDS = { heal = SI_LIBFURY_ROT_SAY_HEAL, refill = SI_LIBFURY_ROT_SAY_REFILL, toggle = SI_LIBFURY_ROT_SAY_TOGGLE }
 
+-- The resource you have least of, by the game's own name.
+local function LowName(state)
+    return GetString((state.magicka or 1) < (state.stamina or 1) and SI_ATTRIBUTES2 or SI_ATTRIBUTES3)
+end
+
 -- What stands above the bar.
 local function WordFor(D, state, first, now)
     if D.heldText and now < D.heldUntil then return D.heldText end
@@ -117,7 +122,7 @@ local function WordFor(D, state, first, now)
     if not first then
         return GetString(state.combat and SI_LIBFURY_ROT_SAY_NONE or SI_LIBFURY_ROT_SAY_WAITING)
     end
-    if first.skill.heavy then return GetString(SI_LIBFURY_ROT_SAY_HEAVY) end
+    if first.skill.heavy then return Say(SI_LIBFURY_ROT_SAY_SHORT, LowName(state)) end
     local key = Rot.KeyOf(first.skill, first.bar) or "-"
     local words = FIRST_WORDS[first.why]
     if words then return Say(words, key, first.skill.name) end
@@ -209,9 +214,11 @@ local function Draw(D, bar, A, now)
         bar.Past(casts, now, look)
     end
     local ready = own and source:ReadyAt(now) or Track.ReadyAt(now)
-    local early = EarlyMs(casts, look)
     local lost = own and source:Lost(now) or Track.Lost(now)
-    bar.Slide(now, math.max(ready, D.list and D.list[1] and D.list[1].at or 0) - early)
+    local early = EarlyMs(casts, look)
+    local first = D.list and D.list[1]
+    if first and first.skill.heavy then lost = 0 end      -- a heavy attack takes its time: none of it is lost
+    bar.Slide(now, math.max(ready, first and first.at or 0) - early)
     bar.Count(ready - early - now, lost, look)
     bar.Immune(state.immune == true and sv.rotImmune)
     if state.combat and not own then Tick(D, sv, ready - early, now) end

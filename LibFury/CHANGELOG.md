@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.28.25
+- Rotation bar: when you are too low for a skill, the big mouse for a heavy attack now has **HEAVY** over its top and **ATTACK** over its bottom. Without words it looked like a light attack. The line above names what you are short of, and no time counts as lost while it is up.
+- Size: 2 texts.
+
 ## 2026.12.28.23
 - Rotation bar: new slider **Press early**. A skill now comes to the line 0.2 seconds before you can cast it, because the game holds a press that comes a little early and casts it the moment it can. Before, the bar asked for the press at the moment the skill was ready, so every skill came a little late. 0 brings the old timing back.
 - Group buffs: the Major Sorcery and Major Prophecy columns are gone. The game removed both buffs in Update 51.

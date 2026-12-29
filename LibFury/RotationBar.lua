@@ -15,6 +15,7 @@ local LIT, DIM, PAST = 1, 0.6, 0.45
 local BIG_SIZES = { 60, 48, 38, 30, 24, 19, 16, 13, 11 }     -- a key is written as large as its name fits on the skill
 local KEY_SIZE = BIG_SIZES[1]
 local SWAP_TILES, SWAP_W, SWAP_WORD, SWAP_KEY, FLASH_MS = 6, 56, 19, 38, 280
+local HEAVY_WORD = 24
 local MOUSE = "EsoUI/Art/Miscellaneous/icon_LMB.dds"
 local MISSED = "EsoUI/Art/Buttons/decline_up.dds"
 local SHIELD = "EsoUI/Art/LFG/LFG_tank_up.dds"
@@ -122,6 +123,31 @@ local function DrawCard(T, card, parent, skill, look)
     card.key:SetAlpha(look.alpha)
     SetBig(T, card.key, look.key, ICON, KEY_SIZE)
     SetWord(card.step, look.step and tostring(look.step))
+end
+
+-- The heavy attack: the big mouse with HEAVY over its top and ATTACK over its bottom. Without the words it reads as a
+-- light attack. Only the first of the coming skills can be one. Returns Show(x), no x = hidden.
+local function HeavyTile(T, name, parent)
+    local tile = WINDOW_MANAGER:CreateControl(name .. "Heavy", parent, CT_CONTROL)
+    local mouse = T.Rect(name .. "HeavyMouse", tile, T.TEXT, DL_CONTROLS, 2)
+    local wide = Px(Rot.HEAVY.busyMs) - 4
+    local function Word(part, id, point, y)
+        local label = RoleBox.Label(T, name .. part, tile, HEAVY_WORD, T.WARN)
+        label:SetAnchor(point, tile, point, 0, y)
+        label:SetDrawLayer(DL_TEXT)
+        SetBig(T, label, GetString(id), wide, HEAVY_WORD)
+    end
+    tile:SetDimensions(wide, ICON)
+    tile:SetHidden(true)
+    mouse:SetTexture(MOUSE)
+    mouse:SetDimensions(ICON, ICON)
+    mouse:SetAnchor(CENTER, tile, CENTER, 0, 0)
+    Word("HeavyTop", SI_LIBFURY_ROT_HEAVY_NOW, TOP, -5)
+    Word("HeavyBottom", SI_LIBFURY_ROT_ATTACK_NOW, BOTTOM, 5)
+    return function(x)
+        tile:SetHidden(x == nil)
+        if x then At(tile, parent, x + 2, CARD_Y) end
+    end
 end
 
 -- The bar swaps among the coming skills: tiles with the word and its key. The first one flashes while it is next.
@@ -271,6 +297,7 @@ end
 local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
     local cards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
     local beside, swaps, firstLead = Beside(T, name .. "X", B.future, clip), Swaps(T, name, B.future), 0
+    local Heavy = HeavyTile(T, name, B.future)
 
     -- What stands before a skill takes no time: a synergy, a potion, a swap. They touch, the light attack comes after
     -- them, and all of it pushes the rest to the right.
@@ -290,7 +317,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
             if light and lead > 0 then lead = lead + SMALL end
             moved = moved + lead
             if i == 1 then firstLead = lead end
-            if cast then
+            if cast and not cast.skill.heavy then
                 local look = { x = x + lead, alpha = i == 1 and LIT or DIM, gap = 0, key = KeyOf(cast.skill, cast.bar),
                     step = cast.step, lead = lead, light = light and "mark" or nil }
                 DrawCard(T, card, B.future, cast.skill, look)
@@ -300,6 +327,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
         end
         for i = tiles + 1, SWAP_TILES do swaps.Put(i) end
         swaps.Flash(list[1] ~= nil and list[1].swap and o.flashSwap)
+        Heavy(list[1] and list[1].skill.heavy and firstLead or nil)
     end
 
     -- Every frame: both sides move, nothing else is drawn. first = when the first coming skill stands at the line.

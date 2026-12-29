@@ -806,7 +806,9 @@ SI_LIBFURY_ROT_NEW_KEEP_TIP	rotation bar: button tip
 SI_LIBFURY_ROT_SAY	rotation bar: over the bar; key, skill
 SI_LIBFURY_ROT_SAY_SWAP	rotation bar: over the bar; key, skill
 SI_LIBFURY_ROT_SAY_HEAL	rotation bar: over the bar; key, skill
-SI_LIBFURY_ROT_SAY_HEAVY	rotation bar: over the bar
+SI_LIBFURY_ROT_SAY_SHORT	rotation bar: over the bar; %s = Magicka or Stamina, the game's own word
+SI_LIBFURY_ROT_HEAVY_NOW	rotation bar: over the top of the mouse picture for a heavy attack; HEAVY, one short word in capitals
+SI_LIBFURY_ROT_ATTACK_NOW	rotation bar: over the bottom of that picture, ATTACK. The two read as one: HEAVY ATTACK. Where the language says attack first (fr, es), the two words are swapped. Japanese and Chinese have it in the first word, so this one says hold
 SI_LIBFURY_ROT_JOB_TOGGLE	rotation bar: job, ~24 chars; a skill you switch on and off
 SI_LIBFURY_ROT_JOB_REFILL	rotation bar: job, ~24 chars; gives Magicka or Stamina back
 SI_LIBFURY_ROT_JOB_TOGGLE_TEXT	rotation bar: one line under the group
