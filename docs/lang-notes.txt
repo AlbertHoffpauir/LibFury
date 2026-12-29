@@ -827,6 +827,8 @@ SI_LIBFURY_ROT_PAST	rotation bar: slider
 SI_LIBFURY_ROT_PAST_TIP	rotation bar: slider tip
 SI_LIBFURY_ROT_FUTURE	rotation bar: slider
 SI_LIBFURY_ROT_FUTURE_TIP	rotation bar: slider tip
+SI_LIBFURY_ROT_EARLY	rotation bar: slider, ms = milliseconds | ~40 chars
+SI_LIBFURY_ROT_EARLY_TIP	rotation bar: slider tip | long, wraps
 SI_LIBFURY_ROT_EDGE_TIP	rotation bar: hover tip while boxes are moved
 SI_LIBFURY_ROT_LIGHT	rotation bar: switch
 SI_LIBFURY_ROT_LIGHT_TIP	rotation bar: switch tip
@@ -931,7 +933,6 @@ SI_LIBFURY_EFF_HEROISM	hover text of a buff or debuff in Battle HUD; %s = the am
 SI_LIBFURY_EFF_HEALTH	hover text of a buff or debuff in Battle HUD; %s = the amount
 SI_LIBFURY_EFF_PROTECTION	hover text of a buff or debuff in Battle HUD; %s = the amount
 SI_LIBFURY_EFF_EVASION	hover text of a buff or debuff in Battle HUD; %s = the amount
-SI_LIBFURY_EFF_GONE	hover text of a buff the game no longer has; %s = the buff that replaced it, by its English name
 SI_LIBFURY_EFF_BREACH	hover text of a buff or debuff in Battle HUD; %s = the amount
 SI_LIBFURY_EFF_VULNERABILITY	hover text of a buff or debuff in Battle HUD; %s = the amount
 SI_LIBFURY_EFF_MAIM	hover text of a buff or debuff in Battle HUD; %s = the amount

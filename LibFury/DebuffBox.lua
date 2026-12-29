@@ -12,11 +12,9 @@ local function Seconds(left) return Say(SI_LIBFURY_SECONDS_SHORT, math.ceil(left
 
 -- What the effects do: a text and its amount (checked against UESP for Update 51). The game's own text is only there
 -- for an effect that is on you.
-local GONE = SI_LIBFURY_EFF_GONE
 local DOES = {
     ["Major Courage"] = { SI_LIBFURY_EFF_POWER, 430 }, ["Minor Courage"] = { SI_LIBFURY_EFF_POWER, 215 },
     ["Powerful Assault"] = { SI_LIBFURY_EFF_POWER, 307 }, ["Major Brutality"] = { SI_LIBFURY_EFF_POWER_PCT, 20 },
-    ["Major Sorcery"] = { GONE, "Major Brutality" }, ["Major Prophecy"] = { GONE, "Major Savagery" },
     ["Major Savagery"] = { SI_LIBFURY_EFF_CRIT, 2629 },
     ["Major Resolve"] = { SI_LIBFURY_EFF_RESIST, 5948 }, ["Minor Resolve"] = { SI_LIBFURY_EFF_RESIST, 2974 },
     ["Major Slayer"] = { SI_LIBFURY_EFF_SLAYER, 10 }, ["Minor Slayer"] = { SI_LIBFURY_EFF_SLAYER, 5 },
@@ -39,10 +37,7 @@ local DOES = {
 function Roles.EffectTip(english)
     local does = DOES[english]
     if not does then return nil end
-    return function()
-        local amount = does[1] == GONE and Roles.EffectName(does[2]) or tostring(does[2])
-        return Say(does[1], amount)
-    end
+    return function() return Say(does[1], tostring(does[2])) end
 end
 
 local DEBUFF_ROWS, DEBUFF_LATE = 18, 3

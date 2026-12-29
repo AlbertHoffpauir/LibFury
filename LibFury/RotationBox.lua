@@ -9,6 +9,7 @@ local FRAME_MS = 15             -- the bar slides with every frame or so
 local PLAN_MS, PLAN_BIG_MS = 200, 400   -- between two plans of what comes next; the longer one in a big group
 local BIG_GROUP = 12
 local TICK_LEAD_MS = 150        -- the sound comes this long before the skill
+local GCD_MS = 1000
 local HELD_MS = 900             -- how long the word stays that says why a key was held
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
@@ -189,6 +190,13 @@ local function Tick(D, sv, ready, now)
     Hud.Play(sv.rotSound)
 end
 
+-- How long before the wait ends the skill stands at the line: the game keeps a press that comes a little early and
+-- casts it the moment it can. Not after a channel or a cast time, which ends a little later than its text says.
+local function EarlyMs(casts, look)
+    local newest = casts[1]
+    return newest and newest.skill.busyMs <= GCD_MS and look.early or 0
+end
+
 local function Draw(D, bar, A, now)
     local sv = A.SV()
     local source, state, casts = D.Source(now)
@@ -201,16 +209,18 @@ local function Draw(D, bar, A, now)
         bar.Past(casts, now, look)
     end
     local ready = own and source:ReadyAt(now) or Track.ReadyAt(now)
+    local early = EarlyMs(casts, look)
     local lost = own and source:Lost(now) or Track.Lost(now)
-    bar.Slide(now, math.max(ready, D.list and D.list[1] and D.list[1].at or 0))
-    bar.Count(ready - now, lost, look)
+    bar.Slide(now, math.max(ready, D.list and D.list[1] and D.list[1].at or 0) - early)
+    bar.Count(ready - early - now, lost, look)
     bar.Immune(state.immune == true and sv.rotImmune)
-    if state.combat and not own then Tick(D, sv, ready, now) end
+    if state.combat and not own then Tick(D, sv, ready - early, now) end
 end
 
 local function LookOf(sv)
     return { past = sv.rotPast, future = sv.rotFuture, countdown = sv.rotCountdown, lightMarks = sv.rotLight, bashMarks = sv.rotBash,
-        words = sv.rotWords, flashSwap = sv.rotSwap, synergy = sv.rotSynergy, potion = sv.rotPotion }
+        words = sv.rotWords, flashSwap = sv.rotSwap, synergy = sv.rotSynergy, potion = sv.rotPotion,
+        early = sv.rotEarly }
 end
 
 local function InPvp() return IsPlayerInAvAWorld() or IsActiveWorldBattleground() end
@@ -219,7 +229,7 @@ local rotBox = {
     key = "rot", title = SI_LIBFURY_ROT_TITLE, tip = SI_LIBFURY_ROT_TIP,
     openName = SI_LIBFURY_ROT_WINDOW, openTip = SI_LIBFURY_ROT_OPEN_TIP, first = { -210, 190 }, group = 1, low = 50, high = 200,
     defaults = { rotPast = 3, rotFuture = 5, rotCountdown = true, rotLight = true, rotBash = false, rotWords = true, rotSwap = true,
-        rotSynergy = false, rotPotion = false, rotImmune = true, rotSound = Hud.NO_SOUND, rotFirst = "time",
+        rotSynergy = false, rotPotion = false, rotImmune = true, rotSound = Hud.NO_SOUND, rotEarly = 200, rotFirst = "time",
         rotExecute = 0, rotUlt = "ready", rotCharges = 0, rotHeal = 40, rotBefore = false,
         rotPvp = false, rotScope = "all", rotHoldLight = false, rotHoldGround = false, rotHoldDue = false,
         rotSetups = { by = {}, order = {} } },
@@ -283,6 +293,12 @@ function rotBox.Make(A, piece, o)
             Hold.Use(A.about.key, nil)
         end
     end)
+
+    -- The skill the bar asks for at this moment, for a kept fight. nil while the bar is not on the screen.
+    function D.Asked()
+        local first = D.preview == nil and Shows() and D.list and D.list[1]
+        return first and first.skill.name or nil
+    end
 
     -- Shows the bar on a made-up fight, or stops that. It stops by itself when a real one starts.
     function D.TogglePreview()

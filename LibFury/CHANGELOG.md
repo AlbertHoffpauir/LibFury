@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.28.23
+- Rotation bar: new slider **Press early**. A skill now comes to the line 0.2 seconds before you can cast it, because the game holds a press that comes a little early and casts it the moment it can. Before, the bar asked for the press at the moment the skill was ready, so every skill came a little late. 0 brings the old timing back.
+- Group buffs: the Major Sorcery and Major Prophecy columns are gone. The game removed both buffs in Update 51.
+- Size: 2 texts more, 3 fewer.
+
 ## 2026.12.28.22
 - Battle HUD: every line and every row now says what it is when the mouse is on it. New: each buff in Group buffs and each debuff in Enemy debuffs (what it does and how much), Rhythm, Resources and horn, max magicka, max stamina, health regen, "Show it in", "Only in combat", "Size" and all of "Rules for every box". The column heads of Group buffs on your screen say it too.
 - Meter: health regen now stands next to stamina and magicka regen.

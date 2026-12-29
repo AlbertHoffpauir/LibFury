@@ -5,6 +5,7 @@ local L = LibFury
 local Hud, Rot = L.Roles.Pieces, L.Roles.Rotation
 
 local PAST_LOW, PAST_HIGH, FUTURE_LOW, FUTURE_HIGH = 0, 6, 2, 9
+local EARLY_HIGH, EARLY_STEP = 400, 50     -- ms
 local EDGE_W = 8
 
 local function Shows(A, off)
@@ -36,6 +37,7 @@ local function Timing(A, off)
             { GetString(SI_LIBFURY_ROT_FIRST_TIME), GetString(SI_LIBFURY_ROT_FIRST_DOT), GetString(SI_LIBFURY_ROT_FIRST_BUFF) },
             { "time", "dot", "buff" }, off),
         A.Switch("rotBefore", GetString(SI_LIBFURY_ROT_BEFORE), GetString(SI_LIBFURY_ROT_BEFORE_TIP), off),
+        A.Slider("rotEarly", GetString(SI_LIBFURY_ROT_EARLY), GetString(SI_LIBFURY_ROT_EARLY_TIP), 0, EARLY_HIGH, EARLY_STEP, off),
         sound }
 end
 
