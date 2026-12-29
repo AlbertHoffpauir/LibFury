@@ -247,6 +247,7 @@ function Roles.Page(A, def)
     end
 
     function A.PageWindow() return win end
+    function A.PageOn() return tab end
 
     function A.PageTab(key)
         tab = tabs[key] and key or "overview"

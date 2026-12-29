@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.19
+- The Tank, Healer and DPS windows act as one window: click another role on the row above the window and its window opens in the same place, as tall, on the same tab and pinned the same way.
+
 ## 2026.12.28.18
 - Rhythm: new choice "Inside the Battle Box" (off at first), per role, on its Battle HUD card and in its options. With it on, the Rhythm lines show under the numbers of the Battle Box instead of in a box of their own.
 

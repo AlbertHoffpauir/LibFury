@@ -87,7 +87,7 @@ local function AddRole(A, o)
     end
 
     Roles.Register(o.key, {
-        show = function() A.ShowPage() end,
+        show = function(tab) A.ShowPage(tab) end,
         hide = function() A.HidePage() end,
         refresh = function() A.RefreshAll() end,
         fight = function(from, to) return A.Fights.Side(from, to) end,
