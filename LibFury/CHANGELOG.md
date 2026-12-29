@@ -11,7 +11,7 @@
 - **Alerts** (also Combat warning and Target warning): a burst window (Major Force, Major Slayer or Major Berserk just landed on you), and a boss that lost Major Breach.
 - The lines of your own role stand first. Health, magicka, stamina, Breach, Minor Vulnerability and Off Balance in the Battle Box are no longer listed as tank lines.
 - A new install starts the Meter with the numbers of its role. What you have ticked stays as it is.
-- Size: 50 texts in 7 languages and three small files. Nothing new is read while the lines are off.
+- Size: 50 texts in 7 languages, four small files, and about a sixth more work for each role toolset at login, for the longer lists. In a fight nothing new is read while the lines are off.
 
 ## 2026.12.28.20
 - Start here of the Tank, Healer and DPS Toolset has five steps instead of seven. Step two now does the work of three: pick where you play, say yes to turn its boxes on, and open Battle HUD to see and place them.

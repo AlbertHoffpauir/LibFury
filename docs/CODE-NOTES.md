@@ -1498,8 +1498,8 @@ Lists with ticks on LibAddonMenu's page: after every change LibAddonMenu calls U
 again, and the game closes an open drop-down on both. `KeepOpen` (T.StylePanel) skips the call while the list already
 shows the saved picks and is already on or off. Every Fury settings page gets it, Quality of Life's Traits to keep too.
 
-The boxes: Alerts.lua (Alerts, Target warning, Combat warning: the same finders, `A.FindAlerts(box, now)`), Boxes.lua (Enemy
-debuffs, Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list), Keep.lua (What you keep up), Live.lua (Battle
+The boxes: Alerts.lua (Alerts, Target warning, Combat warning: the same finders, `A.FindAlerts(box, now)`), DebuffBox.lua
+(Enemy debuffs), Boxes.lua (Set timers, Group buffs, Meter, Resources and horn, Rhythm, Taunt list), Keep.lua (What you keep up), Live.lua (Battle
 Box), Trackers.lua (Your trackers). RoleBox.Debuffs and RoleBox.Sets are kept for the toolset versions before the shared boxes.
 
 Target warning: the game does not tell addons who a mob is attacking. "In the fight" means the game says the mob is in

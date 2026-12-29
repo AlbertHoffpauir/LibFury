@@ -11,10 +11,17 @@ local function Seconds(ms) return string.format(GetString(SI_LIBFURY_SECONDS_SHO
 
 -- The ultimate you gained in the last 10 seconds, noted each time the line is drawn. A cast takes some away and is
 -- no gain.
-local gains, sum, last, lastAt, since = {}, 0, 0, nil, 0
+local gains, sum = {}, 0
+local last, lastAt, since = 0, nil, 0
+
+local function StartPace(current, now)
+    gains, sum = {}, 0
+    last, since = current, now
+end
+
 local function Pace(now)
     local current = GetUnitPower("player", POWERTYPE_ULTIMATE)
-    if not lastAt or now - lastAt > GAP_MS or now < lastAt then gains, sum, last, since = {}, 0, current, now end
+    if not lastAt or now - lastAt > GAP_MS or now < lastAt then StartPace(current, now) end
     if current > last then
         gains[#gains + 1] = { at = now, value = current - last }
         sum = sum + current - last

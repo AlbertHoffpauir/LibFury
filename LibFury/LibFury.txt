@@ -80,6 +80,7 @@ AlertLines.lua
 Live.lua
 Alerts.lua
 Keep.lua
+DebuffBox.lua
 Boxes.lua
 RotationOrder.lua
 RotationJobs.lua
