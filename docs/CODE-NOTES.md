@@ -1711,6 +1711,8 @@ writes the same fields the settings pages do, so both always agree.
   `A.hudBoxes`, in the order of Hud.pieces). The card's button shows the box's controls as a one-page
   T.SettingsWindow (`opts.name` = its own window name, `opts.plain` = no step line, no website button); closing it
   (opts.onDone) opens Battle HUD again.
+- Three ways of an alert: the pieces `alerts`, `warn` and `cross` share the shelf row of `alerts` (`B.WAYS`,
+  `B.RowOf(key)`). `B.sel` is still the real piece; the card shows the three as rows in the place of "Show it in".
 - Rules and kits (BattleHudRules.lua): `B.Kits` is the block on top of the shelf, hidden while Find has a word. Its
   drop-down lists A.STEPS of the role you look at; a pick asks (T.Confirm) and then sets every field of that step and
   the steps before it to true, and sv.step. It never sets anything to false. `B.Rules` is a second scroll at the card's

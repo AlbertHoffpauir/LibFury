@@ -1348,5 +1348,9 @@ SI_LIBFURY_BH_RULES_TEXT = "Se ajusta una vez, para todas las cajas. Un icono en
 SI_LIBFURY_BH_RULES_TIP = "Cuándo se muestran las cajas, cómo se ven y qué se guarda de un combate: un lugar para todas las cajas y roles.",
 SI_LIBFURY_BH_MORE_BOX_TIP = "Todo lo demás que puede hacer esta caja como %s: sonidos, colores, cuándo se muestra. Se abre en su propia ventana.",
 SI_LIBFURY_BH_MOVED = "Las cajas de tu pantalla se configuran en Battle HUD: en qué roles se muestran, qué dicen, dónde están, su tamaño y todas sus demás opciones.",
+SI_LIBFURY_BH_WAYS = "Tres formas de avisarte. Haz clic en una para configurarla.",
+SI_LIBFURY_BH_WAY_LINES = "Líneas que aparecen",
+SI_LIBFURY_BH_WAY_WORD = "Palabra grande al centro",
+SI_LIBFURY_BH_WAY_ICON = "Icono junto a la mira",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

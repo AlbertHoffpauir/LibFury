@@ -11,8 +11,9 @@ local ROW_H, GAP = 28, 6
 local SLIDER_STEP = 5
 
 local T, scroll, child, width
-local title, tip, showIn, combat, size, head, note, more, own
-local rows = {}
+local title, tip, showIn, combat, size, head, note, more, own, waysHead
+local rows, ways = {}, {}
+local WAY_NAMES = { alerts = SI_LIBFURY_BH_WAY_LINES, warn = SI_LIBFURY_BH_WAY_WORD, cross = SI_LIBFURY_BH_WAY_ICON }
 
 -- A name on the left and the three role icons on the right.
 local function ChipRow(name, text)
@@ -32,6 +33,58 @@ end
 local function Under(control, above, gap)
     control:SetAnchor(TOPLEFT, above, BOTTOMLEFT, 0, gap or GAP)
     return control
+end
+
+-- The three ways of an alert stand in the place of "Show it in": each with the roles it is on in. A click on a
+-- name shows that way's box in the rest of the card.
+local function WayUp(row, button, upInside)
+    if upInside and button == MOUSE_BUTTON_INDEX_LEFT then B.Select(row.furyKey) end
+end
+local function WayEnter(row) T.ShowTip(row, Roles.Pieces.Text(Roles.Pieces.byKey[row.furyKey].tip)) end
+local function WayExit() T.HideTip() end
+local WAY_OWN = { OnMouseUp = WayUp, OnMouseEnter = WayEnter, OnMouseExit = WayExit }
+
+local function BuildWays(above)
+    waysHead = Under(RoleBox.Label(T, NAME .. "Ways", child, 17, T.SUB), above, 12)
+    waysHead:SetWidth(width)
+    waysHead:SetText(GetString(SI_LIBFURY_BH_WAYS))
+    local previous = waysHead
+    for i, key in ipairs(B.WAYS) do
+        local name = NAME .. "Way" .. key
+        local row = L.Make(name, child, "Control", WAY_OWN)
+        row:SetDimensions(width, ROW_H)
+        row:SetMouseEnabled(true)
+        row.furyKey = key
+        row.back = T.Rect(name .. "Back", row, T.SELECT, DL_BACKGROUND, 2)
+        row.back:SetAnchorFill(row)
+        row.chips = B.Chips(name .. "Chips", row)
+        row.chips:SetAnchor(RIGHT, row, RIGHT, -2, 0)
+        row.label = RoleBox.Label(T, name .. "Name", row, 17, T.TEXT)
+        row.label:SetAnchor(LEFT, row, LEFT, 6, 0)
+        row.label:SetAnchor(RIGHT, row.chips, LEFT, -8, 0)
+        row.label:SetMaxLineCount(1)
+        row.label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+        row.label:SetText(GetString(WAY_NAMES[key]))
+        ways[i] = Under(row, previous, i == 1 and GAP or 0)
+        previous = row
+    end
+end
+
+-- Shows the ways for a box that is one of them, and puts "Only in combat" under what stands there.
+local function DrawWays(piece)
+    local shown = B.RowOf(piece.key) ~= piece.key or piece.key == B.WAYS[1]
+    waysHead:SetHidden(not shown)
+    showIn:SetHidden(shown)
+    for _, row in ipairs(ways) do
+        local has = shown and Roles.Pieces.byKey[row.furyKey] ~= nil
+        row:SetHidden(not has)
+        if has then
+            row.back:SetHidden(row.furyKey ~= piece.key)
+            row.chips.Set(B.FieldRule(row.furyKey .. "On"), GetString(WAY_NAMES[row.furyKey]))
+        end
+    end
+    combat:ClearAnchors()
+    Under(combat, shown and ways[#ways] or showIn, shown and 10 or GAP)
 end
 
 -- The size of the box in the role you look at, the same number its settings page has.
@@ -118,6 +171,7 @@ function Card.Build(theme, win, cardWidth, top, pad)
     tip = Under(RoleBox.Label(T, NAME .. "Tip", child, 16, T.SUB), title)
     tip:SetWidth(width)
     showIn = Under(ChipRow(NAME .. "ShowIn", SI_LIBFURY_SHOW_IN), tip, 12)
+    BuildWays(tip)
     combat = Under(ChipRow(NAME .. "Combat", SI_LIBFURY_W_ONLY_IN_COMBAT), showIn)
     BuildSize()
     Under(size, combat)
@@ -202,8 +256,9 @@ function Card.Draw()
     scroll:SetHidden(piece == nil)
     if not A or not piece then return end
     local name = B.Title(piece)
-    title:SetText(name)
+    title:SetText(B.Title(Roles.Pieces.byKey[B.RowOf(piece.key)] or piece))
     tip:SetText(Roles.Pieces.Text(piece.tip))
+    DrawWays(piece)
     showIn.chips.Set(B.FieldRule(piece.key .. "On"), name)
     combat.chips.Set(B.FieldRule(piece.key .. "CombatOnly"), GetString(SI_LIBFURY_W_ONLY_IN_COMBAT))
     local place = A.PlaceOf(piece.key)

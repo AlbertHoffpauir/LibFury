@@ -25,6 +25,15 @@ local GROUPS = { { SI_LIBFURY_BH_DO_NOW, SI_LIBFURY_BH_DO_NOW_TEXT }, { SI_LIBFU
     { SI_LIBFURY_BH_NUMBERS, SI_LIBFURY_BH_NUMBERS_TEXT } }
 local LAST_GROUP = #GROUPS
 
+-- An alert reaches you three ways, each a box of its own on your screen. The shelf has one row for the three, and
+-- the card lets you pick the way you look at.
+local WAYS = { "alerts", "warn", "cross" }
+local ROW_OF = { warn = "alerts", cross = "alerts" }
+B.WAYS = WAYS
+
+-- The shelf row a box is under.
+function B.RowOf(key) return ROW_OF[key] or key end
+
 -- The toolset of a role, when it is installed and has its settings.
 local function Toolset(key)
     local def = Roles.list[key]
@@ -140,10 +149,42 @@ function B.Fits(piece)
     return Has(B.Title(piece), B.find) or Has(Roles.Pieces.Text(piece.tip), B.find) or AnyLineFits(piece)
 end
 
+-- The first way of a row that has the word; a row of one box is its own only way.
+local function WayThatFits(key)
+    local byKey = Roles.Pieces.byKey
+    if key ~= WAYS[1] then return B.Fits(byKey[key]) and key or nil end
+    for _, way in ipairs(WAYS) do
+        if byKey[way] and B.Fits(byKey[way]) then return way end
+    end
+end
+
+-- The row of the three ways is lit in a role while one of them is on there. Turning it on turns the lines on;
+-- turning it off turns all three off.
+local function SetWays(A, on)
+    for i, way in ipairs(WAYS) do
+        local rule = B.FieldRule(way .. "On")
+        if rule.Has(A) and (i == 1 or not on) then rule.Set(A, on) end
+    end
+end
+
+local function AnyWayOn(A)
+    for _, way in ipairs(WAYS) do
+        local rule = B.FieldRule(way .. "On")
+        if rule.Has(A) and rule.Get(A) then return true end
+    end
+    return false
+end
+
+local function RowRule(key)
+    if key ~= WAYS[1] then return B.FieldRule(key .. "On") end
+    B.rules.ways = B.rules.ways or { Has = B.FieldRule(key .. "On").Has, Get = AnyWayOn, Set = SetWays }
+    return B.rules.ways
+end
+
 -- The shelf: every box, by what it is for, A to Z
 local function RowUp(row, button, upInside)
     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
-    B.Select(row.furyKey)
+    if B.RowOf(B.sel) ~= row.furyKey then B.Select(row.furyKey) end
 end
 local function RowEnter(row)
     row.furyHover = true
@@ -152,7 +193,7 @@ local function RowEnter(row)
 end
 local function RowExit(row)
     row.furyHover = false
-    row.back:SetHidden(row.furyKey ~= B.sel)
+    row.back:SetHidden(row.furyKey ~= B.RowOf(B.sel))
     B.T.HideTip()
 end
 local ROW_OWN = { OnMouseUp = RowUp, OnMouseEnter = RowEnter, OnMouseExit = RowExit }
@@ -199,7 +240,7 @@ local function BuildShelf(T, win)
     for index, group in ipairs(GROUPS) do shelf.groups[index] = { head = NewHead(T, child, index, group), rows = {} } end
     for _, piece in ipairs(Roles.Pieces.pieces) do
         local rows = shelf.groups[piece.group or GROUP_OF[piece.key] or LAST_GROUP].rows
-        rows[#rows + 1] = NewRow(T, child, piece)
+        if not ROW_OF[piece.key] then rows[#rows + 1] = NewRow(T, child, piece) end
     end
     for _, group in ipairs(shelf.groups) do
         table.sort(group.rows, function(a, b) return B.Title(a.piece) < B.Title(b.piece) end)
@@ -224,15 +265,15 @@ end
 local function DrawGroup(shelf, group, y)
     local fits = 0
     for _, row in ipairs(group.rows) do
-        if B.Fits(row.piece) then fits = fits + 1 end
+        if WayThatFits(row.furyKey) then fits = fits + 1 end
     end
     y = Put(shelf, group.head, y, fits > 0, HEAD_H)
     for _, row in ipairs(group.rows) do
-        local shown = B.Fits(row.piece)
+        local shown = WayThatFits(row.furyKey) ~= nil
         y = Put(shelf, row, y, shown, ROW_H)
         if shown then
-            row.chips.Set(B.FieldRule(row.furyKey .. "On"), B.Title(row.piece))
-            row.back:SetHidden(row.furyKey ~= B.sel and not row.furyHover)
+            row.chips.Set(RowRule(row.furyKey), B.Title(row.piece))
+            row.back:SetHidden(row.furyKey ~= B.RowOf(B.sel) and not row.furyHover)
         end
     end
     return fits > 0 and y + HEAD_GAP or y
@@ -282,8 +323,9 @@ function B.FindFirst()
     if B.find == "" or (pieces.byKey[B.sel] and B.Fits(pieces.byKey[B.sel])) then return end
     for _, group in ipairs(B.shelf.groups) do
         for _, row in ipairs(group.rows) do
-            if B.Fits(row.piece) then
-                B.sel = row.furyKey
+            local way = WayThatFits(row.furyKey)
+            if way then
+                B.sel = way
                 return
             end
         end

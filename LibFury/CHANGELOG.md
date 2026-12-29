@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.28.17
+- Battle HUD: Alerts, Combat warning and Target warning are one row now. Its card shows the three ways an alert can reach you (lines, a big word, an icon by the crosshair), each with its own role icons, lines, size and options. The three boxes on your screen stay as they are.
+
 ## 2026.12.28.16
 - Fixed: the rotation bar asked twice for a skill that lands late, such as Trap Beast and its morphs, which take 1.5 seconds to arm. The time of every skill now counts from your key press. Once the game shows the timer of that cast, the bar follows it, so an effect that ends early still comes up again.
 

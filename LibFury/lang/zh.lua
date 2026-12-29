@@ -1348,5 +1348,9 @@ SI_LIBFURY_BH_RULES_TEXT = "为所有方框设置一次。亮起的图标表示�
 SI_LIBFURY_BH_RULES_TIP = "方框何时显示、外观如何、保留战斗的哪些内容：所有方框和职责都在这一处。",
 SI_LIBFURY_BH_MORE_BOX_TIP = "此方框作为%s的其他功能：声音、颜色、何时显示。在独立窗口中打开。",
 SI_LIBFURY_BH_MOVED = "屏幕上的方框在 Battle HUD 中设置：在哪些职责中显示、显示什么、位置、大小以及其他所有选项。",
+SI_LIBFURY_BH_WAYS = "三种提醒方式。点击其中一种进行设置。",
+SI_LIBFURY_BH_WAY_LINES = "弹出的文字行",
+SI_LIBFURY_BH_WAY_WORD = "屏幕中央的大字",
+SI_LIBFURY_BH_WAY_ICON = "准星旁的图标",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

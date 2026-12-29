@@ -882,3 +882,7 @@ SI_LIBFURY_BH_RULES_TEXT	Battle HUD: text under that title; names More options a
 SI_LIBFURY_BH_RULES_TIP	Battle HUD: hover text of the rules row
 SI_LIBFURY_BH_MORE_BOX_TIP	Battle HUD: hover text of More options; %s role name
 SI_LIBFURY_BH_MOVED	settings page of a role toolset: where the HUD boxes are set up now
+SI_LIBFURY_BH_WAYS	Battle HUD card of Alerts: line over the three ways, 280 px wide, 2 lines at most
+SI_LIBFURY_BH_WAY_LINES	Battle HUD: the Alerts box (short lines); one line of about 190 px
+SI_LIBFURY_BH_WAY_WORD	Battle HUD: the Combat warning box (big word); one line of about 190 px
+SI_LIBFURY_BH_WAY_ICON	Battle HUD: the Target warning box (icon by the crosshair); one line of about 190 px

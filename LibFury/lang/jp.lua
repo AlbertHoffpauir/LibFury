@@ -1348,5 +1348,9 @@ SI_LIBFURY_BH_RULES_TEXT = "すべてのボックスに一度で設定します�
 SI_LIBFURY_BH_RULES_TIP = "ボックスの表示タイミング、見た目、戦闘の記録: すべてのボックスとロールを一か所で。",
 SI_LIBFURY_BH_MORE_BOX_TIP = "%sとしてこのボックスができるその他のこと: 音、色、表示タイミング。専用のウィンドウで開きます。",
 SI_LIBFURY_BH_MOVED = "画面上のボックスは Battle HUD で設定します: どのロールで表示するか、何を表示するか、位置、大きさ、その他すべてのオプション。",
+SI_LIBFURY_BH_WAYS = "知らせ方は3つ。クリックして設定します。",
+SI_LIBFURY_BH_WAY_LINES = "ポップアップする行",
+SI_LIBFURY_BH_WAY_WORD = "画面中央の大きな文字",
+SI_LIBFURY_BH_WAY_ICON = "照準のそばのアイコン",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
