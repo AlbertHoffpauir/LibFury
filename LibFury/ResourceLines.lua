@@ -41,12 +41,11 @@ local function UltimateIn()
 end
 
 local function Potion()
-    local slot = GetCurrentQuickslot()
-    local link = GetSlotItemLink(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    if link == "" or GetItemLinkItemType(link) ~= ITEMTYPE_POTION then return "-", "MUTED" end
-    local left, _, global = GetSlotCooldownInfo(slot, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
-    if left <= 0 or global then return GetString(SI_LIBFURY_BOX_SET_READY), "GOLD" end
-    return Seconds(left), "TEXT"
+    local now = GetFrameTimeMilliseconds()
+    local potion = L.Roles.Rotation.Track.Potion(now)
+    if not potion then return "-", "MUTED" end
+    if potion.at <= now then return GetString(SI_LIBFURY_BOX_SET_READY), "GOLD" end
+    return Seconds(potion.at - now), "TEXT"
 end
 
 Hud.RES_MORE = {

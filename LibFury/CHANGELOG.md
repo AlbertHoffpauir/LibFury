@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.29.05
+- **Rotation bar: SWAP waits for the end of a beam.** After a channel or a skill with a cast time, SWAP comes to the line and flashes only when that is over. It came up to a second and a half early, and a swap then cuts the beam off.
+- **Rotation bar: the potion is at the line when you can drink it, not before,** and stays dim until then. The potion line of the Resources box no longer says ready while the potion still has a moment to wait.
+
 ## 2026.12.29.04
 - **Tank, Healer and DPS Toolset have the same settings window as every Fury addon.** Their page under Settings > Addons starts with the big button "Open the settings window". The window lists the page's boxes as short rows with their switch at the end, and the boxes of the Battle HUD as a page of their own: a click on a row shows all of that box's options on the right. The gear on a role window opens it; the gear on the settings window opens the page under Settings > Addons. Battle HUD is unchanged. No setting changed. A reload of the UI is enough.
 

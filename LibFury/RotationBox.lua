@@ -10,6 +10,7 @@ local PLAN_MS, PLAN_BIG_MS = 200, 400   -- between two plans of what comes next;
 local BIG_GROUP = 12
 local TICK_LEAD_MS = 150        -- the sound comes this long before the skill
 local GCD_MS = 1000
+local CHANNEL_END_MS = 200      -- a channel really ends this long after the time in its text
 local HELD_MS = 900             -- how long the word stays that says why a key was held
 
 local function Say(id, ...) return string.format(GetString(id), ...) end
@@ -203,6 +204,13 @@ local function EarlyMs(casts, look)
     return newest and newest.skill.busyMs <= GCD_MS and look.early or 0
 end
 
+-- From when on a swap cuts nothing off: at any time after a normal skill, after the end of a channel or a cast time.
+local function SwapAt(casts)
+    local newest = casts[1]
+    if not newest or not (newest.skill.channeled or newest.skill.busyMs > GCD_MS) then return 0 end
+    return newest.at + newest.skill.busyMs + CHANNEL_END_MS
+end
+
 local function Draw(D, bar, A, now)
     local sv = A.SV()
     local source, state, casts = D.Source(now)
@@ -219,7 +227,7 @@ local function Draw(D, bar, A, now)
     local early = EarlyMs(casts, look)
     local first = D.list and D.list[1]
     if first and first.skill.heavy then lost = 0 end      -- a heavy attack takes its time: none of it is lost
-    bar.Slide(now, math.max(ready, first and first.at or 0) - early)
+    bar.Slide(now, math.max(ready, first and first.at or 0) - early, SwapAt(casts))
     bar.Count(ready - early - now, lost, look)
     bar.Immune(state.immune == true and sv.rotImmune)
     if state.combat and not own then Tick(D, sv, ready - early, now) end

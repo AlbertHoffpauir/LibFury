@@ -254,7 +254,7 @@ end
 
 -- The synergy and the potion. One that comes before the next skill moves by itself: it goes to the line when it can be
 -- used, even in the middle of a cast. Returns S: Draw(extras, i, x) = how far the ones before cast i push it to the
--- right, Hide(from), Slide(now, middle, shift).
+-- right, Hide(from), Hold(now, shift) = shift, or more so that none is at the line too early, Slide(now, middle, shift).
 local function Beside(T, name, parent, clip)
     local cards, near, S = {}, {}, {}
     for n = 1, EXTRA_CARDS do
@@ -283,8 +283,15 @@ local function Beside(T, name, parent, clip)
             HideCard(cards[n].card)
         end
     end
+    function S.Hold(now, shift)
+        for _, extra in pairs(near) do shift = math.max(shift, Px(extra.at - now) - extra.x) end
+        return shift
+    end
     function S.Slide(now, middle, shift)
         for n, extra in pairs(near) do
+            local alpha = extra.at <= now and LIT or DIM
+            cards[n].card.icon:SetAlpha(alpha)
+            cards[n].card.key:SetAlpha(alpha)
             local x = math.min(math.max(extra.x, Px(extra.at - now)), shift + extra.x)
             cards[n].holder:ClearAnchors()
             cards[n].holder:SetAnchor(TOPLEFT, clip, TOPLEFT, middle + x, 0)
@@ -298,11 +305,13 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
     local cards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
     local beside, swaps, firstLead = Beside(T, name .. "X", B.future, clip), Swaps(T, name, B.future), 0
     local Heavy = HeavyTile(T, name, B.future)
+    local swapX, flashes        -- where the swap before the first skill stands, nil without one
 
     -- What stands before a skill takes no time: a synergy, a potion, a swap. They touch, the light attack comes after
     -- them, and all of it pushes the rest to the right.
     function B.Future(list, o, extras)
         local tiles, moved, swapKey = 0, 0, SwapKey()
+        swapX, flashes = nil, o.flashSwap
         beside.Hide(#extras + 1)
         for i, card in ipairs(cards) do
             local cast = list[i]
@@ -311,6 +320,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
             if cast and cast.swap then
                 tiles = tiles + 1
                 swaps.Put(tiles, x + lead + 2, swapKey)
+                if i == 1 then swapX = lead end
                 lead = lead + SWAP_W
             end
             local light = o.lightMarks and cast and not cast.skill.heavy
@@ -326,15 +336,17 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
             end
         end
         for i = tiles + 1, SWAP_TILES do swaps.Put(i) end
-        swaps.Flash(list[1] ~= nil and list[1].swap and o.flashSwap)
         Heavy(list[1] and list[1].skill.heavy and firstLead or nil)
     end
 
     -- Every frame: both sides move, nothing else is drawn. first = when the first coming skill stands at the line.
     -- A swap before it comes to the line first and waits there: you can swap while the last skill still holds you up.
-    function B.Slide(now, first)
+    -- But a swap cuts a channel off, so it is not at the line and does not flash before swapAt.
+    function B.Slide(now, first, swapAt)
         local middle = B.nowX - PAD
-        local shift = math.max(0, Px(first - now) - firstLead)
+        local shift = beside.Hold(now, math.max(0, Px(first - now) - firstLead))
+        if swapX then shift = math.max(shift, Px(swapAt - now) - swapX) end
+        swaps.Flash(swapX ~= nil and flashes and now >= swapAt)
         B.past:ClearAnchors()
         B.future:ClearAnchors()
         B.past:SetAnchor(TOPLEFT, clip, TOPLEFT, middle - Px(now - B.epoch), 0)
@@ -344,7 +356,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
 end
 
 -- KeyOf(skill, bar) = the key's name. Returns B: Size(past, future) in seconds, Past(casts, now, o),
--- Future(list, o, extras), Slide(now, first), Count, Word and Immune.
+-- Future(list, o, extras), Slide(now, first, swapAt), Count, Word and Immune.
 -- SwapKey() = the name of the key that swaps bars.
 function Rot.NewBar(T, b, name, KeyOf, SwapKey)
     local B = { nowX = 0, epoch = 0 }
