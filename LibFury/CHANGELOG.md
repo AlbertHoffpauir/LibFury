@@ -1,5 +1,18 @@
 # LibFury changelog
 
+## 2026.12.28.21
+- **Restart the game once after this update** (a reload of the UI is not enough): there are new files.
+- Battle HUD: many new lines under "What it shows", each with the three role icons, so any role can pick any of them. All are off until you turn them on.
+- **Meter**: penetration, penetration on your target, crit chance, crit damage with how many times a normal hit it is, crit damage on your target, weapon or spell damage, healing done, crit healing, healing taken, max magicka, max stamina, health regen, and what a roll dodge and a break free cost.
+- **Battle Box**: how much of your damage went into the boss, how many of your hits were critical, your biggest hit, and deaths in your group.
+- **Resources and horn**: your health, how long until your ultimate is ready at the pace it fills, and the seconds until your potion.
+- **Group buffs**: Major Berserk, Minor Force, Minor Slayer, Minor Resolve, Major and Minor Protection, Minor Heroism and Major Evasion.
+- **Enemy debuffs**: pick which ones it lists. All are ticked at first, as before.
+- **Alerts** (also Combat warning and Target warning): a burst window (Major Force, Major Slayer or Major Berserk just landed on you), and a boss that lost Major Breach.
+- The lines of your own role stand first. Health, magicka, stamina, Breach, Minor Vulnerability and Off Balance in the Battle Box are no longer listed as tank lines.
+- A new install starts the Meter with the numbers of its role. What you have ticked stays as it is.
+- Size: 50 texts in 7 languages and three small files. Nothing new is read while the lines are off.
+
 ## 2026.12.28.20
 - Start here of the Tank, Healer and DPS Toolset has five steps instead of seven. Step two now does the work of three: pick where you play, say yes to turn its boxes on, and open Battle HUD to see and place them.
 - Battle HUD: the row you picked keeps its role icons (the highlight covered them).

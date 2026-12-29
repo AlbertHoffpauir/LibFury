@@ -279,7 +279,7 @@ local function DrawLines(A, piece)
         row:SetHidden(false)
         row.label:SetText(name)
         row.label.furyTip = line.tip
-        T.Paint(row.label, (line.role == nil or line.role == B.view) and T.TEXT or T.SUB)
+        T.Paint(row.label, (line.role == nil or line.role == B.view or line.also == B.view) and T.TEXT or T.SUB)
         row.chips.Set(B.LineRule(piece.key, line.key), name)
     end
     for i = #lines + 1, #rows do rows[i]:SetHidden(true) end

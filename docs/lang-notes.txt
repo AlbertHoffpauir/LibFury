@@ -891,3 +891,52 @@ SI_LIBFURY_RHYTHM_IN_LIVE_TIP	its hover text; Rhythm as in RHYTHM
 SI_LIBFURY_ROLE_SH2_IDEA_KIT	Start here step 2 of a role toolset: the idea line (replaces ROLE_SH2_IDEA there)
 SI_LIBFURY_ROLE_SH2_HUD	Start here step 2: hint under the Open Battle HUD button
 SI_LIBFURY_ROLE_SH2_KNOW_KIT	Start here step 2: good-to-know line (replaces ROLE_SH2_KNOW there)
+SI_LIBFURY_PENETRATION	Meter line; also a row of DPS Toolset's fight sheet
+SI_LIBFURY_PENETRATION_TIP	its hover text
+SI_LIBFURY_PEN_TARGET	Meter line; one line of about 150 px
+SI_LIBFURY_PEN_TARGET_TIP	its hover text
+SI_LIBFURY_CRIT_CHANCE	Meter line
+SI_LIBFURY_CRIT_CHANCE_TIP	its hover text
+SI_LIBFURY_CRIT_DAMAGE	Meter line
+SI_LIBFURY_CRIT_DAMAGE_TIP	its hover text
+SI_LIBFURY_CRIT_TARGET	Meter line; one line of about 150 px
+SI_LIBFURY_CRIT_TARGET_TIP	its hover text
+SI_LIBFURY_POWER	Meter line: weapon or spell damage; one line of about 170 px
+SI_LIBFURY_POWER_TIP	its hover text
+SI_LIBFURY_HEALING_DONE_TIP	Meter line named by the game (Healing Done): hover text
+SI_LIBFURY_CRIT_HEALING	Meter line
+SI_LIBFURY_CRIT_HEALING_TIP	its hover text
+SI_LIBFURY_HEALING_TAKEN_TIP	Meter line named by the game (Healing Taken): hover text
+SI_LIBFURY_HEALTH_REGEN	Meter line, like STAMINA_REGEN
+SI_LIBFURY_DODGE_COST	Meter line
+SI_LIBFURY_DODGE_COST_TIP	its hover text
+SI_LIBFURY_BREAK_COST	Meter line
+SI_LIBFURY_BREAK_COST_TIP	its hover text
+SI_LIBFURY_LINE_ON_BOSS	Battle Box line
+SI_LIBFURY_LINE_ON_BOSS_TIP	its hover text
+SI_LIBFURY_LINE_CRITS	Battle Box line
+SI_LIBFURY_LINE_CRITS_TIP	its hover text
+SI_LIBFURY_LINE_BEST	Battle Box line: the biggest hit you dealt; LINE_BIGGEST is the one you took
+SI_LIBFURY_LINE_BEST_TIP	its hover text
+SI_LIBFURY_LINE_DEATHS	Battle Box line
+SI_LIBFURY_LINE_DEATHS_TIP	its hover text
+SI_LIBFURY_ULT_IN	Resources and horn line; one line of about 150 px
+SI_LIBFURY_ULT_IN_TIP	its hover text
+SI_LIBFURY_RES_POTION	Resources and horn line
+SI_LIBFURY_RES_POTION_TIP	its hover text
+SI_LIBFURY_DEB_MINE	Enemy debuffs line: your own debuffs
+SI_LIBFURY_DEB_MINE_TIP	its hover text; the red word as in SI_LIBFURY_OFF
+SI_LIBFURY_ALERT_BURST	Alerts line
+SI_LIBFURY_ALERT_BURST_TIP	its hover text
+SI_LIBFURY_ALERT_BURST_NOW	the alert; %s = effect name
+SI_LIBFURY_ALERT_BREACH	Alerts line; Major Breach stays English
+SI_LIBFURY_ALERT_BREACH_TIP	its hover text
+SI_LIBFURY_ALERT_BREACH_NOW	the alert; first %s = effect name, second %s = boss name
+SI_LIBFURY_GRID_MAJ_BERSERK	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MIN_FORCE	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MIN_SLAYER	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MIN_RESOLVE	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MAJ_PROTECTION	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MIN_PROTECTION	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MIN_HEROISM	Group buffs column, 5 to 6 letters
+SI_LIBFURY_GRID_MAJ_EVASION	Group buffs column, 5 to 6 letters

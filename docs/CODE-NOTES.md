@@ -1513,6 +1513,17 @@ ago the set fired, or the shortest gap seen between two procs.
 `Roles.Trackers(A, o)` parts: A.Trk is the box, the tab, what is read in a fight and the settings. The effects seen in the
 last fight are one list for all roles (L.sv.trkSeen); the trackers are saved per toolset (sv.trackers).
 
+### More lines: MeterLines.lua, ResourceLines.lua, AlertLines.lua
+
+They load before the boxes and hand over lists (`Hud.METER_MORE`, `Hud.RES_MORE`, `Hud.ALERTS_MORE`) that Boxes.lua and
+Alerts.lua add to their own. Fields of a line: `role` (whose own line it is), `also` (a second such role), `late` (everyone's,
+but after the role's own). Every line can be ticked in every role.
+
+Critical damage: `GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_CRITICAL_DAMAGE)` leaves out the 50% every character
+has. MEASURED on a dummy (Dec 2026): it said 32 while critical hits did about 2.07 times a normal one, which is
+1 + 0.50 + 0.32 + what was on the target. So `Roles.CritWithBase` adds the 50, and the cap (`Roles.CRIT_CAP`, 125) is compared with
+the sum. NOT measured: that critical healing leaves it out too; the Meter's line assumes it.
+
 ## Now.lua
 
 The numbers of the fight you are in, counted once for every box of every role. `Now.User(fn)`: fn(Want) says which parts

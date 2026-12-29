@@ -25,18 +25,40 @@ local function Enemies()
     return list
 end
 
--- Draw(R, own): own = names of debuffs your bars give, listed as off while they are missing.
+-- The debuffs to tick: each Major and Minor one from anyone, Off Balance, and all of yours. A new or an old install
+-- starts with every one ticked.
+local OFF_KEY, MINE_KEY = "offBalance", "mine"
+local DEB_LINES = { { key = MINE_KEY, name = SI_LIBFURY_DEB_MINE, tip = SI_LIBFURY_DEB_MINE_TIP } }
+for _, effect in ipairs(Roles.EFFECTS) do
+    if effect[3] then DEB_LINES[#DEB_LINES + 1] = { key = effect[1], name = Roles.Effect(effect[1]) } end
+end
+DEB_LINES[#DEB_LINES + 1] = { key = OFF_KEY, name = SI_LIBFURY_OFF_BALANCE }
+local DEB_START = {}
+for i, line in ipairs(DEB_LINES) do DEB_START[i] = line.key end
+
+-- The line a debuff belongs to, by its name in the game client, or nil.
+local debKeys
+local function DebuffKey(name)
+    if not debKeys then
+        debKeys = { [OFF_BALANCE] = OFF_KEY }
+        for i = 2, #DEB_LINES - 1 do debKeys[Hud.Text(DEB_LINES[i].name)] = DEB_LINES[i].key end
+    end
+    return debKeys[name]
+end
+
+-- Draw(R, own, On): own = names of debuffs your bars give, listed as off while they are missing; On(key) = is that
+-- line ticked.
 local function DebuffDrawer(T)
     local mine, fightAt = {}, 0  -- enemy name -> your debuffs seen on it in this fight
 
-    local function Read(tag)
+    local function Read(tag, On)
         local list, byName, now = {}, {}, GetFrameTimeSeconds()
-        local known, immune = RoleBox.DebuffNames(), nil
+        local immune
         for _, e in ipairs(FR.Buffs(tag)) do
             local left = e.ending - now
             if e.id == OFF_BALANCE_IMMUNE_ID or e.name == OFF_BALANCE_IMMUNE then
                 immune = left
-            elseif e.effectType == BUFF_EFFECT_TYPE_DEBUFF and (known[e.name] or e.name == OFF_BALANCE or e.byMe) then
+            elseif e.effectType == BUFF_EFFECT_TYPE_DEBUFF and (On(DebuffKey(e.name)) or e.byMe and On(MINE_KEY)) then
                 local entry = byName[e.name]
                 if not entry then
                     entry = { name = e.name, left = left }
@@ -65,18 +87,20 @@ local function DebuffDrawer(T)
         end
     end
 
-    return function(R, own)
+    return function(R, own, On)
         local enemies = Enemies()
         for _, enemy in ipairs(enemies) do
             local name = zo_strformat(SI_UNIT_NAME, GetUnitName(enemy[1]))
             R.Head(Say(enemy[2], name))
-            local list, byName, immune = Read(enemy[1])
+            local list, byName, immune = Read(enemy[1], On)
             local seen = Seen(name)
             for _, entry in ipairs(list) do
                 if entry.mine then seen[entry.name] = true end
             end
-            AddGone(list, byName, own)
-            AddGone(list, byName, seen)
+            if On(MINE_KEY) then
+                AddGone(list, byName, own)
+                AddGone(list, byName, seen)
+            end
             table.sort(list, function(a, b) return a.name < b.name end)
             for _, entry in ipairs(list) do
                 if R.Count() >= DEBUFF_ROWS then return true end
@@ -88,7 +112,7 @@ local function DebuffDrawer(T)
                     R.Add(entry.name, timed and Seconds(entry.left) or "+", { color = color })
                 end
             end
-            if immune and immune > 0 then
+            if On(OFF_KEY) and immune and immune > 0 then
                 R.Add(Say(SI_LIBFURY_EFFECT_IMMUNE, OFF_BALANCE), Seconds(immune), { color = T.MUTED })
             end
             if #list == 0 and not immune then R.Add(GetString(SI_LIBFURY_BOX_NO_DEBUFFS)) end
@@ -109,14 +133,16 @@ local function BarDebuffs()
 end
 
 local debBox = {
-    key = "deb", title = SI_LIBFURY_BOX_DEBUFFS, tip = SI_LIBFURY_DEB_TIP, first = { -640, -330 },
+    key = "deb", title = SI_LIBFURY_BOX_DEBUFFS, tip = SI_LIBFURY_DEB_TIP, lines = DEB_LINES, first = { -640, -330 },
+    start = { tank = DEB_START, healer = DEB_START, dps = DEB_START },
 }
 
 function debBox.Make(A, piece)
     local Draw
+    local function On(key) return key ~= nil and A.LineOn("deb", key) end
     A.RowBox(piece, TICK, function(R)
         Draw = Draw or DebuffDrawer(A.Theme)
-        return Draw(R, BarDebuffs())
+        return Draw(R, BarDebuffs(), On)
     end)
 end
 
@@ -243,7 +269,8 @@ local function Compat(kind, cfg, title, Draw, Also)
 end
 function RoleBox.Debuffs(cfg)
     local Draw = DebuffDrawer(cfg.T)
-    return Compat("debuffs", cfg, SI_LIBFURY_BOX_DEBUFFS, function(R) return Draw(R, cfg.own and cfg.own() or {}) end)
+    local function On(key) return key ~= nil end
+    return Compat("debuffs", cfg, SI_LIBFURY_BOX_DEBUFFS, function(R) return Draw(R, cfg.own and cfg.own() or {}, On) end)
 end
 function RoleBox.Sets(cfg)
     local timers = SetTimers(cfg.name, cfg.T)
@@ -259,7 +286,11 @@ local GRID = {
     { "Minor Berserk", SI_LIBFURY_GRID_MIN_BERSERK }, { "Major Brutality", SI_LIBFURY_GRID_MAJ_BRUTALITY },
     { "Major Heroism", SI_LIBFURY_GRID_MAJ_HEROISM }, { "Major Prophecy", SI_LIBFURY_GRID_MAJ_PROPHECY },
     { "Major Savagery", SI_LIBFURY_GRID_MAJ_SAVAGERY }, { "Major Sorcery", SI_LIBFURY_GRID_MAJ_SORCERY },
-    { "Minor Toughness", SI_LIBFURY_GRID_MIN_TOUGHNESS },
+    { "Minor Toughness", SI_LIBFURY_GRID_MIN_TOUGHNESS }, { "Major Berserk", SI_LIBFURY_GRID_MAJ_BERSERK },
+    { "Minor Force", SI_LIBFURY_GRID_MIN_FORCE }, { "Minor Slayer", SI_LIBFURY_GRID_MIN_SLAYER },
+    { "Minor Resolve", SI_LIBFURY_GRID_MIN_RESOLVE }, { "Major Protection", SI_LIBFURY_GRID_MAJ_PROTECTION },
+    { "Minor Protection", SI_LIBFURY_GRID_MIN_PROTECTION }, { "Minor Heroism", SI_LIBFURY_GRID_MIN_HEROISM },
+    { "Major Evasion", SI_LIBFURY_GRID_MAJ_EVASION },
 }
 local GRID_START = { "Major Courage", "Minor Courage", "Powerful Assault", "Major Resolve", "Major Slayer", "Major Force", "Minor Berserk" }
 Hud.GRID_START = GRID_START
@@ -509,30 +540,31 @@ local function Regen(stat, power)
 end
 
 local METER = {
-    { key = "physical", name = SI_LIBFURY_PHYSICAL_RESIST, tip = SI_LIBFURY_PHYSICAL_RESIST_TIP, value = Resist(STAT_PHYSICAL_RESIST) },
-    { key = "spell", name = SI_LIBFURY_SPELL_RESIST, tip = SI_LIBFURY_SPELL_RESIST_TIP, value = Resist(STAT_SPELL_RESIST) },
-    { key = "health", name = SI_LIBFURY_MAX_HEALTH, tip = SI_LIBFURY_MAX_HEALTH_TIP,
+    { key = "physical", role = "tank", name = SI_LIBFURY_PHYSICAL_RESIST, tip = SI_LIBFURY_PHYSICAL_RESIST_TIP, value = Resist(STAT_PHYSICAL_RESIST) },
+    { key = "spell", role = "tank", name = SI_LIBFURY_SPELL_RESIST, tip = SI_LIBFURY_SPELL_RESIST_TIP, value = Resist(STAT_SPELL_RESIST) },
+    { key = "health", late = true, name = SI_LIBFURY_MAX_HEALTH, tip = SI_LIBFURY_MAX_HEALTH_TIP,
         value = function(T) return T.Num(select(2, GetUnitPower("player", POWERTYPE_HEALTH))), "TEXT" end },
-    { key = "critresist", name = SI_LIBFURY_CRIT_RESIST, tip = SI_LIBFURY_CRIT_RESIST_TIP,
+    { key = "critresist", role = "tank", name = SI_LIBFURY_CRIT_RESIST, tip = SI_LIBFURY_CRIT_RESIST_TIP,
         value = function(T) return T.Num(GetPlayerStat(STAT_CRITICAL_RESISTANCE)), "TEXT" end },
-    { key = "mitigation", name = SI_LIBFURY_BLOCK_MITIGATION, tip = SI_LIBFURY_BLOCK_MITIGATION_TIP, value = function(T)
+    { key = "mitigation", role = "tank", name = SI_LIBFURY_BLOCK_MITIGATION, tip = SI_LIBFURY_BLOCK_MITIGATION_TIP, value = function(T)
         local value = select(3, GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_BLOCK_MITIGATION)) or 0
         local over = value - Defense.BLOCK_CAP
         return T.Fmt("%.1f%%", value), over < -0.05 and "TEXT" or over <= 0.05 and "GOOD" or "BAD"
     end },
-    { key = "cost", name = SI_LIBFURY_BLOCK_COST, tip = SI_LIBFURY_BLOCK_COST_TIP, value = function(T)
+    { key = "cost", role = "tank", name = SI_LIBFURY_BLOCK_COST, tip = SI_LIBFURY_BLOCK_COST_TIP, value = function(T)
         return T.Num(select(2, GetAdvancedStatValue(ADVANCED_STAT_DISPLAY_TYPE_BLOCK_COST))), "TEXT"
     end },
-    { key = "physStop", name = SI_LIBFURY_PHYSICAL_STOPPED, tip = SI_LIBFURY_PHYSICAL_STOPPED_TIP,
+    { key = "physStop", role = "tank", name = SI_LIBFURY_PHYSICAL_STOPPED, tip = SI_LIBFURY_PHYSICAL_STOPPED_TIP,
         value = Stopped("physOpen", "physBlock") },
-    { key = "spellStop", name = SI_LIBFURY_SPELL_STOPPED, tip = SI_LIBFURY_SPELL_STOPPED_TIP, value = Stopped("spellOpen", "spellBlock") },
-    { key = "physHit", name = SI_LIBFURY_PHYSICAL_HIT, tip = SI_LIBFURY_PHYSICAL_HIT_TIP, value = HitLeft("physOpen", "physBlock") },
-    { key = "spellHit", name = SI_LIBFURY_SPELL_HIT, tip = SI_LIBFURY_SPELL_HIT_TIP, value = HitLeft("spellOpen", "spellBlock") },
-    { key = "stamina", name = SI_LIBFURY_STAMINA_REGEN, tip = SI_LIBFURY_STAMINA_REGEN_TIP,
+    { key = "spellStop", role = "tank", name = SI_LIBFURY_SPELL_STOPPED, tip = SI_LIBFURY_SPELL_STOPPED_TIP, value = Stopped("spellOpen", "spellBlock") },
+    { key = "physHit", role = "tank", name = SI_LIBFURY_PHYSICAL_HIT, tip = SI_LIBFURY_PHYSICAL_HIT_TIP, value = HitLeft("physOpen", "physBlock") },
+    { key = "spellHit", role = "tank", name = SI_LIBFURY_SPELL_HIT, tip = SI_LIBFURY_SPELL_HIT_TIP, value = HitLeft("spellOpen", "spellBlock") },
+    { key = "stamina", late = true, name = SI_LIBFURY_STAMINA_REGEN, tip = SI_LIBFURY_STAMINA_REGEN_TIP,
         value = Regen(STAT_STAMINA_REGEN_COMBAT, POWERTYPE_STAMINA) },
-    { key = "magicka", name = SI_LIBFURY_MAGICKA_REGEN, tip = SI_LIBFURY_MAGICKA_REGEN_TIP,
+    { key = "magicka", late = true, name = SI_LIBFURY_MAGICKA_REGEN, tip = SI_LIBFURY_MAGICKA_REGEN_TIP,
         value = Regen(STAT_MAGICKA_REGEN_COMBAT, POWERTYPE_MAGICKA) },
 }
+for _, line in ipairs(Hud.METER_MORE) do METER[#METER + 1] = line end
 
 -- A box whose lines each say their text and color: line.value(T, A, now).
 -- The ticked lines of a piece as rows of R.
@@ -557,10 +589,9 @@ local function ValueBox(A, piece, Also)
     end, Also)
 end
 
-local METER_START = { "physical", "spell", "mitigation", "cost" }
 local meterBox = {
     key = "meter", title = SI_LIBFURY_METER_TITLE, tip = SI_LIBFURY_METER_TIP, lines = METER, first = { 320, -60 }, width = 290,
-    start = { tank = METER_START, healer = METER_START, dps = METER_START }, defaults = { meterWatchBar = false, meterInventory = false },
+    start = Hud.METER_START, defaults = { meterWatchBar = false, meterInventory = false },
     walk = { "meterInventory" },
 }
 
@@ -628,6 +659,8 @@ local RES = {
         if left then return Seconds(left), "BLUE" end
     end },
 }
+table.insert(RES, 1, Hud.RES_MORE[1])
+for i = 2, #Hud.RES_MORE do table.insert(RES, 3 + i, Hud.RES_MORE[i]) end
 local RES_START = { "horn", "force" }
 Hud.Add({
     key = "res", title = SI_LIBFURY_RES_TITLE, tip = SI_LIBFURY_RES_TIP, lines = RES, first = { 320, 230 },
