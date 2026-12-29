@@ -152,6 +152,10 @@ function Rot.Pick(setup, state, at)
     return skill, reason
 end
 
+-- The skill that is next now. It is chosen for the moment you could cast it (state.since), not for this one: when you
+-- are late, more timed skills come due, and the bar must not change its mind while you reach for the key.
+function Rot.Next(setup, state, at) return Rot.Pick(setup, state, state.since or at) end
+
 local CALM = { before = true, heal = true, refill = true, toggle = true }     -- none of these starts a fight
 
 -- What a cast changes, as far as it can be known ahead.
@@ -191,7 +195,7 @@ function Rot.Ahead(setup, state, at, untilMs)
     local list, bar = {}, state.bar
     for _ = 1, MOST do
         if at > untilMs then break end
-        local skill, why = Rot.Pick(setup, sim, at)
+        local skill, why = (#list == 0 and Rot.Next or Rot.Pick)(setup, sim, at)
         if skill then
             local from = Rot.BarOf(skill, bar)
             list[#list + 1] = { skill = skill, at = at, why = why, bar = from, swap = from ~= bar,
@@ -226,6 +230,6 @@ local ALWAYS = { ult = true, toggle = true, heal = true, refill = true, never = 
 Rot.ALWAYS = ALWAYS
 function Rot.NotDue(setup, state, skill, at)
     if ALWAYS[skill.job] or skill.free then return false end
-    local up = Rot.Pick(setup, state, at)
+    local up = Rot.Next(setup, state, at)
     return up ~= nil and not up.heavy and up.key ~= skill.key
 end

@@ -10,6 +10,7 @@ Rot.Track = Track
 local NAME = "LibFury_Rotation"
 local LOOK_MS = 100             -- between two looks at timers and health
 local TOLD_MS = 900             -- charges show up to half a second after the cast that changes them
+local STAY_MS = 4000            -- what the bar asks for stays this long while you are late with it
 local TELL_MS = 700             -- a timer has to be gone this long before its effect counts as over
 local TREND_MS = 8000           -- how fast the enemy falls is taken over this long
 local IMMUNE_MS = 1000          -- a light attack the enemy was immune to tells it for this long
@@ -86,7 +87,7 @@ local function EndOf(skill, saved, now)
     if left > 0 and now + left >= own - skill.dur / 2 then shown[key] = { at = now, ends = now + left } end
     local seen = shown[key]
     if not seen then return own end
-    return now - seen.at > TELL_MS and 0 or seen.ends
+    return now - seen.at > TELL_MS and math.min(seen.at, seen.ends) or seen.ends
 end
 
 local function CanPay(skill)
@@ -191,6 +192,7 @@ function Track.Read(setup, saved, now)
     ReadYou(setup, now)
     ReadEnemy(now)
     light:Settle(now)
+    state.since = readyAt > 0 and readyAt < now and now - readyAt < STAY_MS and readyAt or nil
     state.now, state.opener, state.broke, state.dry = now, openerAt, nil, nil
     for _, skill in ipairs(setup.skills) do
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end

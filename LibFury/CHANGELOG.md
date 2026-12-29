@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.29.03
+- **Rotation bar: the skill it asks for stays put until you cast it.** When you were a moment late, another skill could come due and take its place while you were already reaching for the first one. If you wait more than 4 seconds it looks again.
+- Two skills that have both run out: the one that ran out first comes first.
+
 ## 2026.12.29.02
 - **Every Fury addon can now have the same settings window** from the boxes it already has on its page under Settings > Addons: T.BoxDoor(options, opts) makes the window the first time it opens and puts the big button that opens it first on the page. Each box is one short row with small buttons (On, Chat, and the addon's own); a box marked furyRows is a page of its own with a row for each tick box. Nothing changes for an addon that doesn't call it. A reload of the UI is enough.
 - The settings window can tell its addon when it closes (opts.onHide), and Fury's Command Center can have one too.
