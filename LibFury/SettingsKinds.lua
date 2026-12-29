@@ -292,10 +292,10 @@ end
 
 -- The card's place: right of the page, with a thin line between. Hidden on a page that is not a kind of help.
 function S.AddCard(W, top)
-    local T, win, name = W.T, W.win, W.name
+    local T, win, frame, name = W.T, W.win, W.frame, W.name
     W.card = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Card", win, "ZO_ScrollContainer")
-    W.card:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PAD, top)
-    W.card:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -PAD)
+    W.card:SetAnchor(TOPRIGHT, frame, TOPRIGHT, -PAD, top)
+    W.card:SetAnchor(BOTTOMRIGHT, frame, BOTTOMRIGHT, -PAD, -PAD)
     W.card:SetWidth(CARD_W)
     W.cardChild = W.card:GetNamedChild("ScrollChild")
     W.cardLine = T.Rect(name .. "CardLine", win, T.EDGE, DL_BACKGROUND, 2)
@@ -315,8 +315,8 @@ function S.FitBody(W, entry)
     W.card:SetHidden(not wide)
     W.cardLine:SetHidden(not wide)
     W.body:ClearAnchors()
-    W.body:SetAnchor(TOPLEFT, W.win, TOPLEFT, PAD * 2 + S.MENU_W, W.bodyTop)
-    W.body:SetAnchor(BOTTOMRIGHT, W.win, BOTTOMRIGHT, wide and -(2 * PAD + CARD_W) or -PAD, -PAD)
+    W.body:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD * 2 + S.MENU_W, W.bodyTop)
+    W.body:SetAnchor(BOTTOMRIGHT, W.frame, BOTTOMRIGHT, wide and -(2 * PAD + CARD_W) or -PAD, -PAD)
 end
 
 -- What a search looks through for one row: its name, its hover text and everything on its card.

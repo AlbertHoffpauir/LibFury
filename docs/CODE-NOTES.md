@@ -785,9 +785,9 @@ window into a first-time walkthrough instead: one step at a time, no menu, with 
 and Skip at the bottom. note = a line in the warning color at the top of that step;
 intro = plain words under it. A description whose text is a function is refreshed with
 the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
-sw:Show(1) opens it on step 1.
+sw:Show(1) opens it on step 1, or for a new player (T.OpenGuide) on the step they stopped at.
 A Start here guide (dots = true) also has:
-dots: one dot per step under the title bar, a click goes there; Skip goes to the last step.
+dots: one dot per step under the title bar, a click goes there. Skip closes the guide.
 video: a link; Watch the intro video is then the last button of the first and the last step.
 step.idea: the big line under the title. note is then a quiet line at the bottom.
 option.hint: a small line under a check box, slider, list, edit box or button (walkthrough only).
@@ -803,6 +803,17 @@ T.Guide: Text, List, Word, Know, Heads, Remember, Welcome(title, idea, will, mor
   Recap lists every check box of the steps; recap = false on an option leaves it out, a text is its
   short name.
 ```
+
+New players and Start here (ThemeGuide.lua; Albert, Dec 2026: only for new installs):
+T.KeepGuide(isNew), once the addon's saved settings are there, says that it has a guide. isNew starts
+`T.saved.furyGuide = { step, steps, title }`. It is there until the last step has been shown or "I know my way
+around" (T.GuideDone). Who had the addon before has none, so nothing changes for them. An addon without a
+guide never calls it.
+While it is there: every T.StartButton is bright with a soft light and says "Continue: step 2 of 7" after step 1
+(T.KeepStart does that for a button made another way), and the settings window has a row on top, when its
+opts.start is a function. Everything under the title bar hangs on W.frame, which starts lower while the row shows.
+The bright button keeps one width, because the addon icons in the title bar are counted once, from its right end.
+To see it: `/script LibFury:NewGuides()`, then /reloadui.
 
 ## ThemeLists.lua
 

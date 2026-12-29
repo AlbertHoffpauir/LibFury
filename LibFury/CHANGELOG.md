@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.29.08
+- **Start here gets noticed by new players.** On a new install the Start here button is bright, with a soft light around it, until the guide is finished. Close the guide on the way and the button says "Continue: step 2 of 7" and goes on there.
+- **"New here? Take the 2 minute tour"** is a row on top of the settings window until the guide is finished. "I know my way around" takes the row and the bright button away for good.
+- **Skip closes the guide.** It used to jump to the last step.
+- Nothing changes for anyone who already had the addon. A reload of the UI is enough.
+
 ## 2026.12.29.07
 - **Rotation bar: light attacks no longer go missing because the bar comes too early.** It brought a skill to the line 0.2 seconds early. The game drops a light attack that is pressed more than about 0.1 seconds early, so weaving in time with the bar lost some. The skill now comes 0.05 seconds early (Press early, 50 ms; the old first value is set back once), and the light attack mark stands on the skill's front edge.
 - The gold end of the countdown under the bar is gone: when the line has run down, it is time for the light attack.

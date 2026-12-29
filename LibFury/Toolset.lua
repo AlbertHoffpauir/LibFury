@@ -413,6 +413,7 @@ local function AddLoad(A, o)
         if name ~= A.name then return end
         EVENT_MANAGER:UnregisterForEvent(A.name, EVENT_ADD_ON_LOADED)
         local shared, newInstall = A.Theme.SavedVars(o.saved)
+        A.Theme.KeepGuide(newInstall)
         if o.prepare then o.prepare(shared, newInstall) end
         sv, A.chars = L.Characters(A.Theme, shared,
             { title = A.title, keep = { o.cards }, panel = function() return A.settingsPanel end })

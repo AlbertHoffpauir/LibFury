@@ -187,7 +187,7 @@ local function AddSearch(W, top)
     local T, win, name = W.T, W.win, W.name
     local searchBack = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Search", win, "ZO_EditBackdrop")
     searchBack:SetDimensions(MENU_W, 30)
-    searchBack:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, top)
+    searchBack:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD, top)
     W.search = WINDOW_MANAGER:CreateControlFromVirtual(name .. "SearchEdit", searchBack, "ZO_DefaultEditForBackdrop")
     T.SkinEdit(searchBack, W.search)
     local hint = Label(W, searchBack, T.FONT_BODY, T.MUTED, MENU_W - 20)
@@ -238,7 +238,7 @@ local function AddMenu(W, menuTop)
     local T, sw, win, name = W.T, W.sw, W.win, W.name
     W.menu = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Menu", win, "ZO_ScrollContainer")
     W.menu:SetAnchor(TOPLEFT, menuTop, BOTTOMLEFT, 0, 10)
-    W.menu:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD, -PAD)
+    W.menu:SetAnchor(BOTTOMLEFT, W.frame, BOTTOMLEFT, PAD, -PAD)
     W.menu:SetWidth(MENU_W)
     W.menuChild = W.menu:GetNamedChild("ScrollChild")
     -- The menu rows you see first are made at once, the rest (below the fold) a few per frame.

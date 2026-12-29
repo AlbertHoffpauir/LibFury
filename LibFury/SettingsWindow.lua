@@ -127,7 +127,7 @@ local function AddSwitch(W, top)
     end
     if others < 2 then return top end
     local switch = T.AddonSwitch(name .. "Switch", win, function() sw:Hide() end, MENU_W)
-    switch:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, top)
+    switch:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD, top)
     ZO_PostHookHandler(win, "OnEffectivelyShown", function() switch.Fill() end)
     return top + 28 + 8
 end
@@ -148,20 +148,21 @@ local function Build(W, noPage)
     sw.resize:Fit()
     T.CloseTip(close)
     AddTitleBar(W, close)
+    W.frame = S.AddFrame(W, 46 + 14)
     local top = AddSwitch(W, 46 + 14)
     S.AddMenu(W, S.AddJumpRow(W, S.AddSearch(W, top)))
 
     -- The line between the menu and the page.
     local split = T.Rect(name .. "Split", win, T.EDGE, DL_BACKGROUND, 2)
     split:SetAlpha(0.7)
-    split:SetAnchor(TOPLEFT, win, TOPLEFT, PAD + MENU_W + PAD / 2, top)
-    split:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD + MENU_W + PAD / 2, -PAD)
+    split:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD + MENU_W + PAD / 2, top)
+    split:SetAnchor(BOTTOMLEFT, W.frame, BOTTOMLEFT, PAD + MENU_W + PAD / 2, -PAD)
     split:SetWidth(1)
 
     -- Right: the page of the entry you picked.
     W.body = WINDOW_MANAGER:CreateControlFromVirtual(name .. "Body", win, "ZO_ScrollContainer")
-    W.body:SetAnchor(TOPLEFT, win, TOPLEFT, PAD * 2 + MENU_W, top)
-    W.body:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -PAD)
+    W.body:SetAnchor(TOPLEFT, W.frame, TOPLEFT, PAD * 2 + MENU_W, top)
+    W.body:SetAnchor(BOTTOMRIGHT, W.frame, BOTTOMRIGHT, -PAD, -PAD)
     W.bodyChild = W.body:GetNamedChild("ScrollChild")
     W.bodyTop = top
     sw.holder = WINDOW_MANAGER:CreateControl(name .. "Holder", win, CT_CONTROL)
@@ -200,7 +201,7 @@ local function ShowSettings(W, title)
     end, 50)
 end
 
--- The walkthrough opens on the step asked for (step 1 by default).
+-- The walkthrough opens on the step asked for (step 1 by default: a new player goes on where they stopped).
 local function ShowWalk(W, step)
     local T, sw = W.T, W.sw
     if not W.win then S.BuildWalk(W) end
@@ -208,7 +209,8 @@ local function ShowWalk(W, step)
     local win = W.win
     SCENE_MANAGER:ShowTopLevel(win)
     T.OnTop(win)   -- also when it was already open behind another window
-    S.GoTo(W, step or 1)
+    local open = W.opts.dots and T.OpenGuide()
+    S.GoTo(W, open and (step or 1) == 1 and open.step or step or 1)
 end
 
 local function AddMethods(W)
