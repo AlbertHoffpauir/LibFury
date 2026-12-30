@@ -1597,6 +1597,11 @@ their cooldown (4 seconds, shorter by the Infused trait's own number) and poison
 An effect counts as up when it is on you or on the boss and you cast it, or, for effects that never land on you, for the
 skill's own duration after your cast.
 
+Who gets a buff (Dec 30, 2026): `S.OnlyYours(text)` reads each sentence for effects that only you get (English only).
+row.givers = the skills and sets that give it to the group, sk.yours = something in use gives it to you alone.
+`S.ForOthers(sk, row, now, target)` is for the tests: a buff given both ways counts only from a cast of the group skill,
+for that skill's duration (Revealing Flare's Major Protection hides a group ultimate's). The boxes still show every row.
+
 ## Fights.lua
 
 The Fights tab of every toolset: one list of kept fights, the row of buttons (Keep, Name, Post, Delete), and the parts a

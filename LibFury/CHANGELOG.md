@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.01
+- **Role toolsets: the tests can tell a buff that only you get from one that reaches the group.** Read from each sentence of the skill or set text. Used by the Healer and the Tank test. Your boxes and lists show the same as before. A reload of the UI is enough.
+
 ## 2026.12.29.08
 - **Start here gets noticed by new players.** On a new install the Start here button is bright, with a soft light around it, until the guide is finished. Close the guide on the way and the button says "Continue: step 2 of 7" and goes on there.
 - **"New here? Take the 2 minute tour"** is a row on top of the settings window until the guide is finished. "I know my way around" takes the row and the bright button away for good.
