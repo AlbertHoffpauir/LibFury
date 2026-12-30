@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.06
+- **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that. The "What you keep up" box follows it after a fight (green used to start at 80%). The tests keep their own pass marks. A reload of the UI is enough.
+
 ## 2026.12.30.05
 - **Role toolsets: a test that ends early shows your results so far.** Stop a test, or fail it, and the Test tab shows how long you ran, what you kept up and the level those numbers would give. A test that ends early still gives no card. It opens when you are out of combat.
 - Fixed a broken word in the Russian text for "Last result".
