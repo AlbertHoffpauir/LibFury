@@ -302,8 +302,20 @@ local function Sections(own)
     return list
 end
 
--- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add a
--- button after the title.
+-- The Video tutorial button of "What each part does", right after the title: for a toolset with o.video.
+local function VideoButton(A, o, win)
+    local T = A.Theme
+    local video = T.SkinButton(WINDOW_MANAGER:CreateControlFromVirtual(A.name .. "_StartHereVideo", win, "ZO_DefaultButton"))
+    video:SetDimensions(170, 28)
+    video:SetAnchor(LEFT, win:GetNamedChild("Title"), RIGHT, T.StartOffset(win), 0)
+    video:SetText(GetString(SI_LIBFURY_W_VIDEO_TUTORIAL))
+    video:SetHandler("OnClicked", function() RequestOpenUnsafeURL(o.video) end)
+    T.Tip(video, GetString(SI_LIBFURY_SH_VIDEO_HINT))
+    return video
+end
+
+-- "What each part does": one page on how the addon works (T.StartPage). o.guide.extra(win) may add its own
+-- button after the title; without one, a toolset with o.video gets the Video tutorial button.
 local function AddGuide(A, o)
     local ready, sections = false, nil
     local function Window() return _G[A.name .. "_StartHere"] end
@@ -316,7 +328,8 @@ local function AddGuide(A, o)
         ready = true
         T.SetTitle(win, A.title, A.version)
         local gear = T.Gear(win, win:GetNamedChild("Close"), A.OpenSettings, GetString(SI_LIBFURY_TOOL_SETTINGS_TIP))
-        T.TitleIcons(win, gear, o.guide.extra and o.guide.extra(win))
+        local extra = o.guide.extra and o.guide.extra(win) or not o.guide.extra and o.video and VideoButton(A, o, win)
+        T.TitleIcons(win, gear, extra or nil)
     end
     function A.HideGuide() SCENE_MANAGER:HideTopLevel(Window()) end
     function A.ToggleGuide()

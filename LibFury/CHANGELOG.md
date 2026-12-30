@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.30.03
+- **Role toolsets: one look.** On the Setup check tab, "Your gear", "Ready to go" and "Compare gear" are rows with columns now, like the rest of the Tank Toolset window. Point at a row for the full sentence.
+- "What each part does" has the Video tutorial button in every role toolset that has a video.
+- New shared column headings and row names for the three role toolsets, in all 7 languages.
+- Size: 28 new texts in each language file, for the shared headings and rows. Nothing new is read from the game. A reload of the UI is enough.
+
 ## 2026.12.30.02
 - **Role toolsets: Lucent Echoes shows as up while you are above 50% health.** It helps your group but never you, so there was no buff to see and "What you keep up" had it at 0%. The Healer and the Tank test count it by the same rule. English game text only. A reload of the UI is enough.
 

@@ -998,3 +998,31 @@ SI_LIBFURY_KIND_HIDE	small button on a settings row | ~22 chars, as short as pos
 SI_LIBFURY_KIND_FEATURES	settings window, menu line and page title for an addon's features | ~20 chars | one word if possible
 SI_LIBFURY_KIND_BOXES_TEXT	settings window, the line under a page title | wraps | says what the rows and the small buttons are
 SI_LIBFURY_KIND_GEAR_TIP	settings window, hover text of the gear button | wraps | the page under Settings > Addons
+SI_LIBFURY_H_NOW	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_CAP	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_CASTS	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_PER_SECOND	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_LOWEST	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_POINTS	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_N_OF_N	role window, a count of a total, in a column | ~12 chars | both numbers stay
+SI_LIBFURY_H_TOTAL	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_KIND	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_SAVED	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_CHANGE	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_AIM	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_LEFT	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_H_PER_CAST	role window, heading over a column of numbers | ~12 chars | one word if possible
+SI_LIBFURY_YOUR_SKILLS	Fights tab, title of the part about the skills you cast | ~30 chars | the same in every role toolset
+SI_LIBFURY_NO_DEATHS	Fights tab, the line under Deaths when nobody died | one line | a full sentence
+SI_LIBFURY_R_FOOD	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_MUNDUS	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_CONDITION	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_CHARGE	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_EMPTY_SLOTS	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_SKILL_POINTS	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_ATTRIBUTE_POINTS	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_CHAMPION_POINTS	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_NOT_GOLD	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_UNDER_LEVEL	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_NO_ENCHANT	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_R_NO_TRAIT	role window, name of a row of numbers | ~30 chars | no colon, no number
