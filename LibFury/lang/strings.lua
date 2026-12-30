@@ -1505,5 +1505,8 @@ SI_LIBFURY_R_NOT_GOLD = "Can still go to gold",
 SI_LIBFURY_R_UNDER_LEVEL = "Under your level",
 SI_LIBFURY_R_NO_ENCHANT = "No enchant",
 SI_LIBFURY_R_NO_TRAIT = "No trait",
+SI_LIBFURY_ACTIVE_TIME = "Active time",
+SI_LIBFURY_EARLY_RECASTS = "Early recasts",
+SI_LIBFURY_COMMANDS_AND_KEYS = "Commands and keys",
 }
 for id, text in pairs(strings) do ZO_CreateStringId(id, text) end

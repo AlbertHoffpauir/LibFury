@@ -1499,5 +1499,8 @@ SI_LIBFURY_R_NOT_GOLD = "Encore améliorables en or",
 SI_LIBFURY_R_UNDER_LEVEL = "Sous votre niveau",
 SI_LIBFURY_R_NO_ENCHANT = "Sans enchantement",
 SI_LIBFURY_R_NO_TRAIT = "Sans trait",
+SI_LIBFURY_ACTIVE_TIME = "Temps actif",
+SI_LIBFURY_EARLY_RECASTS = "Les relances trop tôt",
+SI_LIBFURY_COMMANDS_AND_KEYS = "Commandes et touches",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

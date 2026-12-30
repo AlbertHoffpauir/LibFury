@@ -1499,5 +1499,8 @@ SI_LIBFURY_R_NOT_GOLD = "金に強化できる",
 SI_LIBFURY_R_UNDER_LEVEL = "レベル未満",
 SI_LIBFURY_R_NO_ENCHANT = "付呪なし",
 SI_LIBFURY_R_NO_TRAIT = "特性なし",
+SI_LIBFURY_ACTIVE_TIME = "アクティブ時間",
+SI_LIBFURY_EARLY_RECASTS = "早すぎるかけ直し",
+SI_LIBFURY_COMMANDS_AND_KEYS = "コマンドとキー",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

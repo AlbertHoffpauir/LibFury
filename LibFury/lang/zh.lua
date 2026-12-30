@@ -1499,5 +1499,8 @@ SI_LIBFURY_R_NOT_GOLD = "可升级到金色",
 SI_LIBFURY_R_UNDER_LEVEL = "低于你的等级",
 SI_LIBFURY_R_NO_ENCHANT = "没有附魔",
 SI_LIBFURY_R_NO_TRAIT = "没有特性",
+SI_LIBFURY_ACTIVE_TIME = "有效时间",
+SI_LIBFURY_EARLY_RECASTS = "过早重放",
+SI_LIBFURY_COMMANDS_AND_KEYS = "命令和按键",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end

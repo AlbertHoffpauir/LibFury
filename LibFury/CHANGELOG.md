@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.04
+- Three more shared texts for the role toolsets ("Active time", "Early recasts", "Commands and keys"), so all three say them the same way in every language. A reload of the UI is enough.
+
 ## 2026.12.30.03
 - **Role toolsets: one look.** On the Setup check tab, "Your gear", "Ready to go" and "Compare gear" are rows with columns now, like the rest of the Tank Toolset window. Point at a row for the full sentence.
 - "What each part does" has the Video tutorial button in every role toolset that has a video.

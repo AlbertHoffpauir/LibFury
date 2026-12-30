@@ -1026,3 +1026,6 @@ SI_LIBFURY_R_NOT_GOLD	role window, name of a row of numbers | ~30 chars | no col
 SI_LIBFURY_R_UNDER_LEVEL	role window, name of a row of numbers | ~30 chars | no colon, no number
 SI_LIBFURY_R_NO_ENCHANT	role window, name of a row of numbers | ~30 chars | no colon, no number
 SI_LIBFURY_R_NO_TRAIT	role window, name of a row of numbers | ~30 chars | no colon, no number
+SI_LIBFURY_ACTIVE_TIME	role window, name of a row: the time you were active in a fight | ~30 chars | no colon
+SI_LIBFURY_EARLY_RECASTS	role window, name of a row or a heading: skills cast again before they ran out | ~30 chars | no colon
+SI_LIBFURY_COMMANDS_AND_KEYS	What each part does, heading of the last section | one line | no number

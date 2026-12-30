@@ -1499,5 +1499,8 @@ SI_LIBFURY_R_NOT_GOLD = "Можно улучшить до золотого",
 SI_LIBFURY_R_UNDER_LEVEL = "Ниже вашего уровня",
 SI_LIBFURY_R_NO_ENCHANT = "Без зачарования",
 SI_LIBFURY_R_NO_TRAIT = "Без особенности",
+SI_LIBFURY_ACTIVE_TIME = "Активное время",
+SI_LIBFURY_EARLY_RECASTS = "Ранние обновления",
+SI_LIBFURY_COMMANDS_AND_KEYS = "Команды и клавиши",
 }
 for id, text in pairs(strings) do SafeAddString(_G[id], text, 1) end
