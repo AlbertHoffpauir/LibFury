@@ -1310,12 +1310,19 @@ o = what differs per toolset:
   width, buttons { { key, text, width, tip, click(card) }, ... }   the card window
   fill(lines, card, win)    writes the card
   discord(out, card)        adds the toolset's lines to the Discord post
+  drawn      the drawn card (RoleCard.lua). With it, ShowCard opens the drawn card and the window o.fill writes is its
+             page 2. { brand, spec(card), tips = { page1, page2, list, copy, close } text ids, copy(card) in place of
+             the shared Discord post, page2 = { has(card), show(card, index, x, y) -> true when shown, hide(),
+             center() } for a page 2 of the toolset's own }
+             spec(card) gives { where, tiles = { { head, value, note } x 3 }, rowsHead, rows = up to 8 of { name, icon,
+             share 0 to 1 (bar; also the value when there is no text), text, level 2 bright / 1 plain / 0 dim },
+             valueWidth, rowsNote, why, checks (left out: the yes texts of o.checks) }
 Without o.tick only the cards and codes are set up (Tank Toolset runs its own test).
 What comes back: Start, Stop, Cancel, Fail(why), NotPassed(lines, rec), Passed(card, text), CanStart,
 Running, Run, LastRecord; AddChecks(lines), AddResult(lines, more) for the Test tab; Cards, KeptCount,
 ToggleKept(card) -> false when there is no room, TrimCards, AddCard(card), CheckText(code, account),
 Verify(args); ShowCard(index), ShowLastCard, FillCard, AddHead, AddLevel, AddCode, ShowText, ShowBox,
-HideBox.
+HideBox, CopyCard(card); with o.drawn also ShowPage(1 or 2).
 Rule for this part: only add.
 ```
 

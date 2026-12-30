@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2026.12.30.07
+- **Role toolsets: one drawn Qualification Card.** The card with the crest, the three big numbers, the rows and the ladder of levels used to be Tank Toolset's alone. It lives here now, so the Tank, Healer and DPS Toolset show the same card with the same buttons: Page 1, Page 2, My cards, Keep this card, Copy for Discord. Each toolset still says what its card shows and what is on its page 2.
+- A reload of the UI is enough.
+
 ## 2026.12.30.06
 - **One color rule for how long something was up**, the same on every page of the Tank, Healer and DPS Toolset: green from 90% of the time, yellow from 70%, red under that. The "What you keep up" box follows it after a fight (green used to start at 80%). The tests keep their own pass marks. A reload of the UI is enough.
 

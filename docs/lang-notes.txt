@@ -1029,3 +1029,17 @@ SI_LIBFURY_R_NO_TRAIT	role window, name of a row of numbers | ~30 chars | no col
 SI_LIBFURY_ACTIVE_TIME	role window, name of a row: the time you were active in a fight | ~30 chars | no colon
 SI_LIBFURY_EARLY_RECASTS	role window, name of a row or a heading: skills cast again before they ran out | ~30 chars | no colon
 SI_LIBFURY_COMMANDS_AND_KEYS	What each part does, heading of the last section | one line | no number
+SI_LIBFURY_CARD_NO_V	Qualification Card (all role toolsets) | one line | top right: card number and addon version
+SI_LIBFURY_CARD_KEPT_UP_AT	Qualification Card (all role toolsets) | one line | heading over the rows: how many effects at 80% and at 50%
+SI_LIBFURY_CARD_TIER_THIS	Qualification Card (all role toolsets) | 24 | ladder box of this card's level
+SI_LIBFURY_CARD_TIER_EARNED	Qualification Card (all role toolsets) | 24 | ladder box of a level below this card's
+SI_LIBFURY_CARD_TIER_NOT_EARNED	Qualification Card (all role toolsets) | 24 | ladder box of a level above this card's
+SI_LIBFURY_CARD_KEEP_THIS	Qualification Card (all role toolsets) | 22 | button
+SI_LIBFURY_CARD_KEPT_OF	Qualification Card (all role toolsets) | 22 | the same button on a kept card
+SI_LIBFURY_CARD_KEPT_TIP	Qualification Card (all role toolsets) | none | hover text of the Keep button on a kept card
+SI_LIBFURY_CARD_KEEP_FULL_TIP	Qualification Card (all role toolsets) | none | hover text of the Keep button when no more can be kept
+SI_LIBFURY_CARD_KEEP_HOW_TIP	Qualification Card (all role toolsets) | none | hover text of the Keep button
+SI_LIBFURY_CARD_PAGE_1	Qualification Card (all role toolsets) | 10 | button: the card itself
+SI_LIBFURY_CARD_PAGE_2	Qualification Card (all role toolsets) | 10 | button: the details behind the card
+SI_LIBFURY_CARD_PAGE_1_TIP	Qualification Card (all role toolsets) | none | hover text of Page 1 on page 2
+SI_LIBFURY_CARD_VERIFY_HOW	Qualification Card (all role toolsets) | one line | over the code; %s = the slash command, e.g. /fheal verify

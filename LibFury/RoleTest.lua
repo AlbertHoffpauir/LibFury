@@ -429,8 +429,7 @@ local function AddCardWindow(Q, A, o)
         lines.Done()
     end
 
-    local function CopyCard()
-        local card = Card()
+    function Q.CopyCard(card)
         local out = {
             string.format("**%s** · %s", GetString(o.texts.title), TIERS[card.tier]),
             string.format("%s · %s · %s", card.account, card.character, A.Theme.DateTime(card.time)),
@@ -475,12 +474,15 @@ local function AddCardWindow(Q, A, o)
         T.Paint(win:GetNamedChild("Title"), T.GOLD)
         T.KeepSize(win, { sides = "height" })
         win.needCard = {}
+        if o.drawn then   -- this window is page 2 of the drawn card (RoleCard.lua)
+            Button("PageOne", SI_LIBFURY_CARD_PAGE_1, 90, SI_LIBFURY_CARD_PAGE_1_TIP, function() Q.ShowCard(at) end)
+        end
         for _, own in ipairs(o.buttons) do
             local button = Button(own.key, own.text, own.width, own.tip, function() own.click(Card()) end)
             win.needCard[#win.needCard + 1] = button
             win[own.key] = button
         end
-        local copy = Button("Copy", SI_LIBFURY_W_COPY_FOR_DISCORD, 170, SI_LIBFURY_CARD_COPY_TIP, CopyCard)
+        local copy = Button("Copy", SI_LIBFURY_W_COPY_FOR_DISCORD, 170, SI_LIBFURY_CARD_COPY_TIP, function() Q.CopyCard(Card()) end)
         win.older = Button("Prev", SI_LIBFURY_CARD_OLDER, 90, SI_LIBFURY_CARD_OLDER_TIP, Turn(1))
         win.newer = Button("Next", SI_LIBFURY_CARD_NEWER, 90, SI_LIBFURY_CARD_NEWER_TIP, Turn(-1))
         win.keep = Button("Keep", SI_LIBFURY_CARD_KEEP, 130, SI_LIBFURY_CARD_KEEP_TIP, KeepCard)
@@ -522,5 +524,6 @@ function RoleTest.New(A, o)
         AddRun(Q, A, o)
     end
     if o.fill then AddCardWindow(Q, A, o) end
+    if o.drawn then RoleTest.AddDrawn(Q, A, o) end
     return Q
 end
