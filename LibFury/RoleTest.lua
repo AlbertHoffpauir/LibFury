@@ -235,13 +235,53 @@ local function AddList(Q, A, o)
     end
 end
 
+-- The Test tab: what a test that ended early had counted.
+local function AddSoFar(lines, soFar)
+    lines.Add(string.format(GetString(SI_LIBFURY_TEST_SO_FAR), L.Clock(soFar.ms)), "title")
+    if soFar.tier == 0 then
+        lines.Add(GetString(SI_LIBFURY_TEST_SO_FAR_NONE), "warn")
+    elseif soFar.tier then
+        lines.Add(string.format(GetString(SI_LIBFURY_TEST_SO_FAR_LEVEL), TIERS[soFar.tier]), "good")
+    end
+    lines.Add(GetString(SI_LIBFURY_TEST_SO_FAR_NO_CARD), "sub")
+    if soFar.Draw then soFar.Draw(lines) end
+    if soFar.effects and #soFar.effects > 0 then
+        lines.Add(GetString(SI_LIBFURY_KEPT_UP), "title")
+        for _, e in ipairs(soFar.effects) do
+            local kind = e.pct >= 0.8 and "good" or e.pct < 0.5 and "sub" or nil
+            lines.Row(e.name, { false, false, { zo_round(e.pct * 100) .. "%", kind } })
+        end
+    end
+end
+
 -- How a test ended, and the parts of the Test tab that every toolset has.
 local function AddResults(Q, A, o, P)
-    function Q.Fail(why)
+    -- What the test counted before it ended early. o.soFar(run) gives { ms, tier, effects, Draw(lines), rec }, or nil
+    -- when the clock never started. Read before Q.Stop(), which lets go of the fight.
+    local function SoFar()
+        local run = Q.Run()
+        return run and o.soFar and o.soFar(run) or nil
+    end
+
+    -- The Test tab when a test ended early: why, and the results up to then.
+    local function EndEarly(text, kind)
+        local soFar = SoFar()
         Q.Stop()
+        P.last = { { text = text, kind = kind }, soFar = soFar, rec = soFar and soFar.rec }
+    end
+
+    function Q.Cancel()
+        if not Q.Run() then return end
+        local text = GetString(o.texts.stopped)
+        EndEarly(text, "sub")
+        A.Msg(text)
+        Q.ShowTest()
+    end
+
+    function Q.Fail(why)
+        EndEarly(why, "bad")
         A.Msg(string.format(GetString(o.texts.failed), why))
         A.Theme.Alert(GetString(o.texts.failedShort), "bad", 5000, why, true)
-        P.last = { { text = why, kind = "bad" } }
         Q.ShowTest()
     end
 
@@ -285,6 +325,7 @@ local function AddResults(Q, A, o, P)
         if P.last then
             lines.Add(GetString(SI_LIBFURY_TEST_LAST_RESULT), "title")
             for _, line in ipairs(P.last) do lines.Add(line.text, line.kind) end
+            if P.last.soFar then AddSoFar(lines, P.last.soFar) end
             if more and P.last.rec then more(lines, P.last.rec) end
         end
         local all = Roles.CardLines(A.Theme, o.command .. " verify")
@@ -364,14 +405,6 @@ local function AddRun(Q, A, o)
         A.Fight.Refresh()
     end
 
-    function Q.Cancel()
-        if not run then return end
-        Q.Stop()
-        local text = GetString(o.texts.stopped)
-        A.Msg(text)
-        P.last = { { text = text, kind = "sub" } }
-        A.ShowPage("test")
-    end
     AddResults(Q, A, o, P)
 end
 

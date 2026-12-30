@@ -1303,6 +1303,9 @@ o = what differs per toolset:
              (RoleTest.House(no), RoleTest.ALONE, RoleTest.Log(no))
   tick(run)  looked at twice a second while a test runs; run = { armedAt } plus whatever the toolset adds
   elapsed(run)   seconds since the fight began
+  soFar(run)     the test ended early (Stop or a fail): what it counted, read just before the test lets go of the
+             fight. { ms, tier (0 = below Basic, nil = say nothing), effects = { { name, pct } }, Draw(lines), rec },
+             or nil when the clock never started. The Test tab shows it; no card is made.
   texts      { started, waiting, stopped, failed, failedShort, notPassed, title, noCards } text ids
   width, buttons { { key, text, width, tip, click(card) }, ... }   the card window
   fill(lines, card, win)    writes the card

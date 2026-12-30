@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2026.12.30.05
+- **Role toolsets: a test that ends early shows your results so far.** Stop a test, or fail it, and the Test tab shows how long you ran, what you kept up and the level those numbers would give. A test that ends early still gives no card. It opens when you are out of combat.
+- Fixed a broken word in the Russian text for "Last result".
+- A reload of the UI is enough.
+
 ## 2026.12.30.04
 - Three more shared texts for the role toolsets ("Active time", "Early recasts", "Commands and keys"), so all three say them the same way in every language. A reload of the UI is enough.
 
