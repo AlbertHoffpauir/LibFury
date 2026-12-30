@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.08
+- The card reads a toolset's own page 2 when it is needed (Tank's is set after the card is made). A reload of the UI is enough.
+
 ## 2026.12.30.07
 - **Role toolsets: one drawn Qualification Card.** The card with the crest, the three big numbers, the rows and the ladder of levels used to be Tank Toolset's alone. It lives here now, so the Tank, Healer and DPS Toolset show the same card with the same buttons: Page 1, Page 2, My cards, Keep this card, Copy for Discord. Each toolset still says what its card shows and what is on its page 2.
 - A reload of the UI is enough.

@@ -402,7 +402,9 @@ end
 -- Gives the test its drawn card: Q.ShowCard(index), Q.ShowLastCard(), Q.CardWindow() and Q.ShowPage(1 or 2).
 function RoleTest.AddDrawn(Q, A, o)
     local c
-    local page2 = o.drawn.page2 or LinesPage(Q.ShowCard, Q.CardWindow)
+    local asLines = LinesPage(Q.ShowCard, Q.CardWindow)
+    -- The toolset's own page 2 may be set after the test is made: read it when it is needed.
+    local function Page2() return o.drawn.page2 or asLines end
 
     local function RefreshKeep()
         local card, n = c.card, Q.KeptCount()
@@ -428,9 +430,9 @@ function RoleTest.AddDrawn(Q, A, o)
         end
         c.card, c.index = card, index
         FillCard(c, A, o, card, o.drawn.spec(card))
-        c.tab2:SetEnabled(page2.has(card))
+        c.tab2:SetEnabled(Page2().has(card))
         RefreshKeep()
-        page2.hide()
+        Page2().hide()
         RoleBox.Show(A.Theme, c.win)
     end
 
@@ -443,11 +445,11 @@ function RoleTest.AddDrawn(Q, A, o)
         if not c or not c.card then return end
         if page == 2 then
             local x, y = c.win:GetCenter()
-            if page2.show(c.card, c.index, x, y) then Hide(c.win) end
+            if Page2().show(c.card, c.index, x, y) then Hide(c.win) end
             return
         end
         local x, y
-        if page2.center then x, y = page2.center() end
+        if Page2().center then x, y = Page2().center() end
         Show(c.index)
         if x then
             c.win:ClearAnchors()
