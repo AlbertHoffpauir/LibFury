@@ -375,6 +375,7 @@ SI_LIBFURY_CARD_NEEDS = "Dieser Teil ist eine %s-Karte. Furys Toolset für diese
 SI_LIBFURY_CARD_ONE_CODE = "Ein Code für alle, prüfbar mit jedem von Furys Rollen-Toolsets: %s %s %s",
 SI_LIBFURY_TEST_LAST_RESULT = "Letztes Ergebnis",
 SI_LIBFURY_TEST_THE_LEVELS = "Die Stufen",
+SI_LIBFURY_TEST_SET_FOR_OTHERS = "%s zählt auch, solange du über %d%% Leben hast. Es hilft deiner Gruppe, aber nie dir selbst, darum siehst du keine Verstärkung an dir.",
 SI_LIBFURY_TEST_LEAVE_COMBAT = "Verlasse zuerst den Kampf, dann starte den Test.",
 SI_LIBFURY_TEST_STOP_TIP = "Stoppt den Qualifikationstest. Nichts wird aufgezeichnet. Ziehe diese Box, um sie zu verschieben.",
 SI_LIBFURY_TEST_IN_HOUSE = "In einem Haus",

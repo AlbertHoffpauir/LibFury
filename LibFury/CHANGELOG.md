@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.02
+- **Role toolsets: Lucent Echoes shows as up while you are above 50% health.** It helps your group but never you, so there was no buff to see and "What you keep up" had it at 0%. The Healer and the Tank test count it by the same rule. English game text only. A reload of the UI is enough.
+
 ## 2026.12.30.01
 - **Role toolsets: the tests can tell a buff that only you get from one that reaches the group.** Read from each sentence of the skill or set text. Used by the Healer and the Tank test. Your boxes and lists show the same as before. A reload of the UI is enough.
 

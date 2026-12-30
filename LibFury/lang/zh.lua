@@ -375,6 +375,7 @@ SI_LIBFURY_CARD_NEEDS = "这一部分是%s卡片。这里没有安装 Fury 对�
 SI_LIBFURY_CARD_ONE_CODE = "一个代码涵盖全部，Fury 的任一职责工具集都能核对：%s %s %s",
 SI_LIBFURY_TEST_LAST_RESULT = "上次结果",
 SI_LIBFURY_TEST_THE_LEVELS = "等级",
+SI_LIBFURY_TEST_SET_FOR_OTHERS = "%s在你的生命值高于%d%%时也计入。它只帮助你的队伍，从不作用于你自己，所以你身上看不到增益。",
 SI_LIBFURY_TEST_LEAVE_COMBAT = "先脱离战斗，再开始测试。",
 SI_LIBFURY_TEST_STOP_TIP = "停止资格测试。不会记录任何内容。拖动此框可移动它。",
 SI_LIBFURY_TEST_IN_HOUSE = "在住宅中",

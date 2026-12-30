@@ -381,6 +381,7 @@ SI_LIBFURY_CARD_NEEDS = "This part is a %s card. Fury's toolset for that role is
 SI_LIBFURY_CARD_ONE_CODE = "One code for all of them, checked by any of Fury's role toolsets: %s %s %s",
 SI_LIBFURY_TEST_LAST_RESULT = "Last result",
 SI_LIBFURY_TEST_THE_LEVELS = "The levels",
+SI_LIBFURY_TEST_SET_FOR_OTHERS = "%s counts too while you are above %d%% health. It helps your group but never you, so there is no buff on you to see.",
 SI_LIBFURY_TEST_LEAVE_COMBAT = "Leave combat first, then start the test.",
 SI_LIBFURY_TEST_STOP_TIP = "Stops the Qualification test. Nothing is recorded. Drag this box to move it.",
 SI_LIBFURY_TEST_IN_HOUSE = "In a house",

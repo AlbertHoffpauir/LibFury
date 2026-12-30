@@ -272,6 +272,13 @@ local function AddResults(Q, A, o, P)
         end
     end
 
+    -- A worn set that helps your group but never you: when it counts.
+    function Q.AddSetsForOthers(lines)
+        for _, set in ipairs(LibFury.Roles.Skills.SetsForOthers()) do
+            lines.Add(string.format(GetString(SI_LIBFURY_TEST_SET_FOR_OTHERS), set.name, set.above), "sub")
+        end
+    end
+
     -- The last result, then, with another role toolset installed, the newest card of every role.
     -- more(lines, rec) adds what the toolset has to say about the fight.
     function Q.AddResult(lines, more)

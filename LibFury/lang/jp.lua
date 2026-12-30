@@ -375,6 +375,7 @@ SI_LIBFURY_CARD_NEEDS = "この部分は%sのカードです。そのロール�
 SI_LIBFURY_CARD_ONE_CODE = "すべてをまとめた1つのコード（Furyのどのロール用ツールセットでも確認できます）: %s %s %s",
 SI_LIBFURY_TEST_LAST_RESULT = "前回の結果",
 SI_LIBFURY_TEST_THE_LEVELS = "レベル",
+SI_LIBFURY_TEST_SET_FOR_OTHERS = "%sも、自分の体力が%d%%を超えている間は数えられます。グループには効きますが自分には効かないため、自分に強化効果は表示されません。",
 SI_LIBFURY_TEST_LEAVE_COMBAT = "先に戦闘を終えてからテストを開始してください。",
 SI_LIBFURY_TEST_STOP_TIP = "資格テストを中止します。何も記録されません。このボックスはドラッグで移動できます。",
 SI_LIBFURY_TEST_IN_HOUSE = "家の中",

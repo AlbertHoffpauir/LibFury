@@ -463,6 +463,30 @@ function S.SetFor(sk, abilityName)
     return nil
 end
 
+-- Worn sets that help your group but never you, so no buff of theirs is ever on you to see. Read from the set's own text
+-- (English): "While you have more than 50% Health, ... of any group members not wearing <the set>" (Lucent Echoes).
+-- each: name, icon, need, pieces (worn on the body, front and back bar), above (works over this % of your health; 0 = always)
+function S.SetsForOthers()
+    local list = {}
+    for _, set in ipairs(L.Loadout.Sets()) do
+        for _, bonus in ipairs(set.bonuses) do
+            if bonus.active and string.find(bonus.low, "group members not wearing", 1, true) then
+                list[#list + 1] = { name = set.name, icon = GetItemLinkIcon(set.link), need = bonus.need,
+                    pieces = bonus.perfected and set.perfected or set.all,
+                    above = tonumber(string.match(bonus.low, "more than (%d+)%% health")) or 0 }
+            end
+        end
+    end
+    return list
+end
+
+-- Does such a set help your group right now: enough pieces on the bar you hold, and enough health?
+function S.HelpsOthers(set)
+    local bar = GetActiveWeaponPairInfo() == ACTIVE_WEAPON_PAIR_BACKUP and "back" or "front"
+    local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
+    return set.pieces.body + set.pieces[bar] >= set.need and health * 100 > most * set.above
+end
+
 -- Everything your bars and gear give right now.
 function S.Scan()
     local sk = { rows = {}, byKey = {}, byAbility = {}, setNames = {}, wornById = {}, limits = {}, oneBarSets = {}, procSets = {},
@@ -471,6 +495,7 @@ function S.Scan()
     ReadPassives(sk)
     ReadSets(sk)
     ReadEnchants(sk)
+    sk.forOthers = S.SetsForOthers()
     return sk
 end
 
@@ -523,6 +548,9 @@ function S.Up(sk, now, target)
     for _, row in ipairs(sk.rows) do
         row.endsMs = row.kind ~= "synergy" and (seen[row.name] or 0) * 1000 or 0
         if row.untilMs > now or (row.kind ~= "synergy" and seen[row.name]) then up[row.key] = true end
+    end
+    for _, set in ipairs(sk.forOthers) do
+        if S.HelpsOthers(set) then up[set.name] = true end
     end
     for _, info in ipairs(sk.timed) do
         if info.untilMs > now then up[info.key] = true end

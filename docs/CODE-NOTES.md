@@ -1601,6 +1601,9 @@ Who gets a buff (Dec 30, 2026): `S.OnlyYours(text)` reads each sentence for effe
 row.givers = the skills and sets that give it to the group, sk.yours = something in use gives it to you alone.
 `S.ForOthers(sk, row, now, target)` is for the tests: a buff given both ways counts only from a cast of the group skill,
 for that skill's duration (Revealing Flare's Major Protection hides a group ultimate's). The boxes still show every row.
+A worn set that helps "group members not wearing" it (Lucent Echoes) never puts a buff on you. `S.SetsForOthers()` finds
+them, `S.HelpsOthers(set)` says whether one works now (pieces on the bar you hold, health above the % its text names), and
+`S.Up` marks its row up then, so the boxes, the kept fights and the Healer test agree. The Tank test asks both itself.
 
 ## Fights.lua
 
