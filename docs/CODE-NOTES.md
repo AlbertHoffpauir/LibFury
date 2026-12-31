@@ -216,14 +216,21 @@ target.noNear: exact copies only.
 
 ## GearMoves.lua
 
-Above `local ANSWER_MS, LOOK_MS = 3000, 50`:
+Above `local SEND_MS, AT_ONCE, ANSWER_MS, SETTLE_MS = 40, 5, 3000, 300`:
 
 ```text
-One move at a time; each waits for the piece to arrive (3 s, then once more in a fresh slot).
-moves = { { bag, slot, u } }, dest() -> bag, slot (nil: no room, the move is skipped),
-each(n) after every move, done(stopped) at the end: stopped "closed", "slow" or nil.
+Until 2026.12.31.04 one piece moved at a time and each waited for the game's answer, so a swap
+cost one trip to the server per piece. Now up to AT_ONCE pieces are on their way, a new one every
+SEND_MS (25 a second at most). The game's message limit is a leaky bucket (a short burst is fine,
+a long stream is not) and its size is not published, so both numbers are kept low on purpose.
+dest(taken) must skip the slots in taken: pieces already sent are headed there.
+A piece that left its slot but is not seen in its new one counts as arrived after SETTLE_MS.
+moves = { { bag, slot, u } }, each(n) after every piece that arrived,
 alive() says whether the run is still wanted.
 ```
+
+G.EquipAll (one piece a frame) came from the Armory Toolset, which uses it from here. TakeOff goes
+one piece at a time: the game picks the bag slot itself there, so two at once could want the same one.
 
 ## The library's own files: LibFury.lua, Theme*, Settings* and the rest
 

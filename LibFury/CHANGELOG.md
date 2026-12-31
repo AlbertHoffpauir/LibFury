@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.31.05
+- **Gear moves faster at the bank and at storage chests.** Take out, Store and Wear send up to five pieces at a time, one every 0.04 seconds, instead of waiting for each piece to arrive before the next one. The fixed pauses between taking out, putting on and putting back are gone. A piece that gets no answer is still sent once more. Used by Fury's Armory Toolset and Fury's Quality of Life. A reload of the UI is enough.
+
 ## 2026.12.31.04
 - When an addon fills the chat box again right after you sent a message, the cursor no longer goes away under it. A reload of the UI is enough.
 
