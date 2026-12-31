@@ -66,7 +66,10 @@ Feeds (a feed's arguments are the game event's, after the event code):
                 comes 3 s after you leave combat (endMs is when you left). A reader that subscribes
                 while a fight is running gets its "start" right away. fn("end", startMs, endMs, true) = a boss
                 joined trash: the "start" of the boss's fight follows two frames later, dated endMs
-  slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot)
+  slotUsed      EVENT_ACTION_SLOT_ABILITY_USED (slot). Slot 1 is a light attack. Slot 2 is NOT always a heavy attack:
+                in the Dec 27, 2026 recordings 147 of 211 were bashes and 9 did nothing. Use "heavy"
+  heavy         a heavy attack of yours (no arguments): the slot 2 press after one began, or one that hits or misses.
+                Matches the recordings: every heavy attack that hit once, no bash
   death         EVENT_UNIT_DEATH_STATE_CHANGED (unitTag, isDead)
   bars          EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED
   worn          EVENT_INVENTORY_SINGLE_SLOT_UPDATE, worn gear only

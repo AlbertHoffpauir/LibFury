@@ -33,7 +33,7 @@ local SYN_AFTER = 3000          -- a synergy's hit can come this long after its 
 -- Which events each part needs.
 local PARTS = {
     damage = { "playerDamage", "petDamage" }, healing = { "playerHeal" }, taken = { "hitOnPlayer" },
-    casts = { "slotUsed", "cast" }, keep = { "cast", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
+    casts = { "slotUsed", "heavy", "cast" }, keep = { "cast", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
     time = {}, deaths = {},
 }
 
@@ -204,8 +204,10 @@ end
 
 -- Your skills
 local function OnSlot(slot)
-    if slot == 1 or slot == 2 then C.weapon = true end   -- a light or heavy attack
+    if slot == 1 then C.weapon = true end   -- a light attack
 end
+
+local function OnHeavy() C.weapon = true end
 
 -- pressedAt = set for the cast that started the fight (see Fight.lua, the opener): it went off back then, and
 -- nothing could be woven before it.
@@ -352,7 +354,7 @@ end
 local users, listeners, wantFns = {}, {}, {}
 local on = {}                  -- feed -> true
 local HANDLERS = { playerDamage = OnDamage, petDamage = OnDamage, playerHeal = OnHeal, hitOnPlayer = OnHitOnYou,
-    slotUsed = OnSlot, cast = OnCast, bars = Rescan }
+    slotUsed = OnSlot, heavy = OnHeavy, cast = OnCast, bars = Rescan }
 
 -- fn(Want) says which parts this user needs in your role now: Want("damage"), Want("taken", <big hit, % of max
 -- health>)... It returns true when it can need one in another role: then the start of a fight is watched.

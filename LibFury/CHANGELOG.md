@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.11
+- **Rhythm: a bash no longer counts as a light or heavy attack.** The game reports a bash the same way as a heavy attack, so "Light attacks" showed too much for everyone who bashes or breaks free a lot. Your number can drop: it is the true one now. A reload of the UI is enough.
+
 ## 2026.12.30.10
 - **Start here in the Tank, Healer and DPS Toolset has a new step: Share with your group.** It has the "Share my fight numbers" switch, marked (suggested), and says why sharing helps. It stays off until you click it, and no starter kit turns it on.
 - When LibGroupBroadcast is not installed, the step says so.
