@@ -90,11 +90,17 @@ local function EndOf(skill, saved, now)
     return now - seen.at > TELL_MS and math.min(seen.at, seen.ends) or seen.ends
 end
 
+-- Can you pay for a skill? The game's own answer counts only for the bar you are on: for the other one it can say no
+-- although you have plenty (seen for all of a bar, until it was swapped to). There the cost is held against what you have.
+local POOLS = { COMBAT_MECHANIC_FLAGS_MAGICKA, COMBAT_MECHANIC_FLAGS_STAMINA }
 local function CanPay(skill)
-    for bar, slot in pairs(skill.where) do
-        if not ActionSlotHasCostFailure(slot, bar) then return true end
+    local here = skill.where[state.bar]
+    if here then return not ActionSlotHasCostFailure(here, state.bar) end
+    local bar, slot = next(skill.where)
+    for _, power in ipairs(POOLS) do
+        if GetSlotAbilityCost(slot, power, bar) > GetUnitPower("player", power) then return false end
     end
-    return false
+    return true
 end
 
 -- A skill that takes a corpse can't be cast without one. The game answers that only for the bar you are on.

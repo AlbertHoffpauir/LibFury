@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.31.01
+- **Rotation bar: SWAP no longer vanishes just before you get to it.** The game could say you can't pay for anything on the bar you're not on, although you had plenty, so the bar never asked for those skills until you swapped yourself. For that bar it now compares the cost with your Magicka and Stamina itself. A reload of the UI is enough.
+
 ## 2026.12.30.11
 - **Rhythm: a bash no longer counts as a light or heavy attack.** The game reports a bash the same way as a heavy attack, so "Light attacks" showed too much for everyone who bashes or breaks free a lot. Your number can drop: it is the true one now. A reload of the UI is enough.
 
