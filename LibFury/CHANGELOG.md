@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.31.04
+- When an addon fills the chat box again right after you sent a message, the cursor no longer goes away under it. A reload of the UI is enough.
+
 ## 2026.12.31.03
 - **Skip in a Start here guide now ends it for good:** the guide closes and the bright button stops glowing. "I know my way around" is out of the guides again, it stays in the "New here?" row on top of the settings window. To stop only for now, close the guide with the X or Esc: Start here goes on at the same step. A reload of the UI is enough.
 
