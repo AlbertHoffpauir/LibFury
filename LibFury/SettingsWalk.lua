@@ -1,5 +1,5 @@
--- The settings window, part 5: the same pages as a first-time walkthrough, one step at a time, with Back, Next,
--- Skip and "I know my way around", and the row on top of the settings window that asks a new player to take it.
+-- The settings window, part 5: the same pages as a first-time walkthrough, one step at a time, with Back, Next
+-- and Skip, and the row on top of the settings window that asks a new player to take it.
 
 local L = LibFury
 local Inner = L.inner
@@ -43,7 +43,6 @@ local function GoTo(W, index)
     W.stepLabel:SetHidden(W.opts.plain == true)
     W.back:SetHidden(index == 1)
     W.skip:SetHidden(index == #sw.entries)
-    W.know:SetHidden(index == #sw.entries or not (W.opts.dots and W.T.OpenGuide()))
     W.nextButton:SetText(index == #sw.entries and (GetString(SI_DIALOG_CLOSE)) or GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT))
 end
 
@@ -102,18 +101,13 @@ local function MakeWindow(W)
     close:SetAnchor(TOPRIGHT, win, TOPRIGHT, -12, 12)
     close:SetHandler("OnClicked", function() Finish(W) end)
     T.Window(win)
-    T.CloseTip(close)
+    T.CloseTip(close, function()
+        return GetString(opts.dots and T.OpenGuide() and SI_LIBFURY_SH_SKIP_TIP or SI_LIBFURY_CLOSE_ESC)
+    end)
     T.SetTitle(win, opts.title or W.MENU_NAME, opts.version or "")
 end
 
--- As wide as the button's words need.
-local function FitWords(T, button)
-    button:SetWidth(400)   -- its text at full size
-    local label = button:GetLabelControl()
-    button:SetWidth(zo_max(110, zo_ceil(T.TextWidth(label, label:GetText())) + 26))
-end
-
--- Bottom: which step, then "I know my way around", Skip, Back and Next.
+-- Bottom: which step, then Skip, Back and Next.
 local function AddButtons(W)
     local T, sw, win, opts, name = W.T, W.sw, W.win, W.opts, W.name
     W.nextButton = T.Button(name .. "Next", win, GetString(SI_ANTIQUITY_DIGGING_FANFARE_NEXT), function()
@@ -127,20 +121,15 @@ local function AddButtons(W)
         GetString(SI_LIBFURY_THE_STEP_BEFORE))
     W.back:SetDimensions(110, 30)
     W.back:SetAnchor(RIGHT, W.nextButton, LEFT, -10, 0)
-    W.skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), function() Finish(W) end, function()
-        local more = opts.dots and T.OpenGuide()
-        return GetString(more and SI_LIBFURY_SH_SKIP_TIP or SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED)
+    -- Skip ends the guide: nothing is bright after that. The X and Esc only close it, a new player goes on later.
+    W.skip = T.Button(name .. "Skip", win, GetString(SI_LIBFURY_SKIP), function()
+        if T.OpenGuide() then T.GuideDone() end
+        Finish(W)
+    end, function()
+        return GetString(T.OpenGuide() and SI_LIBFURY_NEW_KNOW_GUIDE_TIP or SI_LIBFURY_CLOSES_THIS_GUIDE_WHAT_YOU_PICKED)
     end)
     W.skip:SetDimensions(110, 30)
     W.skip:SetAnchor(RIGHT, W.back, LEFT, -10, 0)
-    -- For a player who doesn't want the guide: closes it, and nothing is bright after that.
-    W.know = T.Button(name .. "Know", win, GetString(SI_LIBFURY_NEW_KNOW), function()
-        T.GuideDone()
-        Finish(W)
-    end, GetString(SI_LIBFURY_NEW_KNOW_GUIDE_TIP))
-    FitWords(T, W.know)
-    W.know:SetHeight(30)
-    W.know:SetAnchor(RIGHT, W.skip, LEFT, -10, 0)
     W.stepLabel = Label(W, win, T.FONT_BODY, T.MUTED, 160)
     W.stepLabel:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD + 4, -PAD - 4)
     local split = T.Rect(name .. "Split", win, T.EDGE, DL_BACKGROUND, 2)
@@ -192,7 +181,8 @@ local function MakeNewRow(W, top)
     local room = W.windowW - 2 * PAD - 14
     local function Button(id, text, onClick, tip, kind)
         local button = T.Button(name .. id, row, GetString(text), onClick, tip, kind)
-        FitWords(T, button)
+        button:SetWidth(400)   -- its text at full size
+        button:SetWidth(zo_max(110, zo_ceil(T.TextWidth(button:GetLabelControl(), GetString(text))) + 26))
         room = room - button:GetWidth() - 12
         return button
     end

@@ -790,7 +790,7 @@ intro = plain words under it. A description whose text is a function is refreshe
 the step. onDone() runs when the walkthrough closes (Close, Skip, the X, Esc or sw:Hide()).
 sw:Show(1) opens it on step 1, or for a new player (T.OpenGuide) on the step they stopped at.
 A Start here guide (dots = true) also has:
-dots: one dot per step under the title bar, a click goes there. Skip closes the guide.
+dots: one dot per step under the title bar, a click goes there. Skip ends the guide for good (T.GuideDone), the X and Esc keep the step.
 video: a link; Watch the intro video is then the last button of the first and the last step.
 step.idea: the big line under the title. note is then a quiet line at the bottom.
 option.hint: a small line under a check box, slider, list, edit box or button (walkthrough only).
@@ -814,7 +814,7 @@ around" (T.GuideDone). Who had the addon before has none, so nothing changes for
 guide never calls it.
 While it is there: every T.StartButton is bright with a soft light and says "Continue: step 2 of 7" after step 1
 (T.KeepStart does that for a button made another way), and the settings window has a row on top, when its
-opts.start is a function. "I know my way around" is in that row and in the guide itself, left of Skip. Everything under the title bar hangs on W.frame, which starts lower while the row shows.
+opts.start is a function. "I know my way around" is in that row; Skip in the guide does the same. Everything under the title bar hangs on W.frame, which starts lower while the row shows.
 The bright button keeps one width, because the addon icons in the title bar are counted once, from its right end.
 To see it: `/script LibFury:NewGuides()`, then /reloadui.
 
