@@ -150,26 +150,39 @@ local function HeavyTile(T, name, parent)
     end
 end
 
--- The bar swaps among the coming skills: tiles with the word and its key. The first one flashes while it is next.
+-- A bar swap among the skills: a tile with the word and its key. Put(x, keyName), no x = hidden.
+local function NewSwapTile(T, id, parent)
+    local tile = WINDOW_MANAGER:CreateControl(id, parent, CT_CONTROL)
+    local back = T.Rect(id .. "Back", tile, T.WARN, DL_CONTROLS, 2)
+    back:SetAnchorFill(tile)
+    local word = RoleBox.Label(T, id .. "Word", tile, SWAP_WORD, T.TEXT)
+    local key = RoleBox.Label(T, id .. "Key", tile, SWAP_KEY, T.TEXT)
+    tile:SetDimensions(SWAP_W, ICON)
+    tile:SetHidden(true)
+    word:SetAnchor(TOP, tile, TOP, 0, 0)
+    key:SetAnchor(BOTTOM, tile, BOTTOM, 0, 3)
+    word:SetDrawLayer(DL_TEXT)
+    key:SetDrawLayer(DL_TEXT)
+    SetBig(T, word, GetString(SI_LIBFURY_ROT_SWAP_NOW), SWAP_W - 2, SWAP_WORD)
+    local function Put(x, keyName)
+        tile:SetHidden(x == nil)
+        if not x then return end
+        At(tile, parent, x, CARD_Y)
+        SetBig(T, key, keyName, SWAP_W - 2, SWAP_KEY)
+    end
+    return { tile = tile, back = back, word = word, key = key, Put = Put }
+end
+
+-- The cards, for a strip of casts drawn somewhere else (DPS Toolset's fights): Y = their top, SIZE = the icon's side,
+-- SWAP_W = the width of a swap's tile, SMALL = the room of a light attack behind what stands before a skill.
+Rot.Card = { New = NewCard, Draw = DrawCard, Hide = HideCard, NewSwap = NewSwapTile, Y = CARD_Y, SIZE = ICON, SWAP_W = SWAP_W,
+    SMALL = SMALL }
+
+-- The bar swaps among the coming skills. The first one flashes while it is next.
 local function Swaps(T, name, parent)
     local tiles = {}
     local flash = ANIMATION_MANAGER:CreateTimeline()
-    for i = 1, SWAP_TILES do
-        local id = name .. "Swap" .. i
-        local tile = WINDOW_MANAGER:CreateControl(id, parent, CT_CONTROL)
-        local back = T.Rect(id .. "Back", tile, T.WARN, DL_CONTROLS, 2)
-        back:SetAnchorFill(tile)
-        local word = RoleBox.Label(T, id .. "Word", tile, SWAP_WORD, T.TEXT)
-        local key = RoleBox.Label(T, id .. "Key", tile, SWAP_KEY, T.TEXT)
-        tile:SetDimensions(SWAP_W, ICON)
-        tile:SetHidden(true)
-        word:SetAnchor(TOP, tile, TOP, 0, 0)
-        key:SetAnchor(BOTTOM, tile, BOTTOM, 0, 3)
-        word:SetDrawLayer(DL_TEXT)
-        key:SetDrawLayer(DL_TEXT)
-        SetBig(T, word, GetString(SI_LIBFURY_ROT_SWAP_NOW), SWAP_W - 2, SWAP_WORD)
-        tiles[i] = { tile = tile, back = back, key = key }
-    end
+    for i = 1, SWAP_TILES do tiles[i] = NewSwapTile(T, name .. "Swap" .. i, parent) end
     local fade = flash:InsertAnimation(ANIMATION_ALPHA, tiles[1].back, 0)
     fade:SetAlphaValues(1, 0.25)
     fade:SetDuration(FLASH_MS)
@@ -178,12 +191,7 @@ local function Swaps(T, name, parent)
     local S = { flashing = false }
     -- Tile i at x, or hidden without an x.
     function S.Put(i, x, key)
-        local t = tiles[i]
-        if not t then return end
-        t.tile:SetHidden(x == nil)
-        if not x then return end
-        At(t.tile, parent, x, CARD_Y)
-        SetBig(T, t.key, key, SWAP_W - 2, SWAP_KEY)
+        if tiles[i] then tiles[i].Put(x, key) end
     end
     function S.Flash(on)
         if S.flashing == on then return end

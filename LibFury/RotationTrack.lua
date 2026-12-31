@@ -213,18 +213,22 @@ end
 
 -- While skills wait on each other the game may tell that short wait instead of the potion's own: then the time read
 -- before it counts.
-local drinkAt = 0
+local drinkAt, drankAt = 0, nil
 
--- The potion in your quickslot and when you can drink it: { what, name, icon, at }, or nil without one.
+-- The potion in your quickslot and when you can drink it: { what, name, icon, at, drankAt }, or nil without one.
+-- drankAt = when you drank the last one, nil when that is not known.
 function Track.Potion(now)
     local slot = GetCurrentQuickslot()
     local link = GetSlotItemLink(slot, WHEEL)
     if link == "" or GetItemLinkItemType(link) ~= ITEMTYPE_POTION then return nil end
     if (GetSlotItemCount(slot, WHEEL) or 0) == 0 then return nil end
-    local left, _, shared = GetSlotCooldownInfo(slot, WHEEL)
-    if not shared then drinkAt = now + left end
+    local left, whole, shared = GetSlotCooldownInfo(slot, WHEEL)
+    if not shared then
+        drinkAt = now + left
+        if left > 0 then drankAt = drinkAt - whole end
+    end
     return { what = "potion", name = zo_strformat("<<1>>", GetItemLinkName(link)), icon = GetSlotTexture(slot, WHEEL),
-        at = math.max(now, drinkAt) }
+        at = math.max(now, drinkAt), drankAt = drankAt }
 end
 
 -- What you can use beside your skills: the synergy you are offered, and in a fight your potion.

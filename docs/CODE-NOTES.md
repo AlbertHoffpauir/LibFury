@@ -1788,6 +1788,7 @@ on your bars in the order they are due. Each file has one job:
 - RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
 - RotationHold.lua: the three switches that drop a key press. The game's ZO_ActionBar_CanUseActionSlots is hooked the
   first time one is on. The game does not say which key it is asked for; the call's own trail has its name.
+- `Rot.Card` = the cards and the SWAP tile for a strip drawn elsewhere (DPS Replay.lua); `Track.Potion` also tells drankAt.
 - RotationPreview.lua: a made-up fight for the Preview button.
 - RotationBar.lua draws (a key is written in the largest of BIG_SIZES that fits the icon; a bar swap is a
   tile that moves what comes after it to the right, since a swap takes no time of its own), RotationBox.lua ties it together (`A.Rotation`), RotationOptions.lua has the settings and the

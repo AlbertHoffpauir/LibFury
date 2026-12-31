@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.30.09
+- The cards of the rotation bar can be drawn by a role toolset too: DPS Toolset shows a kept fight with them. For that it can also ask when you drank your potion and gets the icon of a synergy you took. The bar itself is unchanged. A reload of the UI is enough.
+
 ## 2026.12.30.08
 - The card reads a toolset's own page 2 when it is needed (Tank's is set after the card is made). A reload of the UI is enough.
 

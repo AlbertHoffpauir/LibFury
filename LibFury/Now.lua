@@ -238,9 +238,10 @@ end
 
 -- Synergies you take: a hit or heal of yours with the name of the synergy you are offered, or were a
 -- moment ago, means that you took it.
-local offered
+local offered, offeredIcon
 local watching = false
 local tookFns = {}
+-- fn(name, icon) runs then.
 function N.OnSynergy(fn) tookFns[#tookFns + 1] = fn end
 
 local function OnMyHit(_, isError, abilityName)
@@ -253,7 +254,7 @@ local function OnMyHit(_, isError, abilityName)
         C.took[offered] = took
     end
     took.n, took.at = took.n + 1, now
-    for _, fn in ipairs(tookFns) do fn(offered) end
+    for _, fn in ipairs(tookFns) do fn(offered, offeredIcon) end
 end
 
 local Forget
@@ -264,10 +265,10 @@ Forget = FR.Every(SYN_AFTER, function()
 end)
 
 local function OnOffer()
-    local has, name = GetCurrentSynergyInfo()
+    local has, name, icon = GetCurrentSynergyInfo()
     if not has then return Forget(offered ~= nil) end
     Forget(false)
-    offered = Clean(name)
+    offered, offeredIcon = Clean(name), icon
     FR.On(NAME, "playerHit", OnMyHit)
 end
 

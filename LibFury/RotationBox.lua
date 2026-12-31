@@ -32,6 +32,7 @@ local function ExtraKey(what)
     local gamepad = IsInGamepadPreferredMode()
     return KeyName((gamepad and "GAMEPAD_" or "") .. EXTRA_KEYS[what], gamepad)
 end
+Rot.ExtraKey = ExtraKey
 function Rot.SwapKey() return KeyName("SPECIAL_MOVE_WEAPON_SWAP", IsInGamepadPreferredMode()) end
 
 -- Your choices, as the order wants them.
