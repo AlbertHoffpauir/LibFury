@@ -779,7 +779,22 @@ local function AddWalk(A, o)
     end
 end
 
--- Start here in five steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
+-- The step "Share with your group". Always (suggested), but no kit turns it on: what leaves your game is your own click.
+local function ShareStep(walk, guide)
+    local switch = walk.Option("shareOn", true)
+    switch.hint = SI_LIBFURY_ROLE_SHARE_HINT
+    local why = guide.List(SI_LIBFURY_ROLE_SHARE_WHY_1, SI_LIBFURY_ROLE_SHARE_WHY_2, SI_LIBFURY_ROLE_SHARE_WHY_3)
+    why.title = SI_LIBFURY_ROLE_SHARE_WHY
+    local controls = { switch, why, guide.Know(SI_LIBFURY_ROLE_SHARE_KNOW) }
+    if not Roles.Share.Ready() then
+        controls[#controls + 1] = guide.Heads(SI_LIBFURY_ROLE_SHARE_MISSING)
+    elseif not LibGroupCombatStats then
+        controls[#controls + 1] = guide.Know(SI_LIBFURY_ROLE_SHARE_MORE)
+    end
+    return { title = SI_LIBFURY_SHARE_NAME, idea = SI_LIBFURY_ROLE_SHARE_IDEA, controls = controls }
+end
+
+-- Start here in six steps, the same in every role toolset. What differs comes in def: { title, idea, will = { ids },
 -- where = id, whereMore = { { field, hint } }, fightsHint, test = { title, idea, steps, hint }, done = { follow, open,
 -- again, settings } }. def.act and def.glance are not shown any more: the kit of step two turns the boxes on.
 local function AddGuideSteps(A, o)
@@ -874,6 +889,7 @@ local function AddGuideSteps(A, o)
         end)
         Add(function() return Keep(Where(def)) end)
         Add(function() return Keep(Fights(def)) end)
+        Add(function() return Keep(ShareStep(W, G)) end)
         Add(function() return Test(def.test) end)
         Add(function() return Done(def.done, made) end)
         return { where = def.where, steps = steps, dots = true }

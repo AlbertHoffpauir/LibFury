@@ -1043,3 +1043,12 @@ SI_LIBFURY_CARD_PAGE_1	Qualification Card (all role toolsets) | 10 | button: the
 SI_LIBFURY_CARD_PAGE_2	Qualification Card (all role toolsets) | 10 | button: the details behind the card
 SI_LIBFURY_CARD_PAGE_1_TIP	Qualification Card (all role toolsets) | none | hover text of Page 1 on page 2
 SI_LIBFURY_CARD_VERIFY_HOW	Qualification Card (all role toolsets) | one line | over the code; %s = the slash command, e.g. /fheal verify
+SI_LIBFURY_ROLE_SHARE_IDEA	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_HINT	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_WHY	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_WHY_1	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_WHY_2	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_WHY_3	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_KNOW	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_MISSING	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_ROLE_SHARE_MORE	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences

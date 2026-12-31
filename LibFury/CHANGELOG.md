@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2026.12.30.10
+- **Start here in the Tank, Healer and DPS Toolset has a new step: Share with your group.** It has the "Share my fight numbers" switch, marked (suggested), and says why sharing helps. It stays off until you click it, and no starter kit turns it on.
+- When LibGroupBroadcast is not installed, the step says so.
+- Size: nine new texts in each language file, for that step.
+- A reload of the UI is enough.
+
 ## 2026.12.30.09
 - The cards of the rotation bar can be drawn by a role toolset too: DPS Toolset shows a kept fight with them. For that it can also ask when you drank your potion and gets the icon of a synergy you took. The bar itself is unchanged. A reload of the UI is enough.
 
