@@ -814,7 +814,7 @@ around" (T.GuideDone). Who had the addon before has none, so nothing changes for
 guide never calls it.
 While it is there: every T.StartButton is bright with a soft light and says "Continue: step 2 of 7" after step 1
 (T.KeepStart does that for a button made another way), and the settings window has a row on top, when its
-opts.start is a function. Everything under the title bar hangs on W.frame, which starts lower while the row shows.
+opts.start is a function. "I know my way around" is in that row and in the guide itself, left of Skip. Everything under the title bar hangs on W.frame, which starts lower while the row shows.
 The bright button keeps one width, because the addon icons in the title bar are counted once, from its right end.
 To see it: `/script LibFury:NewGuides()`, then /reloadui.
 

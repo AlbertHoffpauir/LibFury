@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.31.02
+- **"I know my way around" is now in every Start here guide too,** next to Skip. It closes the guide and takes the bright button away for good. Until now it was only on top of the settings window. New players see it until they finish the guide. A reload of the UI is enough.
+
 ## 2026.12.31.01
 - **Rotation bar: SWAP no longer vanishes just before you get to it.** The game could say you can't pay for anything on the bar you're not on, although you had plenty, so the bar never asked for those skills until you swapped yourself. For that bar it now compares the cost with your Magicka and Stamina itself. A reload of the UI is enough.
 
