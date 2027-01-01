@@ -24,6 +24,7 @@ local HasWord, Plain = L.Text.HasWord, L.Text.Plain
 local light = Rot.NewLight()
 local casts, castAt, shown = {}, {}, {}
 local readyAt, bashed, immuneUntil, openerAt = 0, false, 0, 1
+local pauseEnds = 0              -- when the short wait after your last skill is over
 local trend = {}
 local running = false
 local state = { ends = {}, charges = {}, on = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
@@ -244,7 +245,8 @@ end
 -- before it counts.
 local drinkAt, drankAt = 0, nil
 
--- The potion in your quickslot and when you can drink it: { what, name, icon, at, drankAt }, or nil without one.
+-- The potion in your quickslot: { what, name, icon, due, at, drankAt }, or nil without one. due = its own wait is over,
+-- at = the game takes it: the short wait after a skill must be over too, a channel needn't be.
 -- drankAt = when you drank the last one, nil when that is not known.
 function Track.Potion(now)
     local slot = GetCurrentQuickslot()
@@ -256,8 +258,9 @@ function Track.Potion(now)
         drinkAt = now + left
         if left > 0 then drankAt = drinkAt - whole end
     end
+    local due = math.max(now, drinkAt)
     return { what = "potion", name = zo_strformat("<<1>>", GetItemLinkName(link)), icon = GetSlotTexture(slot, WHEEL),
-        at = math.max(now, drinkAt), drankAt = drankAt }
+        due = due, at = math.max(due, pauseEnds, shared and now + left or 0), drankAt = drankAt }
 end
 
 -- What you can use beside your skills: the synergy you are offered, and in a fight your potion.
@@ -308,7 +311,7 @@ local function OnCast(slot, bar, id, _, pressedAt)
     light:Cast(mark, at)
     table.insert(casts, 1, mark)
     casts[KEEP_PAST + 1] = nil
-    readyAt, bashed, readAt = at + skill.busyMs, false, 0
+    readyAt, bashed, readAt, pauseEnds = at + skill.busyMs, false, 0, at + GCD_MS
     if not (bar == WOLF and Rot.Wolf.IsFar(id)) then castAt[key], shown[key] = at, nil end
     Expect(skill, GetFrameTimeMilliseconds())
     for _, listener in pairs(listeners) do listener.cast(mark) end
@@ -319,7 +322,7 @@ local function OnStopped(slot, bar, id)
     local key = bar == WOLF and Rot.Wolf.KeyOf(id, slot) or id
     if not casts[1] or casts[1].skill.key ~= key then return end
     table.remove(casts, 1)
-    castAt[key], shown[key], readAt, told = nil, nil, 0, {}
+    castAt[key], shown[key], readAt, told, pauseEnds = nil, nil, 0, {}, 0
 end
 
 local function OnSlot(slot)

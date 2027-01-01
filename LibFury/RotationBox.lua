@@ -174,13 +174,14 @@ end
 local function PlanMs() return GetGroupSize() >= BIG_GROUP and PLAN_BIG_MS or PLAN_MS end
 
 -- The synergy and the potion get their place among the coming casts: before the first one that is not earlier.
--- They cost no time. One that is ready only after the last cast is left out.
+-- They cost no time. One that is ready only after the last cast is left out. The potion is placed by its own wait:
+-- it comes before the next skill also when the wait after the last one ends a hair later than that skill is due.
 local function Extras(source, look, list, now)
     local all = source == Track and Track.Extras(now, look) or source:Extras(now, look)
     local shown = {}
     for _, extra in ipairs(all) do
-        local before = 1
-        while list[before] and list[before].at < extra.at do before = before + 1 end
+        local before, due = 1, extra.due or extra.at
+        while list[before] and list[before].at < due do before = before + 1 end
         extra.before, extra.key = before, ExtraKey(extra.what)
         if list[before] or extra.at <= now then shown[#shown + 1] = extra end
     end
@@ -198,6 +199,8 @@ local function Plan(D, bar, look, source, state, now)
     if sign ~= D.drawn then
         D.drawn = sign
         bar.Future(D.list, look, D.extras)
+    else
+        bar.When(D.extras)
     end
     bar.Word(look.words and WordFor(D, state, D.list[1], now) or "")
 end

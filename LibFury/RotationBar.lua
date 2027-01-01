@@ -280,6 +280,12 @@ local function Beside(T, name, parent, clip)
         end
         return wide
     end
+    -- The same cards, but the potion may have to wait again: a skill went off.
+    function S.When(extras)
+        for n, extra in ipairs(extras) do
+            if near[n] then near[n].at = extra.at end
+        end
+    end
     function S.Hide(from)
         for n = from, EXTRA_CARDS do
             near[n] = nil
@@ -308,6 +314,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
     local cards = Cards(T, name .. "F", B.future, FUTURE_CARDS)
     local beside, swaps, firstLead = Beside(T, name .. "X", B.future, clip), Swaps(T, name, B.future), 0
     local Heavy = HeavyTile(T, name, B.future)
+    B.When = beside.When
     local swapX, flashes        -- where the swap before the first skill stands, nil without one
 
     -- What stands before a skill takes no time: a synergy, a potion, a swap. They touch, the light attack comes after
@@ -359,7 +366,7 @@ local function AddFuture(T, name, clip, B, KeyOf, SwapKey)
 end
 
 -- KeyOf(skill, bar) = the key's name. Returns B: Size(past, future) in seconds, Past(casts, now, o),
--- Future(list, o, extras), Slide(now, first, swapAt), Count, Word and Immune.
+-- Future(list, o, extras), When(extras), Slide(now, first, swapAt), Count, Word and Immune.
 -- SwapKey() = the name of the key that swaps bars.
 function Rot.NewBar(T, b, name, KeyOf, SwapKey)
     local B = { nowX = 0, epoch = 0 }

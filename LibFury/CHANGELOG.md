@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.10
+- **Rotation bar: the potion is at the line when the game takes it.** For about a second after a skill the game refuses a potion, and the press is lost. The bar lit the potion during that second. Now the potion stays dim until the second is over and stands before your next skill. In a channel, such as a beam, you can still drink once its first second is over. A reload of the UI is enough.
+
 ## 2027.01.01.09
 - Settings windows: a row with only one way to work now simply says On or Off. Until now its small button said "By itself", "Button", "Show" or "Alert", which told you nothing. A row with two or more ways names each one (Button and Automatic, or Alert, Sound and Chat), lit when it is on. Skip it and Hide the game's keep their names, because On would read as the opposite there. A reload of the UI is enough.
 
