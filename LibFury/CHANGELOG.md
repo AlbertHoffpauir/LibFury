@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2027.01.01.05
+- Tank, Healer and DPS Toolset settings, "Where are you": a click on a step now shows the list of boxes for it and turns them on when you say yes, the same as in Start here and Battle HUD. Before, the click only noted your step, and the text still spoke of (suggested) marks that Start here no longer has.
+- Size: a few lines.
+
 ## 2027.01.01.04
 - **Start here in Tank, Healer and DPS Toolset has a new step: Rotation bar.** It has the switch that shows the bar, four lines on how to read it (the skill at the line, the small mouse, SWAP and HEAVY ATTACK, yellow and the small X), and a button that opens My skills, where you check what each skill is for and press Preview. The first step lists it too.
 - "What each part does" in the three toolsets now says that the boxes are set up in Battle HUD. It still pointed at the settings page.

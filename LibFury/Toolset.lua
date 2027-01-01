@@ -607,10 +607,13 @@ local function AddOptions(A, o)
 
     -- "Where are you?": the text and a button for each step.
     function A.StepButtons()
-        local group = { { type = "description", text = GetString(SI_LIBFURY_TOOL_STEPS) } }
+        local group = { { type = "description", text = GetString(SI_LIBFURY_BH_KIT_NOTE) } }
         for index, step in ipairs(o.steps) do
             group[#group + 1] = { type = "button", name = step.name, tooltip = step.text, width = "full",
-                func = function() A.PickStep(index) end }
+                func = function()
+                    A.PickStep(index)
+                    Roles.BattleHud.Kits.Ask(A, index)   -- as in Start here: the list first, then your yes
+                end }
         end
         return group
     end
