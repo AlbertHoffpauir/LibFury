@@ -25,12 +25,19 @@ local function RowOn(row)
     return row.state ~= nil and row.state() == true
 end
 
+-- What a column's button says while it is off: its own word (column.off), "Off" for the plain on/off column,
+-- nothing (the same word, unlit) for a column that names what the row does.
+local function OffWord(column)
+    if column.off then return Plain(Value(column.off)) end
+    if column.key == "on" then return GetString(SI_CHECK_BUTTON_OFF) end
+end
+
 -- Small buttons: a word that is lit (with a tick) when on
 local function PaintChip(chip)
     local T, option = chip.furyT, chip.furyOption
     local on, off = option.getFunc() == true, Off(option)
     chip.furyIsOn = on
-    chip.label:SetText(on and (TICK .. chip.furyWord) or chip.furyWord)
+    chip.label:SetText(on and (TICK .. chip.furyWord) or chip.furyOffWord or chip.furyWord)
     Paint(chip.label, (on and not off) and T.TEXT or T.MUTED)
     local r, g, b = (on and T.VIOLET or T.EDGE):UnpackRGB()
     chip.back:SetColor(r, g, b, off and 0.15 or (on and 0.55 or 0.3))
@@ -72,14 +79,16 @@ local function NewChip(W, parent, option, word, what, width)
     return chip
 end
 
--- How wide each column's button is: its word with a tick, measured once for the page.
+-- How wide each column's button is: its word with a tick or its off word, measured once for the page.
 local function ChipWidths(W, page, columns)
     local probe = Label(W, page, W.T.Font(L.FONT_16), W.T.MUTED, 400)
     probe:SetHidden(true)
     local widths, total = {}, 0
     for i, column in ipairs(columns) do
         probe:SetText(TICK .. Plain(Value(column.title)))
-        widths[i] = zo_ceil(probe:GetTextWidth()) + 2 * CHIP_PAD
+        local lit = probe:GetTextWidth()
+        probe:SetText(OffWord(column) or "")
+        widths[i] = zo_ceil(zo_max(lit, probe:GetTextWidth())) + 2 * CHIP_PAD
         total = total + widths[i] + CHIP_GAP
     end
     return widths, total
@@ -197,6 +206,7 @@ local function NewRow(W, page, row, widths, chipsWidth)
             local word = Plain(Value(column.title))
             local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
             local chip = NewChip(W, control, option, word, long .. ": " .. row.title, wide)
+            chip.furyOffWord = OffWord(column)
             chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
             control.chips[#control.chips + 1] = chip
         end
