@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.02
+- Settings windows: a click on a row's small button also opens that row's settings on the right, so you see what else it has. The button still does its own job. A grayed-out button only opens the settings. A reload of the UI is enough.
+
 ## 2027.01.01.01
 - Gear sets and builds: all pieces go on at once instead of one per frame.
 - A reload of the UI is enough.

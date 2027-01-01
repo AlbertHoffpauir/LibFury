@@ -43,12 +43,15 @@ local function PaintChip(chip)
     chip.back:SetColor(r, g, b, off and 0.15 or (on and 0.55 or 0.3))
 end
 
+-- A click does the button's job and also opens its row's settings on the card. A grayed-out button only opens them.
+-- A row that "Only what is on" hides with this click leaves the card as it is.
 local function ChipUp(chip, button, upInside)
-    local option = chip.furyOption
-    if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or Off(option) then return end
-    option.setFunc(not chip.furyIsOn)
+    if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
+    local W, option, row = chip.furyW, chip.furyOption, chip.furyRow
+    if not Off(option) then option.setFunc(not chip.furyIsOn) end
+    if row and (RowOn(row.furyRow) or not W.sw.onlyOn) then row.furyPage.sel = row end
     PlaySound(SOUNDS.DEFAULT_CLICK)
-    chip.furyW.Changed()
+    W.Changed()
 end
 
 local function ChipEnter(chip)
@@ -206,7 +209,7 @@ local function NewRow(W, page, row, widths, chipsWidth)
             local word = Plain(Value(column.title))
             local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
             local chip = NewChip(W, control, option, word, long .. ": " .. row.title, wide)
-            chip.furyOffWord = OffWord(column)
+            chip.furyOffWord, chip.furyRow = OffWord(column), control
             chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
             control.chips[#control.chips + 1] = chip
         end
