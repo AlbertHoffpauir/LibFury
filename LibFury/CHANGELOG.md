@@ -1,5 +1,11 @@
 # LibFury changelog
 
+## 2027.01.01.04
+- **Start here in Tank, Healer and DPS Toolset has a new step: Rotation bar.** It has the switch that shows the bar, four lines on how to read it (the skill at the line, the small mouse, SWAP and HEAVY ATTACK, yellow and the small X), and a button that opens My skills, where you check what each skill is for and press Preview. The first step lists it too.
+- "What each part does" in the three toolsets now says that the boxes are set up in Battle HUD. It still pointed at the settings page.
+- French, Spanish, Russian and Chinese: the line under Open Battle HUD uses the same word for a box as the rest of the addon.
+- New for addons: `fightsKnow` in a role guide adds a Good to know box to the step Look back at your fights. A reload of the UI is enough.
+
 ## 2027.01.01.03
 - **New Battle HUD box: Missing your buffs**, for Tank, Healer and DPS. One row for each buff that your skills, ultimates, sets and passives give the group, with the names of the living members in heal range who don't have it. It reads your bars and gear, so there is nothing to set up. Ultimates and sets with a cooldown show only while the buff runs. You can tick which kinds of buffs it shows, or show only the ones someone is missing. Off until you turn it on. Restart the game once for this version: it has a new file.
 

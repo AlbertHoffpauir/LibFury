@@ -1069,3 +1069,13 @@ SI_LIBFURY_GAPS_WHO	hover tip heading, %s is a buff; names follow below | Battle
 SI_LIBFURY_GAPS_NONE	row in the box while boxes are moved | ~45 chars | Battle HUD box Missing your buffs
 SI_LIBFURY_GAPS_ONLY	switch label | ~45 chars | Battle HUD box Missing your buffs
 SI_LIBFURY_GAPS_ONLY_TIP	switch hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_ROLE_ROT_WILL	Start here guide of Tank, Healer, DPS Toolset, step 1 | one line of the list "In this guide you will:" | ~45 chars
+SI_LIBFURY_ROLE_ROT_IDEA	Start here guide, step Rotation bar | the big line under the title | "It" is the rotation bar | plain words
+SI_LIBFURY_ROLE_ROT_HINT	Start here guide, step Rotation bar | line under the switch that shows the bar | wraps
+SI_LIBFURY_ROLE_ROT_READ	Start here guide, step Rotation bar | heading of a numbered list | ~25 chars
+SI_LIBFURY_ROLE_ROT_READ_1	Start here guide, step Rotation bar | list line | wraps | plain words
+SI_LIBFURY_ROLE_ROT_READ_2	Start here guide, step Rotation bar | list line | wraps | the mouse is the light attack mark of the bar
+SI_LIBFURY_ROLE_ROT_READ_3	Start here guide, step Rotation bar | list line | wraps | %s = the words on the bar's tiles: SI_LIBFURY_ROT_SWAP_NOW, then _HEAVY_NOW and _ATTACK_NOW as they stand on the tile, top word first
+SI_LIBFURY_ROLE_ROT_READ_4	Start here guide, step Rotation bar | list line | wraps
+SI_LIBFURY_ROLE_ROT_SKILLS	Start here guide, step Rotation bar | line under the My skills button | wraps | use the job names of SI_LIBFURY_ROT_JOB_DOT and _JOB_SPAM and the button name SI_LIBFURY_ROT_PREVIEW
+SI_LIBFURY_ROLE_ROT_KNOW	Start here guide, step Rotation bar | Good to know box | wraps | use the window name SI_LIBFURY_ROT_WINDOW

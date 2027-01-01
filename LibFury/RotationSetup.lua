@@ -230,6 +230,9 @@ function W.Redraw()
     preview:SetText(GetString(W.A.Rotation.preview and SI_LIBFURY_ROT_PREVIEW_STOP or SI_LIBFURY_ROT_PREVIEW))
 end
 
+-- The My skills window, nil until it was opened once.
+function Rot.Shown() return win end
+
 function Rot.Show(A)
     A.HideGuide()
     A.HidePage()
