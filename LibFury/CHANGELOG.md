@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.03
+- **New Battle HUD box: Missing your buffs**, for Tank, Healer and DPS. One row for each buff that your skills, ultimates, sets and passives give the group, with the names of the living members in heal range who don't have it. It reads your bars and gear, so there is nothing to set up. Ultimates and sets with a cooldown show only while the buff runs. You can tick which kinds of buffs it shows, or show only the ones someone is missing. Off until you turn it on. Restart the game once for this version: it has a new file.
+
 ## 2027.01.01.02
 - Settings windows: a click on a row's small button also opens that row's settings on the right, so you see what else it has. The button still does its own job. A grayed-out button only opens the settings. A reload of the UI is enough.
 

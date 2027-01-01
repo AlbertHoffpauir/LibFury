@@ -1052,3 +1052,20 @@ SI_LIBFURY_ROLE_SHARE_WHY_3	Start here guide, step Share with your group | wraps
 SI_LIBFURY_ROLE_SHARE_KNOW	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
 SI_LIBFURY_ROLE_SHARE_MISSING	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
 SI_LIBFURY_ROLE_SHARE_MORE	Start here guide, step Share with your group | wraps | why sharing fight numbers is good; plain words, short sentences
+SI_LIBFURY_GAPS_TITLE	box title, 360 px wide | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_TIP	hover tip of the box | wraps | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_SKILLS	line in a tick list | ~35 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_SKILLS_TIP	hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_ULTS	line in a tick list | ~35 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_ULTS_TIP	hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_SETS	line in a tick list | ~35 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_SETS_TIP	hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_PASSIVES	line in a tick list | ~35 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_PASSIVES_TIP	hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_FAR_TIP	hover tip | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_EVERYONE	value at the end of a row: all have the buff | ~20 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_NOBODY	value at the end of a row: no one has the buff | ~20 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_WHO	hover tip heading, %s is a buff; names follow below | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_NONE	row in the box while boxes are moved | ~45 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_ONLY	switch label | ~45 chars | Battle HUD box Missing your buffs
+SI_LIBFURY_GAPS_ONLY_TIP	switch hover tip | Battle HUD box Missing your buffs
