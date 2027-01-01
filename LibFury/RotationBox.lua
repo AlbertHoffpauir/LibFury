@@ -289,7 +289,10 @@ function rotBox.Make(A, piece, o)
     local D = NewDriver(A)
     local b, bar, Edges
     A.Rotation = D
-    local function Shows() return D.preview ~= nil or (A.BoxShows(key) and not (A.SV().rotPvp and InPvp())) end
+    local function Shows()
+        local away = Track.Away() and not A.SV().moving
+        return D.preview ~= nil or (A.BoxShows(key) and not away and not (A.SV().rotPvp and InPvp()))
+    end
     A.LiveBox(key, FRAME_MS, function()
         b = A.MakeBox(name, key)
         bar = Rot.NewBar(A.Theme, b, name, Rot.KeyOf, Rot.SwapKey)

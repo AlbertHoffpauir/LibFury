@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2027.01.01.07
+- **Rotation bar: it goes away while you are a werewolf** and comes back when you turn back. Your skill bar is another one then, and the rotation bar kept asking for skills and swaps you could not use. The same on any other bar that replaces yours, such as the one Volendrung gives you. The time in between does not count as lost.
+- Size: a few lines.
+
 ## 2027.01.01.06
 - A comment in the code changed. Nothing you see or do changes. A reload of the UI is enough.
 

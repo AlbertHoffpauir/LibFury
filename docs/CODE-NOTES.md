@@ -1794,6 +1794,8 @@ on your bars in the order they are due. Each file has one job:
   `rotGroup`, seconds, 0 = off), but never with more than a third of its time left: two short ones would keep you there.
 - RotationJobs.lua: the first guess of a skill's job, what a job can't be, your saved setup, the opener's steps.
 - RotationLight.lua: was there a light attack before a skill: hit, no hit, dropped (pushed out) or not pressed.
+- On a bar that is not one of your two (werewolf, Volendrung, a quest's), `Track.Away()` is true and the box hides. When
+  you are back, the last skill, the light attack and the lock are forgotten, so no time counts as lost.
 - RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
 - RotationHold.lua: the three switches that drop a key press. The game's ZO_ActionBar_CanUseActionSlots is hooked the
   first time one is on. The game does not say which key it is asked for; the call's own trail has its name.

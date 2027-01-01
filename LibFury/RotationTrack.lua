@@ -122,6 +122,7 @@ local function ReadUse(skill)
 end
 
 local lockedBar, lockedAt
+local readAt, told = 0, {}
 
 -- The one bar you can use, or nil: only when it stays locked for longer than a swap does.
 local function OnlyBar(now)
@@ -132,6 +133,19 @@ local function OnlyBar(now)
     end
     if lockedBar ~= state.bar then lockedBar, lockedAt = state.bar, now end
     return now - lockedAt >= LOCKED_MS and lockedBar or nil
+end
+
+-- Are you on a bar that is not one of your two: a werewolf's, Volendrung's, one a quest gives you? None of your skills
+-- is on it and no swap leads back. Once you are back, what was going on before counts no more.
+local YOURS = { [HOTBAR_CATEGORY_PRIMARY] = true, [HOTBAR_CATEGORY_BACKUP] = true }
+local away = false
+function Track.Away()
+    local now = not YOURS[GetActiveHotbarCategory()]
+    if away and not now then
+        light, bashed, readyAt, readAt, told, lockedBar = Rot.NewLight(), false, 0, 0, {}, nil
+    end
+    away = now
+    return now
 end
 
 -- The enemy's health as a share, and how much of it goes each millisecond.
@@ -176,8 +190,6 @@ local function ReadYou(setup, now)
     state.bar, state.combat = GetActiveHotbarCategory(), IsUnitInCombat("player")
     state.onlyBar = OnlyBar(now)
 end
-
-local readAt, told = 0, {}
 
 -- Your charges. Just after a cast that builds or spends some, what it will make of them: without that the bar asks for
 -- the builder once more until the game shows the new charge.
