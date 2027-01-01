@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.09
+- Settings windows: a row with only one way to work now simply says On or Off. Until now its small button said "By itself", "Button", "Show" or "Alert", which told you nothing. A row with two or more ways names each one (Button and Automatic, or Alert, Sound and Chat), lit when it is on. Skip it and Hide the game's keep their names, because On would read as the opposite there. A reload of the UI is enough.
+
 ## 2027.01.01.08
 - **Rotation bar: the werewolf bar is a third bar with a setup of its own.** As a werewolf the rotation bar now uses the skills on your werewolf bar, and your other skills again when you turn back. All 18 werewolf skills already have a job, and you can change every one, with their order, times and opener, in My skills (the choice at the top right; it opens on the bar you are on).
 - It never asks for a bar swap there, and never for the key that turns you back: your ultimate comes up only when it has become Rampage. Pounce from afar does not count as its damage over time, only the one up close does.

@@ -988,8 +988,8 @@ SI_LIBFURY_KIND_CHIP_OFF	last line of a small button's hover tip when it is off 
 SI_LIBFURY_KIND_CARD_HINT	card on the right of the settings window when no row is picked | wraps, 310 px | settings window
 SI_LIBFURY_KIND_DOOR	big button on top of the LAM settings page | ~40 chars | opens the addon's settings window
 SI_LIBFURY_KIND_DOOR_TIP	hover tip of that button, %s is the addon name | long, wraps | settings page
-SI_LIBFURY_KIND_BUTTON	small button on a settings row | ~12 chars, as short as possible | the feature puts a button on the game screen
-SI_LIBFURY_KIND_AUTO	small button on a settings row | ~12 chars, as short as possible | the addon does it by itself
+SI_LIBFURY_KIND_BUTTON	small button on a settings row | ~12 chars, as short as possible | the feature puts a button on the game screen; stands beside KIND_AUTO, a row with only one of the two says On or Off
+SI_LIBFURY_KIND_AUTO	small button on a settings row | ~12 chars, as short as possible | the addon does it by itself, no press needed (Automatic)
 SI_LIBFURY_KIND_ALERT	small button on a settings row | ~12 chars, as short as possible | the alert is on
 SI_LIBFURY_KIND_CHAT	small button on a settings row | ~12 chars, as short as possible | the feature writes chat lines
 SI_LIBFURY_KIND_SKIP	small button on a settings row | ~12 chars, as short as possible | skips a question of the game

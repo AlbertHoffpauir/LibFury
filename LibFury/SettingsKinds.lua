@@ -32,6 +32,17 @@ local function OffWord(column)
     if column.key == "on" then return GetString(SI_CHECK_BUTTON_OFF) end
 end
 
+-- Columns whose word only tells the ways of one row apart. On a row with no other small button they say On or Off.
+-- Not "skip" and "hide": "Friend online lines: On" would read as the opposite.
+local PLAIN = { button = true, auto = true, show = true, alert = true }
+local ON_OFF = { key = "on", title = SI_CHECK_BUTTON_ON }
+
+-- The column a row's button is drawn as.
+local function ShownAs(row, column)
+    if PLAIN[column.key] and NonContiguousCount(row.chips) == 1 then return ON_OFF end
+    return column
+end
+
 -- Small buttons: a word that is lit (with a tick) when on
 local function PaintChip(chip)
     local T, option = chip.furyT, chip.furyOption
@@ -188,6 +199,17 @@ local function OwnWidth(columns, row, widths)
     return used
 end
 
+-- One small button, x from the row's end.
+local function AddChip(W, control, option, column, width, x)
+    local title, onOff = control.furyRow.title, column == ON_OFF
+    local word = onOff and GetString(column.title) or Plain(Value(column.title))
+    local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
+    local chip = NewChip(W, control, option, word, onOff and title or (long .. ": " .. title), width)
+    chip.furyOffWord, chip.furyRow = OffWord(column), control
+    chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
+    control.chips[#control.chips + 1] = chip
+end
+
 local function NewRow(W, page, row, widths, chipsWidth)
     local T, width = W.T, page.furyWidth
     local control = L.Make(NewName(W), page, "Control", ROW_OWN)
@@ -205,14 +227,13 @@ local function NewRow(W, page, row, widths, chipsWidth)
         local column = page.kind.columns[i]
         local option = row.chips[column.key]
         local wide = grid and widths[i] or zo_floor(widths[i] * scale)
-        if option then
-            local word = Plain(Value(column.title))
-            local long = column.long and Plain(Value(column.long)) or word   -- column.long: its whole name
-            local chip = NewChip(W, control, option, word, long .. ": " .. row.title, wide)
-            chip.furyOffWord, chip.furyRow = OffWord(column), control
-            chip:SetAnchor(RIGHT, control, RIGHT, x, 0)
-            control.chips[#control.chips + 1] = chip
+        local shown = ShownAs(row, column)
+        if option and shown == ON_OFF then
+            AddChip(W, control, option, shown, widths.onOff, -4)   -- always at the row's end, under each other
+            x = -4 - widths.onOff - CHIP_GAP
+            break
         end
+        if option then AddChip(W, control, option, column, wide, x) end
         if option or grid then x = x - wide - CHIP_GAP end
     end
     control.label = Label(W, control, T.FONT_BODY, T.TEXT, width + x - 16)
@@ -295,6 +316,7 @@ function S.BuildKindPage(W, entry)
     AddOnly(W, P)
     page.furyTop = P.height + 8
     local widths, chipsWidth = ChipWidths(W, page, kind.columns)
+    widths.onOff = ChipWidths(W, page, { { key = ON_OFF.key, title = GetString(ON_OFF.title) } })[1]
     for index, row in ipairs(kind.rows) do page.rows[index] = NewRow(W, page, row, widths, chipsWidth) end
     page.none = Label(W, page, T.FONT_BODY, T.MUTED, width)
     page.none:SetAnchor(TOPLEFT, page, TOPLEFT, 8, page.furyTop + 4)
