@@ -1,5 +1,10 @@
 # LibFury changelog
 
+## 2027.01.01.11
+- **New for Necromancers: "Only with a corpse up" on the rotation bar, for skills that use a corpse, such as a Necromancer's Boneyard.** In My skills, More on that skill. The rotation bar then asks for it in its normal place while the game lights its button, and goes on to your next skill while the button is dark. Off until you turn it on, and nothing changes for any other skill.
+- It works best with both skills on the same bar: the game shows the corpse only for the bar you are on, so the rotation bar never asks you to swap for such a skill.
+- **Necromancers, please tell me how it works for you:** does the skill come up when a corpse is there, and is it gone once you used it? A reload of the UI is enough.
+
 ## 2027.01.01.10
 - **Rotation bar: the potion is at the line when the game takes it.** For about a second after a skill the game refuses a potion, and the press is lost. The bar lit the potion during that second. Now the potion stays dim until the second is over and stands before your next skill. In a channel, such as a beam, you can still drink once its first second is over. A reload of the UI is enough.
 

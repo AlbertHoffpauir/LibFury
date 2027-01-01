@@ -1819,7 +1819,8 @@ setup: { skills = { skill }, opener = { skill }, byKey, first ("dot", "buff" or 
 "off"), chargesAt, groupMs, healAt, beforePull }.
 skill: { key = ability id, name, icon, where = { [bar] = slot }, job, dur (ms, 0 = no timer), ownDur (the game's), busyMs
 (until the next skill can go off), line (its own execute share), cost (ultimate), charge = { key, full, most }, builds =
-{ key, most }, also, free (never held back), ground, corpse }.
+{ key, most }, also, free (never held back), ground, corpse (its text speaks of one),
+onCorpse ("Only with a corpse up", saved.corpse[key]: counts only on the bar you are on and while state.dark[key] is not true) }.
 A resource builder has refill = { pool ("any", "magicka", "stamina"), share }, a toggle is any skill with that job: toggle = true only
 means the game marks it as one, for the first guess. It is on when its slot says so or its effect runs on you.
 state: { now, combat, magicka and stamina (shares), on = { [key] = true } (toggles), bar, onlyBar (a one-bar build), ends = { [key] = ms }, charges = { [kind] = n }, ult, share (enemy

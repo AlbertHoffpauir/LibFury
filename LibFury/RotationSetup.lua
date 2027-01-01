@@ -136,6 +136,14 @@ function W.More(control, skill)
             W.Changed()
         end)
     end
+    if Rot.MayWait(saved, skill) then
+        local on = saved.corpse ~= nil and saved.corpse[key] == true
+        Item(on, SI_LIBFURY_ROT_CORPSE_NO, SI_LIBFURY_ROT_CORPSE_YES, function()
+            Rot.SetCorpse(saved, key, not on)
+            if on then return W.Changed() end
+            W.Changed(GetString(SI_LIBFURY_ROT_CORPSE_NOTE))
+        end)
+    end
     if skill.job ~= "never" and skill.job ~= "heal" then
         AddMenuItem(GetString(SI_LIBFURY_ROT_OPENER_ADD), function() W.AddToOpener(skill) end)
     end

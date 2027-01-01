@@ -27,7 +27,7 @@ local readyAt, bashed, immuneUntil, openerAt = 0, false, 0, 1
 local pauseEnds = 0              -- when the short wait after your last skill is over
 local trend = {}
 local running = false
-local state = { ends = {}, charges = {}, on = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
+local state = { ends = {}, charges = {}, on = {}, dark = {}, ult = 0, opener = 1, combat = false, bar = HOTBAR_CATEGORY_PRIMARY }
 Track.casts, Track.state = casts, state
 
 -- Your skills
@@ -109,6 +109,14 @@ end
 local function NoCorpse(skill)
     local slot = skill.where[state.bar]
     return slot ~= nil and skill.corpse and ActionSlotHasNonCostStateFailure(slot, state.bar)
+end
+
+-- "Only with a corpse up": the game lights the button while a corpse is there, and tells it only for the bar you are
+-- on. Just after its key it counts as dark: the game needs a moment to see that the corpse is used up.
+local function IsDark(skill, now)
+    if now - (castAt[skill.key] or -TELL_MS) < TELL_MS then return true end
+    local slot = skill.where[state.bar]
+    return slot == nil or not ActionSlotHasActivationHighlight(slot, state.bar)
 end
 
 -- Skills you want to cast all the time. Only when one of these can't be paid does a heavy attack help: an ultimate
@@ -228,6 +236,7 @@ function Track.Read(setup, saved, now)
         if skill.dur > 0 then state.ends[skill.key] = EndOf(skill, saved, now) end
         if skill.job == "toggle" then state.on[skill.key] = IsOn(skill, now) end
         if skill.charge then state.charges[skill.charge.key] = ChargesOf(skill.charge.key, now) end
+        if skill.onCorpse then state.dark[skill.key] = IsDark(skill, now) end
         ReadUse(skill)
     end
     return state
