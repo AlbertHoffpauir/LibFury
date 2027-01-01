@@ -6,8 +6,6 @@
 
 *Maschinelle Übersetzung des englischen README. Bei Abweichungen gilt das englische Original.*
 
-Der Code dieser Bibliothek wurde mit Hilfe eines KI-Programmierassistenten (Claude von Anthropic) nach meinen Entwürfen und Anweisungen geschrieben. Ich teste jede Version im Spiel in meinen eigenen Gilden und mit meinen eigenen Charakteren, bevor sie erscheint, und ich pflege sie. Bitte melde jedes Problem in den Kommentaren.
-
 Die gemeinsame Bibliothek der Fury-Addons. Sie enthält einmal, was alle gemeinsam haben:
 
 - **Das Aussehen:** die Farben und Schriften von Fury Night, Fensterkopf, Reiter, Knöpfe, Textfelder, Hinweise beim Überfahren, und die Wahl zwischen Furys Thema und dem ESO-Thema.

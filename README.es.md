@@ -6,8 +6,6 @@
 
 *Traducción automática del README en inglés. Si hay diferencias, vale el original en inglés.*
 
-El código de esta biblioteca se escribió con la ayuda de un asistente de programación con IA (Claude de Anthropic), a partir de mis diseños e instrucciones. Pruebo cada versión en el juego en mis propios gremios y con mis propios personajes antes de publicarla, y la mantengo. Por favor, informa de cualquier problema en los comentarios.
-
 La biblioteca compartida de los addons de Fury. Contiene, una sola vez, lo que todos tienen en común:
 
 - **El aspecto:** los colores y fuentes de Fury Night, el encabezado de ventana, pestañas, botones, cuadros de texto, ayudas emergentes, y la elección entre el tema de Fury y el tema de ESO.

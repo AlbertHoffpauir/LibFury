@@ -4,8 +4,6 @@
 
 **Website:** guides, videos and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/libfury.html)
 
-This library's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it.
-
 The shared library of Fury's addons. It holds what they all have in common, once:
 
 - **The look:** the Fury Night colors and fonts, window header, tabs, buttons, text boxes, hover tips, and the choice between Fury's theme and the ESO theme.

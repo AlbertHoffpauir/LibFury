@@ -326,8 +326,7 @@ Stealth.lua.
 The Fury sidebar comes from Fury's Command Center, which is optional: without it there is no
 sidebar, no /fury and no title-bar icons, and the addons work as before.
 
-This library's code was written with the assistance of an AI coding assistant (Claude by
-Anthropic), working from my designs and instructions. License: PolyForm Noncommercial 1.0.0.
+License: PolyForm Noncommercial 1.0.0.
 ```
 
 Above `L.texts = {}`:
