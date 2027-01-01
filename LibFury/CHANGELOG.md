@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.06
+- A comment in the code changed. Nothing you see or do changes. A reload of the UI is enough.
+
 ## 2027.01.01.05
 - Tank, Healer and DPS Toolset settings, "Where are you": a click on a step now shows the list of boxes for it and turns them on when you say yes, the same as in Start here and Battle HUD. Before, the click only noted your step, and the text still spoke of (suggested) marks that Start here no longer has.
 - Size: a few lines.
