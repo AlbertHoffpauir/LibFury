@@ -6,7 +6,15 @@
 
 This library's code was written with the assistance of AI, working from my designs and direction. I test every release in game in my own guilds and on my own characters before it goes up, and I maintain it.
 
-The shared library of Fury's addons. It holds what they all have in common, once: the Fury Night look (colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window), numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
+The shared library of Fury's addons. It holds what they all have in common, once:
+
+- **The look:** the Fury Night colors and fonts, window header, tabs, buttons, text boxes, hover tips, and the choice between Fury's theme and the ESO theme.
+- **Settings and guides:** the settings window with its search box, the settings boxes, and the Start here guide that every Fury addon opens the first time.
+- **Fights:** what the Tank, Healer and DPS Toolset share: the Battle HUD with its boxes, the rotation bar, the tests with their Qualification Card, and one reader for the game's combat events.
+- **Gear sets at the bank:** one list of gear sets, carry kits and groups for Fury's Quality of Life and Fury's Armory Toolset.
+- **Auto invite:** invite by code, one setting for Fury's Quality of Life and Fury's Guild Toolset.
+- **Stealth mode:** one switch that hides names and gold in every Fury addon.
+- **Small things:** numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
 
 Download: [ESOUI](https://www.esoui.com/downloads/info5161-LibFury.html), or in Minion search for **LibFury**.
 

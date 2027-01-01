@@ -14,11 +14,12 @@
 
 It holds what all Fury addons have in common, once:
 [LIST]
-[*]The Fury Night look: colors, fonts, window header, tabs, Start here page, buttons, text boxes, hover tips, settings boxes and the settings window.
-[*]The Theme box in every Fury addon's settings: Fury's theme (navy and violet) or the ESO theme (the game's own look), for all Fury addons at once or one at a time.
-[*]Numbers, dates and times, chat lines and confirm pop-ups.
-[*]"More from Fury" and each addon's place in Fury's Command Center.
-[*]Auto invite (invite by code), shown by Fury's Quality of Life and Fury's Guild Toolset: one setting and one listener for both.
+[*][B]The look:[/B] the Fury Night colors and fonts, window header, tabs, buttons, text boxes and hover tips. The Theme box in every Fury addon's settings picks Fury's theme (navy and violet) or the ESO theme (the game's own look), for all Fury addons at once or one at a time.
+[*][B]Settings and guides:[/B] the settings window with its search box, the settings boxes, and the Start here guide that every Fury addon opens the first time.
+[*][B]Fights:[/B] what the Tank, Healer and DPS Toolset share: the Battle HUD with its boxes, the rotation bar, the tests with their Qualification Card, and one reader for the game's combat events.
+[*][B]Gear sets at the bank:[/B] one list of gear sets, carry kits and groups for Fury's Quality of Life and Fury's Armory Toolset.
+[*][B]Auto invite[/B] (invite by code), shown by Fury's Quality of Life and Fury's Guild Toolset: one setting and one listener for both.
+[*][B]Small things:[/B] numbers, dates and times, chat lines, confirm pop-ups, "More from Fury" and each addon's place in Fury's Command Center.
 [/LIST]
 [SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Stealth mode[/B][/COLOR][/FONT][/SIZE]
 One switch for classes, streams and screen sharing. While it is on, every Fury addon writes the accounts and characters you list as "Hidden" (or leaves them out of lists) and writes gold amounts as three dots. A "Stealth on" badge shows near the top of the screen so you always know; drag it to move it. It starts turned off.
