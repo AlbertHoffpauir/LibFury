@@ -121,13 +121,11 @@ function G.RunMoves(moves, dest, each, done, alive)
     Tick()
 end
 
--- Puts pieces from your bag on, one sent each frame without waiting for the game's answer, then waits
+-- Puts pieces from your bag on, all sent at once without waiting for the game's answer, then waits
 -- until every piece shows as worn (1.5 s at most). moves = { { slot, e, u } }.
 local LOOK_MS, EQUIP_MAX_MS = 50, 1500
 function G.EquipAll(moves, alive, done)
-    runs = runs + 1
-    local name = "LibFuryGearEquip" .. runs
-    local at, waited = 0, 0
+    local waited = 0
     local function AllWorn()
         for _, m in ipairs(moves) do
             if not IsPiece(BAG_WORN, m.e, m.u) then return false end
@@ -140,17 +138,10 @@ function G.EquipAll(moves, alive, done)
         waited = waited + LOOK_MS
         zo_callLater(Look, LOOK_MS)
     end
-    -- check-ok timer-every-frame: one piece of gear per frame while a set goes on; takes itself off after the last piece
-    EVENT_MANAGER:RegisterForUpdate(name, 0, function()
-        at = at + 1
-        local m = moves[at]
-        if not m or not alive() then
-            EVENT_MANAGER:UnregisterForUpdate(name)
-            Look()
-        elseif IsPiece(BAG_BACKPACK, m.slot, m.u) then
-            RequestEquipItem(BAG_BACKPACK, m.slot, BAG_WORN, m.e)
-        end
-    end)
+    for _, m in ipairs(moves) do
+        if IsPiece(BAG_BACKPACK, m.slot, m.u) then RequestEquipItem(BAG_BACKPACK, m.slot, BAG_WORN, m.e) end
+    end
+    Look()
 end
 
 -- Takes worn pieces off, the next one as soon as the last one is off (1 s at most each).

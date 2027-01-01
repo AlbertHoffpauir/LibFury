@@ -1,5 +1,9 @@
 # LibFury changelog
 
+## 2027.01.01.01
+- Gear sets and builds: all pieces go on at once instead of one per frame.
+- A reload of the UI is enough.
+
 ## 2026.12.31.07
 - Role boxes: the colored outline is a soft glow again. On some setups it showed as a thick solid band, and the boxes' faded left and right sides as dark stripes. Both fades now come from a picture of our own (Art/Soft.dds) instead of from the corners' transparency. New for addons: `Theme.Halo(name, control, width)` draws the same glow around any control. A reload of the UI is enough.
 
