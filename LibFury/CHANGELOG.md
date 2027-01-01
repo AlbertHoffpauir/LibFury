@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2026.12.31.07
+- Role boxes: the colored outline is a soft glow again. On some setups it showed as a thick solid band, and the boxes' faded left and right sides as dark stripes. Both fades now come from a picture of our own (Art/Soft.dds) instead of from the corners' transparency. New for addons: `Theme.Halo(name, control, width)` draws the same glow around any control. A reload of the UI is enough.
+
 ## 2026.12.31.06
 - Settings windows: a row's small On button now says Off while the feature is off. Buttons that name what a row does (Show, Sound, Chat and so on) keep their word and are lit when on. A reload of the UI is enough.
 

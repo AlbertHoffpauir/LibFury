@@ -1517,7 +1517,7 @@ list, so a new box or line needs nothing else in a toolset. Write the functions 
 the code checker reads `Make = function(` in a table as a global.
 
 `Roles.Hud(A, o)` adds the saved fields when a toolset starts, `Roles.HudParts(A, o)` makes the boxes. A box is built the
-first time it is on in your role (or while boxes are moved), so a login makes none for the roles you don't play. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role.
+first time it is on in your role (or while boxes are moved), so a login makes none for the roles you don't play. The outline (L.sv.glow) is drawn by RoleBox.Glow around the box of the role. Its halo is T.Halo (ThemePaint.lua), eight pieces of Art/Soft.dds; the soft sides of a floating panel use the same picture. Reason: on Albert's PC (Jan 1 2027) every fade made with SetVertexColors on a texture without a picture showed at full strength, cause not found.
 
 Whose settings: every option of a box belongs to the toolset whose page it is on. Until 24.07 `Share()` wrote each
 change to the other two toolsets as well (a tank's "Only in boss fights" went with the healer's). A switch that makes
