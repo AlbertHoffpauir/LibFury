@@ -135,6 +135,7 @@ end
 -- The next skill at a moment. state.low = your health is under your line; state.opener = the place in your opener.
 function Rot.Pick(setup, state, at)
     local function Usable(skill)
+        if skill.shut and not state.made then return false end
         if state.onlyBar and not skill.where[state.onlyBar] then return false end
         return not (state.broke and state.broke[skill.key])
     end

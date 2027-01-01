@@ -18,7 +18,7 @@ local KEEP_PAST = 20            -- casts kept for the past side of the bar
 local GCD_MS = 1000
 local LOCKED_MS = 3000          -- the game also locks your bar for a moment after every swap: that is no one-bar build
 local LIGHT_SLOT = 1
-local WHEEL = HOTBAR_CATEGORY_QUICKSLOT_WHEEL
+local WHEEL, WOLF = HOTBAR_CATEGORY_QUICKSLOT_WHEEL, HOTBAR_CATEGORY_WEREWOLF
 
 local HasWord, Plain = L.Text.HasWord, L.Text.Plain
 local light = Rot.NewLight()
@@ -47,6 +47,7 @@ local function NewSkill(sk, id, slot, bar)
     if info.ult then skill.cost = GetSlotAbilityCost(slot, COMBAT_MECHANIC_FLAGS_ULTIMATE, bar) end
     return skill
 end
+Track.NewSkill = NewSkill
 
 -- The skills on both bars, each once: { key, name, icon, where = { [bar] = slot }, ... }.
 Track.Skills = L.Loadout.Cached(function()
@@ -114,6 +115,7 @@ end
 local STEADY = { dot = true, buff = true, spam = true, build = true, charge = true, execute = true }
 
 local function ReadUse(skill)
+    if skill.shut ~= nil then return end        -- the werewolf's ultimate: Wolf.Ult knows
     local pays = CanPay(skill)
     if pays and not NoCorpse(skill) then return end
     state.broke = state.broke or {}
@@ -135,18 +137,26 @@ local function OnlyBar(now)
     return now - lockedAt >= LOCKED_MS and lockedBar or nil
 end
 
--- Are you on a bar that is not one of your two: a werewolf's, Volendrung's, one a quest gives you? None of your skills
--- is on it and no swap leads back. Once you are back, what was going on before counts no more.
+-- The bar you are on: "yours" (front or back), "wolf", or "other" for one that replaces yours (Volendrung's, one a quest
+-- gives you): none of your skills is on that one and no swap leads back.
 local YOURS = { [HOTBAR_CATEGORY_PRIMARY] = true, [HOTBAR_CATEGORY_BACKUP] = true }
-local away = false
+local function BarKind()
+    local bar = GetActiveHotbarCategory()
+    if YOURS[bar] then return "yours" end
+    return bar == WOLF and Rot.Wolf.Has() and "wolf" or "other"
+end
+
+-- Is there nothing to ask for on this bar? After a change of the kind, what was going on before counts no more.
+local kindWas
 function Track.Away()
-    local now = not YOURS[GetActiveHotbarCategory()]
-    if away and not now then
+    local kind = BarKind()
+    if kindWas and kind ~= kindWas then
         light, bashed, readyAt, readAt, told, lockedBar = Rot.NewLight(), false, 0, 0, {}, nil
     end
-    away = now
-    return now
+    kindWas = kind
+    return kind == "other"
 end
+function Track.IsWolf() return GetActiveHotbarCategory() == WOLF end
 
 -- The enemy's health as a share, and how much of it goes each millisecond.
 local function ReadEnemy(now)
@@ -186,9 +196,10 @@ local function ReadYou(setup, now)
     state.magicka, state.stamina = ShareOf(COMBAT_MECHANIC_FLAGS_MAGICKA), ShareOf(COMBAT_MECHANIC_FLAGS_STAMINA)
     local health, most = GetUnitPower("player", POWERTYPE_HEALTH)
     state.low = setup.healAt ~= nil and most > 0 and health / most < setup.healAt
-    state.ult = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     state.bar, state.combat = GetActiveHotbarCategory(), IsUnitInCombat("player")
-    state.onlyBar = OnlyBar(now)
+    local wolf = state.bar == WOLF
+    state.ult = wolf and Rot.Wolf.Ult(now) or GetUnitPower("player", COMBAT_MECHANIC_FLAGS_ULTIMATE)
+    state.onlyBar = not wolf and OnlyBar(now) or nil
 end
 
 -- Your charges. Just after a cast that builds or spends some, what it will make of them: without that the bar asks for
@@ -278,32 +289,37 @@ end
 local listeners = {}
 function Track.OnCast(owner, cast, over) listeners[owner] = cast and { cast = cast, over = over } or nil end
 
-local function SkillOf(id)
-    for _, skill in ipairs(Track.Skills()) do   -- lean-ok: at most twelve skills
-        if skill.key == id then return skill end
+local function SkillOf(id, slot, bar)
+    local wolf = bar == WOLF
+    local key = wolf and Rot.Wolf.KeyOf(id, slot) or id
+    for _, skill in ipairs(wolf and Rot.Wolf.Skills() or Track.Skills()) do   -- lean-ok: at most twelve skills
+        if skill.key == key then return skill end
     end
 end
 
-local function OnCast(_, bar, id, _, pressedAt)
-    local skill = SkillOf(id)
+local function OnCast(slot, bar, id, _, pressedAt)
+    local skill = SkillOf(id, slot, bar)
     if not skill then return end
+    local key = skill.key
     local at = pressedAt or GetFrameTimeMilliseconds()
     local before = casts[1]
     local mark = { skill = skill, at = at, bar = bar, lost = before and Track.Lost(at) or 0, bash = bashed,
-        swap = before ~= nil and before.bar ~= bar }
+        swap = before ~= nil and before.bar ~= bar and YOURS[bar] and YOURS[before.bar] or false }
     light:Cast(mark, at)
     table.insert(casts, 1, mark)
     casts[KEEP_PAST + 1] = nil
-    castAt[id], shown[id], readyAt, bashed, readAt = at, nil, at + skill.busyMs, false, 0
+    readyAt, bashed, readAt = at + skill.busyMs, false, 0
+    if not (bar == WOLF and Rot.Wolf.IsFar(id)) then castAt[key], shown[key] = at, nil end
     Expect(skill, GetFrameTimeMilliseconds())
     for _, listener in pairs(listeners) do listener.cast(mark) end
 end
 
 -- The skill was stopped before it went off: as if it was never cast.
-local function OnStopped(_, _, id)
-    if not casts[1] or casts[1].skill.key ~= id then return end
+local function OnStopped(slot, bar, id)
+    local key = bar == WOLF and Rot.Wolf.KeyOf(id, slot) or id
+    if not casts[1] or casts[1].skill.key ~= key then return end
     table.remove(casts, 1)
-    castAt[id], shown[id], readAt, told = nil, nil, 0, {}
+    castAt[key], shown[key], readAt, told = nil, nil, 0, {}
 end
 
 local function OnSlot(slot)

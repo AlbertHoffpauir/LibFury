@@ -1,5 +1,12 @@
 # LibFury changelog
 
+## 2027.01.01.08
+- **Rotation bar: the werewolf bar is a third bar with a setup of its own.** As a werewolf the rotation bar now uses the skills on your werewolf bar, and your other skills again when you turn back. All 18 werewolf skills already have a job, and you can change every one, with their order, times and opener, in My skills (the choice at the top right; it opens on the bar you are on).
+- It never asks for a bar swap there, and never for the key that turns you back: your ultimate comes up only when it has become Rampage. Pounce from afar does not count as its damage over time, only the one up close does.
+- It still goes away on a bar that is neither yours nor the werewolf's, such as the one Volendrung gives you.
+- **Needs a full restart of the game: one new file.**
+- Size: about 110 lines, one new file. Nothing of it runs while you are in human form, except a look at six slots when My skills is open.
+
 ## 2027.01.01.07
 - **Rotation bar: it goes away while you are a werewolf** and comes back when you turn back. Your skill bar is another one then, and the rotation bar kept asking for skills and swaps you could not use. The same on any other bar that replaces yours, such as the one Volendrung gives you. The time in between does not count as lost.
 - Size: a few lines.

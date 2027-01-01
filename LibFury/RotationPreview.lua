@@ -15,13 +15,14 @@ local OFFER_ICON = "/esoui/art/icons/ability_undaunted_004.dds"
 local Preview = {}
 Preview.__index = Preview
 
-function Rot.NewPreview(now) return setmetatable({ startAt = now }, Preview):Restart(now) end
+-- wolf = with the werewolf bar
+function Rot.NewPreview(now, wolf) return setmetatable({ startAt = now, wolf = wolf == true }, Preview):Restart(now) end
 
 function Preview:Restart(now)
     self.startAt, self.readyAt, self.n, self.casts, self.step, self.slips = now, now + 1000, 0, {}, 1, 0
     self.potionAt = now
     self.made = { now = now, combat = true, ends = {}, charges = {}, on = {}, ult = 0, opener = 1, share = 1, fall = 1 / FIGHT_MS,
-        bar = HOTBAR_CATEGORY_PRIMARY }
+        bar = self.wolf and HOTBAR_CATEGORY_WEREWOLF or HOTBAR_CATEGORY_PRIMARY, made = true }
     return self
 end
 

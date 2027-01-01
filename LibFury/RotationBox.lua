@@ -35,15 +35,25 @@ end
 Rot.ExtraKey = ExtraKey
 function Rot.SwapKey() return KeyName("SPECIAL_MOVE_WEAPON_SWAP", IsInGamepadPreferredMode()) end
 
+-- A choice that the werewolf bar can have for itself: Own(sv, saved, "rotHeal").
+local function Own(sv, saved, field)
+    local own = saved.own and saved.own[field]
+    if own ~= nil then return own end
+    return sv[field]
+end
+Rot.Own = Own
+
 -- Your choices, as the order wants them.
-local function OptionsOf(sv)
+local function OptionsOf(sv, saved)
+    local execute, ult, charges, heal = Own(sv, saved, "rotExecute"), Own(sv, saved, "rotUlt"), Own(sv, saved, "rotCharges"),
+        Own(sv, saved, "rotHeal")
     return {
         first = sv.rotFirst ~= "time" and sv.rotFirst or nil,
-        executeShare = sv.rotExecute > 0 and sv.rotExecute / 100 or nil,
-        ultAt = sv.rotUlt == "ready" and 0 or tonumber(sv.rotUlt) or "off",
+        executeShare = execute > 0 and execute / 100 or nil,
+        ultAt = ult == "ready" and 0 or tonumber(ult) or "off",
         groupMs = (sv.rotGroup or 0) * 1000,
-        chargesAt = sv.rotCharges > 0 and sv.rotCharges or nil,
-        healAt = sv.rotHeal > 0 and sv.rotHeal / 100 or nil,
+        chargesAt = charges > 0 and charges or nil,
+        healAt = heal > 0 and heal / 100 or nil,
         beforePull = sv.rotBefore,
     }
 end
@@ -55,7 +65,7 @@ local function BuildKey()
     L.Loadout.EachSkill(function(id) ids[#ids + 1] = id end)
     return table.concat(ids, ",")
 end
-function Rot.SavedOf(A)
+local function KeptOf(A)
     local sv = A.SV()
     local kept = sv.rotSetups
     local key = (sv.rotScope == "char" and GetCurrentCharacterId()) or (sv.rotScope == "build" and BuildKey()) or "all"
@@ -72,30 +82,43 @@ function Rot.SavedOf(A)
     return kept.by[key]
 end
 
+-- wolf = the part for the werewolf bar
+function Rot.SavedOf(A, wolf)
+    local saved = KeptOf(A)
+    if not wolf then return saved end
+    saved.wolf = saved.wolf or Rot.Wolf.NewSaved()
+    return saved.wolf
+end
+
 -- One driver for each toolset: its setup, its plan, and what was drawn last.
 local function NewDriver(A)
-    local D = { planAt = 0, slips = 0, step = 1, tickedFor = 0, extras = {} }
+    local D = { planAt = 0, slips = 0, step = 1, tickedFor = 0, extras = {}, made = {} }
 
     -- Your skills with their jobs, made again after a change of the bars or of a setting.
-    function D.Setup()
-        local skills = Track.Skills()
-        if D.setup and skills == D.skills then return D.setup end
-        local saved = Rot.SavedOf(A)
+    -- wolf = for the werewolf bar; left out = for the bar you are on.
+    function D.Setup(wolf)
+        if wolf == nil then
+            wolf = Track.IsWolf()
+            if D.preview then wolf = D.preview.wolf end
+        end
+        local skills, kept = wolf and Rot.Wolf.Skills() or Track.Skills(), D.made[wolf]
+        if kept and skills == kept.skills then return kept.setup, kept.saved end
+        local saved = Rot.SavedOf(A, wolf)
         local known = #saved.order > 0
         local fresh = Rot.Learn(saved, skills, Track.Facts)
         if known and #fresh > 0 then Rot.TellNew(A, saved, fresh) end
-        D.skills, D.saved = skills, saved
-        D.setup = Rot.Setup(saved, skills, OptionsOf(A.SV()))
-        D.drawn = nil
-        return D.setup
+        local setup = Rot.Setup(saved, skills, OptionsOf(A.SV(), saved))
+        D.made[wolf], D.drawn = { skills = skills, saved = saved, setup = setup }, nil
+        return setup, saved
     end
-    function D.Changed() D.setup, D.drawn, D.planAt = nil, nil, 0 end
+    function D.Changed() D.made, D.drawn, D.planAt = {}, nil, 0 end
 
     -- The real fight, or the preview.
     function D.Source(now)
-        local setup = D.Setup()
+        local setup, saved = D.Setup()
+        D.setup = setup
         if D.preview then return D.preview, D.preview:Read(setup, now), D.preview.casts end
-        return Track, Track.Read(setup, D.saved, now), Track.casts
+        return Track, Track.Read(setup, saved, now), Track.casts
     end
 
     function D.OnCast(mark)
@@ -330,9 +353,9 @@ function rotBox.Make(A, piece, o)
         return first and first.skill.name or nil
     end
 
-    -- Shows the bar on a made-up fight, or stops that. It stops by itself when a real one starts.
-    function D.TogglePreview()
-        D.preview = not D.preview and Rot.NewPreview(GetFrameTimeMilliseconds()) or nil
+    -- Shows the bar on a made-up fight (wolf = with the werewolf bar), or stops that. It stops by itself when a real one starts.
+    function D.TogglePreview(wolf)
+        D.preview = not D.preview and Rot.NewPreview(GetFrameTimeMilliseconds(), wolf) or nil
         D.planAt, D.pastDrawn = 0, nil
     end
 end

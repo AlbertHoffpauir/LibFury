@@ -50,14 +50,14 @@ local function PlaceOf(order, key)
     end
 end
 
--- Gives every skill on your bars its job. Returns the new ones, which were guessed.
+-- Gives every skill on your bars its job. Returns the new ones that were guessed.
 function Rot.Learn(saved, skills, Facts)
     local fresh = {}
     for _, skill in ipairs(skills) do
         if not saved.jobs[skill.key] then
-            local job = Rot.Guess(Facts(skill))
+            local job = skill.preset or Rot.Guess(Facts(skill))
             saved.jobs[skill.key] = Rot.Refuses(skill, job) and "never" or job
-            fresh[#fresh + 1] = skill
+            if not skill.preset then fresh[#fresh + 1] = skill end
         end
         if not PlaceOf(saved.order, skill.key) then saved.order[#saved.order + 1] = skill.key end
     end

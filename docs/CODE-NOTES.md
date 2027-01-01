@@ -1794,8 +1794,13 @@ on your bars in the order they are due. Each file has one job:
   `rotGroup`, seconds, 0 = off), but never with more than a third of its time left: two short ones would keep you there.
 - RotationJobs.lua: the first guess of a skill's job, what a job can't be, your saved setup, the opener's steps.
 - RotationLight.lua: was there a light attack before a skill: hit, no hit, dropped (pushed out) or not pressed.
-- On a bar that is not one of your two (werewolf, Volendrung, a quest's), `Track.Away()` is true and the box hides. When
-  you are back, the last skill, the light attack and the lock are forgotten, so no time counts as lost.
+- RotationWolf.lua: the third bar (HOTBAR_CATEGORY_WEREWOLF). `Wolf.Skills()` gives its skills like `Track.Skills()`, with a
+  first job by ability id (FIRST, 18 skills; an unknown one is guessed from its text). The slot's id changes: Pounce
+  is Carnage within 7 m (NEAR), the ultimate is Rampage at a full Fury bar. `Wolf.KeyOf` gives the one they are kept
+  under. `skill.shut` = the ultimate would turn you back: never asked for. Its setup is `saved.wolf` inside your
+  setup, `own` in it = settings the werewolf has alone. `D.Setup(wolf)` picks; without wolf it is the bar you are on.
+- `Track.Away()`: on any other bar (Volendrung, a quest's) the box hides. With every change of the kind of bar the last
+  skill, the light attack and the lock are forgotten, so no time counts as lost.
 - RotationTrack.lua reads the game into `state`, at most every 100 ms, only while a bar is on.
 - RotationHold.lua: the three switches that drop a key press. The game's ZO_ActionBar_CanUseActionSlots is hooked the
   first time one is on. The game does not say which key it is asked for; the call's own trail has its name.
