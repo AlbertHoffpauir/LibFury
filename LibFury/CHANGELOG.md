@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.01.12
+- **Your damage now counts the hits that start a fight.** The game tells them a moment before it says you are in combat, so the DPS and damage lines missed them: about half a percent of a fight. Checked against an encounter log. A reload of the UI is enough.
+
 ## 2027.01.01.11
 - **New for Necromancers: "Only with a corpse up" on the rotation bar, for skills that use a corpse, such as a Necromancer's Boneyard.** In My skills, More on that skill. The rotation bar then asks for it in its normal place while the game lights its button, and goes on to your next skill while the button is dark. Off until you turn it on, and nothing changes for any other skill.
 - It works best with both skills on the same bar: the game shows the corpse only for the bar you are on, so the rotation bar never asks you to swap for such a skill.

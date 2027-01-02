@@ -93,6 +93,10 @@ Feeds (a feed's arguments are the game event's, after the event code):
                 within 1.5 s of such a press gets it. A press that hit nothing is no opener.
   pressOut      fn(slot, bar, id, name): a skill pressed outside a fight, while somebody reads "fight". Charges.lua
                 notes the charges held then, for the opener.
+  openingHit    fn(what playerDamage gives): your hits that started the fight (up to 500 ms before the game says "in
+                combat"), told once, right after "start" and the opener. Nobody who reads playerDamage gets them twice:
+                only who wants them reads this feed. Found Jan 2, 2027 against the encounter log: 0.3 to 0.8% of a
+                dummy fight's damage was missing. Hits of pets before the fight are not in it.
   ownDone       EVENT_COMBAT_EVENT: all you are the source of that is no error. Registered only outside a fight.
   playerEffect  EVENT_EFFECT_CHANGED on you
   groupEffect   EVENT_EFFECT_CHANGED on group members (group1 to group12)

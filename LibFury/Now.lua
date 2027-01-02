@@ -32,7 +32,7 @@ local SYN_AFTER = 3000          -- a synergy's hit can come this long after its 
 
 -- Which events each part needs.
 local PARTS = {
-    damage = { "playerDamage", "petDamage" }, healing = { "playerHeal" }, taken = { "hitOnPlayer" },
+    damage = { "playerDamage", "petDamage", "openingHit" }, healing = { "playerHeal" }, taken = { "hitOnPlayer" },
     casts = { "slotUsed", "heavy", "cast" }, keep = { "cast", "bars" }, levels = {}, debuffs = {}, took = {}, taunts = {},
     time = {}, deaths = {},
 }
@@ -353,7 +353,7 @@ end
 -- Who needs what
 local users, listeners, wantFns = {}, {}, {}
 local on = {}                  -- feed -> true
-local HANDLERS = { playerDamage = OnDamage, petDamage = OnDamage, playerHeal = OnHeal, hitOnPlayer = OnHitOnYou,
+local HANDLERS = { playerDamage = OnDamage, petDamage = OnDamage, openingHit = OnDamage, playerHeal = OnHeal, hitOnPlayer = OnHitOnYou,
     slotUsed = OnSlot, heavy = OnHeavy, cast = OnCast, bars = Rescan }
 
 -- fn(Want) says which parts this user needs in your role now: Want("damage"), Want("taken", <big hit, % of max

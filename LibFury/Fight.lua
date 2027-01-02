@@ -145,7 +145,8 @@ end
 -- Fight bounds (the "fight" feed): from the first combat until 3 s out of combat. The "fightBreak"
 -- feed says when you leave combat (true, ms) and when the same fight goes on (false, ms). With a third true it is
 -- the last boss that died, or a boss that came back.
-local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true, heavy = true }
+local OWN_FEEDS = { fight = true, fightBreak = true, shieldGiven = true, cast = true, castStopped = true, pressOut = true, heavy = true,
+    openingHit = true }
 local fightStart, outToken = nil, 0
 
 -- A boss that joins trash you still fight starts a fight of its own. Once a boss is in, nothing cuts the fight again:
@@ -214,6 +215,7 @@ function FR.InFight() return fightStart ~= nil end
 function FR.StartMs() return fightStart end
 
 local Opener        -- set below: tells the cast that started this fight
+local OpeningHits   -- set below: tells the hits that started the fight
 local OpenerWatch   -- set below: on = look for the next opener (outside a fight only)
 
 local function Begin(startMs, name)
@@ -221,6 +223,7 @@ local function Begin(startMs, name)
     Watch(true)
     Dispatch("fight", "start", startMs)
     Opener(startMs)
+    OpeningHits(startMs)
     OpenerWatch(false)
 end
 
@@ -403,10 +406,20 @@ local function OnPressOut(slot)
     Dispatch("pressOut", slot, bar, id, opener.name)
 end
 
-local function OnDoneOut(result, _, abilityName, _, _, _, _, _, targetType)
+-- The "openingHit" feed: your hits that started the fight, each right after its "start" with what "playerDamage" gives.
+-- Readers that listen only in a fight were not there yet when the game told them.
+local OPENING_MS = 500
+local hitsOut = {}          -- your last hits outside a fight, closer together than that
+
+local function OnDoneOut(...)
+    local result, _, abilityName, _, _, _, _, _, targetType = ...
+    if fightStart or not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    local now = GetFrameTimeMilliseconds()
+    local before = hitsOut[#hitsOut]
+    if before and now - before.at > OPENING_MS then hitsOut = {} end
+    hitsOut[#hitsOut + 1] = { at = now, ... }
     local cast = opener
-    if not cast or cast.hit or fightStart then return end
-    if not IS_DAMAGE[result] or targetType == COMBAT_UNIT_TYPE_PLAYER then return end
+    if not cast or cast.hit then return end
     cast.hit = abilityName == cast.name
         or zo_strformat(SI_ABILITY_NAME, abilityName) == zo_strformat(SI_ABILITY_NAME, cast.name)
 end
@@ -416,6 +429,14 @@ Opener = function(startMs)
     opener = nil
     if not cast or not cast.hit or startMs - cast.at > OPENER_MS then return end
     Dispatch("cast", cast.slot, cast.bar, cast.id, cast.name, cast.at)
+end
+
+OpeningHits = function(startMs)
+    local list = hitsOut
+    hitsOut = {}
+    for _, hit in ipairs(list) do
+        if startMs - hit.at <= OPENING_MS then Dispatch("openingHit", unpack(hit)) end
+    end
 end
 
 OpenerWatch = function(on)
@@ -479,7 +500,7 @@ function FR.Off(owner, feed)
         FR.Off(NAME, "combat")
         FR.Off(OPENER, "slotUsed")
         FR.Off(OPENER, "ownDone")
-        fightStart, opener = nil, nil
+        fightStart, opener, hitsOut = nil, nil, {}
         outToken = outToken + 1
         Watch(false)
     elseif feed == "shieldGiven" then
