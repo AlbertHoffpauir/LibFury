@@ -1,5 +1,8 @@
 # LibFury changelog
 
+## 2027.01.02.01
+- **Settings windows show color settings too.** A setting with a color, such as the glow color of a toolset's boxes, was only on the game's own settings page. Now it is in the addon's settings window as well: click the color to change it. A reload of the UI is enough.
+
 ## 2027.01.01.12
 - **Your damage now counts the hits that start a fight.** The game tells them a moment before it says you are in combat, so the DPS and damage lines missed them: about half a percent of a fight. Checked against an encounter log. A reload of the UI is enough.
 

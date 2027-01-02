@@ -153,7 +153,7 @@ end
 
 -- What draws each kind of option.
 local KINDS = { checkbox = S.AddCheckbox, slider = S.AddSlider, dropdown = S.AddDropdown, editbox = S.AddEditbox,
-    button = S.AddButton, recap = AddRecap, description = AddText, header = AddHeading }
+    colorpicker = S.AddColor, button = S.AddButton, recap = AddRecap, description = AddText, header = AddHeading }
 
 local function Add(P, option)
     local kind = option.type

@@ -11,6 +11,8 @@ local ROW_H = 30
 local WIDGET_W = 230   -- room on the right of a row for its check box, slider or list
 local CHECK_W = 76     -- the same for a check box alone, in a row with a hint under its name
 local STACK_H = 34     -- room under the name for the widget, on a narrow page
+local SWATCH_W, SWATCH_H, SWATCH_OFF = 44, 22, 0.3   -- the field of a color, and how faint it is when greyed out
+local SWATCH_WAIT_MS = 200
 
 local function NewName(W)
     W.count = W.count + 1
@@ -322,5 +324,40 @@ local function AddButton(P, option)
     page.refresh[#page.refresh + 1] = function() button:SetEnabled(not Off(option)) end
 end
 
+-- A color: a field of it, a click opens the game's own color picker, which reports every move of the mouse.
+local function AddColor(P, option)
+    local T, W, page = P.T, P.W, P.page
+    local row = Row(P, option)
+    local field = WINDOW_MANAGER:CreateControl(NewName(W), row, CT_BACKDROP)
+    field:SetDimensions(SWATCH_W, SWATCH_H)
+    field:SetAnchor(row.side, row, row.side, -4, row.dy)
+    field:SetEdgeTexture("", 1, 1, 1)
+    local waiting = false
+    local function Refresh()
+        local off = Off(option)
+        local r, g, b = option.getFunc()
+        field:SetCenterColor(r, g, b, off and SWATCH_OFF or 1)
+        field:SetEdgeColor((off and T.EDGE or T.VIOLET):UnpackRGBA())
+        Paint(row.label, off and T.MUTED or T.TEXT)
+    end
+    local function Picked(...)
+        option.setFunc(...)
+        Refresh()
+        if waiting then return end
+        waiting = true
+        zo_callLater(function()
+            waiting = false
+            W.Changed()
+        end, SWATCH_WAIT_MS)
+    end
+    row:SetHandler("OnMouseUp", function(_, button, upInside)
+        if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or Off(option) then return end
+        local r, g, b, a = option.getFunc()
+        COLOR_PICKER:Show(Picked, r, g, b, a, Plain(Value(option.name)))
+    end)
+    page.refresh[#page.refresh + 1] = Refresh
+end
+
 S.NewName, S.Label, S.Place = NewName, Label, Place
 S.AddCheckbox, S.AddSlider, S.AddDropdown, S.AddEditbox, S.AddButton = AddCheckbox, AddSlider, AddDropdown, AddEditbox, AddButton
+S.AddColor = AddColor
